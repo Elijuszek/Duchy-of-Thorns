@@ -8,6 +8,7 @@
 [ext_resource type="AudioStream" uid="uid://b7brc10demg4d" path="res://Sounds/Melee/Fists/Punch-3.wav" id="105_punch3wa"]
 [ext_resource type="AudioStream" uid="uid://p8217jfbc14g" path="res://Sounds/Melee/Fists/Punch-4.wav" id="106_punch4wa"]
 [ext_resource type="AudioStream" uid="uid://cdfkaqahng002" path="res://Sounds/Melee/Fists/Punch-5.wav" id="107_punch5wa"]
+[ext_resource type="Texture2D" uid="uid://hrotqimbq5cb" path="res://Sprites/UI/Icons/Fist.svg" id="icon_fist"]
 
 [sub_resource type="RectangleShape2D" id="3"]
 size = Vector2(5.69746, 19.8735)
@@ -89,6 +90,7 @@ _data = {
 [node name="Fists" unique_id=2083250973 node_paths=PackedStringArray("animationPlayer") instance=ExtResource("1")]
 script = ExtResource("2")
 animationPlayer = NodePath("AnimationPlayer")
+Icon = ExtResource("icon_fist")
 AttackDuration = 0.96
 damage = 1.0
 punchSounds = Array[AudioStream]([ExtResource("4"), ExtResource("104_punch2wa"), ExtResource("105_punch3wa"), ExtResource("106_punch4wa"), ExtResource("107_punch5wa")])

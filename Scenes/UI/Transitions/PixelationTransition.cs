@@ -11,23 +11,20 @@ public partial class PixelationTransition : CanvasLayer
     [Signal] public delegate void ScreenCoveredEventHandler();
 
     [Export] private AnimationPlayer transition = null!;
-    /// <summary>Fires when the PixelateInOut animation reaches its black frame (1 s in at speed 1).</summary>
-    [Export] private Timer timer = null!;
     private float speed = 1;
 
     public void PlayInOut(float speed)
     {
         this.speed = speed;
         transition.SpeedScale = speed;
-        timer.WaitTime /= speed;
-        timer.Start();
         transition.Play(AnimationNames.PixelateInOut);
     }
 
     /// <summary>Plays the rest of the transition, revealing the new scene.</summary>
     public void Reveal() => transition.SpeedScale = speed;
 
-    private void TimerTimeout()
+    /// <summary>Called by the animation when the screen is black.</summary>
+    private void HoldCovered()
     {
         transition.SpeedScale = 0;
         EmitSignalScreenCovered();

@@ -17,6 +17,7 @@ public static class AnimationNames
     public static readonly StringName SpearAttack = "SpearAttack";
     public static readonly StringName DayNightCycle = "DayNightCycle";
     public static readonly StringName PixelateInOut = "PixelateInOut";
+    public static readonly StringName HealthFlash = "HealthFlash";
 }
 
 /// <summary>Input map actions from the project settings.</summary>
@@ -26,6 +27,10 @@ public static class InputActions
     public static readonly StringName Right = "RIGHT";
     public static readonly StringName Up = "UP";
     public static readonly StringName Down = "DOWN";
+    public static readonly StringName AimLeft = "AIM_LEFT";
+    public static readonly StringName AimRight = "AIM_RIGHT";
+    public static readonly StringName AimUp = "AIM_UP";
+    public static readonly StringName AimDown = "AIM_DOWN";
 }
 
 /// <summary>Scenes loaded by path. Uids keep working when a scene file is moved or renamed.</summary>

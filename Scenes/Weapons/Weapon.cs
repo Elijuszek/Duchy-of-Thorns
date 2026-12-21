@@ -5,6 +5,8 @@ namespace DuchyOfThorns;
 /// </summary>
 public partial class Weapon : Node2D
 {
+    /// <summary>Shown on the weapon button.</summary>
+    [Export] public Texture2D? Icon { get; set; }
     [Export] public float AttackDuration { get; set; } = 0.7f;
     [Export] protected float damage;
     [Export] protected Timer attackCooldown = null!;

@@ -16,8 +16,11 @@ public partial class DamagePopup : Marker2D, IPoolable
 {
     public event RemovedFromSceneEventHandler? RemovedFromScene;
 
-    private static readonly Color HealColor = new("2eff27");
-    private static readonly Color DamageColor = new("c11f1f");
+    // Colours of the PopupLabel theme type.
+    private static readonly StringName HealColor = "heal_color";
+    private static readonly StringName DamageColor = "damage_color";
+    private static readonly StringName FontColor = "font_color";
+
     /// <summary>How fast the number drifts away from the actor, in pixels per second.</summary>
     private static readonly Vector2 Drift = new(-10, 0);
 
@@ -36,7 +39,7 @@ public partial class DamagePopup : Marker2D, IPoolable
         GlobalPosition = target.GlobalPosition;
         ResetPhysicsInterpolation();
         label.Text = amount.ToString(CultureInfo.InvariantCulture);
-        label.AddThemeColorOverride("font_color", type == DamagePopupType.Heal ? HealColor : DamageColor);
+        label.AddThemeColorOverride(FontColor, label.GetThemeColor(type == DamagePopupType.Heal ? HealColor : DamageColor));
 
         Scale = startScale;
         // Animated on physics ticks, like the actor it follows, so physics interpolation keeps them in step.

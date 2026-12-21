@@ -1,0 +1,41 @@
+[gd_scene format=3 uid="uid://ivn6mc7scy1"]
+
+[ext_resource type="PackedScene" uid="uid://baft1clbknb4q" path="res://Scenes/UI/Components/ModalScreen.tscn" id="1_modalscr"]
+[ext_resource type="Script" uid="uid://dwdys55o4mfif" path="res://Scenes/UI/Screens/PauseScreen.cs" id="2_pausescr"]
+[ext_resource type="PackedScene" uid="uid://bnm2ajepflhro" path="res://Scenes/UI/Screens/SettingsScreen.tscn" id="3_settings"]
+
+[node name="PauseScreen" unique_id=2005107816 node_paths=PackedStringArray("loadGameButton", "click") instance=ExtResource("1_modalscr")]
+script = ExtResource("2_pausescr")
+loadGameButton = NodePath("Root/Center/Panel/Rows/Content/LoadGameButton")
+click = NodePath("Click")
+
+[node name="Heading" parent="Root/Center/Panel/Rows" index="0"]
+text = "Paused"
+
+[node name="ResumeButton" type="Button" parent="Root/Center/Panel/Rows/Content" index="0" unique_id=1575410669]
+layout_mode = 2
+text = "Resume"
+
+[node name="LoadGameButton" type="Button" parent="Root/Center/Panel/Rows/Content" index="1" unique_id=2113357276]
+layout_mode = 2
+text = "Load game"
+
+[node name="SettingsButton" type="Button" parent="Root/Center/Panel/Rows/Content" index="2" unique_id=1759979212]
+layout_mode = 2
+text = "Settings"
+
+[node name="MainMenuButton" type="Button" parent="Root/Center/Panel/Rows/Content" index="3" unique_id=337427739]
+layout_mode = 2
+text = "Main menu"
+
+[node name="SettingsScreen" parent="." index="3" unique_id=1410251625 instance=ExtResource("3_settings")]
+visible = false
+
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/ResumeButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/ResumeButton" to="." method="ResumeButtonPressed"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/LoadGameButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/LoadGameButton" to="." method="LoadGameButtonPressed"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/SettingsButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/SettingsButton" to="SettingsScreen" method="show"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/MainMenuButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/MainMenuButton" to="." method="MainMenuButtonPressed"]

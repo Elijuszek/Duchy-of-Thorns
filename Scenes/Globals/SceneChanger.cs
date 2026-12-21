@@ -9,6 +9,9 @@ public partial class SceneChanger : Node
 	/// <summary>The autoloaded instance. Set before any scene node's _Ready runs.</summary>
 	public static SceneChanger Instance { get; private set; } = null!;
 
+	/// <summary>Transition speed for changes between the title screen and the game.</summary>
+	public const float MenuTransitionSpeed = 1.5f;
+
 	// A script autoload has no scene to assign exports in, so it loads by uid.
 	private readonly PackedScene transitionScene = ResourceLoader.Load<PackedScene>(ScenePaths.PixelationTransition);
 	private string? loadingPath;
@@ -64,14 +67,14 @@ public partial class SceneChanger : Node
 	/// Starts loading the saved game. Returns false, and changes nothing, when there is
 	/// no save this version can load.
 	/// </summary>
-	public bool LoadSavedGame()
+	public bool LoadSavedGame(float transitionSpeed = 0)
 	{
 		SaveFile? save = SaveSystem.Read();
 		if (save is null)
 		{
 			return false;
 		}
-		ChangeScene(save.World.ScenePath, new WorldStart.FromSave(save.World));
+		ChangeScene(save.World.ScenePath, new WorldStart.FromSave(save.World), transitionSpeed);
 		return true;
 	}
 

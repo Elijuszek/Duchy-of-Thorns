@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://dlct6oaa3vws4" path="res://Sprites/Weapons/Bows/SimpleBow/BowReload-4.png" id="7_mu5mg"]
 [ext_resource type="Texture2D" uid="uid://cca1l7eds6xs1" path="res://Sprites/Weapons/Bows/SimpleBow/BowReload-5.png" id="8_pcw1o"]
 [ext_resource type="Texture2D" uid="uid://shar16v0hnln" path="res://Sprites/Weapons/Bows/SimpleBow/BowReload-6.png" id="9_rti1n"]
+[ext_resource type="Texture2D" uid="uid://d3e8bxnmse4jk" path="res://Sprites/UI/Icons/Bow.svg" id="icon_bow"]
 
 [sub_resource type="Animation" id="Animation_vl50b"]
 resource_name = "Attack"
@@ -69,6 +70,7 @@ _data = {
 [node name="TrainingBow" unique_id=1779682212 node_paths=PackedStringArray("animationPlayer") instance=ExtResource("1_82880")]
 script = ExtResource("2_rxvdi")
 animationPlayer = NodePath("AnimationPlayer")
+Icon = ExtResource("icon_bow")
 MaxAmmo = 100
 CurrentAmmo = 50
 damage = 25.0

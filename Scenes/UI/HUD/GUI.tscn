@@ -1,0 +1,241 @@
+[gd_scene format=3 uid="uid://dirql8l87esjw"]
+
+[ext_resource type="Script" uid="uid://1jko0g5b7t0r" path="res://Scenes/UI/HUD/GUI.cs" id="1_gui"]
+[ext_resource type="PackedScene" uid="uid://f8lmbehyroef" path="res://Scenes/UI/Components/SafeArea.tscn" id="2_safearea"]
+[ext_resource type="Texture2D" uid="uid://be732gsh7kkdn" path="res://Sprites/UI/Icons/Heart.svg" id="3_heart"]
+[ext_resource type="Texture2D" uid="uid://qutxk31tl2w4" path="res://Sprites/UI/Icons/Coin.svg" id="4_goldenco"]
+[ext_resource type="PackedScene" uid="uid://pf3ab8a7eun1" path="res://Scenes/UI/HUD/PauseButton.tscn" id="5_pausebut"]
+[ext_resource type="PackedScene" uid="uid://b0u7ioeiabwpt" path="res://Scenes/UI/HUD/PotionButton.tscn" id="6_potionbu"]
+[ext_resource type="PackedScene" uid="uid://dntve5xu78enk" path="res://Scenes/UI/HUD/CancelButton.tscn" id="7_cancelbu"]
+[ext_resource type="PackedScene" uid="uid://dj2xp768vu3w" path="res://Scenes/UI/HUD/WeaponButton.tscn" id="8_weaponbu"]
+
+[sub_resource type="Animation" id="Animation_reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SafeArea/Hud/Status/Health/HealthBar:self_modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_flash"]
+resource_name = "HealthFlash"
+length = 0.4
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SafeArea/Hud/Status/Health/HealthBar:self_modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.4),
+"transitions": PackedFloat32Array(1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1.9, 1.6, 1.6, 1), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_gui"]
+_data = {
+&"HealthFlash": SubResource("Animation_flash"),
+&"RESET": SubResource("Animation_reset")
+}
+
+[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "cancelButton", "moveJoystick", "attackJoystick")]
+physics_interpolation_mode = 2
+script = ExtResource("1_gui")
+animationPlayer = NodePath("AnimationPlayer")
+healthBar = NodePath("SafeArea/Hud/Status/Health/HealthBar")
+healthLabel = NodePath("SafeArea/Hud/Status/Health/HealthBar/HealthLabel")
+goldLabel = NodePath("SafeArea/Hud/Status/Gold/Row/GoldLabel")
+weaponIcon = NodePath("SafeArea/Hud/Actions/Row/Weapon/WeaponButton/Icon")
+ammoLabel = NodePath("SafeArea/Hud/Actions/Row/Weapon/WeaponButton/Ammo")
+newWaveButton = NodePath("SafeArea/Hud/NewWaveButton")
+cancelButton = NodePath("SafeArea/Hud/Actions/Row/Cancel/CancelButton")
+moveJoystick = NodePath("SafeArea/Hud/MoveJoystick")
+attackJoystick = NodePath("SafeArea/Hud/Actions/AttackJoystick")
+
+[node name="SafeArea" parent="." unique_id=914308170 instance=ExtResource("2_safearea")]
+
+[node name="Hud" type="Control" parent="SafeArea" unique_id=2066336485]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Status" type="VBoxContainer" parent="SafeArea/Hud" unique_id=1878705962]
+layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Health" type="HBoxContainer" parent="SafeArea/Hud/Status" unique_id=1503529741]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Heart" type="TextureRect" parent="SafeArea/Hud/Status/Health" unique_id=490688227]
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_heart")
+
+[node name="HealthBar" type="ProgressBar" parent="SafeArea/Hud/Status/Health" unique_id=821538059]
+custom_minimum_size = Vector2(220, 40)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"HealthBar"
+step = 0.1
+value = 80.0
+show_percentage = false
+
+[node name="HealthLabel" type="Label" parent="SafeArea/Hud/Status/Health/HealthBar" unique_id=2057049907]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"NumberLabel"
+text = "80/100"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Gold" type="PanelContainer" parent="SafeArea/Hud/Status" unique_id=1912248598]
+layout_mode = 2
+size_flags_horizontal = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="Row" type="HBoxContainer" parent="SafeArea/Hud/Status/Gold" unique_id=431599567]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Coin" type="TextureRect" parent="SafeArea/Hud/Status/Gold/Row" unique_id=2037824837]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("4_goldenco")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="GoldLabel" type="Label" parent="SafeArea/Hud/Status/Gold/Row" unique_id=1452952879]
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "1250"
+
+[node name="NewWaveButton" type="Button" parent="SafeArea/Hud" unique_id=904078243]
+visible = false
+layout_mode = 1
+anchors_preset = 5
+anchor_left = 0.5
+anchor_right = 0.5
+grow_horizontal = 2
+text = "Start wave"
+
+[node name="Pause" type="Control" parent="SafeArea/Hud" unique_id=1218996821]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -80.0
+offset_bottom = 80.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="PauseButton" parent="SafeArea/Hud/Pause" unique_id=1187023292 instance=ExtResource("5_pausebut")]
+
+[node name="MoveJoystick" type="VirtualJoystick" parent="SafeArea/Hud" unique_id=94866200]
+custom_minimum_size = Vector2(192, 192)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -216.0
+offset_right = 224.0
+offset_bottom = -24.0
+grow_vertical = 0
+joystick_size = 192.0
+tip_size = 96.0
+action_left = &"LEFT"
+action_right = &"RIGHT"
+action_up = &"UP"
+action_down = &"DOWN"
+
+[node name="Actions" type="VBoxContainer" parent="SafeArea/Hud" unique_id=147804519]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -224.0
+offset_top = -400.0
+offset_right = -32.0
+offset_bottom = -24.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Potion" type="Control" parent="SafeArea/Hud/Actions" unique_id=71259578]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="PotionButton" parent="SafeArea/Hud/Actions/Potion" unique_id=356415098 instance=ExtResource("6_potionbu")]
+
+[node name="Row" type="HBoxContainer" parent="SafeArea/Hud/Actions" unique_id=32309882]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 32
+
+[node name="Cancel" type="Control" parent="SafeArea/Hud/Actions/Row" unique_id=105603809]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="CancelButton" parent="SafeArea/Hud/Actions/Row/Cancel" unique_id=1931935509 instance=ExtResource("7_cancelbu")]
+visible = false
+
+[node name="Weapon" type="Control" parent="SafeArea/Hud/Actions/Row" unique_id=1964675640]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="WeaponButton" parent="SafeArea/Hud/Actions/Row/Weapon" unique_id=1483285442 instance=ExtResource("8_weaponbu")]
+
+[node name="AttackJoystick" type="VirtualJoystick" parent="SafeArea/Hud/Actions" unique_id=1990533756]
+custom_minimum_size = Vector2(192, 192)
+layout_mode = 2
+size_flags_horizontal = 4
+joystick_size = 192.0
+tip_size = 96.0
+action_left = &"AIM_LEFT"
+action_right = &"AIM_RIGHT"
+action_up = &"AIM_UP"
+action_down = &"AIM_DOWN"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1102337377]
+libraries/ = SubResource("AnimationLibrary_gui")
+
+[connection signal="visibility_changed" from="." to="." method="ResetControls"]
+[connection signal="pressed" from="SafeArea/Hud/NewWaveButton" to="SafeArea/Hud/NewWaveButton" method="hide"]
+[connection signal="pressed" from="SafeArea/Hud/NewWaveButton" to="." method="NewWaveButtonPressed"]
+[connection signal="pressed" from="SafeArea/Hud/Pause/PauseButton" to="." method="PauseButtonPressed"]
+[connection signal="pressed" from="SafeArea/Hud/Actions/Row/Cancel/CancelButton" to="." method="CancelButtonPressed"]
+[connection signal="pressed" from="SafeArea/Hud/Actions/Row/Cancel/CancelButton" to="SafeArea/Hud/Actions/Row/Cancel/CancelButton" method="hide"]
+[connection signal="pressed" from="SafeArea/Hud/Actions/Row/Weapon/WeaponButton" to="." method="WeaponButtonPressed"]
+[connection signal="pressed" from="SafeArea/Hud/Actions/AttackJoystick" to="." method="AttackJoystickPressed"]
+[connection signal="pressed" from="SafeArea/Hud/Actions/AttackJoystick" to="SafeArea/Hud/Actions/Row/Cancel/CancelButton" method="show"]
+[connection signal="released" from="SafeArea/Hud/Actions/AttackJoystick" to="." method="AttackJoystickReleased" unbinds=1]
+[connection signal="released" from="SafeArea/Hud/Actions/AttackJoystick" to="SafeArea/Hud/Actions/Row/Cancel/CancelButton" method="hide" unbinds=1]
+
+[editable path="SafeArea/Hud/Actions/Row/Weapon/WeaponButton"]

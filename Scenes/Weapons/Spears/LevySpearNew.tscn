@@ -5,6 +5,7 @@
 [ext_resource type="AudioStream" uid="uid://c8busxf3sypkc" path="res://Sounds/Melee/Sword/quick-saber-cut.mp3" id="2_uagt1"]
 [ext_resource type="AudioStream" uid="uid://c77ja6q2d7xr" path="res://Sounds/Melee/Sword/bamboo-swing.wav" id="3_1kvpr"]
 [ext_resource type="Texture2D" uid="uid://wpqud673kotw" path="res://Sprites/Weapons/Spears/LevySpear.png" id="4_widgc"]
+[ext_resource type="Texture2D" uid="uid://djp73k4rlllmr" path="res://Sprites/UI/Icons/Spear.svg" id="icon_spear"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_0pwt6"]
 size = Vector2(3.54, 8.396)
@@ -173,6 +174,7 @@ rotation = 0.872665
 script = ExtResource("2_26rtu")
 knockBack = 250.0
 animationPlayer = NodePath("AnimationPlayer")
+Icon = ExtResource("icon_spear")
 AttackDuration = 1.3
 damage = 45.0
 

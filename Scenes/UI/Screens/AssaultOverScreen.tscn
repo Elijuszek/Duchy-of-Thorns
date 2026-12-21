@@ -1,0 +1,110 @@
+[gd_scene format=3 uid="uid://cnaph2qq470to"]
+
+[ext_resource type="PackedScene" uid="uid://baft1clbknb4q" path="res://Scenes/UI/Components/ModalScreen.tscn" id="1_modalscr"]
+[ext_resource type="Script" uid="uid://5o45m0rookki" path="res://Scenes/UI/Screens/AssaultOverScreen.cs" id="2_assaulto"]
+[ext_resource type="Texture2D" uid="uid://qutxk31tl2w4" path="res://Sprites/UI/Icons/Coin.svg" id="3_goldenco"]
+
+[node name="AssaultOverScreen" unique_id=1872066558 node_paths=PackedStringArray("heading", "lootLabel", "rewardLabel", "earnedLabel", "totalLabel", "click") instance=ExtResource("1_modalscr")]
+script = ExtResource("2_assaulto")
+heading = NodePath("Root/Center/Panel/Rows/Heading")
+lootLabel = NodePath("Root/Center/Panel/Rows/Content/Results/Loot")
+rewardLabel = NodePath("Root/Center/Panel/Rows/Content/Results/Reward")
+earnedLabel = NodePath("Root/Center/Panel/Rows/Content/Results/Earned")
+totalLabel = NodePath("Root/Center/Panel/Rows/Content/Results/Total")
+click = NodePath("Click")
+
+[node name="Heading" parent="Root/Center/Panel/Rows" index="0"]
+text = "Victory!"
+
+[node name="Results" type="GridContainer" parent="Root/Center/Panel/Rows/Content" index="0" unique_id=1913460464]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="LootLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Results" index="0" unique_id=684913983]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Loot"
+
+[node name="LootCoin" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Results" index="1" unique_id=1826311189]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_goldenco")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Loot" type="Label" parent="Root/Center/Panel/Rows/Content/Results" index="2" unique_id=1862348138]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
+horizontal_alignment = 2
+
+[node name="RewardLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Results" index="3" unique_id=576322401]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Reward"
+
+[node name="RewardCoin" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Results" index="4" unique_id=1597236969]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_goldenco")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Reward" type="Label" parent="Root/Center/Panel/Rows/Content/Results" index="5" unique_id=2047807947]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
+horizontal_alignment = 2
+
+[node name="EarnedLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Results" index="6" unique_id=1826373237]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Earned"
+
+[node name="EarnedCoin" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Results" index="7" unique_id=1915647835]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_goldenco")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Earned" type="Label" parent="Root/Center/Panel/Rows/Content/Results" index="8" unique_id=227203961]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
+horizontal_alignment = 2
+
+[node name="TotalLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Results" index="9" unique_id=159139107]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Total"
+
+[node name="TotalCoin" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Results" index="10" unique_id=1355069909]
+custom_minimum_size = Vector2(32, 32)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("3_goldenco")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Total" type="Label" parent="Root/Center/Panel/Rows/Content/Results" index="11" unique_id=65208793]
+custom_minimum_size = Vector2(96, 0)
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
+horizontal_alignment = 2
+
+[node name="ContinueButton" type="Button" parent="Root/Center/Panel/Rows/Content" index="1" unique_id=1215971043]
+layout_mode = 2
+text = "Continue"
+
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/ContinueButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/ContinueButton" to="." method="ContinueButtonPressed"]

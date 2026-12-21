@@ -3,14 +3,20 @@
 [sub_resource type="Shader" id="6"]
 code = "shader_type canvas_item;
 
-uniform float pixelFactor : hint_range(0, 10) = 5;
-uniform  sampler2D SCREEN_TEXTURE;
-void fragment(){
-	vec2 pixelNumber = vec2(textureSize(SCREEN_TEXTURE, 0)) * pixelFactor;
-	vec2 pixelatedUV = round(UV * pixelNumber) / pixelNumber;
-	COLOR = texture(SCREEN_TEXTURE, pixelatedUV);
-}"
+// Size of the squares the screen is reduced to, in screen pixels.
+uniform float pixel_size : hint_range(1, 128) = 1.0;
+// 0 shows the pixelated screen, 1 is black.
+uniform float darkness : hint_range(0, 1) = 0.0;
+uniform sampler2D screen_texture : hint_screen_texture, repeat_disable, filter_nearest;
+
+void fragment() {
+	vec2 squares = 1.0 / (SCREEN_PIXEL_SIZE * max(pixel_size, 1.0));
+	vec2 uv = (floor(SCREEN_UV * squares) + 0.5) / squares;
+	COLOR = vec4(mix(texture(screen_texture, uv).rgb, vec3(0.0), darkness), 1.0);
+}
+"
 
 [resource]
 shader = SubResource("6")
-shader_parameter/pixelFactor = 5.0
+shader_parameter/pixel_size = 1.0
+shader_parameter/darkness = 0.0

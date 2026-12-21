@@ -14,41 +14,38 @@ public partial class Player : Actor
     [Export] private RemoteTransform2D cameraTransform = null!;
     [Export] private AudioStreamPlayer coinsSound = null!;
 
-    private Joystick movementJoystick = null!;
-    private Joystick attackJoystick = null!;
-    private bool dying;
+    /// <summary>
+    /// How far a joystick must be moved to count, from 0 to 1. The actions' own dead zone is meant
+    /// for keys; it would ignore the inner half of a joystick.
+    /// </summary>
+    private const float JoystickDeadzone = 0.05f;
 
-    /// <summary>The on-screen joysticks that move the player and aim attacks. Call before adding the player to the tree.</summary>
-    public void SetControls(Joystick movement, Joystick attack)
-    {
-        movementJoystick = movement;
-        attackJoystick = attack;
-    }
+    /// <summary>True from the start of an attack until it is released or cancelled.</summary>
+    private bool attackHeld;
+    private bool dying;
 
     public override void _PhysicsProcess(double delta)
     {
         // Movement calculation
-        Direction = movementJoystick.GetValue();
-        if (Direction == Vector2.Zero)
-        {
-            Direction = Input.GetVector(InputActions.Left, InputActions.Right, InputActions.Up, InputActions.Down);
-        }
+        // Normalized: the player always moves at full speed, however far the joystick is pushed.
+        Direction = Input.GetVector(InputActions.Left, InputActions.Right, InputActions.Up, InputActions.Down, JoystickDeadzone).Normalized();
 
         Velocity = Direction * Stats.Speed;
         MoveAndSlide();
 
         // Attack
-        if (attackJoystick.OngoingDrag != -1)
+        if (attackHeld)
         {
-            LookAt(attackJoystick.GetValue() + GlobalPosition);
-            if (WeaponsManager.Attack())
+            Vector2 aim = Input.GetVector(InputActions.AimLeft, InputActions.AimRight, InputActions.AimUp, InputActions.AimDown, JoystickDeadzone);
+            if (aim != Vector2.Zero)
             {
-                PlayAttackAnimation();
+                LookAt(aim + GlobalPosition);
             }
+            TryAttack();
         }
         if (WeaponsManager.CurrentWeapon.IsAttacking)
         {
-            if (attackJoystick.OngoingDrag == -1)
+            if (!attackHeld)
             {
                 WeaponsManager.Deliver();
                 PlayIdle();
@@ -111,11 +108,44 @@ public partial class Player : Actor
         EmitSignalPlayerHealthChanged(Stats.Health);
     }
 
-    public void CancelAttack() => WeaponsManager.CancelAttack();
+    /// <summary>Attacks until <see cref="ReleaseAttack"/>, in the direction of the AIM actions or straight ahead.</summary>
+    public void StartAttack()
+    {
+        if (dying)
+        {
+            return;
+        }
+        attackHeld = true;
+        // Not left to the next physics tick, so a tap that ends before it still attacks.
+        TryAttack();
+    }
+
+    /// <summary>Delivers the attack on the next physics tick.</summary>
+    public void ReleaseAttack() => attackHeld = false;
+
+    /// <summary>Stops an attack that is still held, without delivering it.</summary>
+    public void CancelAttack()
+    {
+        if (!attackHeld)
+        {
+            return;
+        }
+        attackHeld = false;
+        WeaponsManager.CancelAttack();
+    }
+
     public void ChangeWeapon() => WeaponsManager.ChangeWeapon();
     // AnimationPlayer.Play does nothing when the animation is already playing, so these are cheap every frame.
     public void PlayIdle() => animationPlayer.Play(AnimationNames.Idle);
     public void PlayWalking() => animationPlayer.Play(AnimationNames.Walking);
+
+    private void TryAttack()
+    {
+        if (WeaponsManager.Attack())
+        {
+            PlayAttackAnimation();
+        }
+    }
 
     private void PlayAttackAnimation()
     {

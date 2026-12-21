@@ -60,7 +60,6 @@ public partial class World : Node2D
     {
         Player newPlayer = playerScene.Instantiate<Player>();
         newPlayer.Position = playerSpawn.Position;
-        newPlayer.SetControls(gui.MovementJoystick, gui.AttackJoystick);
         AddChild(newPlayer);
         if (state is null)
         {

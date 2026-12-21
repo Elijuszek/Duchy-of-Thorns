@@ -14,7 +14,7 @@
 [ext_resource type="PackedScene" uid="uid://dev2ibts6im21" path="res://Scenes/World/Decorations/Fireplace.tscn" id="11_11c6u"]
 [ext_resource type="AudioStream" uid="uid://b6sabkubv0wcp" path="res://Sounds/Music/night.mp3" id="11_a57fy"]
 [ext_resource type="PackedScene" uid="uid://dlo0c0rutvx31" path="res://Scenes/World/Buildings/Garrison/Archery.tscn" id="14_rc10d"]
-[ext_resource type="PackedScene" uid="uid://cnaph2qq470to" path="res://Scenes/UI/GUI/AssaultOverScreen.tscn" id="114_assaulto"]
+[ext_resource type="PackedScene" uid="uid://cnaph2qq470to" path="res://Scenes/UI/Screens/AssaultOverScreen.tscn" id="114_assaulto"]
 
 [sub_resource type="Resource" id="Resource_kfqg5"]
 script = ExtResource("8_t318e")

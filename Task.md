@@ -1,52 +1,166 @@
-# Duchy of Thorns: What's Left
+# Duchy of Thorns: UI Rework
 
-The mobile performance and architecture plan is implemented, except for the parts that need a phone, a measurement or a decision. This file lists those, then what to test after the big change.
+> **Changed after review:** the pixel-art textures looked too coarse, so the same style is now drawn as smooth SVGs. The pixel size, PNG and "coin and potion art is reused" notes below no longer apply; see "UI" in `README.md`.
 
-## 1. Measure on a phone
+Rebuild every menu and the in-game GUI in one pixel-art style, built in the Godot editor, with C# only where the game has to supply data. The phases give the order of work; all of them are implemented in one go.
 
-None of the changes have been measured yet. On a mid-range Android phone, with the remote debugger (Debug → Deploy with Remote Debug), record during one full wave:
+## Why it looks bad now
 
-- frame time and physics frame time (Profiler),
-- `Performance.ObjectNodeCount`, static memory, and how long `DefendWorld` takes to load,
-- battery drop over 10 minutes of play at full brightness, from a full charge.
+- **No theme.** The project has no Theme resource, so most buttons, panels and sliders use Godot's default grey look. The rest is styled by overrides copied from node to node.
+- **Compressed pixel art.** The two frames and three joystick textures are imported as VRAM compressed, which smears pixel art.
+- **Mixed pixel sizes.** The joystick is a 1080 px circle scaled to 0.15, next to coins at 2x and a bow icon stretched to 2.5 x 3.
+- **Nearest filtering on paintings.** The title backgrounds are drawn with the filter meant for pixel art.
+- **Fixed positions.** The joysticks and weapon button sit at hard-coded coordinates, so they don't follow the screen edges on other aspect ratios.
 
-Compare against the commit before the change (`f654eca`) if possible. Also check:
+## Style
 
-- **Refresh rate.** On a 90 or 120 Hz phone, confirm the game reaches the screen's refresh rate. `max_fps` is 0 (no cap) and vsync is on. If it stays at 60, Android is limiting the app; find out how to request the display's highest refresh rate from Godot on Android.
-- **Physics interpolation** (`physics/common/physics_interpolation`, now on). Movement should look smooth at 90/120 Hz. If anything jitters, or slides into place when it appears (troops, arrows, coins, damage numbers), it needs `ResetPhysicsInterpolation()` after it is placed. If it causes problems that can't be fixed quickly, turn the setting off: the game works the same without it, just less smooth above 60 FPS.
+Dark wood panels, iron edges, thorn vines on the corners, parchment-coloured text, and blood red and gold as accents. The existing battle paintings stay as title backgrounds, darkened so the menu stands out.
 
-## 2. Try one at a time, keep what measures better
+| Use | Colour |
+|---|---|
+| Outline | `#120d0b` |
+| Panel, dark / light wood | `#2b1d14` / `#4a3222` |
+| Iron edge | `#6b6a70` |
+| Text | `#e8d8b0` |
+| Gold accent | `#f7b92f` |
+| Blood red (health, defeat, danger) | `#7c1616` |
+| Thorn green (vines, victory) | `#3f6b3a` |
 
-1. **Compatibility renderer.** For a 2D game it often uses less power and runs on more Android devices than the Vulkan "mobile" renderer. Set `rendering/renderer/rendering_method.mobile = "gl_compatibility"`, compare frame time and battery, and check that lights and particles still look right.
-2. **Physics on a separate thread** (`physics/2d/run_on_separate_thread`). Only if the profiler shows physics as a large share of the frame time. It can also make things worse.
+**Pixel size:** one art pixel is 2 x 2 at 1280 x 720, matching the coins today. That stays a whole number at 1080p (3) and 1440p (4). New PNGs are saved at this 2x size, because Godot's nine-patch styles can't scale their borders.
 
-## 3. Decisions
+## Rules for the new UI
 
-- **Capturing every base.** `CapturableBaseManager` emits `PlayerCapturedAllBases`, but its only subscriber is commented out in `DefendWorld._Ready`. Should capturing all bases win the wave? Either connect it or remove the signal.
-- **Unused scenes.** `GameOverScreen.tscn` (its restart button carries over a `player` that is never set) and `Scenes/World/Main/Lights.tscn` are not used by any scene. Remove them, or wire them in.
+1. **Looks live in the theme.** Colours, fonts and styles go in `MainTheme.tres`. Scenes choose a theme type variation (such as `HeadingLabel`) instead of overriding styles. Spacing overrides on containers are fine.
+2. **Layout uses anchors and containers**, never fixed screen coordinates.
+3. **Animations are `AnimationPlayer` nodes.** Tweens are only for values known at runtime, such as counting up gold.
+4. **Signals are connected in the editor**, straight to built-in methods (`show`, `hide`, `play`) when no logic is needed.
+5. **C# only supplies data or calls game systems.** It never sets colours, sizes or positions.
+6. **Shared structure is an inherited scene**, not a copy.
 
-## 4. Tests
+## Target structure
 
-Set up GdUnit4 for the pure logic that can break silently: `ObjectPool` (take, return, return twice, grow), `WaveInfo.DequeueUnit`, the save round trip through `SaveJsonContext`, and the `CapturableBase` majority rule.
+```
+Scenes/UI/
+  Theme/        MainTheme.tres
+  Components/   ModalScreen, VolumeSlider, SafeArea
+  Screens/      TitleScreen, SettingsScreen, PauseScreen, DeathScreen, AssaultOverScreen
+  HUD/          GUI, HudButton, WeaponButton, PotionButton, CancelButton, PauseButton
+  Popups/       DamagePopup, SaveGame
+  Transitions/  PixelationTransition
+Sprites/UI/
+  Panels/  Buttons/  Bars/  Controls/  Icons/
+```
 
-## What to test after the change
+Moved scenes and scripts keep their uids (`.uid` files move with them), and paths in other scenes are updated.
 
-Behaviour that changed on purpose:
+---
 
-- **Capture bars** show the owner's colour and a full bar when a base is given to a team, at the start and after each wave. Before, `SetTeam` changed the owner without updating the bar, and a finished capture showed the previous owner's colour.
-- **Healing potions** now work after loading a save, and after the player comes back at the end of a lost wave. Before, only a newly spawned player was connected.
-- **Damage numbers** drift sideways in world space instead of in the actor's rotated frame, and are drawn above everyone.
-- **Ranged troops** use their stats' speed after spawning (it was stuck at the scene's default), and are pushed by knockback while patrolling.
-- **Loading** keeps the current screen up (paused, in a game) while the next scene loads, instead of freezing.
+## Phase 1: Textures
 
-Check:
+Draw as individual PNGs, so each can be opened and edited in Aseprite. Import as Lossless, without mipmaps.
 
-1. New game, a full wave, the upgrade phase, the next wave.
-2. Dying during a wave: respawn from the death screen; and losing the wave while dead (the player comes back after the summary).
-3. Save (after a wave), then load from the title, pause and death screens.
-4. Archers, mages and footmen: walking, idle, attacking, chasing (footmen), knockback from the spear.
-5. Arrows through the fireplace become fire arrows; fire arrows and spells fly through it.
-6. Coins: dropped by troops, slide to the player, picked up, disappear after their timer.
-7. Day/night colours over time, night sounds from 20:00 to 06:00, and each wave's start time.
-8. Both joysticks: drag, release (the knob eases back), and keyboard movement.
-9. Exit to the main menu from the pause and death screens.
+- [x] **Panels:** main panel with thorn corners, small plain panel for the HUD, divider line.
+- [x] **Buttons:** normal, hover, pressed, disabled and focus frames.
+- [x] **Bars:** bar frame, bar fill, slider track, slider grabber (normal and highlighted).
+- [x] **Controls:** joystick base and tip, each normal and pressed; round HUD button, normal and pressed.
+- [x] **Icons:** heart, fist, sword, spear, bow, magic, pause, cancel. The coin and potion art is reused.
+- [x] **Paintings:** keep the files; set linear filtering on the node that shows them.
+
+## Phase 2: Theme
+
+- [x] Create `MainTheme.tres` and set it as the project theme (`gui/theme/custom`), so every scene gets it automatically.
+- [x] Style `Button`, `Label`, `PanelContainer`, `HSlider`, `HSeparator`, `ProgressBar` and `VirtualJoystick`.
+- [x] Add variations: `TitleLabel`, `HeadingLabel`, `VictoryLabel`, `DefeatLabel`, `NumberLabel`, `PopupLabel`, `HudPanel`, `HealthBar`.
+- [x] MedievalSharp is the font everywhere, at 20 px or larger. Buttons are at least 64 px tall for touch.
+
+## Phase 3: Shared components
+
+- [x] **`ModalScreen.tscn`** (no script): dimmed background, centred panel, heading, divider, content column, click sound, and an opening fade that plays by itself. It always processes, so it works while the game is paused.
+- [x] **`HudButton.tscn`** (no script): a `TouchScreenButton` with the round frame and an icon. Normal `Button` nodes only react to the first finger, so today the potion can't be used while moving.
+- [x] **`SafeArea`**: a `MarginContainer` with a small script that keeps controls clear of the notch. Godot has no node for this.
+
+## Phase 4: Menus
+
+- [x] **Title:** painting that fills the screen without distortion, dark gradient, large title, button column on the left. Pick a random painting and load only that one. Today all 11 are loaded and the first is always shown.
+- [x] **Settings:** inherits `ModalScreen`; one row per volume slider. It is placed inside the title and pause scenes in the editor and opened by a signal to `show`, which removes the code that creates it. The saved settings format is unchanged.
+- [x] **Pause:** inherits `ModalScreen`; Resume, Load game, Settings, Main menu.
+- [x] **Death:** inherits `ModalScreen`; Respawn, Load game, Main menu.
+- [x] **Assault over:** inherits `ModalScreen`; a grid of Loot, Reward, Earned and Total with coin icons. The count-up appears to be frozen today because the screen pauses the game and itself; always processing fixes that.
+- [x] Use the same capitalisation on all buttons ("Load game").
+
+## Phase 5: In-game GUI
+
+```
+[heart ▓▓▓▓▓▓░░ 80/100]      [Start wave]            [pause]
+[coin 1250]
+
+                                              [potion]
+   ( move )                          [cancel]     [weapon 12]
+                                            ( attack )
+```
+
+- [x] **Joysticks:** replace the custom `Joystick` script with Godot's native `VirtualJoystick`, styled by the theme.
+  - Movement triggers the existing `UP/DOWN/LEFT/RIGHT` actions, so touch and keyboard share one code path in `Player`.
+  - Aiming uses new `AIM_*` actions. `pressed` and `released` start and deliver the attack, so holding without dragging still attacks.
+  - Movement stays at full speed in any direction, as now.
+  - `Player` no longer needs references to joystick nodes.
+- [x] **Health:** themed bar with one "80/100" label and a hit flash in an `AnimationPlayer`. Set the bar's maximum from the player's stats; today it is always 100.
+- [x] **Gold:** coin icon and number in a small panel. A new count-up stops the previous one.
+- [x] **Weapon button:** shows the current weapon's icon, plus ammo for ranged weapons. The icon is a new exported field on `Weapon`, set in each weapon scene.
+- [x] **Cancel button:** appears only while aiming; slide the thumb onto it to cancel. This replaces the invisible touch area over the quiver.
+- [x] **Potion:** one `AnimatedSprite2D` with four animations instead of four stacked sprites. Still three doses of 50 health.
+- [x] **Quiver:** remove it. It loads 188 textures into the GUI, and the game only ever plays its `Idle` animation.
+- [x] Hide the GUI while the player is dead, so controls can't be pressed behind the death screen. Reset aiming if the GUI hides or the game pauses mid-drag.
+
+## Phase 6: UI in the world
+
+- [x] **Capture bar:** use a `TextureProgressBar` and set its tint per base. Today all bases share one style, so changing one base's colour changes the others.
+- [x] **Save popup:** theme styles, same behaviour.
+- [x] **Damage numbers:** use `PopupLabel`; the code only picks the damage or heal colour.
+- [x] **Transition:** the shader never receives the screen image, so it can't pixelate anything. Fix that and its fixed 720 px offset, then use it between the title and the game.
+
+## Phase 7: Clean-up
+
+- [x] Delete what the rework replaces: `Joystick.cs`/`.tscn`, the old joystick, frame and weapon-button textures, and `Medieval36.tres`.
+- [x] Delete unused scenes: `GameOverScreen` and `CharacterSheet`.
+- [x] Delete `Sprites/UI/TakingArrow` (235 images). The Android export includes every resource, so they add to the app size even when unused.
+- [x] Search for leftover style overrides and references to moved or deleted files.
+- [x] Add a short "UI" section to `README.md` with the rules above.
+- [x] Build the C# project and run a Godot import, only to confirm that everything compiles and loads. Gameplay and visual testing is yours.
+
+---
+
+## C# that remains
+
+| Script | Why it can't be done in the editor |
+|---|---|
+| `GUI` | Passes player health, gold, weapon and ammo to the nodes |
+| `TitleScreen`, `PauseScreen`, `DeathScreen` | Start, load or leave a game; pause the tree; check for a save |
+| `AssaultOverScreen` | Fills in the results |
+| `SettingsScreen`, `VolumeSlider` | Save settings; set audio bus volume |
+| `HealingPotion` | Counts doses and heals |
+| `DamagePopup` | Pooled; follows its actor |
+| `PixelationTransition` | Waits for the next scene to load |
+| `SafeArea` | Reads the phone's safe area |
+
+## Not included
+
+Troops, buildings, terrain and other world art; new settings; an inventory or character screen; saving potion doses.
+
+## Check before starting
+
+Work goes ahead with these choices unless you change them:
+
+1. **Style:** dark wood, iron and thorns, with the paintings kept on the title screen.
+2. **Layout:** the attack joystick moves from the middle right to the bottom right, and pause moves to the top right.
+3. **Deletions:** the quiver animation frames, `GameOverScreen` and `CharacterSheet` are removed. They stay in git history.
+
+## What to test afterwards
+
+1. Every menu at 16:9, 20:9 and 4:3, and on a phone with a notch.
+2. Moving, aiming, switching weapon and drinking a potion at the same time.
+3. Attack: tap, hold, drag, release, and slide onto cancel, with each weapon.
+4. Pausing or dying while holding a joystick, then continuing.
+5. Winning and losing a wave: the results count up and Continue works.
+6. Volume settings after a restart, and Load game from the title, pause and death screens.
+7. Capture bars on several bases with different owners.

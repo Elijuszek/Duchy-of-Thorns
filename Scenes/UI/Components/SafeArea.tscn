@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://f8lmbehyroef"]
+
+[ext_resource type="Script" uid="uid://pr0rexduye67" path="res://Scenes/UI/Components/SafeArea.cs" id="1_safearea"]
+
+[node name="SafeArea" type="MarginContainer" unique_id=1061640233]
+texture_filter = 2
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_constants/margin_left = 24
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 24
+theme_override_constants/margin_bottom = 24
+script = ExtResource("1_safearea")
+
+[connection signal="resized" from="." to="." method="UpdateMargins"]

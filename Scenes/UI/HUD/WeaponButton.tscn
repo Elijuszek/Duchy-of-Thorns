@@ -1,0 +1,19 @@
+[gd_scene format=3 uid="uid://dj2xp768vu3w"]
+
+[ext_resource type="PackedScene" uid="uid://bq3b7t5qmb2g7" path="res://Scenes/UI/HUD/HudButton.tscn" id="1_hudbutto"]
+[ext_resource type="Texture2D" uid="uid://hrotqimbq5cb" path="res://Sprites/UI/Icons/Fist.svg" id="2_fist"]
+
+[node name="WeaponButton" unique_id=1301420880 instance=ExtResource("1_hudbutto")]
+
+[node name="Icon" parent="." index="0"]
+texture = ExtResource("2_fist")
+
+[node name="Ammo" type="Label" parent="." index="1" unique_id=351161203]
+offset_left = 32.0
+offset_top = 52.0
+offset_right = 84.0
+offset_bottom = 84.0
+theme_type_variation = &"NumberLabel"
+text = "12"
+horizontal_alignment = 2
+vertical_alignment = 1

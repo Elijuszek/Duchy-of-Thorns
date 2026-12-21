@@ -1,0 +1,10 @@
+[gd_scene format=3 uid="uid://dntve5xu78enk"]
+
+[ext_resource type="PackedScene" uid="uid://bq3b7t5qmb2g7" path="res://Scenes/UI/HUD/HudButton.tscn" id="1_hudbutto"]
+[ext_resource type="Texture2D" uid="uid://chodb6mmi6ipc" path="res://Sprites/UI/Icons/Cancel.svg" id="2_cancel"]
+
+[node name="CancelButton" unique_id=1763756969 instance=ExtResource("1_hudbutto")]
+passby_press = true
+
+[node name="Icon" parent="." index="0"]
+texture = ExtResource("2_cancel")

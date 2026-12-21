@@ -39,6 +39,10 @@ scene/scene_naming=1
 
 import/blender/enabled=false
 
+[gui]
+
+theme/custom="res://Scenes/UI/Theme/MainTheme.tres"
+
 [input]
 
 UP={
@@ -192,6 +196,22 @@ RIGHT={
 "echo": false,
 "script": null
 )]
+}
+AIM_UP={
+"deadzone": 0.5,
+"events": []
+}
+AIM_DOWN={
+"deadzone": 0.5,
+"events": []
+}
+AIM_LEFT={
+"deadzone": 0.5,
+"events": []
+}
+AIM_RIGHT={
+"deadzone": 0.5,
+"events": []
 }
 
 [input_devices]

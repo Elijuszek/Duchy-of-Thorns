@@ -5,6 +5,7 @@
 [ext_resource type="Script" uid="uid://dk8vd6h0x8sp" path="res://Scenes/Weapons/Swords/Sword.cs" id="3"]
 [ext_resource type="AudioStream" uid="uid://c77ja6q2d7xr" path="res://Sounds/Melee/Sword/bamboo-swing.wav" id="4"]
 [ext_resource type="AudioStream" uid="uid://c8busxf3sypkc" path="res://Sounds/Melee/Sword/quick-saber-cut.mp3" id="5"]
+[ext_resource type="Texture2D" uid="uid://co5o5k3dg4bo2" path="res://Sprites/UI/Icons/Sword.svg" id="icon_sword"]
 
 [sub_resource type="RectangleShape2D" id="4"]
 size = Vector2(3.32768, 19.8735)
@@ -169,6 +170,7 @@ position = Vector2(2.5, 13.5)
 scale = Vector2(1.01145, 1.01948)
 script = ExtResource("3")
 animationPlayer = NodePath("AnimationPlayer")
+Icon = ExtResource("icon_sword")
 AttackDuration = 0.5
 
 [node name="CollisionShape2D" parent="Area2D" parent_id_path=PackedInt32Array(489006317) index="0" unique_id=1078162920]

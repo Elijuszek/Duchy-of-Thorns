@@ -4,14 +4,14 @@
 [ext_resource type="PackedScene" uid="uid://dysptl212olxu" path="res://Scenes/World/Main/WorldTilemap.tscn" id="2_kpk2s"]
 [ext_resource type="PackedScene" uid="uid://o0j65prh02n1" path="res://Scenes/World/Managers/LootManager.tscn" id="2_xngab"]
 [ext_resource type="Script" uid="uid://dowe1xn7fxlx3" path="res://Scenes/World/Main/DayNightCycle.cs" id="6_eq7jb"]
-[ext_resource type="PackedScene" uid="uid://dirql8l87esjw" path="res://Scenes/UI/GUI/GUI.tscn" id="8_k7brn"]
+[ext_resource type="PackedScene" uid="uid://dirql8l87esjw" path="res://Scenes/UI/HUD/GUI.tscn" id="8_k7brn"]
 [ext_resource type="PackedScene" uid="uid://buhofwgb2d8i4" path="res://Scenes/World/Managers/ProjectileManager.tscn" id="29_5qyy4"]
 [ext_resource type="Script" path="res://Scenes/World/Managers/EffectsManager.cs" id="110_effects"]
 [ext_resource type="PackedScene" uid="uid://c4s7dgxnt7sj5" path="res://Material/Particles/Impact/Blood.tscn" id="111_bloodtsc"]
 [ext_resource type="PackedScene" uid="uid://dsalsjm34g4y6" path="res://Scenes/UI/Popups/DamagePopup.tscn" id="112_damagepo"]
 [ext_resource type="PackedScene" uid="uid://b6qiuybjj7b2b" path="res://Scenes/Actors/Characters/Player/Player.tscn" id="107_playerts"]
-[ext_resource type="PackedScene" uid="uid://ivn6mc7scy1" path="res://Scenes/UI/GUI/PauseScreen.tscn" id="108_pausescr"]
-[ext_resource type="PackedScene" uid="uid://bkku34awgqhpm" path="res://Scenes/UI/GUI/DeathScreen.tscn" id="109_deathscr"]
+[ext_resource type="PackedScene" uid="uid://ivn6mc7scy1" path="res://Scenes/UI/Screens/PauseScreen.tscn" id="108_pausescr"]
+[ext_resource type="PackedScene" uid="uid://bkku34awgqhpm" path="res://Scenes/UI/Screens/DeathScreen.tscn" id="109_deathscr"]
 
 [sub_resource type="Animation" id="Animation_q3uva"]
 resource_name = "DayNightCycle"

@@ -1,45 +1,37 @@
 namespace DuchyOfThorns;
 
-public partial class SettingsScreen : Control
+/// <summary>
+/// Volume settings, saved when the screen is closed. It is part of the title and pause screens,
+/// which open it by connecting a button to its show method.
+/// </summary>
+public partial class SettingsScreen : CanvasLayer
 {
-	[Export] private VolumeSlider master = null!;
-	[Export] private VolumeSlider music = null!;
-	[Export] private VolumeSlider effects = null!;
+    private const string SettingsPath = "user://settings.cfg";
 
-	private string _settingsPath = "user://settings.cfg";
+    [Export] private VolumeSlider master = null!;
+    [Export] private VolumeSlider music = null!;
+    [Export] private VolumeSlider effects = null!;
 
-	public override void _Ready()
-	{
-		LoadData();
-	}
+    public override void _Ready() => LoadData();
 
-	public void CloseButtonPressed()
-	{
-		this.Visible = false;
+    private void SaveData()
+    {
+        using var config = new ConfigFile();
+        config.SetValue("Audio", "MasterVolume", master.Value);
+        config.SetValue("Audio", "MusicVolume", music.Value);
+        config.SetValue("Audio", "EffectsVolume", effects.Value);
+        config.Save(SettingsPath);
+    }
 
-		SaveData();
-	}
-
-	public void SaveData()
-	{
-		var config = new ConfigFile();
-
-		config.SetValue("Audio", "MasterVolume", master.Value);
-		config.SetValue("Audio", "MusicVolume", music.Value);
-		config.SetValue("Audio", "EffectsVolume", effects.Value);
-
-		config.Save(_settingsPath);
-	}
-
-	public void LoadData()
-	{
-		var config = new ConfigFile();
-
-		Error err = config.Load(_settingsPath);
-		if (err != Error.Ok) return;
-
-		master.Value = (double)config.GetValue("Audio", "MasterVolume");
-		music.Value = (double)config.GetValue("Audio", "MusicVolume");
-		effects.Value = (double)config.GetValue("Audio", "EffectsVolume");
-	}
+    private void LoadData()
+    {
+        using var config = new ConfigFile();
+        if (config.Load(SettingsPath) != Error.Ok)
+        {
+            return;
+        }
+        master.Value = (double)config.GetValue("Audio", "MasterVolume");
+        music.Value = (double)config.GetValue("Audio", "MusicVolume");
+        effects.Value = (double)config.GetValue("Audio", "EffectsVolume");
+    }
 }

@@ -15,10 +15,9 @@ public partial class CapturableBase : StaticBody2D
     [Export] Color playerColor = new Color(0.431373f, 0.043137f, 0.043137f);
     [Export] Color enemyColor = new Color(0.133333f, 0.345098f, 0.796078f);
     [Export] public Team Team { get; set; } = Team.NEUTRAL;
-    [Export] private ProgressBar captureProgressBar = null!;
+    [Export] private TextureProgressBar captureProgressBar = null!;
     [Export] private CollisionShape2D captureArea = null!;
     [Export] private double captureTime = 60d;
-    private StyleBoxFlat barStyle = null!;
     private Tween? progressTween;
     private int playerCount;
     private int enemyCount;
@@ -27,7 +26,6 @@ public partial class CapturableBase : StaticBody2D
 
     public override void _Ready()
     {
-        barStyle = (StyleBoxFlat)captureProgressBar.Get("theme_override_styles/fill");
         capturingTeam = Team;
         ShowOwner();
     }
@@ -54,7 +52,7 @@ public partial class CapturableBase : StaticBody2D
     /// <summary>A full bar in the owner's colour, or an empty one when nobody owns the base.</summary>
     private void ShowOwner()
     {
-        barStyle.BgColor = ColourOf(Team);
+        captureProgressBar.TintProgress = ColourOf(Team);
         captureProgressBar.Value = Team == Team.NEUTRAL ? 0 : 100;
     }
 
@@ -77,7 +75,7 @@ public partial class CapturableBase : StaticBody2D
 
     private void StartCaptureBar()
     {
-        barStyle.BgColor = ColourOf(capturingTeam);
+        captureProgressBar.TintProgress = ColourOf(capturingTeam);
         if (capturingTeam == Team.NEUTRAL)
         {
             return;

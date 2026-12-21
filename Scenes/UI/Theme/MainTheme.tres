@@ -1,0 +1,262 @@
+[gd_resource type="Theme" format=3 uid="uid://b1koqufm6qwj0"]
+
+[ext_resource type="Texture2D" uid="uid://c021etu586ab4" path="res://Sprites/UI/Panels/MainPanel.svg" id="1_mainpane"]
+[ext_resource type="Texture2D" uid="uid://bdegd4a7o13xo" path="res://Sprites/UI/Panels/HudPanel.svg" id="2_hudpanel"]
+[ext_resource type="Texture2D" uid="uid://ggb1so4y0har" path="res://Sprites/UI/Panels/Divider.svg" id="3_divider"]
+[ext_resource type="Texture2D" uid="uid://dnx7ykx36e0qk" path="res://Sprites/UI/Buttons/ButtonNormal.svg" id="4_buttonno"]
+[ext_resource type="Texture2D" uid="uid://5lfdtx4bvvis" path="res://Sprites/UI/Buttons/ButtonHover.svg" id="5_buttonho"]
+[ext_resource type="Texture2D" uid="uid://b84ojhn1qdcld" path="res://Sprites/UI/Buttons/ButtonPressed.svg" id="6_buttonpr"]
+[ext_resource type="Texture2D" uid="uid://u1mt0jplul1j" path="res://Sprites/UI/Buttons/ButtonDisabled.svg" id="7_buttondi"]
+[ext_resource type="Texture2D" uid="uid://cwqkaf3l6xus8" path="res://Sprites/UI/Buttons/ButtonFocus.svg" id="8_buttonfo"]
+[ext_resource type="Texture2D" uid="uid://ejvdwy5k43d1" path="res://Sprites/UI/Bars/BarFrame.svg" id="9_barframe"]
+[ext_resource type="Texture2D" uid="uid://c6fnuoaw5u18k" path="res://Sprites/UI/Bars/BarFill.svg" id="10_barfill"]
+[ext_resource type="Texture2D" uid="uid://b464ujn02u81c" path="res://Sprites/UI/Bars/SliderTrack.svg" id="11_slidertr"]
+[ext_resource type="Texture2D" uid="uid://beim2gn4qerj1" path="res://Sprites/UI/Bars/SliderFill.svg" id="12_sliderfi"]
+[ext_resource type="Texture2D" uid="uid://wys5gtrygmo1" path="res://Sprites/UI/Controls/JoystickBase.svg" id="13_joystick"]
+[ext_resource type="Texture2D" uid="uid://bdrsuhqpdrdw5" path="res://Sprites/UI/Controls/JoystickBasePressed.svg" id="14_joystick"]
+[ext_resource type="Texture2D" uid="uid://dnvgkoq2h8lt7" path="res://Sprites/UI/Controls/JoystickTip.svg" id="15_joystick"]
+[ext_resource type="Texture2D" uid="uid://dlck7tgmikitg" path="res://Sprites/UI/Controls/JoystickTipPressed.svg" id="16_joystick"]
+[ext_resource type="FontFile" uid="uid://bpwasuqy7suyk" path="res://Assets/Fonts/MedievalSharp-Regular.ttf" id="17_medieval"]
+[ext_resource type="Texture2D" uid="uid://cx0bhr1iocmgr" path="res://Sprites/UI/Bars/SliderGrabber.svg" id="18_slidergr"]
+[ext_resource type="Texture2D" uid="uid://cts22msgc8u4b" path="res://Sprites/UI/Bars/SliderGrabberHighlight.svg" id="19_slidergr"]
+
+[sub_resource type="StyleBoxTexture" id="MainPanel"]
+content_margin_left = 48.0
+content_margin_top = 40.0
+content_margin_right = 48.0
+content_margin_bottom = 44.0
+texture = ExtResource("1_mainpane")
+texture_margin_left = 72.0
+texture_margin_top = 72.0
+texture_margin_right = 72.0
+texture_margin_bottom = 72.0
+axis_stretch_vertical = 2
+
+[sub_resource type="StyleBoxTexture" id="HudPanel"]
+content_margin_left = 12.0
+content_margin_top = 6.0
+content_margin_right = 16.0
+content_margin_bottom = 6.0
+texture = ExtResource("2_hudpanel")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="Divider"]
+content_margin_left = 0.0
+content_margin_top = 8.0
+content_margin_right = 0.0
+content_margin_bottom = 8.0
+texture = ExtResource("3_divider")
+texture_margin_left = 62.0
+texture_margin_right = 62.0
+
+[sub_resource type="StyleBoxTexture" id="ButtonNormal"]
+content_margin_left = 28.0
+content_margin_top = 18.0
+content_margin_right = 28.0
+content_margin_bottom = 18.0
+texture = ExtResource("4_buttonno")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="ButtonHover"]
+content_margin_left = 28.0
+content_margin_top = 18.0
+content_margin_right = 28.0
+content_margin_bottom = 18.0
+texture = ExtResource("5_buttonho")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="ButtonPressed"]
+content_margin_left = 28.0
+content_margin_top = 20.0
+content_margin_right = 28.0
+content_margin_bottom = 16.0
+texture = ExtResource("6_buttonpr")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="ButtonDisabled"]
+content_margin_left = 28.0
+content_margin_top = 18.0
+content_margin_right = 28.0
+content_margin_bottom = 18.0
+texture = ExtResource("7_buttondi")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="ButtonFocus"]
+content_margin_left = 28.0
+content_margin_top = 18.0
+content_margin_right = 28.0
+content_margin_bottom = 18.0
+texture = ExtResource("8_buttonfo")
+texture_margin_left = 22.0
+texture_margin_top = 22.0
+texture_margin_right = 22.0
+texture_margin_bottom = 22.0
+
+[sub_resource type="StyleBoxTexture" id="BarFrame"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+texture = ExtResource("9_barframe")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="BarFill"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("10_barfill")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="SliderTrack"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+texture = ExtResource("11_slidertr")
+texture_margin_left = 10.0
+texture_margin_top = 7.0
+texture_margin_right = 10.0
+texture_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxTexture" id="SliderFill"]
+content_margin_left = 8.0
+content_margin_top = 8.0
+content_margin_right = 8.0
+content_margin_bottom = 8.0
+texture = ExtResource("12_sliderfi")
+texture_margin_left = 10.0
+texture_margin_top = 7.0
+texture_margin_right = 10.0
+texture_margin_bottom = 7.0
+
+[sub_resource type="StyleBoxTexture" id="JoystickBase"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("13_joystick")
+
+[sub_resource type="StyleBoxTexture" id="JoystickBasePressed"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("14_joystick")
+
+[sub_resource type="StyleBoxTexture" id="JoystickTip"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("15_joystick")
+
+[sub_resource type="StyleBoxTexture" id="JoystickTipPressed"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("16_joystick")
+
+[sub_resource type="StyleBoxFlat" id="Dim"]
+bg_color = Color(0.070588, 0.05098, 0.043137, 0.7)
+
+[resource]
+default_font = ExtResource("17_medieval")
+default_font_size = 24
+Button/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
+Button/colors/font_disabled_color = Color(0.541176, 0.498039, 0.415686, 1)
+Button/colors/font_focus_color = Color(0.909804, 0.847059, 0.690196, 1)
+Button/colors/font_hover_color = Color(1, 0.878431, 0.541176, 1)
+Button/colors/font_hover_pressed_color = Color(0.968627, 0.72549, 0.184314, 1)
+Button/colors/font_outline_color = Color(0.070588, 0.05098, 0.043137, 1)
+Button/colors/font_pressed_color = Color(0.968627, 0.72549, 0.184314, 1)
+Button/constants/outline_size = 6
+Button/font_sizes/font_size = 24
+Button/styles/disabled = SubResource("ButtonDisabled")
+Button/styles/focus = SubResource("ButtonFocus")
+Button/styles/hover = SubResource("ButtonHover")
+Button/styles/hover_pressed = SubResource("ButtonPressed")
+Button/styles/normal = SubResource("ButtonNormal")
+Button/styles/pressed = SubResource("ButtonPressed")
+DefeatLabel/base_type = &"Label"
+DefeatLabel/colors/font_color = Color(0.847059, 0.25098, 0.184314, 1)
+DefeatLabel/constants/outline_size = 10
+DefeatLabel/font_sizes/font_size = 44
+DimPanel/base_type = &"Panel"
+DimPanel/styles/panel = SubResource("Dim")
+HSeparator/constants/separation = 16
+HSeparator/styles/separator = SubResource("Divider")
+HSlider/constants/center_grabber = 0
+HSlider/icons/grabber = ExtResource("18_slidergr")
+HSlider/icons/grabber_disabled = ExtResource("18_slidergr")
+HSlider/icons/grabber_highlight = ExtResource("19_slidergr")
+HSlider/styles/grabber_area = SubResource("SliderFill")
+HSlider/styles/grabber_area_highlight = SubResource("SliderFill")
+HSlider/styles/slider = SubResource("SliderTrack")
+HealthBar/base_type = &"ProgressBar"
+HealthBar/styles/fill = SubResource("BarFill")
+HeadingLabel/base_type = &"Label"
+HeadingLabel/colors/font_color = Color(0.968627, 0.72549, 0.184314, 1)
+HeadingLabel/constants/outline_size = 10
+HeadingLabel/font_sizes/font_size = 44
+HudPanel/base_type = &"PanelContainer"
+HudPanel/styles/panel = SubResource("HudPanel")
+Label/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
+Label/colors/font_outline_color = Color(0.070588, 0.05098, 0.043137, 1)
+Label/constants/outline_size = 6
+Label/font_sizes/font_size = 24
+NumberLabel/base_type = &"Label"
+NumberLabel/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
+NumberLabel/constants/outline_size = 8
+NumberLabel/font_sizes/font_size = 24
+PanelContainer/styles/panel = SubResource("MainPanel")
+PopupLabel/base_type = &"Label"
+PopupLabel/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
+PopupLabel/constants/outline_size = 6
+PopupLabel/font_sizes/font_size = 20
+PopupLabel/colors/damage_color = Color(0.878431, 0.262745, 0.184314, 1)
+PopupLabel/colors/heal_color = Color(0.435294, 0.811765, 0.352941, 1)
+ProgressBar/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
+ProgressBar/colors/font_outline_color = Color(0.070588, 0.05098, 0.043137, 1)
+ProgressBar/constants/outline_size = 6
+ProgressBar/font_sizes/font_size = 20
+ProgressBar/styles/background = SubResource("BarFrame")
+ProgressBar/styles/fill = SubResource("BarFill")
+TitleLabel/base_type = &"Label"
+TitleLabel/colors/font_color = Color(0.968627, 0.72549, 0.184314, 1)
+TitleLabel/constants/outline_size = 18
+TitleLabel/font_sizes/font_size = 84
+TitleLabel/colors/font_shadow_color = Color(0, 0, 0, 0.6)
+TitleLabel/constants/shadow_offset_x = 4
+TitleLabel/constants/shadow_offset_y = 6
+TitleLabel/constants/shadow_outline_size = 18
+VictoryLabel/base_type = &"Label"
+VictoryLabel/colors/font_color = Color(0.498039, 0.690196, 0.411765, 1)
+VictoryLabel/constants/outline_size = 10
+VictoryLabel/font_sizes/font_size = 44
+VirtualJoystick/styles/normal_joystick = SubResource("JoystickBase")
+VirtualJoystick/styles/normal_tip = SubResource("JoystickTip")
+VirtualJoystick/styles/pressed_joystick = SubResource("JoystickBasePressed")
+VirtualJoystick/styles/pressed_tip = SubResource("JoystickTipPressed")

@@ -1,0 +1,15 @@
+[gd_scene format=3 uid="uid://bq3b7t5qmb2g7"]
+
+[ext_resource type="Texture2D" uid="uid://k6np6djclcjy" path="res://Sprites/UI/Controls/HudButton.svg" id="1_hudbutto"]
+[ext_resource type="Texture2D" uid="uid://by4methcef2rg" path="res://Sprites/UI/Controls/HudButtonPressed.svg" id="2_hudbutto"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_button"]
+radius = 40.0
+
+[node name="HudButton" type="TouchScreenButton" unique_id=1816164111]
+texture_normal = ExtResource("1_hudbutto")
+texture_pressed = ExtResource("2_hudbutto")
+shape = SubResource("CircleShape2D_button")
+
+[node name="Icon" type="Sprite2D" parent="." unique_id=1424081667]
+position = Vector2(40, 40)

@@ -2,40 +2,18 @@
 
 [ext_resource type="Texture2D" uid="uid://bhmlug8npw1l8" path="res://Sprites/Buildings/Tents/CirTent/PerfectCircTent2.png" id="2_0fv84"]
 [ext_resource type="Script" uid="uid://cchbbeqtatpm7" path="res://Scenes/World/Capture/CapturableBase.cs" id="3"]
+[ext_resource type="Texture2D" uid="uid://crxqpbxi2wake" path="res://Sprites/UI/Bars/CaptureFrame.svg" id="capture_frame"]
+[ext_resource type="Texture2D" uid="uid://cw2jeoqfotak6" path="res://Sprites/UI/Bars/CaptureFill.svg" id="capture_fill"]
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_wnaj3"]
 radius = 200.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_q1hqv"]
-bg_color = Color(0.6, 0.6, 0.6, 0.752941)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0, 0, 0, 0.752941)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_enn2a"]
-bg_color = Color(0.6, 0.6, 0.6, 0.752941)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0, 0, 0, 0.752941)
-corner_radius_top_left = 5
-corner_radius_top_right = 5
-corner_radius_bottom_right = 5
-corner_radius_bottom_left = 5
 
 [node name="CapturableBase" type="StaticBody2D" unique_id=1351392483 node_paths=PackedStringArray("captureProgressBar", "captureArea") groups=["Obstacles"]]
 script = ExtResource("3")
 neutralColor = Color(1, 1, 1, 0.752941)
 playerColor = Color(0.431373, 0.0431373, 0.0431373, 0.752941)
 enemyColor = Color(0.133333, 0.345098, 0.796078, 0.752941)
-captureProgressBar = NodePath("ProgressBar")
+captureProgressBar = NodePath("CaptureBar")
 captureArea = NodePath("Area2D/captureArea")
 
 [node name="Sprite2D" type="Sprite2D" parent="." unique_id=1951438225]
@@ -48,23 +26,23 @@ collision_mask = 7
 [node name="captureArea" type="CollisionShape2D" parent="Area2D" unique_id=430891841]
 shape = SubResource("CircleShape2D_wnaj3")
 
-[node name="ProgressBar" type="ProgressBar" parent="." unique_id=1437599740]
+[node name="CaptureBar" type="TextureProgressBar" parent="." unique_id=1437599740]
+texture_filter = 2
 anchors_preset = 8
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -25.0
-offset_top = -12.5
-offset_right = 25.0
-offset_bottom = 12.5
+offset_left = -32.0
+offset_top = -8.0
+offset_right = 32.0
+offset_bottom = 8.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
-theme_override_constants/outline_size = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_q1hqv")
-theme_override_styles/fill = SubResource("StyleBoxFlat_enn2a")
-metadata/_edit_use_anchors_ = true
+mouse_filter = 2
+step = 0.01
+texture_under = ExtResource("capture_frame")
+texture_progress = ExtResource("capture_fill")
 
 [node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=1534903196]
 visible = false

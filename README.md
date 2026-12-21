@@ -98,8 +98,6 @@ classDiagram
         + WeaponManager WeaponsManager
         + AnimationPlayer animationPlayer
         + AudioStreamPlayer coinsSound
-        + Joystick movementJoystick
-        + Joystick attackJoystick
         + Vector2 attackDirection
         + PackedScene damagePopup
         + GUI gui
@@ -109,6 +107,8 @@ classDiagram
         + GetGold(int gold)
         + SetGold(int gold)
         + Heal(float hp)
+        + StartAttack()
+        + ReleaseAttack()
         + CancelAttack()
         + ChangeWeapon()
         + PlayIdle()
@@ -277,6 +277,22 @@ classDiagram
         // NOT IMPLEMENTED
     }
 ```
+# UI
+______________________
+
+Everything is in `Scenes/UI`, with its textures in `Sprites/UI`. Menus inherit `Components/ModalScreen.tscn` and round touch buttons inherit `HUD/HudButton.tscn`.
+
+1. **Looks live in the theme.** Colours, fonts and styles go in `Theme/MainTheme.tres`, the project theme. Scenes choose a theme type variation (such as `HeadingLabel`) instead of overriding styles. Spacing overrides on containers are fine.
+2. **Layout uses anchors and containers**, never fixed screen coordinates.
+3. **Animations are `AnimationPlayer` nodes.** Tweens are only for values known at runtime, such as counting up gold.
+4. **Signals are connected in the editor**, straight to built-in methods (`show`, `hide`, `play`) when no logic is needed.
+5. **C# only supplies data or calls game systems.** It never sets colours, sizes or positions.
+6. **Shared structure is an inherited scene**, not a copy.
+
+UI textures are SVGs drawn at their size on a 1280 x 720 screen, and imported as `DPITexture` (Import dock > Import As). Godot redraws those at the real screen resolution, so they stay sharp on every display. The project's default filter is Nearest, for the pixel art in the world, so the root of a UI scene sets its texture filter to Linear.
+
+Controls used during play are `TouchScreenButton` or `VirtualJoystick` nodes: a normal `Button` only reacts to the first finger.
+
 # Material
 ______________________
 ## Sprites

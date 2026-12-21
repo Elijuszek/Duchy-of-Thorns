@@ -1,0 +1,102 @@
+[gd_scene format=3 uid="uid://baft1clbknb4q"]
+
+[ext_resource type="AudioStream" uid="uid://xm41xo7l6600" path="res://Sounds/UI/dagger_drawn2-89025.mp3" id="1_dagger_d"]
+
+[sub_resource type="Animation" id="Animation_reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Root:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_open"]
+resource_name = "Open"
+length = 0.2
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Root:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2),
+"transitions": PackedFloat32Array(1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_modal"]
+_data = {
+&"Open": SubResource("Animation_open"),
+&"RESET": SubResource("Animation_reset")
+}
+
+[node name="ModalScreen" type="CanvasLayer" unique_id=408376086]
+process_mode = 3
+layer = 2
+
+[node name="Root" type="Control" parent="." unique_id=196465078]
+texture_filter = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="Panel" parent="Root" unique_id=1112323735]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"DimPanel"
+
+[node name="Center" type="CenterContainer" parent="Root" unique_id=462702050]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Center" unique_id=1026246059]
+layout_mode = 2
+
+[node name="Rows" type="VBoxContainer" parent="Root/Center/Panel" unique_id=1117629107]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Heading" type="Label" parent="Root/Center/Panel/Rows" unique_id=1172554524]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "Heading"
+horizontal_alignment = 1
+
+[node name="Divider" type="HSeparator" parent="Root/Center/Panel/Rows" unique_id=327628357]
+layout_mode = 2
+
+[node name="Content" type="VBoxContainer" parent="Root/Center/Panel/Rows" unique_id=1381627433]
+custom_minimum_size = Vector2(360, 0)
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Click" type="AudioStreamPlayer" parent="." unique_id=826151504]
+stream = ExtResource("1_dagger_d")
+bus = &"Effects"
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=206178126]
+libraries/ = SubResource("AnimationLibrary_modal")
+autoplay = &"Open"
+
+[connection signal="visibility_changed" from="." to="AnimationPlayer" method="play" binds= [&"Open"]]

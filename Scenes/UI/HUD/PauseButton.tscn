@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://pf3ab8a7eun1"]
+
+[ext_resource type="PackedScene" uid="uid://bq3b7t5qmb2g7" path="res://Scenes/UI/HUD/HudButton.tscn" id="1_hudbutto"]
+[ext_resource type="Texture2D" uid="uid://lig0lnri5sx8" path="res://Sprites/UI/Icons/Pause.svg" id="2_pause"]
+
+[node name="PauseButton" unique_id=354940035 instance=ExtResource("1_hudbutto")]
+
+[node name="Icon" parent="." index="0"]
+texture = ExtResource("2_pause")
