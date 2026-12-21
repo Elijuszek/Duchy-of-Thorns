@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://b61nd8tgse4cm"]
+
+[ext_resource type="Script" uid="uid://bpnel8ofkn23n" path="res://Scenes/World/Managers/TroopsManager.cs" id="1_r5n7i"]
+[ext_resource type="PackedScene" uid="uid://bu15300xjj3x2" path="res://Scenes/Actors/Troops/Melee/FootmanAlly.tscn" id="101_footmana"]
+[ext_resource type="PackedScene" uid="uid://2y2ms2a0r5qg" path="res://Scenes/Actors/Troops/Ranged/ArcherAlly.tscn" id="102_archeral"]
+[ext_resource type="PackedScene" uid="uid://d1icwp77t3ic" path="res://Scenes/Actors/Troops/Melee/FootmanEnemy.tscn" id="103_footmane"]
+[ext_resource type="PackedScene" uid="uid://bxvexkn0l7vvk" path="res://Scenes/Actors/Troops/Ranged/ArcherEnemy.tscn" id="104_archeren"]
+[ext_resource type="PackedScene" uid="uid://1q6nnkq7hh3i" path="res://Scenes/Actors/Troops/Ranged/MageEnemy.tscn" id="105_mageenem"]
+
+[node name="TroopsManager" type="Node2D" unique_id=1330133572]
+script = ExtResource("1_r5n7i")
+allyFootmanScene = ExtResource("101_footmana")
+allyArcherScene = ExtResource("102_archeral")
+enemyFootmanScene = ExtResource("103_footmane")
+enemyArcherScene = ExtResource("104_archeren")
+enemyMageScene = ExtResource("105_mageenem")

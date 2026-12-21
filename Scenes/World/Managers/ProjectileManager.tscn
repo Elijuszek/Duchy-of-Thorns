@@ -1,0 +1,13 @@
+[gd_scene format=3 uid="uid://buhofwgb2d8i4"]
+
+[ext_resource type="Script" uid="uid://b3fnruml81g3a" path="res://Scenes/World/Managers/ProjectileManager.cs" id="1_grkui"]
+[ext_resource type="PackedScene" uid="uid://doygcoiioxhl1" path="res://Scenes/Projectiles/Arrows/Arrow.tscn" id="101_arrowtsc"]
+[ext_resource type="PackedScene" uid="uid://1sh2satpxuon" path="res://Scenes/Projectiles/Arrows/FireArrow.tscn" id="102_firearro"]
+[ext_resource type="PackedScene" uid="uid://lexqmvx7n1ks" path="res://Scenes/Projectiles/Spells/FireSpell.tscn" id="103_firespel"]
+
+[node name="ProjectileManager" type="Node2D" unique_id=117045525]
+position = Vector2(0, -100)
+script = ExtResource("1_grkui")
+arrowScene = ExtResource("101_arrowtsc")
+fireArrowScene = ExtResource("102_firearro")
+fireSpellScene = ExtResource("103_firespel")

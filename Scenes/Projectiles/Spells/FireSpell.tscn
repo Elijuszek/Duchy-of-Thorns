@@ -1,0 +1,90 @@
+[gd_scene format=3 uid="uid://lexqmvx7n1ks"]
+
+[ext_resource type="PackedScene" uid="uid://ba136stixmhry" path="res://Scenes/Projectiles/Projectile.tscn" id="1_4i8t2"]
+[ext_resource type="PackedScene" uid="uid://bsrqpd05rfsgn" path="res://Material/Particles/Fire/Fire.tscn" id="2_5mer7"]
+[ext_resource type="AudioStream" uid="uid://c0wpwq8amtg5v" path="res://Sounds/Projectiles/FireArrow/big-fire-burning.wav" id="3_iypeu"]
+[ext_resource type="PackedScene" uid="uid://ckx8kb6fjb1p0" path="res://Material/Particles/Fire/Embers.tscn" id="4_os3f5"]
+[ext_resource type="Texture2D" uid="uid://d3qm2tk73pbis" path="res://Material/Particles/Lights/AnimatedFlame2/Flame1.png" id="5_wrv6e"]
+[ext_resource type="Texture2D" uid="uid://bbkjocp3cwp1p" path="res://Material/Particles/Lights/AnimatedFlame2/Flame2.png" id="6_gtk0e"]
+[ext_resource type="Texture2D" uid="uid://bns2rommbdps1" path="res://Material/Particles/Lights/AnimatedFlame2/Flame3.png" id="7_nhqtt"]
+[ext_resource type="Texture2D" uid="uid://c5xxhs2gwm6d8" path="res://Material/Particles/Lights/AnimatedFlame2/Flame4.png" id="8_4pghb"]
+
+[sub_resource type="Gradient" id="Gradient_4e860"]
+offsets = PackedFloat32Array(0, 0.179558, 0.5, 0.679558, 0.734807, 0.851852)
+colors = PackedColorArray(1, 1, 1, 0, 1.46, 1.49, 0, 0.47, 1.76, 0.15, 0, 0.56, 0.38, 0.08, 0, 1, 0.25, 0.02, 0, 1, 0.25098, 0, 0, 0.360784)
+
+[sub_resource type="GradientTexture1D" id="GradientTexture1D_v6s2a"]
+gradient = SubResource("Gradient_4e860")
+
+[sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_44itt"]
+particle_flag_disable_z = true
+angle_max = 720.0
+direction = Vector3(-1, 0, 0)
+spread = 10.0
+initial_velocity_min = 48.0
+initial_velocity_max = 78.0
+angular_velocity_max = 100.0
+gravity = Vector3(0, 0, 0)
+scale_min = 0.3
+scale_max = 0.3
+color_ramp = SubResource("GradientTexture1D_v6s2a")
+
+[sub_resource type="Animation" id="Animation_flicker"]
+resource_name = "Flicker"
+length = 0.333333
+loop_mode = 1
+step = 0.0833333
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("PointLight2D:texture")
+tracks/0/interp = 0
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.0833333, 0.166667, 0.25),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 1,
+"values": [ExtResource("5_wrv6e"), ExtResource("6_gtk0e"), ExtResource("7_nhqtt"), ExtResource("8_4pghb")]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_flicker"]
+_data = {
+&"Flicker": SubResource("Animation_flicker")
+}
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_rn2yv"]
+
+[node name="FireSpell" unique_id=692679486 node_paths=PackedStringArray("trailParticles") instance=ExtResource("1_4i8t2")]
+trailParticles = [NodePath("Fire"), NodePath("Embers")]
+Speed = 180.0
+
+[node name="Fire" parent="." index="0" unique_id=881746150 instance=ExtResource("2_5mer7")]
+scale = Vector2(0.3, 0.51)
+preprocess = 1.0
+speed_scale = 1.0
+local_coords = true
+process_material = SubResource("ParticleProcessMaterial_44itt")
+
+[node name="Embers" parent="." index="1" unique_id=723960756 instance=ExtResource("4_os3f5")]
+amount = 8
+lifetime = 3.0
+fixed_fps = 30
+local_coords = true
+
+[node name="PointLight2D" type="PointLight2D" parent="." index="2" unique_id=137793939]
+energy = 0.3
+range_item_cull_mask = 3
+texture = ExtResource("5_wrv6e")
+texture_scale = 0.75
+
+[node name="FlyingSound" parent="." index="3" unique_id=1634428774]
+stream = ExtResource("3_iypeu")
+autoplay = true
+bus = &"Effects"
+
+[node name="CollisionShape2D" parent="." index="4" unique_id=1027701114]
+shape = SubResource("CircleShape2D_rn2yv")
+
+[node name="LightFlicker" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_flicker")
+autoplay = &"Flicker"

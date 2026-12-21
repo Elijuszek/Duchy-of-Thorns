@@ -1,0 +1,24 @@
+namespace DuchyOfThorns;
+
+/// <summary>
+/// Shows pooled hit effects (blood and damage numbers), so a hit doesn't instantiate scenes.
+/// </summary>
+public partial class EffectsManager : Node2D
+{
+    [Export] private int startingCount = 10;
+    [Export] private PackedScene bloodScene = null!;
+    [Export] private PackedScene damagePopupScene = null!;
+
+    private ObjectPool<Blood> bloodPool = null!;
+    private ObjectPool<DamagePopup> damagePopupPool = null!;
+
+    public override void _Ready()
+    {
+        bloodPool = new ObjectPool<Blood>(this, bloodScene, startingCount);
+        damagePopupPool = new ObjectPool<DamagePopup>(this, damagePopupScene, startingCount);
+    }
+
+    public void HandleBloodSpilled(Vector2 position, float rotation) => bloodPool.Take().Spill(position, rotation);
+
+    public void HandleDamageShown(int amount, DamagePopupType type, Node2D target) => damagePopupPool.Take().Display(amount, type, target);
+}

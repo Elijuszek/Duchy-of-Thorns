@@ -1,0 +1,7 @@
+[gd_scene format=3 uid="uid://br3icgi2vr2p3"]
+
+[ext_resource type="Texture2D" uid="uid://do5smfsag671g" path="res://Sprites/World/Decorations/Targets.png" id="1"]
+
+[node name="PracticeTarget" type="Sprite2D" unique_id=387618109]
+scale = Vector2(0.2, 0.25)
+texture = ExtResource("1")

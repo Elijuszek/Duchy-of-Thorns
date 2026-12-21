@@ -1,0 +1,100 @@
+namespace DuchyOfThorns;
+
+/// <summary>
+/// A pooled projectile (arrow, fire arrow, spell). It flies in a straight line until it hits
+/// something or has travelled <see cref="Range"/>. Each kind is a scene with different exports.
+/// </summary>
+public partial class Projectile : Area2D, IPoolable
+{
+    public event RemovedFromSceneEventHandler? RemovedFromScene;
+    [Export] public ProjectileType Type { get; set; }
+    /// <summary>Pixels per second.</summary>
+    [Export] public float Speed { get; set; } = 240;
+    [Export] public float Damage { get; set; } = 35;
+    /// <summary>Distance in pixels before the projectile is removed.</summary>
+    [Export] public float Range { get; set; } = 600;
+    /// <summary>When true, flying into a fireplace turns this projectile into a fire arrow (an arrow); otherwise it flies through.</summary>
+    [Export] private bool catchesFire;
+    /// <summary>Particles that trail the projectile while it flies, such as fire and embers.</summary>
+    [Export] private GpuParticles2D[] trailParticles = [];
+    [Export] protected AudioStreamPlayer2D flyingSound = null!;
+
+    private float traveledDistance;
+    private Vector2 direction = Vector2.Zero;
+    private Team team;
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (direction == Vector2.Zero)
+        {
+            return;
+        }
+        float moveAmount = (float)delta * Speed;
+        GlobalPosition += direction * moveAmount;
+        traveledDistance += moveAmount;
+        if (traveledDistance > Range)
+        {
+            RemoveFromScene();
+        }
+    }
+
+    /// <summary>Starts a projectile taken from the pool.</summary>
+    public void Launch(float damage, Team team, Vector2 position, Vector2 direction)
+    {
+        Damage = damage;
+        this.team = team;
+        // Only the opposing team's actors are detected; obstacles and walls stay in the mask.
+        CollisionMask = CollisionLayers.WithOpponentsOf(CollisionMask, team);
+        GlobalPosition = position;
+        this.direction = direction;
+        Rotation = direction.Angle();
+        ResetPhysicsInterpolation();
+    }
+
+    private void OnBodyEntered(Node body)
+    {
+        switch (body)
+        {
+            case Actor actor when actor.Team != team:
+                actor.HandleHit(Damage, GlobalPosition);
+                RemoveFromScene();
+                break;
+            case Actor:
+                break;
+            case Fireplace fireplace when catchesFire:
+                fireplace.SetOnFire(Damage * 2, team, GlobalPosition, direction);
+                RemoveFromScene();
+                break;
+            case Fireplace:
+                break;
+            default:
+                RemoveFromScene();
+                break;
+        }
+    }
+
+    public void AddToScene()
+    {
+        flyingSound.Play();
+        foreach (GpuParticles2D particles in trailParticles)
+        {
+            particles.Emitting = true;
+        }
+        Show();
+    }
+
+    public void RemoveFromScene()
+    {
+        Hide();
+        flyingSound.Stop();
+        foreach (GpuParticles2D particles in trailParticles)
+        {
+            particles.Emitting = false;
+        }
+        direction = Vector2.Zero;
+        GlobalPosition = Vector2.Zero;
+        traveledDistance = 0;
+        Rotation = 0;
+        RemovedFromScene?.Invoke(this);
+    }
+}

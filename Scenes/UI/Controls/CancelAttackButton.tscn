@@ -1,0 +1,9 @@
+[gd_scene format=3 uid="uid://dntve5xu78enk"]
+
+[sub_resource type="RectangleShape2D" id="18"]
+size = Vector2(80, 60)
+
+[node name="CancelAttackButton" type="TouchScreenButton" unique_id=806946249]
+shape = SubResource("18")
+shape_centered = false
+passby_press = true

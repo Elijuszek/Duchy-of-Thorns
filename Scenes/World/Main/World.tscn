@@ -1,0 +1,98 @@
+[gd_scene format=3 uid="uid://db02x404q41e0"]
+
+[ext_resource type="Script" uid="uid://dacyp83asuom6" path="res://Scenes/World/Main/World.cs" id="1_avmp6"]
+[ext_resource type="PackedScene" uid="uid://dysptl212olxu" path="res://Scenes/World/Main/WorldTilemap.tscn" id="2_kpk2s"]
+[ext_resource type="PackedScene" uid="uid://o0j65prh02n1" path="res://Scenes/World/Managers/LootManager.tscn" id="2_xngab"]
+[ext_resource type="Script" uid="uid://dowe1xn7fxlx3" path="res://Scenes/World/Main/DayNightCycle.cs" id="6_eq7jb"]
+[ext_resource type="PackedScene" uid="uid://dirql8l87esjw" path="res://Scenes/UI/GUI/GUI.tscn" id="8_k7brn"]
+[ext_resource type="PackedScene" uid="uid://buhofwgb2d8i4" path="res://Scenes/World/Managers/ProjectileManager.tscn" id="29_5qyy4"]
+[ext_resource type="Script" path="res://Scenes/World/Managers/EffectsManager.cs" id="110_effects"]
+[ext_resource type="PackedScene" uid="uid://c4s7dgxnt7sj5" path="res://Material/Particles/Impact/Blood.tscn" id="111_bloodtsc"]
+[ext_resource type="PackedScene" uid="uid://dsalsjm34g4y6" path="res://Scenes/UI/Popups/DamagePopup.tscn" id="112_damagepo"]
+[ext_resource type="PackedScene" uid="uid://b6qiuybjj7b2b" path="res://Scenes/Actors/Characters/Player/Player.tscn" id="107_playerts"]
+[ext_resource type="PackedScene" uid="uid://ivn6mc7scy1" path="res://Scenes/UI/GUI/PauseScreen.tscn" id="108_pausescr"]
+[ext_resource type="PackedScene" uid="uid://bkku34awgqhpm" path="res://Scenes/UI/GUI/DeathScreen.tscn" id="109_deathscr"]
+
+[sub_resource type="Animation" id="Animation_q3uva"]
+resource_name = "DayNightCycle"
+length = 24.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 7, 12, 18, 21.1, 24),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(0.172549, 0.121569, 0.333333, 1), Color(0.282353, 0.309804, 0.219608, 1), Color(0.956863, 0.933333, 0.752941, 1), Color(0.956863, 0.74902, 0.772549, 1), Color(0.298039, 0.352941, 0.462745, 1), Color(0.0980392, 0.156863, 0.309804, 1)]
+}
+tracks/1/type = "method"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath(".")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(6.01, 20.01),
+"transitions": PackedFloat32Array(1, 1),
+"values": [{
+"args": [],
+"method": &"UpdateNightSounds"
+}, {
+"args": [],
+"method": &"UpdateNightSounds"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_o1hwb"]
+_data = {
+&"DayNightCycle": SubResource("Animation_q3uva")
+}
+
+[node name="Map" type="Node2D" unique_id=1475768139 node_paths=PackedStringArray("playerSpawn", "camera", "projectileManager", "lootManager", "effectsManager", "backgroundMusic", "gui")]
+script = ExtResource("1_avmp6")
+playerSpawn = NodePath("PlayerSpawn")
+camera = NodePath("Camera2D")
+projectileManager = NodePath("ProjectileManager")
+lootManager = NodePath("LootManager")
+effectsManager = NodePath("EffectsManager")
+backgroundMusic = NodePath("BackgroundMusic")
+gui = NodePath("GUI")
+playerScene = ExtResource("107_playerts")
+pauseMenuScene = ExtResource("108_pausescr")
+deathScreenScene = ExtResource("109_deathscr")
+
+[node name="WorldTilemap" parent="." unique_id=1597564967 instance=ExtResource("2_kpk2s")]
+
+[node name="PlayerSpawn" type="Marker2D" parent="." unique_id=2103608427]
+position = Vector2(276, 250)
+
+[node name="Camera2D" type="Camera2D" parent="." unique_id=775945838]
+position = Vector2(2, -242)
+process_callback = 0
+position_smoothing_enabled = true
+
+[node name="ProjectileManager" parent="." unique_id=952331199 instance=ExtResource("29_5qyy4")]
+
+[node name="LootManager" parent="." unique_id=2063487007 instance=ExtResource("2_xngab")]
+
+[node name="EffectsManager" type="Node2D" parent="." unique_id=1960342817]
+script = ExtResource("110_effects")
+bloodScene = ExtResource("111_bloodtsc")
+damagePopupScene = ExtResource("112_damagepo")
+
+[node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=427711005]
+
+[node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=935399723 node_paths=PackedStringArray("animationPlayer")]
+color = Color(0.889412, 0.87098, 0.699608, 1)
+script = ExtResource("6_eq7jb")
+startTime = 90.0
+animationPlayer = NodePath("AnimationPlayer")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="CanvasModulate" unique_id=600235196]
+libraries/ = SubResource("AnimationLibrary_o1hwb")
+
+[node name="GUI" parent="." unique_id=1368925124 instance=ExtResource("8_k7brn")]

@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://doygcoiioxhl1"]
+
+[ext_resource type="PackedScene" uid="uid://ba136stixmhry" path="res://Scenes/Projectiles/Projectile.tscn" id="1"]
+[ext_resource type="Texture2D" uid="uid://bar1dpgbf0mk0" path="res://Sprites/Projectiles/Bow and Arrows.png" id="2"]
+[ext_resource type="AudioStream" uid="uid://by1wy3i7vrh8e" path="res://Sounds/Projectiles/Arrow/ArrowHowling.wav" id="2_p65rt"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xqeue"]
+size = Vector2(7.996, 2.493)
+
+[node name="Arrow" unique_id=803270350 instance=ExtResource("1")]
+scale = Vector2(2, 1.2)
+Speed = 300.0
+catchesFire = true
+
+[node name="FlyingSound" parent="." index="0" unique_id=1634428774]
+stream = ExtResource("2_p65rt")
+volume_db = 15.0
+autoplay = true
+max_distance = 250.0
+attenuation = 10.0
+bus = &"Effects"
+
+[node name="CollisionShape2D" parent="." index="1" unique_id=1027701114]
+position = Vector2(0.021, -0.013)
+shape = SubResource("RectangleShape2D_xqeue")
+
+[node name="Sprite2D" parent="." index="2" unique_id=1649036985]
+position = Vector2(0.021, 0.25)
+scale = Vector2(0.5, 0.5)
+texture = ExtResource("2")
+hframes = 3
+vframes = 3
+frame = 5

@@ -1,0 +1,12 @@
+[gd_scene format=3 uid="uid://o0j65prh02n1"]
+
+[ext_resource type="Script" uid="uid://mpkgm005qpww" path="res://Scenes/World/Managers/LootManager.cs" id="1_vdfc7"]
+[ext_resource type="PackedScene" uid="uid://b8majs1flpd3u" path="res://Scenes/Actors/Coins/GoldenCoin.tscn" id="101_goldenco"]
+[ext_resource type="PackedScene" uid="uid://co5w2swudyr1w" path="res://Scenes/Actors/Coins/SilverCoin.tscn" id="102_silverco"]
+[ext_resource type="PackedScene" uid="uid://dr3gug4vjihg3" path="res://Scenes/Actors/Coins/BronzeCoin.tscn" id="103_bronzeco"]
+
+[node name="LootManager" type="Node2D" unique_id=673971247]
+script = ExtResource("1_vdfc7")
+goldCoinScene = ExtResource("101_goldenco")
+silverCoinScene = ExtResource("102_silverco")
+bronzeCoinScene = ExtResource("103_bronzeco")

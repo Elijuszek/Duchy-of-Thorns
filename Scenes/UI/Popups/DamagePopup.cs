@@ -1,0 +1,76 @@
+namespace DuchyOfThorns;
+
+public enum DamagePopupType
+{
+    Damage,
+    Critical,
+    Heal,
+}
+
+/// <summary>
+/// A pooled number that rises from an actor when it is hit or healed.
+/// It follows the actor from the effects layer instead of being its child,
+/// so it can be reused and is drawn above the actors.
+/// </summary>
+public partial class DamagePopup : Marker2D, IPoolable
+{
+    public event RemovedFromSceneEventHandler? RemovedFromScene;
+
+    private static readonly Color HealColor = new("2eff27");
+    private static readonly Color DamageColor = new("c11f1f");
+    /// <summary>How fast the number drifts away from the actor, in pixels per second.</summary>
+    private static readonly Vector2 Drift = new(-10, 0);
+
+    [Export] private Label label = null!;
+    private Vector2 startScale;
+    private Node2D? target;
+    private Vector2 offset;
+    private Tween? tween;
+
+    public override void _Ready() => startScale = Scale;
+
+    public void Display(int amount, DamagePopupType type, Node2D target)
+    {
+        this.target = target;
+        offset = Vector2.Zero;
+        GlobalPosition = target.GlobalPosition;
+        ResetPhysicsInterpolation();
+        label.Text = amount.ToString(CultureInfo.InvariantCulture);
+        label.AddThemeColorOverride("font_color", type == DamagePopupType.Heal ? HealColor : DamageColor);
+
+        Scale = startScale;
+        // Animated on physics ticks, like the actor it follows, so physics interpolation keeps them in step.
+        tween = CreateTween().SetProcessMode(Tween.TweenProcessMode.Physics);
+        tween.SetTrans(Tween.TransitionType.Linear);
+        tween.SetEase(Tween.EaseType.Out);
+        tween.TweenProperty(this, "scale", Vector2.One, 0.7f);
+        tween.Chain().TweenProperty(this, "scale", new Vector2(0.1f, 0.1f), 0.7f).SetDelay(0.3f);
+        tween.TweenCallback(Callable.From(RemoveFromScene));
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        if (target is null)
+        {
+            return;
+        }
+        // Gone with the actor: a freed player, or a troop returned to its pool.
+        if (!IsInstanceValid(target) || !target.IsVisibleInTree())
+        {
+            RemoveFromScene();
+            return;
+        }
+        offset += Drift * (float)delta;
+        GlobalPosition = target.GlobalPosition + offset;
+    }
+
+    public void AddToScene() => Show();
+
+    public void RemoveFromScene()
+    {
+        Hide();
+        tween?.Kill();
+        target = null;
+        RemovedFromScene?.Invoke(this);
+    }
+}

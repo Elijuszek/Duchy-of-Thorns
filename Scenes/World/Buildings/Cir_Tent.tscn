@@ -1,0 +1,16 @@
+[gd_scene format=3 uid="uid://p8xy3aht6qsi"]
+
+[ext_resource type="Texture2D" uid="uid://bhmlug8npw1l8" path="res://Sprites/Buildings/Tents/CirTent/PerfectCircTent2.png" id="1"]
+
+[node name="Cir_Tent" type="StaticBody2D" unique_id=133835538]
+collision_layer = 8
+collision_mask = 63
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=118882245]
+light_mask = 2
+texture = ExtResource("1")
+
+[node name="CollisionPolygon2D" type="CollisionPolygon2D" parent="." unique_id=148728872]
+visible = false
+polygon = PackedVector2Array(-29, -57, -20, -57, 0, -55, 20, -57, 27, -57, 30, -55, 39, -42, 42, -38, 53, -30, 56, -28, 56, -23, 52, 0, 57, 22, 57, 25, 55, 28, 44, 34, 39, 39, 34, 52, 27, 52, 6, 49, 0, 48, -7, 49, -28, 53, -34, 53, -39, 43, -40, 41, -55, 32, -56, 29, -56, 24, -53, 0, -57, -24, -57, -28, -56, -31, -40, -40, -37, -43)
+disabled = true

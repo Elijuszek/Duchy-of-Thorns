@@ -1,0 +1,24 @@
+[gd_scene format=3 uid="uid://buxokbp1yi6dd"]
+
+[ext_resource type="Script" uid="uid://cpskh0spvtb43" path="res://Scenes/Weapons/Weapon.cs" id="1"]
+
+[node name="Weapon" type="Node2D" unique_id=1394467237 node_paths=PackedStringArray("attackCooldown", "deliverSound", "attackSound")]
+script = ExtResource("1")
+attackCooldown = NodePath("AttackCooldown")
+deliverSound = NodePath("DeliverSound")
+attackSound = NodePath("AttackSound")
+
+[node name="AttackCooldown" type="Timer" parent="." unique_id=1676077607]
+one_shot = true
+
+[node name="DeliverSound" type="AudioStreamPlayer2D" parent="." unique_id=978875960]
+volume_db = 5.0
+max_distance = 1000.0
+attenuation = 7.0
+
+[node name="AttackSound" type="AudioStreamPlayer2D" parent="." unique_id=2071610227]
+volume_db = 5.0
+max_distance = 1000.0
+attenuation = 7.0
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1313518033]
