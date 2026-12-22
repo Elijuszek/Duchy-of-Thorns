@@ -5,6 +5,9 @@ namespace DuchyOfThorns;
 /// </summary>
 public partial class World : Node2D
 {
+    /// <summary>Turn on for the Debug button in the game. Release builds never have it.</summary>
+    [Export] private bool debugMenu;
+
     /// <summary>Parent node of the map's TileMapLayer nodes.</summary>
     [Export] protected Node2D tileMap = null!;
     [Export] protected Marker2D playerSpawn = null!;
@@ -64,7 +67,7 @@ public partial class World : Node2D
         }
         SetCameraLimits();
         //backgroundMusic.Play();
-        if (OS.IsDebugBuild())
+        if (debugMenu && OS.IsDebugBuild())
         {
             // By path, so a release build never loads it.
             AddChild(ResourceLoader.Load<PackedScene>(ScenePaths.DebugMenu).Instantiate());

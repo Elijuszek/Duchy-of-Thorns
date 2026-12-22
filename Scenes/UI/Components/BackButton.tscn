@@ -1,9 +1,9 @@
 [gd_scene format=3]
 
 [node name="BackButton" type="Button"]
-custom_minimum_size = Vector2(60, 60)
-offset_right = 60.0
-offset_bottom = 60.0
+custom_minimum_size = Vector2(80, 80)
+offset_right = 80.0
+offset_bottom = 80.0
 size_flags_horizontal = 4
 size_flags_vertical = 4
 focus_mode = 0

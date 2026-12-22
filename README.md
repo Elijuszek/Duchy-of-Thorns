@@ -114,7 +114,7 @@ The game saves itself. Call `World.Autosave()` after anything the player would h
 
 - `enable_frame_pacing` is off in the project settings. When on, Android halves the frame rate as soon as a few frames are slow, and is slow to go back.
 - Every atlas in a `TileSet` is loaded, even when no tile uses it, so only add the ones a map needs. Keep `use_texture_padding` off: it makes an extra, uncompressed copy of the atlas.
-- Debug builds have a **Debug** button in the game: FPS, waves, gold, XP, and a battle of 30 troops to measure with. Measure speed in a release build.
+- Debug builds can have a **Debug** button in the game. It is off now; tick `Debug Menu` in the inspector of the root of `World.tscn` to get it back. It has FPS, waves, gold, XP, and a battle of 30 troops to measure with. Measure speed in a release build.
 
 ## 3D characters
 
