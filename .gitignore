@@ -55,3 +55,7 @@ atlassian-ide-plugin.xml
 
 # Android build template and its build output (Project > Install Android Build Template recreates it)
 /android/
+
+# Local planning notes and reference screenshots
+/Task.md
+/Temp/

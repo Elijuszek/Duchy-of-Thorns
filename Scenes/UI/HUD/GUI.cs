@@ -46,7 +46,7 @@ public partial class GUI : CanvasLayer
         healthBar.MaxValue = player.Stats.MaxHealth;
         healthBar.Value = player.Stats.Health;
         ShowHealthText(player.Stats.Health);
-        ShowGold(player.Stats.Gold);
+        ShowGold(player.Gold);
         SetWeapon(player.WeaponsManager.GetCurrentWeapon());
         player.PlayerHealthChanged += SetCurrentHealth;
         player.PlayerGoldChanged += SetCurrentGold;
@@ -86,6 +86,7 @@ public partial class GUI : CanvasLayer
 
     private void SetCurrentHealth(float newHealth)
     {
+        healthBar.MaxValue = player!.Stats.MaxHealth;
         if (newHealth < healthBar.Value)
         {
             // Restart the flash when the player is hit again while it plays.

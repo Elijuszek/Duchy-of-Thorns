@@ -1,30 +1,12 @@
 [gd_scene format=3 uid="uid://dysptl212olxu"]
 
-[ext_resource type="Texture2D" uid="uid://bjmnpqi5c1we1" path="res://Sprites/World/Main/GreenEdition/A1 - Liquids and misc.png" id="1_py671"]
 [ext_resource type="Texture2D" uid="uid://cypmiiplbrfxb" path="res://Sprites/World/Main/GreenEdition/A2 - Terrain.png" id="2_7qjnf"]
-[ext_resource type="Texture2D" uid="uid://ceg3msl2ux3b5" path="res://Sprites/World/Main/Objects/!Decoration_vegetation.png" id="3_rfrpc"]
-[ext_resource type="Texture2D" uid="uid://cavv2fap7gk2o" path="res://Sprites/World/Main/Objects/!waterfall_animation.png" id="4_xors3"]
-[ext_resource type="Texture2D" uid="uid://bjcmjg0cmfk2x" path="res://Sprites/World/Main/RedEdition/Objects/!$Big_Trees_red.png" id="5_5t2aj"]
-[ext_resource type="Texture2D" uid="uid://cq6oo3aqqu63a" path="res://Sprites/World/Main/RedEdition/A1 - Liquids and misc.png" id="6_dp2i6"]
-[ext_resource type="Texture2D" uid="uid://okcaqyqubyu3" path="res://Sprites/World/Main/RedEdition/A2 - Terrain.png" id="7_u7g6a"]
-[ext_resource type="Texture2D" uid="uid://ijss2ynmon7m" path="res://Sprites/World/Main/RedEdition/Fantasy_Outside_A5_red.png" id="8_fuv46"]
-[ext_resource type="Texture2D" uid="uid://c8jkcvr2i07ph" path="res://Sprites/World/Main/RedEdition/Fantasy_Outside_B_red.png" id="9_evua7"]
-[ext_resource type="Texture2D" uid="uid://clulr2qebhy5d" path="res://Sprites/World/Main/RedEdition/Fantasy_Outside_D_red.png" id="10_n8qug"]
-[ext_resource type="Texture2D" uid="uid://bituyudvrsu3j" path="res://Sprites/World/Main/GreenEdition/Objects/!$Big_Trees_green.png" id="11_ogjn6"]
 [ext_resource type="Texture2D" uid="uid://bamtxj8al5j6m" path="res://Sprites/World/Main/GreenEdition/Fantasy_Outside_A5_green.png" id="12_c5rsh"]
-[ext_resource type="Texture2D" uid="uid://bact0n8crcxjh" path="res://Sprites/World/Main/GreenEdition/Fantasy_Outside_B_green.png" id="13_beko3"]
-[ext_resource type="Texture2D" uid="uid://cs8wj7x2r034q" path="res://Sprites/World/Main/GreenEdition/Fantasy_Outside_D_green.png" id="14_ue0sk"]
-[ext_resource type="Texture2D" uid="uid://b1x1ocan306dl" path="res://Sprites/World/Main/Objects/!$Giant_tree_No_Glowing.png" id="15_6t01g"]
-[ext_resource type="Texture2D" uid="uid://1jjtg40j03xu" path="res://Sprites/World/Main/Objects/!$Glowing_tree.png" id="16_jvi3s"]
-[ext_resource type="Texture2D" uid="uid://d4nfkok0xkh8r" path="res://Sprites/World/Main/Objects/!$Waterwheel.png" id="17_l7c73"]
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_7qnk8"]
-texture = ExtResource("1_py671")
-texture_region_size = Vector2i(48, 48)
 
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4jbua"]
 texture = ExtResource("2_7qjnf")
 texture_region_size = Vector2i(48, 48)
+use_texture_padding = false
 11:0/0 = 0
 10:0/0 = 0
 9:0/0 = 0
@@ -449,79 +431,10 @@ texture_region_size = Vector2i(48, 48)
 9:12/0 = 0
 10:12/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_apoeu"]
-texture = ExtResource("3_rfrpc")
-texture_region_size = Vector2i(48, 48)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_jwjb5"]
-texture = ExtResource("4_xors3")
-texture_region_size = Vector2i(48, 48)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_gcp0q"]
-texture = ExtResource("5_5t2aj")
-texture_region_size = Vector2i(48, 48)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_dp8qo"]
-texture = ExtResource("6_dp2i6")
-texture_region_size = Vector2i(48, 48)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hga8p"]
-texture = ExtResource("7_u7g6a")
-texture_region_size = Vector2i(48, 48)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_phjwi"]
-texture = ExtResource("8_fuv46")
-texture_region_size = Vector2i(48, 48)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_h033g"]
-texture = ExtResource("9_evua7")
-texture_region_size = Vector2i(48, 48)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_ohx87"]
-texture = ExtResource("10_n8qug")
-texture_region_size = Vector2i(48, 48)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_u7ekx"]
-texture = ExtResource("11_ogjn6")
-texture_region_size = Vector2i(48, 48)
-0:0/size_in_atlas = Vector2i(4, 6)
-0:0/0 = 0
-0:0/0/texture_origin = Vector2i(-48, 24)
-4:0/size_in_atlas = Vector2i(4, 6)
-4:0/0 = 0
-4:0/0/texture_origin = Vector2i(-48, -24)
-8:0/size_in_atlas = Vector2i(4, 6)
-8:0/0 = 0
-8:0/0/texture_origin = Vector2i(0, 96)
-8:6/size_in_atlas = Vector2i(4, 6)
-8:6/0 = 0
-8:6/0/texture_origin = Vector2i(0, 96)
-4:6/size_in_atlas = Vector2i(4, 6)
-4:6/0 = 0
-4:6/0/texture_origin = Vector2i(0, 48)
-0:9/size_in_atlas = Vector2i(4, 3)
-0:9/0 = 0
-4:12/size_in_atlas = Vector2i(4, 6)
-4:12/0 = 0
-4:12/0/texture_origin = Vector2i(0, 96)
-8:12/size_in_atlas = Vector2i(4, 6)
-8:12/0 = 0
-8:12/0/texture_origin = Vector2i(0, 96)
-8:18/size_in_atlas = Vector2i(4, 6)
-8:18/0 = 0
-8:18/0/texture_origin = Vector2i(0, 96)
-4:18/size_in_atlas = Vector2i(4, 6)
-4:18/0 = 0
-4:18/0/texture_origin = Vector2i(0, 96)
-0:18/size_in_atlas = Vector2i(4, 6)
-0:18/0 = 0
-0:18/0/texture_origin = Vector2i(0, 96)
-0:15/size_in_atlas = Vector2i(4, 3)
-0:15/0 = 0
-
 [sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_27kah"]
 texture = ExtResource("12_c5rsh")
 texture_region_size = Vector2i(48, 48)
+use_texture_padding = false
 2:11/0 = 0
 2:11/0/terrain_set = 0
 2:11/0/terrain = 0
@@ -785,53 +698,6 @@ texture_region_size = Vector2i(48, 48)
 3:10/0 = 0
 3:9/0 = 0
 
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_hv4se"]
-texture = ExtResource("13_beko3")
-texture_region_size = Vector2i(48, 48)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_4dh3l"]
-texture = ExtResource("14_ue0sk")
-texture_region_size = Vector2i(48, 48)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_eipd5"]
-texture = ExtResource("15_6t01g")
-texture_region_size = Vector2i(48, 48)
-0:0/size_in_atlas = Vector2i(11, 12)
-0:0/0 = 0
-0:0/0/texture_origin = Vector2i(48, 216)
-13:0/size_in_atlas = Vector2i(11, 12)
-13:0/0 = 0
-13:0/0/texture_origin = Vector2i(48, 216)
-26:0/size_in_atlas = Vector2i(11, 12)
-26:0/0 = 0
-26:0/0/texture_origin = Vector2i(48, 216)
-26:13/size_in_atlas = Vector2i(11, 11)
-26:13/0 = 0
-26:13/0/texture_origin = Vector2i(48, 192)
-13:13/size_in_atlas = Vector2i(11, 11)
-13:13/0 = 0
-13:13/0/texture_origin = Vector2i(48, 192)
-13:25/size_in_atlas = Vector2i(12, 11)
-13:25/0 = 0
-13:25/0/texture_origin = Vector2i(24, 192)
-26:25/size_in_atlas = Vector2i(11, 11)
-26:25/0 = 0
-26:25/0/texture_origin = Vector2i(24, 192)
-0:25/size_in_atlas = Vector2i(12, 11)
-0:25/0 = 0
-0:25/0/texture_origin = Vector2i(24, 192)
-0:13/size_in_atlas = Vector2i(11, 11)
-0:13/0 = 0
-0:13/0/texture_origin = Vector2i(48, 192)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_myx0m"]
-texture = ExtResource("16_jvi3s")
-texture_region_size = Vector2i(48, 48)
-
-[sub_resource type="TileSetAtlasSource" id="TileSetAtlasSource_pdi6r"]
-texture = ExtResource("17_l7c73")
-texture_region_size = Vector2i(48, 48)
-
 [sub_resource type="TileSet" id="TileSet_liwqm"]
 tile_size = Vector2i(48, 48)
 physics_layer_0/collision_layer = 72
@@ -841,23 +707,8 @@ terrain_set_0/terrain_0/name = "GreenCliff"
 terrain_set_0/terrain_0/color = Color(0.210485, 0.44675, 0.210372, 1)
 terrain_set_0/terrain_1/name = "BrownCliff"
 terrain_set_0/terrain_1/color = Color(0.581051, 0.402754, 0.0957028, 1)
-sources/0 = SubResource("TileSetAtlasSource_7qnk8")
 sources/1 = SubResource("TileSetAtlasSource_4jbua")
-sources/2 = SubResource("TileSetAtlasSource_u7ekx")
 sources/3 = SubResource("TileSetAtlasSource_27kah")
-sources/4 = SubResource("TileSetAtlasSource_hv4se")
-sources/5 = SubResource("TileSetAtlasSource_4dh3l")
-sources/7 = SubResource("TileSetAtlasSource_eipd5")
-sources/8 = SubResource("TileSetAtlasSource_myx0m")
-sources/9 = SubResource("TileSetAtlasSource_pdi6r")
-sources/10 = SubResource("TileSetAtlasSource_apoeu")
-sources/11 = SubResource("TileSetAtlasSource_jwjb5")
-sources/12 = SubResource("TileSetAtlasSource_gcp0q")
-sources/13 = SubResource("TileSetAtlasSource_dp8qo")
-sources/14 = SubResource("TileSetAtlasSource_hga8p")
-sources/15 = SubResource("TileSetAtlasSource_phjwi")
-sources/16 = SubResource("TileSetAtlasSource_h033g")
-sources/17 = SubResource("TileSetAtlasSource_ohx87")
 
 [node name="WorldTilemap" type="Node2D" unique_id=334310975]
 

@@ -16,9 +16,9 @@ public partial class Fireplace : StaticBody2D
         globals = Globals.Instance;
     }
 
-    public void SetOnFire(float damage, Team team, Vector2 position, Vector2 direction)
+    public void SetOnFire(float damage, DamageType damageType, Team team, Vector2 position, Vector2 direction)
     {
         setOnFirePlayer.Play();
-        globals.FireProjectile(ProjectileType.FIRE_ARROW, damage, team, position, direction);
+        globals.FireProjectile(ProjectileType.FIRE_ARROW, damage, damageType, team, position, direction);
     }
 }

@@ -2,38 +2,55 @@ using System.Collections.Generic;
 
 namespace DuchyOfThorns;
 
+/// <summary>
+/// Spawns troops, with one pool for each kind.
+/// </summary>
 public partial class TroopsManager : Node2D
 {
     [Export] private int startingCount = 1;
-    [Export] private PackedScene allyFootmanScene = null!;
-    [Export] private PackedScene allyArcherScene = null!;
-    [Export] private PackedScene enemyFootmanScene = null!;
-    [Export] private PackedScene enemyArcherScene = null!;
-    [Export] private PackedScene enemyMageScene = null!;
+    /// <summary>Troops made while the map loads. Other kinds are made when they first spawn, which can cause a short stutter.</summary>
+    [Export] public TroopInfo[] Troops { get; private set; } = [];
 
-    private Dictionary<TroopType, ObjectPool<Troop>> troopPool = null!;
+    private readonly Dictionary<TroopInfo, ObjectPool<Troop>> pools = [];
+
     public override void _Ready()
     {
-        base._Ready();
-        troopPool = new Dictionary<TroopType, ObjectPool<Troop>>()
+        foreach (TroopInfo troop in Troops)
         {
-            { TroopType.ALLY_FOOTMAN,  new ObjectPool<Troop>(this,
-                           allyFootmanScene, startingCount)},
-            { TroopType.ALLY_ARCHER,  new ObjectPool<Troop>(this,
-                           allyArcherScene, startingCount)},
-
-            { TroopType.ENEMY_FOOTMAN,  new ObjectPool<Troop>(this,
-                           enemyFootmanScene, startingCount)},
-            { TroopType.ENEMY_ARCHER,  new ObjectPool<Troop>(this,
-                           enemyArcherScene, startingCount)},
-                        { TroopType.ENEMY_MAGE,  new ObjectPool<Troop>(this,
-                           enemyMageScene, startingCount)}
-        };
+            GetPool(troop);
+        }
     }
-    public Troop HandleTroopSpawned(TroopType type, Stats stats, Vector2 spawnPosition, Vector2 origin)
+
+    public Troop HandleTroopSpawned(TroopInfo info, Vector2 spawnPosition, Vector2 origin)
     {
-        Troop troop = troopPool[type].Take();
-        troop.Spawn((Stats)stats.Duplicate(), spawnPosition, origin);
+        Troop troop = GetPool(info).Take();
+        troop.Spawn(info, spawnPosition, origin);
         return troop;
+    }
+
+    /// <summary>The kinds of troops that fight for a team.</summary>
+    public TroopInfo[] GetTroopsOf(Team team) =>
+        [.. Troops.Where(troop => troop.Team == team)];
+
+    /// <summary>Removes every troop of a team without loot.</summary>
+    public void RemoveTeam(Team team)
+    {
+        foreach (Troop troop in GetChildren().OfType<Troop>())
+        {
+            if (troop.Team == team && troop.CurrentState != TroopState.NONE)
+            {
+                troop.RemoveFromScene();
+            }
+        }
+    }
+
+    private ObjectPool<Troop> GetPool(TroopInfo info)
+    {
+        if (!pools.TryGetValue(info, out ObjectPool<Troop>? pool))
+        {
+            pool = new ObjectPool<Troop>(this, info.Scene, startingCount);
+            pools.Add(info, pool);
+        }
+        return pool;
     }
 }

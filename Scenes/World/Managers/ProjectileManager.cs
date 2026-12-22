@@ -31,6 +31,6 @@ public partial class ProjectileManager : Node2D
         };
     }
 
-    public void HandleProjectileFired(ProjectileType type, float damage, Team team, Vector2 position, Vector2 direction)
-        => projectilePool[type].Take().Launch(damage, team, position, direction);
+    public void HandleProjectileFired(ProjectileType type, float damage, DamageType damageType, Team team, Vector2 position, Vector2 direction)
+        => projectilePool[type].Take().Launch(damage, damageType, team, position, direction);
 }

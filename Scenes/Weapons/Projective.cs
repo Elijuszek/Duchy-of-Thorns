@@ -7,7 +7,6 @@ public partial class Projective : Weapon
 {
     [Signal] public delegate void WeaponAmmoChangedEventHandler(int newAmmo);
 
-    [Export] public bool CanAim { get; set; } = false;
     [Export] public int MaxAmmo { get; set; }
     [Export] public int CurrentAmmo { get; set; }
     [Export] public Marker2D WeaponDirection { get; set; } = null!;
@@ -25,7 +24,7 @@ public partial class Projective : Weapon
         attackSound.Stop();
         deliverSound.Play();
         Vector2 direction = (WeaponDirection.GlobalPosition - EndOfWeapon.GlobalPosition).Normalized();
-        Globals.Instance.FireProjectile(projectileType, damage, team, EndOfWeapon.GlobalPosition, direction);
+        Globals.Instance.FireProjectile(projectileType, AttackDamage, damageType, team, EndOfWeapon.GlobalPosition, direction);
         SetCurrentAmmo(CurrentAmmo - 1);
         base.Deliver();
         Idle();

@@ -73,7 +73,7 @@ animationPlayer = NodePath("AnimationPlayer")
 Icon = ExtResource("icon_bow")
 MaxAmmo = 100
 CurrentAmmo = 50
-damage = 25.0
+Damage = 25.0
 
 [node name="DeliverSound" parent="." index="1" unique_id=978875960]
 stream = ExtResource("2_qbbj4")

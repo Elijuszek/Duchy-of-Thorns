@@ -27,9 +27,13 @@ public partial class Spear : Melee
 	{
 		if (body is Actor actor && actor.Team != team)
 		{
-			actor.HandleHit(damage, GlobalPosition);
+			// Before the hit: a troop that dies from it may be reused at once, and would be pushed instead.
+			if (actor.InBattle)
+			{
+				actor.HandleKnockback(knockBack, GlobalPosition);
+			}
+			actor.HandleHit(AttackDamage, damageType, GlobalPosition);
 			deliverSound.Play();
-			actor.HandleKnockback(knockBack, GlobalPosition);
 		}
 	}
 }

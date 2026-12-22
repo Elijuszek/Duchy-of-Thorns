@@ -1,38 +1,59 @@
+using System.Collections.Generic;
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 
 namespace DuchyOfThorns;
 
 /// <summary>
-/// Root of the save file. Bump <see cref="CurrentVersion"/> whenever a record below changes shape;
-/// files with another version are rejected instead of half-loaded.
+/// Root of the save file. It is complete on its own and holds nothing that belongs to one device, so it
+/// can be copied to another one. <see cref="SavedAt"/> and <see cref="PlayTime"/> are there to tell the
+/// player which of two saves is further.
+///
+/// When a record below changes shape, bump <see cref="CurrentVersion"/> and add a step to
+/// <see cref="SaveJsonContext.Upgrades"/>. A new parameter with a default value doesn't need that.
 /// </summary>
-public sealed record SaveFile(int Version, WorldSave World)
+/// <param name="SavedAt">In UTC.</param>
+/// <param name="PlayTime">Seconds played, without pauses.</param>
+public sealed record SaveFile(int Version, DateTimeOffset SavedAt, double PlayTime, WorldSave World, PlayerSave Player)
 {
-    public const int CurrentVersion = 1;
+    public const int CurrentVersion = 2;
 }
 
-/// <summary>The map scene that was running, and where to put it back.</summary>
-public sealed record WorldSave(string ScenePath, string ParentPath, float PosX, float PosY, PlayerSave Player, AssaultSave? Assault = null);
+/// <summary>The map that was running.</summary>
+/// <param name="Map">The uid of the map scene, which stays the same when the file is moved.</param>
+/// <param name="Wave">Index of the next wave.</param>
+/// <param name="Buildings">The level of each building, by <see cref="GameInfo.Id"/>.</param>
+public sealed record WorldSave(string Map, int Wave, Dictionary<string, int> Buildings);
 
+/// <summary>Only base facts: stats are calculated again from the skills and items.</summary>
 public sealed record PlayerSave(
     float PosX,
     float PosY,
     float Health,
-    float MaxHealth,
-    float DamageMultiplier,
-    float Armour,
-    float Speed,
     int Gold,
-    WeaponsSave Weapons);
+    EquippedItemSave[] Equipment,
+    PlayerProgress Progress);
 
-/// <summary>The two weapon slots next to the fists; null when the slot is empty.</summary>
-public sealed record WeaponsSave(WeaponSave? Primary = null, WeaponSave? Secondary = null);
+/// <summary>An equipped item, by <see cref="GameInfo.Id"/>. Ammo is only set for ranged weapons.</summary>
+public sealed record EquippedItemSave(string Item, int? Ammo = null);
 
-/// <summary>A weapon scene. Ammo and MaxAmmo are only set for ranged (Projective) weapons.</summary>
-public sealed record WeaponSave(string ScenePath, int? Ammo = null, int? MaxAmmo = null);
+/// <summary>
+/// What the player has earned and chosen. The living player uses this object directly, and it is saved as it is.
+/// </summary>
+public sealed class PlayerProgress
+{
+    /// <summary>Experience for each kind of damage, which is also the class it belongs to: warrior, ranger or mage.</summary>
+    public Dictionary<DamageType, int> Experience { get; init; } = [];
+    /// <summary>The level of each learned skill, by <see cref="GameInfo.Id"/>.</summary>
+    public Dictionary<string, int> Skills { get; init; } = [];
+    /// <summary>How many of each item is carried but not worn, by <see cref="GameInfo.Id"/>.</summary>
+    public Dictionary<string, int> Bag { get; init; } = [];
+    /// <summary>The choice for each part of the appearance, such as hair or skin.</summary>
+    public Dictionary<string, string> Appearance { get; init; } = [];
 
-public sealed record AssaultSave(int CurrentWave);
+    public void AddExperience(DamageType type, int amount) => Experience[type] = Experience.GetValueOrDefault(type) + amount;
+}
 
 /// <summary>
 /// Source-generated serializer for the save records (no reflection at runtime).
@@ -41,18 +62,43 @@ public sealed record AssaultSave(int CurrentWave);
 /// </summary>
 [JsonSourceGenerationOptions(
     DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,
+    UseStringEnumConverter = true,
     RespectRequiredConstructorParameters = true,
     RespectNullableAnnotations = true)]
 [JsonSerializable(typeof(SaveFile))]
 public sealed partial class SaveJsonContext : JsonSerializerContext
 {
+    /// <summary>
+    /// Turns a save of the version in the key into one of the next version, by editing its JSON.
+    /// They run one after another, so each only has to know its own two versions.
+    /// Version 1 has no step: those saves, from before the 20-wave demo, can't be loaded.
+    /// </summary>
+    private static readonly Dictionary<int, Action<JsonObject>> Upgrades = [];
+
+    private const string VersionKey = "Version";
+
+    /// <summary>Reads a save, upgrading an older version. Null when it is damaged, too old, or from a newer game.</summary>
     public static SaveFile? Parse(string json)
     {
         try
         {
-            return JsonSerializer.Deserialize(json, Default.SaveFile);
+            if (JsonNode.Parse(json) is not JsonObject save)
+            {
+                return null;
+            }
+            int version = save[VersionKey]?.GetValue<int>() ?? 0;
+            while (version < DuchyOfThorns.SaveFile.CurrentVersion)
+            {
+                if (!Upgrades.TryGetValue(version, out Action<JsonObject>? upgrade))
+                {
+                    return null;
+                }
+                upgrade(save);
+                save[VersionKey] = ++version;
+            }
+            return version == DuchyOfThorns.SaveFile.CurrentVersion ? save.Deserialize(Default.SaveFile) : null;
         }
-        catch (JsonException)
+        catch (Exception e) when (e is JsonException or InvalidOperationException or FormatException)
         {
             return null;
         }

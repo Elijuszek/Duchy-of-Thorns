@@ -9,6 +9,7 @@
 radius = 200.0
 
 [node name="CapturableBase" type="StaticBody2D" unique_id=1351392483 node_paths=PackedStringArray("captureProgressBar", "captureArea") groups=["Obstacles"]]
+collision_layer = 8
 script = ExtResource("3")
 neutralColor = Color(1, 1, 1, 0.752941)
 playerColor = Color(0.431373, 0.0431373, 0.0431373, 0.752941)

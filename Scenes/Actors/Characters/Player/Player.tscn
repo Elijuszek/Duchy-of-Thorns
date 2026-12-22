@@ -6,10 +6,10 @@
 [ext_resource type="Script" uid="uid://bpnrup7tohklt" path="res://Scenes/Actors/Characters/Stats.cs" id="3_56t8i"]
 [ext_resource type="Texture2D" uid="uid://d4l7c7fvuk6wl" path="res://Sprites/Character/BowReloadNew/BowReload-3.png" id="4"]
 [ext_resource type="Texture2D" uid="uid://dpxsu2sqww7vj" path="res://Sprites/Character/BowReloadNew/BowReload-2.png" id="5"]
-[ext_resource type="PackedScene" uid="uid://cankvsstxf22r" path="res://Scenes/Weapons/Bows/TrainingBow.tscn" id="5_u3sho"]
+[ext_resource type="Resource" path="res://Data/Items/TrainingBow.tres" id="5_bow"]
 [ext_resource type="Texture2D" uid="uid://bb3fty8rp7oq5" path="res://Sprites/Character/BowReloadNew/BowReload-6.png" id="6"]
 [ext_resource type="Texture2D" uid="uid://cn8jcj4tkmh7m" path="res://Sprites/Character/BowReloadNew/BowReload-4.png" id="7"]
-[ext_resource type="PackedScene" uid="uid://dswn0t22hwh8f" path="res://Scenes/Weapons/Spears/LevySpearNew.tscn" id="7_pxttq"]
+[ext_resource type="Resource" path="res://Data/Items/LevySpear.tres" id="7_spear"]
 [ext_resource type="Texture2D" uid="uid://cy6mtkb27lpvx" path="res://Sprites/Character/BowReloadNew/BowReload-5.png" id="8"]
 [ext_resource type="Texture2D" uid="uid://dty1wseinclqp" path="res://Material/Particles/Lights/light.png" id="8_ou4f6"]
 [ext_resource type="Texture2D" uid="uid://d2kgyofdswis5" path="res://Sprites/Character/Idle1.png" id="9"]
@@ -98,8 +98,6 @@
 
 [sub_resource type="Resource" id="Resource_a4ile"]
 script = ExtResource("3_56t8i")
-Speed = 100.0
-Gold = 100
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_7lx2k"]
 radius = 6.0
@@ -266,21 +264,15 @@ WeaponsManager = NodePath("WeaponsManager")
 animationPlayer = NodePath("AnimationPlayer")
 cameraTransform = NodePath("CameraTransform")
 coinsSound = NodePath("CoinsSound")
+startingItems = [ExtResource("5_bow"), ExtResource("7_spear")]
 Team = 0
-Stats = SubResource("Resource_a4ile")
+BaseStats = SubResource("Resource_a4ile")
 
 [node name="WeaponsManager" parent="." index="0" unique_id=1328693087 node_paths=PackedStringArray("CurrentWeapon") instance=ExtResource("11")]
 CurrentWeapon = NodePath("Fists")
 
 [node name="Fists" parent="WeaponsManager" index="0" unique_id=875546955 instance=ExtResource("69")]
-damage = 105.0
-
-[node name="TrainingBow" parent="WeaponsManager" index="2" unique_id=1911220155 instance=ExtResource("5_u3sho")]
-CanAim = true
-damage = 55.0
-
-[node name="LevySpear" parent="WeaponsManager" index="3" unique_id=1175388837 instance=ExtResource("7_pxttq")]
-knockBack = 130.0
+Damage = 105.0
 
 [node name="Sprite2D" parent="." index="1" unique_id=951379584]
 texture = ExtResource("28")
@@ -306,6 +298,3 @@ bus = &"Effects"
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." index="7" unique_id=1295848512]
 libraries/ = SubResource("AnimationLibrary_f22p5")
 autoplay = &"Idle"
-
-[node name="NavigationObstacle2D" type="NavigationObstacle2D" parent="." index="8" unique_id=24740662]
-radius = 12.0

@@ -7,10 +7,10 @@ public partial class Aiming : Sprite2D
 {
     private Tween? tween;
     public override void _Ready() => Visible = false;
-    public void StartAiming(bool canAim, float startScale, float endScale, float duration, float delay)
+    public void StartAiming(float startScale, float endScale, float duration, float delay)
     {
         Scale = new Vector2(Scale.X, startScale);
-        Visible = canAim;
+        Visible = true;
         // Physics ticks, so physics interpolation draws the scale change smoothly.
         tween = CreateTween().SetProcessMode(Tween.TweenProcessMode.Physics);
         tween.TweenInterval(delay);

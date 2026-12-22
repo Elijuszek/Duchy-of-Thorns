@@ -5,12 +5,12 @@
 
 [node name="ProjectileWeapon" unique_id=1580656472 node_paths=PackedStringArray("WeaponDirection", "EndOfWeapon") instance=ExtResource("1")]
 script = ExtResource("2_yk18k")
-CanAim = false
 MaxAmmo = 0
 CurrentAmmo = 0
 WeaponDirection = NodePath("BowDirection")
 EndOfWeapon = NodePath("EndOfBow")
 projectileType = 0
+damageType = 1
 
 [node name="BowDirection" type="Marker2D" parent="." index="3" unique_id=826473068]
 position = Vector2(461, 0)

@@ -1,9 +1,11 @@
 namespace DuchyOfThorns;
 
+/// <summary>
+/// A number of troops of one kind, in a wave or a garrison.
+/// </summary>
 [GlobalClass]
 public partial class UnitInfo : Resource
 {
-    [Export] public TroopType Type { get; set; }
-    [Export] public int TroopsLeft { get; set; }
-    [Export] public Stats Stats { get; set; } = null!;
+    [Export] public TroopInfo Troop { get; set; } = null!;
+    [Export] public int Count { get; set; } = 1;
 }

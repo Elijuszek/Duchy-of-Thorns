@@ -6,86 +6,13 @@
 [ext_resource type="PackedScene" uid="uid://cvqmgg65cqpf4" path="res://Scenes/World/WorldAI/DefendWorldAI.tscn" id="4_7e281"]
 [ext_resource type="Script" uid="uid://bu13v68331o3g" path="res://Scenes/World/Capture/CapturableBaseManager.cs" id="5_efwp3"]
 [ext_resource type="PackedScene" uid="uid://ies6baf7cj1l" path="res://Scenes/World/Capture/CapturableBase.tscn" id="6_bdpx7"]
-[ext_resource type="Script" uid="uid://7tc5shid13jj" path="res://Scenes/World/WorldAI/Garrison/GarrisonInfo.cs" id="6_t4m4f"]
-[ext_resource type="Script" uid="uid://dakv41sflkqjk" path="res://Scenes/World/WorldAI/UnitInfo.cs" id="7_4pelb"]
-[ext_resource type="Script" uid="uid://bjeo5fq235huf" path="res://Scenes/World/WorldAI/Waves/WaveInfo.cs" id="7_dkmdf"]
 [ext_resource type="PackedScene" uid="uid://bu6s37trpw0yc" path="res://Scenes/World/WorldAI/AssaultWorldAI.tscn" id="7_w7fo2"]
-[ext_resource type="Script" uid="uid://bpnrup7tohklt" path="res://Scenes/Actors/Characters/Stats.cs" id="8_t318e"]
 [ext_resource type="PackedScene" uid="uid://dev2ibts6im21" path="res://Scenes/World/Decorations/Fireplace.tscn" id="11_11c6u"]
 [ext_resource type="AudioStream" uid="uid://b6sabkubv0wcp" path="res://Sounds/Music/night.mp3" id="11_a57fy"]
 [ext_resource type="PackedScene" uid="uid://dlo0c0rutvx31" path="res://Scenes/World/Buildings/Garrison/Archery.tscn" id="14_rc10d"]
 [ext_resource type="PackedScene" uid="uid://cnaph2qq470to" path="res://Scenes/UI/Screens/AssaultOverScreen.tscn" id="114_assaulto"]
-
-[sub_resource type="Resource" id="Resource_kfqg5"]
-script = ExtResource("8_t318e")
-Speed = 100.0
-
-[sub_resource type="Resource" id="Resource_ranb6"]
-script = ExtResource("7_4pelb")
-Type = 1
-TroopsLeft = 4
-Stats = SubResource("Resource_kfqg5")
-
-[sub_resource type="Resource" id="Resource_n1n71"]
-script = ExtResource("8_t318e")
-Speed = 75.0
-
-[sub_resource type="Resource" id="Resource_krr17"]
-script = ExtResource("7_4pelb")
-Type = 2
-TroopsLeft = 2
-Stats = SubResource("Resource_n1n71")
-
-[sub_resource type="Resource" id="Resource_rc68e"]
-script = ExtResource("6_t4m4f")
-UnitQueue = Array[Object]([SubResource("Resource_ranb6"), SubResource("Resource_krr17")])
-UnitOrigins = Array[Vector2]([Vector2(1121, 452), Vector2(1121, 452)])
-
-[sub_resource type="Resource" id="Resource_5nrat"]
-script = ExtResource("8_t318e")
-Speed = 50.0
-Gold = 5
-
-[sub_resource type="Resource" id="Resource_lqj5u"]
-script = ExtResource("7_4pelb")
-Type = 4
-TroopsLeft = 10
-Stats = SubResource("Resource_5nrat")
-
-[sub_resource type="Resource" id="Resource_ka05s"]
-script = ExtResource("8_t318e")
-Speed = 75.0
-Gold = 19
-
-[sub_resource type="Resource" id="Resource_f1eol"]
-script = ExtResource("7_4pelb")
-Type = 3
-TroopsLeft = 2
-Stats = SubResource("Resource_ka05s")
-
-[sub_resource type="Resource" id="Resource_gyyvw"]
-script = ExtResource("7_dkmdf")
-MaxUnits = 10
-UnitQueue = Array[Object]([SubResource("Resource_lqj5u"), SubResource("Resource_f1eol")])
-
-[sub_resource type="Resource" id="Resource_dqnwo"]
-script = ExtResource("8_t318e")
-Health = 300.0
-MaxHealth = 300.0
-Speed = 100.0
-Gold = 999
-
-[sub_resource type="Resource" id="Resource_x7sb2"]
-script = ExtResource("7_4pelb")
-Type = 5
-TroopsLeft = 1
-Stats = SubResource("Resource_dqnwo")
-
-[sub_resource type="Resource" id="Resource_qr0sh"]
-script = ExtResource("7_dkmdf")
-UnitQueue = Array[Object]([SubResource("Resource_x7sb2")])
-AttackDirections = 300
-DayTime = 600.0
+[ext_resource type="Resource" path="res://Data/Waves/Wave01.tres" id="20_wave"]
+[ext_resource type="Resource" path="res://Data/Waves/Wave02.tres" id="21_wave"]
 
 [sub_resource type="NavigationPolygon" id="NavigationPolygon_077q2"]
 vertices = PackedVector2Array(1114.38, 468.773, 1017.19, 468.773, 1017.19, 304.727, 1114.38, 304.727, 787.297, 374.602, 818.68, 375.539, 646.859, 426.672, 650.539, 412.773, 756.367, 376.461, 1283.28, 507.203, 1283.28, 445.25, 1941.05, 24.9531, 1944.94, 1083.01, 17.9922, 1084.98, 981.68, 507.203, 981.68, 269.883, 843.32, 345.992, 842.367, 321.852, 842.367, 296.063, 732.859, 352.406, 745.406, 364.094, 646.859, 398.883, 830.18, 360.367, 636.758, 436.953, 1154.8, 445.25, 1154.8, 336.094, 1283.28, 336.094, 1283.28, 274.156, 18, 19.0391, 1137.39, 269.883, 636.758, 388.602, 731, 322.227, 622.758, 440.758, 608.773, 436.953, 598.648, 426.68, 594.969, 412.773, 598.648, 398.867, 608.773, 388.602, 828.672, 281.078, 732.859, 292.063, 622.758, 384.789, 812.406, 265.602, 745.633, 280.172, 759.992, 265.602, 1143.71, 274.156)
@@ -95,11 +22,12 @@ source_geometry_mode = 2
 source_geometry_group_name = &"Obstacles"
 agent_radius = 16.0
 
-[node name="World" unique_id=1461620096 node_paths=PackedStringArray("assaultWorldAI", "defendWorldAI", "capturableBaseManager", "tileMap") instance=ExtResource("1_cm27o")]
+[node name="World" unique_id=1461620096 node_paths=PackedStringArray("assaultWorldAI", "defendWorldAI", "capturableBaseManager", "troopsManager", "tileMap") instance=ExtResource("1_cm27o")]
 script = ExtResource("2_ptjvr")
 assaultWorldAI = NodePath("AssaultWorldAI")
 defendWorldAI = NodePath("DefendWorldAI")
 capturableBaseManager = NodePath("CapturableBasesManager")
+troopsManager = NodePath("TroopsManager")
 tileMap = NodePath("WorldTilemap")
 assaultOverScreen = ExtResource("114_assaulto")
 
@@ -133,12 +61,12 @@ garrisons = [NodePath("Archery")]
 
 [node name="Archery" parent="DefendWorldAI" index="0" unique_id=538797410 node_paths=PackedStringArray("troopsManager") instance=ExtResource("14_rc10d")]
 position = Vector2(1202, 599)
-GarrisonInfo = SubResource("Resource_rc68e")
+guardPosition = Vector2(1121, 452)
 troopsManager = NodePath("../../TroopsManager")
 
 [node name="AssaultWorldAI" parent="." index="9" unique_id=1098548443 node_paths=PackedStringArray("capturableBaseManager", "troopsManager", "dayNightCycle") instance=ExtResource("7_w7fo2")]
 capturableBaseManager = NodePath("../CapturableBasesManager")
-waves = Array[Object]([SubResource("Resource_gyyvw"), SubResource("Resource_qr0sh")])
+waves = [ExtResource("20_wave"), ExtResource("21_wave")]
 troopsManager = NodePath("../TroopsManager")
 dayNightCycle = NodePath("../CanvasModulate")
 

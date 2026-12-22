@@ -1,4 +1,4 @@
-using Godot.Collections;
+using System.Collections.Generic;
 
 namespace DuchyOfThorns;
 
@@ -10,7 +10,7 @@ namespace DuchyOfThorns;
 public partial class DefendWorldAI : Node2D
 {
 	[Export] protected BaseCaptureOrder baseCaptureOrder = BaseCaptureOrder.FIRST;
-	[Export] protected Array<GarrisonBuilding> garrisons = null!;
+	[Export] protected Godot.Collections.Array<GarrisonBuilding> garrisons = null!;
 	public void SpawnAllGarrison()
 	{
 		foreach(GarrisonBuilding garrison in garrisons)
@@ -26,4 +26,23 @@ public partial class DefendWorldAI : Node2D
             garrison.Clear();
         }
     }
+
+	/// <summary>Gives the player what the buildings add to their stats.</summary>
+	public void ApplyModifiers(Player player)
+	{
+		foreach (GarrisonBuilding garrison in garrisons)
+		{
+			player.Stats.SetModifiers(garrison.Info, garrison.CurrentLevel.Modifiers);
+		}
+	}
+
+	public Dictionary<string, int> Save() => garrisons.ToDictionary(garrison => garrison.Info.Id, garrison => garrison.Level);
+
+	public void Load(Dictionary<string, int> levels)
+	{
+		foreach (GarrisonBuilding garrison in garrisons)
+		{
+			garrison.Level = levels.GetValueOrDefault(garrison.Info.Id, garrison.Level);
+		}
+	}
 }

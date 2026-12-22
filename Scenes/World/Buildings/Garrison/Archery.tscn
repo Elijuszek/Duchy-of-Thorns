@@ -2,19 +2,14 @@
 
 [ext_resource type="PackedScene" uid="uid://c5swu8qt0poc7" path="res://Scenes/World/Buildings/EnterableBuilding.tscn" id="1_kpmnf"]
 [ext_resource type="Script" uid="uid://dsvlsw0etti5h" path="res://Scenes/World/Buildings/Garrison/Archery.cs" id="2_rgtyk"]
-[ext_resource type="Script" uid="uid://7tc5shid13jj" path="res://Scenes/World/WorldAI/Garrison/GarrisonInfo.cs" id="3_66m0q"]
-
-[sub_resource type="Resource" id="Resource_rc68e"]
-script = ExtResource("3_66m0q")
-UnitQueue = Array[Object]([])
-UnitOrigins = Array[Vector2]([])
+[ext_resource type="Resource" path="res://Data/Buildings/Archery.tres" id="3_info"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ykhgb"]
 size = Vector2(184, 275)
 
 [node name="Archery" unique_id=832818301 node_paths=PackedStringArray("spawnPoints") instance=ExtResource("1_kpmnf")]
 script = ExtResource("2_rgtyk")
-GarrisonInfo = SubResource("Resource_rc68e")
+Info = ExtResource("3_info")
 spawnPoints = [NodePath("SpawnPoints/Marker2D"), NodePath("SpawnPoints/Marker2D2"), NodePath("SpawnPoints/Marker2D3"), NodePath("SpawnPoints/Marker2D4"), NodePath("SpawnPoints/Marker2D5"), NodePath("SpawnPoints/Marker2D6"), NodePath("SpawnPoints/Marker2D7"), NodePath("SpawnPoints/Marker2D8"), NodePath("SpawnPoints/Marker2D9")]
 
 [node name="BuildingTilemap" parent="." index="0" unique_id=425641369]

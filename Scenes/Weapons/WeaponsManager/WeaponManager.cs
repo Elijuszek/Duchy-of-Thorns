@@ -7,35 +7,61 @@ public partial class WeaponManager : Node2D
 {
     [Signal] public delegate void WeaponChangedEventHandler(Weapon newWeapon);
 
-    [Export] public Team Team { get; set; }
     [Export] public Weapon CurrentWeapon { get; set; } = null!;
     [Export] private Aiming aiming = null!;
-    public Weapon[] weapons = null!;
 
-    public override void _Ready() // TODO
+    /// <summary>The fists, the primary weapon and the secondary weapon; null when a slot is empty.</summary>
+    private readonly Weapon?[] weapons = new Weapon?[3];
+    private Player wielder = null!;
+
+    /// <summary>Called once by the player, with only the fists in the scene.</summary>
+    public void Initialize(Player player)
     {
-        weapons = new Weapon[3];
-        int i = 0;
-        foreach (Weapon weapon in GetChildren().OfType<Weapon>())
-        {
-            weapons[i++] = weapon;
-            weapon.Initialize(Team);
-            weapon.Hide();
-        }
-        CurrentWeapon.Show();
+        wielder = player;
+        weapons[0] = CurrentWeapon;
+        CurrentWeapon.Initialize(player);
     }
 
-    public void AddWeapon(Weapon weapon, int index)
+    /// <summary>Puts a weapon in its slot, replacing the one that was there. <paramref name="ammo"/> is null for a full quiver.</summary>
+    public void Equip(ItemInfo item, int? ammo)
     {
-        if (weapons[index] != null)
+        if (item.WeaponScene is null)
         {
-            weapons[index].QueueFree();
+            GD.PushError($"{item.ResourcePath} is in a weapon slot but has no weapon scene.");
+            return;
         }
-        AddChild(weapon);
-        weapon.Initialize(Team);
-        weapons[index] = weapon;
+        int index = GetIndex(item.Slot);
+        Weapon weapon = item.WeaponScene.Instantiate<Weapon>();
+        weapon.Damage = item.Damage;
+        if (weapon is Projective projective && ammo is int left)
+        {
+            projective.CurrentAmmo = left;
+        }
         weapon.Hide();
+        AddChild(weapon);
+        weapon.Initialize(wielder);
+
+        Weapon? replaced = weapons[index];
+        weapons[index] = weapon;
+        if (replaced is not null)
+        {
+            if (replaced == CurrentWeapon)
+            {
+                SwitchWeapon(weapon);
+            }
+            replaced.QueueFree();
+        }
     }
+
+    /// <summary>The ammo left for the weapon in a slot; null when it doesn't use any.</summary>
+    public int? GetAmmo(ItemSlot slot) => (weapons[GetIndex(slot)] as Projective)?.CurrentAmmo;
+
+    private static int GetIndex(ItemSlot slot) => slot switch
+    {
+        ItemSlot.PRIMARY_WEAPON => 1,
+        ItemSlot.SECONDARY_WEAPON => 2,
+        _ => throw new ArgumentOutOfRangeException(nameof(slot), slot, "Not a weapon slot."),
+    };
 
     public Weapon GetCurrentWeapon() => CurrentWeapon;
 
@@ -44,13 +70,13 @@ public partial class WeaponManager : Node2D
         int index = Array.IndexOf(weapons, CurrentWeapon);
         for (int i = index; i < weapons.Length - 1; i++)
         {
-            if (weapons[i + 1] != null)
+            if (weapons[i + 1] is Weapon next)
             {
-                SwitchWeapon(weapons[i + 1]);
+                SwitchWeapon(next);
                 return;
             }
         }
-        SwitchWeapon(weapons[0]);
+        SwitchWeapon(weapons[0]!);
     }
 
     private void SwitchWeapon(Weapon weapon)
@@ -75,7 +101,7 @@ public partial class WeaponManager : Node2D
         }
         if (CurrentWeapon is Projective projective)
         {
-            aiming.StartAiming(projective.CanAim, 2f, 0.1f, 2f, projective.AttackDuration); // start, end, duration, delay
+            aiming.StartAiming(2f, 0.1f, 2f, projective.AttackDuration); // start, end, duration, delay
         }
         CurrentWeapon.Attack();
         return true;
@@ -95,36 +121,5 @@ public partial class WeaponManager : Node2D
             projective.WeaponDirection.Position = new Vector2(projective.WeaponDirection.Position.X, aiming.GetDirection());
         }
         CurrentWeapon.Deliver();
-    }
-
-    /// <summary>Slots 1 and 2; slot 0 is always the fists and is not saved.</summary>
-    public WeaponsSave Save() => new(SaveSlot(weapons[1]), SaveSlot(weapons[2]));
-
-    private static WeaponSave? SaveSlot(Weapon? weapon) => weapon switch
-    {
-        null => null,
-        Projective projective => new WeaponSave(projective.SceneFilePath, projective.CurrentAmmo, projective.MaxAmmo),
-        _ => new WeaponSave(weapon.SceneFilePath),
-    };
-
-    public void Load(WeaponsSave data)
-    {
-        LoadSlot(data.Primary, 1);
-        LoadSlot(data.Secondary, 2);
-    }
-
-    private void LoadSlot(WeaponSave? slot, int index)
-    {
-        if (slot is null)
-        {
-            return;
-        }
-        Weapon weapon = ResourceLoader.Load<PackedScene>(slot.ScenePath).Instantiate<Weapon>();
-        if (weapon is Projective projective && slot.Ammo is int ammo)
-        {
-            projective.CurrentAmmo = ammo;
-            projective.MaxAmmo = slot.MaxAmmo ?? projective.MaxAmmo;
-        }
-        AddWeapon(weapon, index);
     }
 }

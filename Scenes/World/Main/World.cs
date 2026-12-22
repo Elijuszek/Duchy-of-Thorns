@@ -16,8 +16,10 @@ public partial class World : Node2D
     [Export] protected GUI gui = null!;
 
     protected Player? player;
-    /// <summary>The player as they were when last created (new, respawned or loaded); restored after a lost wave.</summary>
-    protected PlayerSave? playerAtStart;
+    /// <summary>The player who just died, with full health and back at the spawn point; used to respawn.</summary>
+    protected PlayerSave? fallenPlayer;
+    /// <summary>Seconds played in this game, over all sessions.</summary>
+    private double playTime;
     [Export] protected PackedScene playerScene = null!;
     [Export] protected PackedScene pauseMenuScene = null!;
     [Export] protected PackedScene deathScreenScene = null!;
@@ -29,12 +31,11 @@ public partial class World : Node2D
 
         globals = Globals.Instance;
 
-        // Method groups (not lambdas) so Godot drops these connections when the
-        // scene is freed; Globals is an autoload and outlives it.
         globals.ProjectileFired += projectileManager.HandleProjectileFired;
         globals.CoinsDropped += lootManager.HandleCoinsSpawned;
         globals.BloodSpilled += effectsManager.HandleBloodSpilled;
         globals.DamageShown += effectsManager.HandleDamageShown;
+        globals.HealingPotion += HealPlayer;
 
         switch (SceneChanger.Instance.TakeWorldStart())
         {
@@ -50,7 +51,27 @@ public partial class World : Node2D
         }
         SetCameraLimits();
         //backgroundMusic.Play();
+        if (OS.IsDebugBuild())
+        {
+            // By path, so a release build never loads it.
+            AddChild(ResourceLoader.Load<PackedScene>(ScenePaths.DebugMenu).Instantiate());
+        }
     }
+
+    /// <summary>Globals outlives this scene and would keep calling its freed managers.</summary>
+    public override void _ExitTree()
+    {
+        globals.ProjectileFired -= projectileManager.HandleProjectileFired;
+        globals.CoinsDropped -= lootManager.HandleCoinsSpawned;
+        globals.BloodSpilled -= effectsManager.HandleBloodSpilled;
+        globals.DamageShown -= effectsManager.HandleDamageShown;
+        globals.HealingPotion -= HealPlayer;
+    }
+
+    private void HealPlayer(float health) => player?.Heal(health);
+
+    // Doesn't run while the game is paused.
+    public override void _Process(double delta) => playTime += delta;
 
     /// <summary>
     /// Adds the player at the spawn point and connects it to the camera, GUI and events.
@@ -61,10 +82,10 @@ public partial class World : Node2D
         Player newPlayer = playerScene.Instantiate<Player>();
         newPlayer.Position = playerSpawn.Position;
         AddChild(newPlayer);
+        AddMapModifiers(newPlayer);
         if (state is null)
         {
-            // Player.tscn's Stats resource is shared by every instance, so a respawned player starts with the dead one's.
-            newPlayer.Stats.Health = 100;
+            newPlayer.StartNew();
         }
         else
         {
@@ -72,15 +93,26 @@ public partial class World : Node2D
         }
         newPlayer.SetCameraTransform(camera.GetPath());
         newPlayer.Died += ShowDeathScreen;
-        globals.HealingPotion += newPlayer.Heal;
         gui.SetPlayer(newPlayer);
-        playerAtStart = newPlayer.Save();
         player = newPlayer;
         return newPlayer;
     }
 
+    /// <summary>Lets a map change the stats of a new player, before its saved health is set.</summary>
+    protected virtual void AddMapModifiers(Player newPlayer) { }
+
     public void ShowDeathScreen()
     {
+        PlayerSave fallen = player!.Save();
+        fallenPlayer = fallen with
+        {
+            // Limited to the maximum when it is loaded.
+            Health = float.MaxValue,
+            PosX = playerSpawn.Position.X,
+            PosY = playerSpawn.Position.Y,
+            // Weapons come back with their starting ammo; there is no other way to get more yet.
+            Equipment = [.. fallen.Equipment.Select(item => item with { Ammo = null })],
+        };
         player = null;
         gui.SetPlayer(null);
         DeathScreen deathScreen = deathScreenScene.Instantiate<DeathScreen>();
@@ -88,7 +120,7 @@ public partial class World : Node2D
         AddChild(deathScreen);
     }
 
-    private void RespawnPlayer() => CreatePlayer(null);
+    protected void RespawnPlayer() => CreatePlayer(fallenPlayer);
 
     public void Pause()
     {
@@ -109,19 +141,21 @@ public partial class World : Node2D
         camera.LimitBottom = (int)(mapLimits.End.Y * mapCellSize.Y);
     }
 
-    // ParentPath is always /root now that scenes change through SceneChanger; it stays in the
-    // record so existing saves keep loading.
-    public virtual WorldSave Save() => new(
-        SceneFilePath,
-        GetParent().GetPath().ToString(),
-        Position.X,
-        Position.Y,
-        (player ?? throw new InvalidOperationException("Can't save while the player is dead.")).Save(),
-        Assault: null);
+    public SaveFile Save() => new(
+        SaveFile.CurrentVersion,
+        DateTimeOffset.UtcNow,
+        playTime,
+        SaveWorld(),
+        (player ?? throw new InvalidOperationException("Can't save while the player is dead.")).Save());
 
-    public virtual void Load(WorldSave save)
+    protected virtual WorldSave SaveWorld() => new(
+        ResourceUid.IdToText(ResourceLoader.GetResourceUid(SceneFilePath)),
+        Wave: 0,
+        Buildings: []);
+
+    protected virtual void Load(SaveFile save)
     {
-        Position = new Vector2(save.PosX, save.PosY);
+        playTime = save.PlayTime;
         CreatePlayer(save.Player);
     }
 }

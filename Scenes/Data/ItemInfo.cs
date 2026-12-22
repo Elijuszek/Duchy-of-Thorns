@@ -1,0 +1,19 @@
+namespace DuchyOfThorns;
+
+/// <summary>
+/// An item the player can own. Weapons also have a scene and damage.
+/// </summary>
+[GlobalClass]
+public partial class ItemInfo : GameInfo
+{
+    [Export] public ItemSlot Slot { get; set; }
+    [Export(PropertyHint.Range, "1,5")] public int Quality { get; set; } = 1;
+    [Export] public int Price { get; set; }
+    /// <summary>The level needed in the class that uses this item.</summary>
+    [Export] public int RequiredLevel { get; set; }
+    /// <summary>Applied while the item is equipped.</summary>
+    [Export] public StatModifier[] Modifiers { get; set; } = [];
+    [ExportGroup("Weapon")]
+    [Export] public PackedScene? WeaponScene { get; set; }
+    [Export] public float Damage { get; set; }
+}

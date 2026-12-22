@@ -38,5 +38,6 @@ public static class ScenePaths
 {
     public const string TitleScreen = "uid://d00f7s8w5in73";
     public const string DefendWorld = "uid://cmr2iieop7qy0";
+    public const string DebugMenu = "res://Scenes/UI/Debug/DebugMenu.tscn";
     public const string PixelationTransition = "uid://ci0vgh7ujaxm2";
 }

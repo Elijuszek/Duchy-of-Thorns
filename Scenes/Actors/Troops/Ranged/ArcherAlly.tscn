@@ -134,16 +134,8 @@ texture = ExtResource("9_kf5yi")
 [node name="CollisionShape2D" parent="." index="1" unique_id=1103238320]
 shape = SubResource("CapsuleShape2D_qkjbe")
 
-[node name="NavigationAgent2D" parent="." index="3" unique_id=1622215736]
-path_desired_distance = 8.0
-target_desired_distance = 8.0
-path_max_distance = 200.0
-
-[node name="DetectionZone" parent="." index="4" unique_id=1080990513]
-collision_mask = 4
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="5" unique_id=1336452543]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="3" unique_id=1336452543]
 libraries/ = SubResource("AnimationLibrary_rw011")
 autoplay = &"Idle"
 
-[node name="TrainingBow" parent="." index="6" unique_id=653869020 instance=ExtResource("17_ji48n")]
+[node name="TrainingBow" parent="." index="4" unique_id=653869020 instance=ExtResource("17_ji48n")]

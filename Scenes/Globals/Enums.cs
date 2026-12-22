@@ -1,4 +1,4 @@
-﻿namespace DuchyOfThorns;
+namespace DuchyOfThorns;
 public enum Team
 {
     PLAYER,
@@ -36,14 +36,36 @@ public enum LootType
     BRONZE
 }
 
-public enum TroopType
+public enum DamageType
 {
+    PHYSICAL,
+    RANGED,
+    MAGIC
+}
+
+public enum StatType
+{
+    MAX_HEALTH,
+    ARMOUR,
+    MAGIC_RESISTANCE,
+    SPEED,
+    PHYSICAL_DAMAGE,
+    RANGED_DAMAGE,
+    MAGIC_DAMAGE
+}
+
+public enum ItemSlot
+{
+    /// <summary>Not worn, only carried, such as a potion.</summary>
     NONE,
 
-    ALLY_ARCHER,
-    ALLY_FOOTMAN,
-
-    ENEMY_ARCHER,
-    ENEMY_FOOTMAN,
-    ENEMY_MAGE
+    HEAD,
+    SHOULDERS,
+    CHEST,
+    GLOVES,
+    LEGS,
+    BOOTS,
+    RING,
+    PRIMARY_WEAPON,
+    SECONDARY_WEAPON
 }

@@ -14,7 +14,7 @@ public partial class Globals : Node
 	/// <summary>The autoloaded instance. Set before any scene node's _Ready runs.</summary>
 	public static Globals Instance { get; private set; } = null!;
 
-	[Signal] public delegate void ProjectileFiredEventHandler(ProjectileType type, float damage, Team team, Vector2 position, Vector2 direction);
+	[Signal] public delegate void ProjectileFiredEventHandler(ProjectileType type, float damage, DamageType damageType, Team team, Vector2 position, Vector2 direction);
 	[Signal] public delegate void CoinsDroppedEventHandler(int coins, Vector2 position, bool explosive);
 	[Signal] public delegate void HealingPotionEventHandler(float heal);
 	[Signal] public delegate void BloodSpilledEventHandler(Vector2 position, float rotation);
@@ -22,8 +22,8 @@ public partial class Globals : Node
 
 	public override void _EnterTree() => Instance = this;
 
-	public void FireProjectile(ProjectileType type, float damage, Team team, Vector2 position, Vector2 direction)
-		=> EmitSignalProjectileFired(type, damage, team, position, direction);
+	public void FireProjectile(ProjectileType type, float damage, DamageType damageType, Team team, Vector2 position, Vector2 direction)
+		=> EmitSignalProjectileFired(type, damage, damageType, team, position, direction);
 	public void DropCoins(int coins, Vector2 position, bool explosive) => EmitSignalCoinsDropped(coins, position, explosive);
 	public void DrinkHealingPotion(float heal) => EmitSignalHealingPotion(heal);
 	public void SpillBlood(Vector2 position, float rotation) => EmitSignalBloodSpilled(position, rotation);

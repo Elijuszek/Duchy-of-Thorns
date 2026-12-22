@@ -116,7 +116,7 @@ Team = 0
 [node name="GoldenSword" parent="." index="0" unique_id=1469938527 instance=ExtResource("2")]
 position = Vector2(3, 14)
 AttackDuration = 0.7
-damage = 25.0
+Damage = 25.0
 
 [node name="Sprite2D" parent="." index="1" unique_id=951379584]
 texture = ExtResource("22")
@@ -124,17 +124,6 @@ texture = ExtResource("22")
 [node name="CollisionShape2D" parent="." index="2" unique_id=1103238320]
 shape = SubResource("5")
 
-[node name="NavigationAgent2D" parent="." index="4" unique_id=2143290717]
-path_desired_distance = 8.0
-target_desired_distance = 8.0
-path_max_distance = 200.0
-
-[node name="DetectionZone" parent="." index="5" unique_id=1636559985]
-collision_mask = 4
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="6" unique_id=89041905]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="4" unique_id=89041905]
 libraries/ = SubResource("AnimationLibrary_lo4so")
 autoplay = &"Idle"
-
-[node name="AttackZone" parent="." index="7" unique_id=1367994656]
-collision_mask = 4

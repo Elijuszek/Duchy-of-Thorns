@@ -13,5 +13,5 @@ public abstract record WorldStart
 	public sealed record CarryOver(PlayerSave Player) : WorldStart;
 
 	/// <summary>The world and player as they were saved.</summary>
-	public sealed record FromSave(WorldSave Save) : WorldStart;
+	public sealed record FromSave(SaveFile Save) : WorldStart;
 }

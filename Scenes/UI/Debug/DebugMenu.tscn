@@ -1,0 +1,111 @@
+[gd_scene format=3 uid="uid://dbgmenud0t7a1"]
+
+[ext_resource type="Script" path="res://Scenes/UI/Debug/DebugMenu.cs" id="1_debugmen"]
+[ext_resource type="PackedScene" uid="uid://f8lmbehyroef" path="res://Scenes/UI/Components/SafeArea.tscn" id="2_safearea"]
+
+[node name="DebugMenu" type="CanvasLayer" node_paths=PackedStringArray("performanceLabel", "experienceLabel", "wave")]
+physics_interpolation_mode = 2
+script = ExtResource("1_debugmen")
+performanceLabel = NodePath("SafeArea/Rows/Bar/Performance")
+experienceLabel = NodePath("SafeArea/Rows/Panel/Actions/Experience")
+wave = NodePath("SafeArea/Rows/Panel/Actions/Wave")
+
+[node name="SafeArea" parent="." instance=ExtResource("2_safearea")]
+
+[node name="Rows" type="VBoxContainer" parent="SafeArea"]
+layout_mode = 2
+size_flags_horizontal = 0
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="Spacer" type="Control" parent="SafeArea/Rows"]
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Bar" type="HBoxContainer" parent="SafeArea/Rows"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Toggle" type="Button" parent="SafeArea/Rows/Bar"]
+layout_mode = 2
+toggle_mode = true
+text = "Debug"
+
+[node name="Performance" type="Label" parent="SafeArea/Rows/Bar"]
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+
+[node name="Panel" type="PanelContainer" parent="SafeArea/Rows"]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="Actions" type="GridContainer" parent="SafeArea/Rows/Panel"]
+layout_mode = 2
+theme_override_constants/h_separation = 12
+theme_override_constants/v_separation = 8
+columns = 3
+
+[node name="Wave" type="SpinBox" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+min_value = 1.0
+value = 1.0
+rounded = true
+prefix = "Wave"
+
+[node name="JumpToWave" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "Start this wave"
+
+[node name="AddGold" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "+1000 gold"
+
+[node name="WarriorXp" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "+500 warrior XP"
+
+[node name="RangerXp" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "+500 ranger XP"
+
+[node name="MageXp" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "+500 mage XP"
+
+[node name="SpawnAllies" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "5 allies"
+
+[node name="SpawnEnemies" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "5 enemies"
+
+[node name="SpawnBattle" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "Battle of 30"
+
+[node name="ClearTroops" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "Remove troops"
+
+[node name="Experience" type="Label" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+
+[node name="PerformanceTimer" type="Timer" parent="."]
+wait_time = 0.5
+autostart = true
+
+[connection signal="toggled" from="SafeArea/Rows/Bar/Toggle" to="SafeArea/Rows/Panel" method="set_visible"]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/JumpToWave" to="." method="JumpToWavePressed"]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/AddGold" to="." method="AddGoldPressed"]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/WarriorXp" to="." method="AddExperiencePressed" binds= [0]]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/RangerXp" to="." method="AddExperiencePressed" binds= [1]]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/MageXp" to="." method="AddExperiencePressed" binds= [2]]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/SpawnAllies" to="." method="SpawnAlliesPressed"]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/SpawnEnemies" to="." method="SpawnEnemiesPressed"]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/SpawnBattle" to="." method="SpawnBattlePressed"]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/ClearTroops" to="." method="ClearTroopsPressed"]
+[connection signal="timeout" from="PerformanceTimer" to="." method="UpdatePerformance"]

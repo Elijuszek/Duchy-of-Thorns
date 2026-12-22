@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="BuildingInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/BuildingInfo.cs" id="1_building"]
+[ext_resource type="Script" uid="uid://dakv41sflkqjk" path="res://Scenes/World/WorldAI/UnitInfo.cs" id="2_unit"]
+[ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="9_level"]
+[ext_resource type="Resource" path="res://Data/Troops/AllyArcher.tres" id="3_troop"]
+[ext_resource type="Resource" path="res://Data/Troops/AllyFootman.tres" id="4_troop"]
+
+[sub_resource type="Resource" id="Unit_1"]
+script = ExtResource("2_unit")
+Troop = ExtResource("3_troop")
+Count = 4
+
+[sub_resource type="Resource" id="Unit_2"]
+script = ExtResource("2_unit")
+Troop = ExtResource("4_troop")
+Count = 2
+
+[sub_resource type="Resource" id="Level_1"]
+script = ExtResource("9_level")
+Garrison = [SubResource("Unit_1"), SubResource("Unit_2")]
+
+[resource]
+script = ExtResource("1_building")
+Levels = [SubResource("Level_1")]
+Name = "Archery"

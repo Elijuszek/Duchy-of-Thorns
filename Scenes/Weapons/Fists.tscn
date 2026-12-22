@@ -92,7 +92,7 @@ script = ExtResource("2")
 animationPlayer = NodePath("AnimationPlayer")
 Icon = ExtResource("icon_fist")
 AttackDuration = 0.96
-damage = 1.0
+Damage = 1.0
 punchSounds = Array[AudioStream]([ExtResource("4"), ExtResource("104_punch2wa"), ExtResource("105_punch3wa"), ExtResource("106_punch4wa"), ExtResource("107_punch5wa")])
 
 [node name="CollisionShape2D" parent="Area2D" index="0"]

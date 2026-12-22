@@ -7,9 +7,9 @@ public partial class Melee : Weapon
 {
 	[Export] protected CollisionShape2D collisionShape = null!;
 
-	public override void Initialize(Team team)
+	public override void Initialize(Actor wielder)
 	{
-		base.Initialize(team);
+		base.Initialize(wielder);
 		Area2D hitArea = collisionShape.GetParent<Area2D>();
 		hitArea.CollisionMask = CollisionLayers.WithOpponentsOf(hitArea.CollisionMask, team);
 	}
@@ -18,7 +18,7 @@ public partial class Melee : Weapon
 	{
 		if (body is Actor actor && actor.Team != team)
 		{
-			actor.HandleHit(damage, GlobalPosition);
+			actor.HandleHit(AttackDamage, damageType, GlobalPosition);
 			deliverSound.Play();
 		}
 	}

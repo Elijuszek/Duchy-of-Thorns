@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/ItemInfo.cs" id="1_item"]
+[ext_resource type="PackedScene" uid="uid://dswn0t22hwh8f" path="res://Scenes/Weapons/Spears/LevySpearNew.tscn" id="2_scene"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Spear.svg" id="3_icon"]
+
+[resource]
+script = ExtResource("1_item")
+Slot = 9
+WeaponScene = ExtResource("2_scene")
+Damage = 45.0
+Name = "Levy spear"
+Icon = ExtResource("3_icon")

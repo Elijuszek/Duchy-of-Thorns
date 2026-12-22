@@ -1,17 +1,33 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-/// Class for basic storing stats of an actor
+/// The base values of a character. The resource is shared and never changed while playing:
+/// <see cref="CharacterStats"/> adds the modifiers and keeps the current health.
 /// </summary>
 [GlobalClass]
 public partial class Stats : Resource
 {
-    [Export] public float Health { get; set; } = 100;
     [Export] public float MaxHealth { get; set; } = 100;
-    [Export] public float DamageMultiplier { get; set; } = 1;
-    [Export] public float Armour { get; set; } = 5;
-    [Export] public float Speed { get; set; }
-    [Export] public int Gold { get; set; } = 0;
-    public void SetHealth(float newHealth) => Health = Mathf.Clamp(newHealth, 0, MaxHealth);
-    public void SetMaxHealth(float newMaxHealth) => MaxHealth = Mathf.Clamp(newMaxHealth, 1, float.MaxValue);
+    /// <summary>Against physical and ranged damage. 25 takes off a fifth, 100 takes off half.</summary>
+    [Export] public float Armour { get; set; } = 25;
+    /// <summary>Against magic damage, on the same scale as armour.</summary>
+    [Export] public float MagicResistance { get; set; }
+    /// <summary>Pixels per second.</summary>
+    [Export] public float Speed { get; set; } = 100;
+    [ExportGroup("Damage multipliers")]
+    [Export] public float PhysicalDamage { get; set; } = 1;
+    [Export] public float RangedDamage { get; set; } = 1;
+    [Export] public float MagicDamage { get; set; } = 1;
+
+    public float Get(StatType stat) => stat switch
+    {
+        StatType.MAX_HEALTH => MaxHealth,
+        StatType.ARMOUR => Armour,
+        StatType.MAGIC_RESISTANCE => MagicResistance,
+        StatType.SPEED => Speed,
+        StatType.PHYSICAL_DAMAGE => PhysicalDamage,
+        StatType.RANGED_DAMAGE => RangedDamage,
+        StatType.MAGIC_DAMAGE => MagicDamage,
+        _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, null),
+    };
 }

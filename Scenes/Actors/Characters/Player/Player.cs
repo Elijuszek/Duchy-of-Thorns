@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace DuchyOfThorns;
 
 /// <summary>
@@ -13,6 +15,12 @@ public partial class Player : Actor
     [Export] private AnimationPlayer animationPlayer = null!;
     [Export] private RemoteTransform2D cameraTransform = null!;
     [Export] private AudioStreamPlayer coinsSound = null!;
+    /// <summary>What a new player starts with.</summary>
+    [Export] private ItemInfo[] startingItems = [];
+    [Export] public int Gold { get; private set; } = 100;
+
+    public PlayerProgress Progress { get; private set; } = new();
+    private readonly Dictionary<ItemSlot, ItemInfo> equipment = [];
 
     /// <summary>
     /// How far a joystick must be moved to count, from 0 to 1. The actions' own dead zone is meant
@@ -22,7 +30,17 @@ public partial class Player : Actor
 
     /// <summary>True from the start of an attack until it is released or cancelled.</summary>
     private bool attackHeld;
-    private bool dying;
+    /// <summary>True while the death animation plays.</summary>
+    public bool IsDying { get; private set; }
+
+    public override void _Ready()
+    {
+        base._Ready();
+        // The health bar also shows the maximum, which skills and items change.
+        Stats.Changed += () => EmitSignalPlayerHealthChanged(Stats.Health);
+        WeaponsManager.Initialize(this);
+        Battlefield.Enter(this);
+    }
 
     public override void _PhysicsProcess(double delta)
     {
@@ -66,21 +84,21 @@ public partial class Player : Actor
         PlayIdle();
         WeaponsManager.Idle();
     }
-    public override void HandleHit(float baseDamage, Vector2 impactPosition)
+    public override void HandleHit(float baseDamage, DamageType type, Vector2 impactPosition)
     {
-        float damage = Mathf.Clamp(baseDamage - Stats.Armour, 0, 100);
-        Stats.Health -= damage;
+        float damage = Stats.TakeDamage(baseDamage, type);
         EmitSignalPlayerHealthChanged(Stats.Health);
-        if (Stats.Health <= 0 && !dying)
+        if (Stats.Health <= 0 && !IsDying)
         {
-            dying = true;
+            IsDying = true;
+            Battlefield.Leave(this);
             SetPhysicsProcess(false);
             animationPlayer.Play(AnimationNames.Death);
         }
         else
         {
             Globals.Instance.SpillBlood(GlobalPosition, impactPosition.DirectionTo(GlobalPosition).Angle());
-            Globals.Instance.ShowDamage((int)damage, DamagePopupType.Damage, this);
+            Globals.Instance.ShowDamage(ShownDamage(damage), DamagePopupType.Damage, this);
         }
     }
     /// <summary>Called by the Death animation.</summary>
@@ -91,27 +109,27 @@ public partial class Player : Actor
     }
     public void GetGold(int gold)
     {
-        int oldGold = Stats.Gold;
-        Stats.Gold += gold;
+        int oldGold = Gold;
+        Gold += gold;
         coinsSound.Play();
-        EmitSignalPlayerGoldChanged(Stats.Gold, oldGold);
+        EmitSignalPlayerGoldChanged(Gold, oldGold);
     }
     public void SetGold(int gold)
     {
-        Stats.Gold = gold;
+        Gold = gold;
         EmitSignalPlayerGoldChanged(gold, gold);
     }
 
     public void Heal(float hp)
     {
-        Stats.Health = Math.Clamp(Stats.Health + hp, 0, Stats.MaxHealth);
+        Stats.SetHealth(Stats.Health + hp);
         EmitSignalPlayerHealthChanged(Stats.Health);
     }
 
     /// <summary>Attacks until <see cref="ReleaseAttack"/>, in the direction of the AIM actions or straight ahead.</summary>
     public void StartAttack()
     {
-        if (dying)
+        if (IsDying)
         {
             return;
         }
@@ -167,29 +185,58 @@ public partial class Player : Actor
 
     public void SetCameraTransform(NodePath cameraPath) => cameraTransform.RemotePath = cameraPath;
 
+    /// <summary>Puts on an item, replacing what is in its slot.</summary>
+    public void Equip(ItemInfo item, int? ammo = null)
+    {
+        equipment[item.Slot] = item;
+        Stats.SetModifiers(item.Slot, item.Modifiers);
+        if (item.Slot is ItemSlot.PRIMARY_WEAPON or ItemSlot.SECONDARY_WEAPON)
+        {
+            WeaponsManager.Equip(item, ammo);
+        }
+    }
+
+    /// <summary>Gives a new player its starting items.</summary>
+    public void StartNew()
+    {
+        foreach (ItemInfo item in startingItems)
+        {
+            Equip(item);
+        }
+    }
+
     public PlayerSave Save() => new(
         Position.X,
         Position.Y,
         Stats.Health,
-        Stats.MaxHealth,
-        Stats.DamageMultiplier,
-        Stats.Armour,
-        Stats.Speed,
-        Stats.Gold,
-        WeaponsManager.Save());
+        Gold,
+        [.. equipment.Values.Select(item => new EquippedItemSave(
+            item.Id,
+            item.Slot is ItemSlot.PRIMARY_WEAPON or ItemSlot.SECONDARY_WEAPON ? WeaponsManager.GetAmmo(item.Slot) : null))],
+        Progress);
 
     public void Load(PlayerSave data)
     {
         Position = new Vector2(data.PosX, data.PosY);
         ResetPhysicsInterpolation();
-        Stats.Health = data.Health;
-        Stats.MaxHealth = data.MaxHealth;
-        Stats.DamageMultiplier = data.DamageMultiplier;
-        Stats.Armour = data.Armour;
-        Stats.Speed = data.Speed;
-        Stats.Gold = data.Gold;
-        WeaponsManager.Load(data.Weapons);
-        EmitSignalPlayerGoldChanged(Stats.Gold, Stats.Gold);
+        Progress = data.Progress;
+        foreach ((string id, int level) in Progress.Skills)
+        {
+            if (GameData.FindSkill(id) is SkillInfo skill)
+            {
+                Stats.SetModifiers(skill, skill.Modifiers, level);
+            }
+        }
+        foreach (EquippedItemSave saved in data.Equipment)
+        {
+            if (GameData.FindItem(saved.Item) is ItemInfo item)
+            {
+                Equip(item, saved.Ammo);
+            }
+        }
+        // After the skills and items, which can raise the maximum.
+        Stats.SetHealth(data.Health);
+        SetGold(data.Gold);
         EmitSignalPlayerHealthChanged(Stats.Health);
     }
 }

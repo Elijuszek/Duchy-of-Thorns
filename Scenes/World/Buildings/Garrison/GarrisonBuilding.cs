@@ -1,56 +1,64 @@
-﻿using Godot.Collections;
+using Godot.Collections;
 namespace DuchyOfThorns;
 
+/// <summary>
+/// A building that keeps troops in the field during a wave, replacing the ones that die.
+/// </summary>
 public partial class GarrisonBuilding : EnterableBuilding
 {
-    [Export] protected GarrisonInfo GarrisonInfo { get; set; } = null!;
+    [Export] public BuildingInfo Info { get; private set; } = null!;
+    /// <summary>Where on the map its troops stand guard.</summary>
+    [Export] private Vector2 guardPosition;
     [Export] protected Array<Marker2D> spawnPoints = null!;
     [Export] private TroopsManager troopsManager = null!;
+
+    private int level = 1;
+    /// <summary>The upgrade level, from 1.</summary>
+    public int Level
+    {
+        get => level;
+        set => level = Math.Clamp(value, 1, Info.Levels.Length);
+    }
+    public BuildingLevel CurrentLevel => Info.Levels[Level - 1];
 
     private bool CanSpawn = true;
 
     public void SpawnGarrison()
     {
         CanSpawn = true;
-        for (int i = 0; i < GarrisonInfo.UnitQueue.Count; i++)
+        foreach (UnitInfo unit in CurrentLevel.Garrison)
         {
-            for (int j = 0; j < GarrisonInfo.UnitQueue[i].TroopsLeft; j++)
+            for (int i = 0; i < unit.Count; i++)
             {
-                SpawnUnit(GarrisonInfo.UnitQueue[i], GarrisonInfo.UnitOrigins[i]);
+                SpawnUnit(unit.Troop);
             }
         }
     }
 
-    private void SpawnUnit(UnitInfo unit, Vector2 origin)
+    private void SpawnUnit(TroopInfo troop)
     {
-        Troop spawnedTroop = troopsManager.HandleTroopSpawned(unit.Type, unit.Stats, spawnPoints[Utilities.GetRandomInt(0, spawnPoints.Count)].GlobalPosition, origin);
+        Troop spawnedTroop = troopsManager.HandleTroopSpawned(troop, spawnPoints[Utilities.GetRandomInt(0, spawnPoints.Count)].GlobalPosition, guardPosition);
 
         RemovedFromSceneEventHandler? handler = null;
         handler = (source) =>
         {
             source.RemovedFromScene -= handler;
-            HandleTroopRemoved(unit, origin);
+            HandleTroopRemoved(troop);
         };
         spawnedTroop.RemovedFromScene += handler;
     }
 
-    private void HandleTroopRemoved(UnitInfo unit, Vector2 origin)
+    private void HandleTroopRemoved(TroopInfo troop)
     {
         if (CanSpawn)
         {
-            SpawnUnit(unit, origin);
+            SpawnUnit(troop);
         }
     }
 
     public void Clear()
     {
         CanSpawn = false;
-        foreach (Troop troop in troopsManager.GetChildren().OfType<Troop>().Where(t => t.Team == Team.PLAYER))
-        {
-            if (troop.CurrentState != TroopState.NONE)
-            {
-                troop.RemoveFromScene();
-            }
-        }
+        troopsManager.RemoveTeam(Team.PLAYER);
     }
 }

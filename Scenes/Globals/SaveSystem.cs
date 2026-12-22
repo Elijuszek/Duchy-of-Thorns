@@ -28,7 +28,7 @@ public static class SaveSystem
 			GD.PushError($"Failed to save data: {Godot.FileAccess.GetOpenError()}");
 			return false;
 		}
-		saveFile.StoreString(SaveJsonContext.Write(new SaveFile(SaveFile.CurrentVersion, world.Save())));
+		saveFile.StoreString(SaveJsonContext.Write(world.Save()));
 		return true;
 	}
 
@@ -49,11 +49,11 @@ public static class SaveSystem
 			return null;
 		}
 		SaveFile? save = SaveJsonContext.Parse(saveFile.GetAsText());
-		if (save is null || save.Version != SaveFile.CurrentVersion)
+		if (save is null)
 		{
 			if (reportProblems)
 			{
-				GD.PushWarning("Ignoring the save file: it is unreadable or from an older version of the game.");
+				GD.PushWarning("Ignoring the save file: it is unreadable or from another version of the game.");
 			}
 			return null;
 		}

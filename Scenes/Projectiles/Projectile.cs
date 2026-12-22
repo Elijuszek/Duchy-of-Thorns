@@ -22,6 +22,7 @@ public partial class Projectile : Area2D, IPoolable
     private float traveledDistance;
     private Vector2 direction = Vector2.Zero;
     private Team team;
+    private DamageType damageType;
 
     public override void _PhysicsProcess(double delta)
     {
@@ -39,9 +40,10 @@ public partial class Projectile : Area2D, IPoolable
     }
 
     /// <summary>Starts a projectile taken from the pool.</summary>
-    public void Launch(float damage, Team team, Vector2 position, Vector2 direction)
+    public void Launch(float damage, DamageType damageType, Team team, Vector2 position, Vector2 direction)
     {
         Damage = damage;
+        this.damageType = damageType;
         this.team = team;
         // Only the opposing team's actors are detected; obstacles and walls stay in the mask.
         CollisionMask = CollisionLayers.WithOpponentsOf(CollisionMask, team);
@@ -56,13 +58,13 @@ public partial class Projectile : Area2D, IPoolable
         switch (body)
         {
             case Actor actor when actor.Team != team:
-                actor.HandleHit(Damage, GlobalPosition);
+                actor.HandleHit(Damage, damageType, GlobalPosition);
                 RemoveFromScene();
                 break;
             case Actor:
                 break;
             case Fireplace fireplace when catchesFire:
-                fireplace.SetOnFire(Damage * 2, team, GlobalPosition, direction);
+                fireplace.SetOnFire(Damage * 2, damageType, team, GlobalPosition, direction);
                 RemoveFromScene();
                 break;
             case Fireplace:

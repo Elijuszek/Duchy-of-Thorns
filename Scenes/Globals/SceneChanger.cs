@@ -74,7 +74,7 @@ public partial class SceneChanger : Node
 		{
 			return false;
 		}
-		ChangeScene(save.World.ScenePath, new WorldStart.FromSave(save.World), transitionSpeed);
+		ChangeScene(save.World.Map, new WorldStart.FromSave(save), transitionSpeed);
 		return true;
 	}
 

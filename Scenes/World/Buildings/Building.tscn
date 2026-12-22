@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" uid="uid://clhs7j2ws22le" path="res://Sprites/World/BuildingTilemap.tscn" id="1_iam4t"]
 
 [node name="Building" type="StaticBody2D" unique_id=282564205]
+collision_layer = 8
 
 [node name="BuildingTilemap" parent="." unique_id=425641369 instance=ExtResource("1_iam4t")]
 

@@ -2,7 +2,6 @@
 
 [ext_resource type="PackedScene" uid="uid://6q7se4t41stl" path="res://Scenes/Actors/Troops/Ranged.tscn" id="1_vwqx6"]
 [ext_resource type="Texture2D" uid="uid://b0syphy74cgnj" path="res://Sprites/Enemy/BowEnemy/Walking/Walking-2.png" id="2_41ify"]
-[ext_resource type="Script" uid="uid://bpnrup7tohklt" path="res://Scenes/Actors/Characters/Stats.cs" id="2_fnr8q"]
 [ext_resource type="Texture2D" uid="uid://dxp0hw8h3t5nu" path="res://Sprites/Enemy/BowEnemy/Idle/BlueEnemyIdle.png" id="2_m5t0c"]
 [ext_resource type="Texture2D" uid="uid://cajok3hy66n3e" path="res://Sprites/Enemy/Mage/MageEnemy2.png" id="3_ak51f"]
 [ext_resource type="PackedScene" uid="uid://b42clxxqwblqy" path="res://Scenes/Weapons/Cast/Magic.tscn" id="3_j6esa"]
@@ -19,10 +18,6 @@
 [ext_resource type="Texture2D" uid="uid://dx2q2lnt02f6h" path="res://Sprites/Enemy/BowEnemy/Walking/Walking-6.png" id="15_bsawd"]
 [ext_resource type="Texture2D" uid="uid://bcvn7exvrxic0" path="res://Sprites/Enemy/BowEnemy/Walking/Walking-7.png" id="16_73f7n"]
 [ext_resource type="Texture2D" uid="uid://b8u1gygsrxmqj" path="res://Sprites/Enemy/BowEnemy/Walking/Walking-8.png" id="17_0vy4g"]
-
-[sub_resource type="Resource" id="Resource_ynwnr"]
-script = ExtResource("2_fnr8q")
-Speed = 100.0
 
 [sub_resource type="CapsuleShape2D" id="CapsuleShape2D_ryaoo"]
 radius = 6.0
@@ -121,11 +116,10 @@ collision_layer = 4
 weapon = NodePath("Magic")
 animationPlayer = NodePath("AnimationPlayer")
 Team = 1
-Stats = SubResource("Resource_ynwnr")
 
 [node name="Magic" parent="." index="0" unique_id=1514971379 instance=ExtResource("3_j6esa")]
 AttackDuration = 0.8
-damage = 25.0
+Damage = 25.0
 
 [node name="Sprite2D" parent="." index="1" unique_id=951379584]
 texture = ExtResource("2_m5t0c")
@@ -133,14 +127,6 @@ texture = ExtResource("2_m5t0c")
 [node name="CollisionShape2D" parent="." index="2" unique_id=1103238320]
 shape = SubResource("CapsuleShape2D_ryaoo")
 
-[node name="NavigationAgent2D" parent="." index="4" unique_id=1622215736]
-path_desired_distance = 8.0
-target_desired_distance = 8.0
-path_max_distance = 200.0
-
-[node name="DetectionZone" parent="." index="5" unique_id=1080990513]
-collision_mask = 3
-
-[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="6" unique_id=742839307]
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="4" unique_id=742839307]
 libraries/ = SubResource("AnimationLibrary_w0t78")
 autoplay = &"Idle"

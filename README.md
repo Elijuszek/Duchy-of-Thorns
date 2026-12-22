@@ -6,6 +6,33 @@ Any object that is added to the scene multiple times during gameplay (e.g., proj
 
 The `ObjectPool` expands dynamically. In future versions, it should also support dynamic shrinking to conserve memory—ideally triggered during events like saving/loading or cutscenes to reduce performance impact.
 
+## Game data
+
+Items, skills, troops, buildings and waves are resource files in `Data`, so their numbers change without code. Their classes are in `Scenes/Data` (waves in `Scenes/World/WorldAI`). Items, skills, troops and buildings share the base class `GameInfo`: name, description and icon.
+
+The file name is the id that saves refer to. Renaming a file needs a save upgrade step.
+
+## Stats and damage
+
+- `Stats` is a resource with base values. It is shared, so it never changes while playing.
+- `CharacterStats` belongs to one living character. It adds the modifiers and holds the current health. Nothing else calculates stats or damage.
+- A stat is `(base + flat modifiers) x (1 + percentages)`. Call `SetModifiers(source, modifiers, times)` to add, replace or remove what one skill, item or building gives.
+- Damage is physical, ranged or magic. Armour reduces the first two, magic resistance the last: `damage x 100 / (100 + resistance)`, so 25 takes off a fifth, 100 takes off half, and a hit is never 0.
+
+## Troops
+
+Troops decide what to do in `Troop.Think`, five times per second, each starting at a random moment. That is where targets, paths and distances between troops are worked out. Keep new troop logic there instead of in every physics tick, and use `Battlefield` to find others instead of an `Area2D`.
+
+## Saves
+
+`SaveData.cs` has the save format. When a record changes shape, bump `SaveFile.CurrentVersion` and add a step to `SaveJsonContext.Upgrades`. A new parameter with a default value doesn't need that.
+
+## Speed
+
+- `enable_frame_pacing` is off in the project settings. When on, Android halves the frame rate as soon as a few frames are slow, and is slow to go back.
+- Every atlas in a `TileSet` is loaded, even when no tile uses it, so only add the ones a map needs. Keep `use_texture_padding` off: it makes an extra, uncompressed copy of the atlas.
+- Debug builds have a **Debug** button in the game: FPS, waves, gold, XP, and a battle of 30 troops to measure with. Measure speed in a release build.
+
 ## Actors
 
 
@@ -13,14 +40,15 @@ The `ObjectPool` expands dynamically. In future versions, it should also support
 classDiagram
     Actor <|-- Player
     Actor <|-- Troop
-    Troop <|-- Infantry
     Troop <|-- Ranged
     Troop <|-- Cavalry
     IPoolable <|.. Troop
 
     class Actor {
         + Team
-        + Stats
+        + BaseStats
+        + CharacterStats Stats
+        + bool InBattle
         + Direction
         # bloodScene
         # knockback
@@ -35,9 +63,14 @@ classDiagram
 
     class Troop {
         + event RemovedFromSceneEventHandler
+        - float detectionRange
+        - float attackRange
+        # Weapon weapon
+        + Spawn(TroopInfo info, Vector2 position, Vector2 origin)
         + AddToScene()
         + RemoveFromScene()
-        + SetState()
+        - Think()
+        - SetState(TroopState newState)
         + HandleHit()
         + Die()
     }
@@ -48,42 +81,8 @@ classDiagram
         + RemoveFromScene()
     }
 
-    class Infantry {
-        # MeleeWeapon
-        # Timer patrolTimer
-        # Area2D detectionZone
-        # Area2D attackZone
-        - NavigationAgent2D
-        - Actor enemy
-        - Rid navigationMap
-        + SetState(TroopState newState)
-        + Idle()
-        + Walking(Vector2 velocity)
-        + Attack()
-        - refreshDetectionZone()
-        - DetectionZoneBodyEntered(Node2D body)
-        - DetectionZoneBodyExited(Node2D body)
-        - AttackZoneBodyEntered(PhysicsBody2D body)
-        - AttackZoneBodyExited(PhysicsBody2D body)
-        - PatrolTimerTimeout()
-    }
-
     class Ranged {
-        # ProjectileWeapon
-        # Timer patrolTimer
-        # Area2D detectionZone
-        - NavigationAgent2D
-        - Actor enemy
-        - Rid navigationMap
-        + SetState(TroopState newState)
-        + Idle()
-        + Walking(Vector2 velocity)
-        + Attack()
-        + Deliver()
-        - refreshDetectionZone()
-        - DetectionZoneBodyEntered(PhysicsBody2D body)
-        - DetectionZoneBodyExited(PhysicsBody2D body)
-        - PatrolTimerTimeout()
+        - Deliver()
     }
 
     class Cavalry {
@@ -102,7 +101,7 @@ classDiagram
         + PackedScene damagePopup
         + GUI gui
         + Globals globals
-        + HandleHit(float baseDamage, Vector2 impactPosition)
+        + HandleHit(float baseDamage, DamageType type, Vector2 impactPosition)
         + Die()
         + GetGold(int gold)
         + SetGold(int gold)
@@ -115,14 +114,19 @@ classDiagram
         + PlayWalking()
         + PlayAttackAnimation()
         + SetCameraTransform()
-        + Save()
-        + Load(Dictionary<string, Variant> data)
+        + int Gold
+        + PlayerProgress Progress
+        + Equip(ItemInfo item, int? ammo)
+        + PlayerSave Save()
+        + Load(PlayerSave data)
     }
 
     class TroopsManager {
         - int startingCount
-        - Dictionary<TroopType, ObjectPool<Troop>> troopPool
-        + Troop HandleTroopsSpawned(type, stats, Vector2 spawnPosition, origin)
+        + TroopInfo[] Troops
+        - Dictionary<TroopInfo, ObjectPool<Troop>> pools
+        + Troop HandleTroopSpawned(TroopInfo info, Vector2 spawnPosition, origin)
+        + RemoveTeam(Team team)
     }
 ```
 
@@ -186,7 +190,7 @@ classDiagram
     class ProjectileManager {
         - int startingCount
         - Dictionary<ProjectileType, ObjectPool<Projectile>> projectilePool
-        + HandleProjectileFired(type, damage, team, position, direction)
+        + HandleProjectileFired(type, damage, damageType, team, position, direction)
     }
 ```
 
@@ -238,11 +242,13 @@ classDiagram
         + float AttackDuration
         + float Damage
         + bool IsAttacking
-        + Team team
+        # DamageType damageType
+        # float AttackDamage
+        # Team team
         # Timer attackCooldown
         # AudioStreamPlayer2D deliverSound
         # AudioStreamPlayer2D attackSound
-        + Initialize(Team team)
+        + Initialize(Actor wielder)
         + StartCooldown()
     }
 
@@ -258,7 +264,6 @@ classDiagram
     class Projectile {
         + delegate void WeaponAmmoChangedEH
         + delegate void PlayerReloadedEH
-        + bool CanAim
         + int MaxAmmo
         + int CurrentAmmo
         + Marker2D WeaponDirection
