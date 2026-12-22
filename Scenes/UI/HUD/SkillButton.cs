@@ -16,7 +16,7 @@ public partial class SkillButton : TouchScreenButton
     /// <summary>Over the icon while the skill can't be used for another reason.</summary>
     [Export] private CanvasItem unavailable = null!;
     [Export] private CanvasItem noMana = null!;
-    /// <summary>The class level that is needed.</summary>
+    /// <summary>What is needed: a class level, or something in the skill tree.</summary>
     [Export] private Label lockLabel = null!;
     /// <summary>Around the button while attacks use this skill.</summary>
     [Export] private CanvasItem selected = null!;
@@ -34,11 +34,21 @@ public partial class SkillButton : TouchScreenButton
         if (skill is not null)
         {
             icon.Texture = skill.Icon;
-            lockLabel.Text = $"Lv {skill.UnlockLevel}";
+            ShowLock();
         }
     }
 
     public override void _Ready() => SetProcess(false);
+
+    /// <summary>Called too when the player gains a level or learns something.</summary>
+    public void ShowLock()
+    {
+        if (skill is not null)
+        {
+            SkillBook book = player!.SkillBook;
+            lockLabel.Text = book.CanLearn(skill) ? "Learn" : book.HasLevelFor(skill) ? "Locked" : $"Lv {skill.RequiredLevel}";
+        }
+    }
 
     public override void _Process(double delta)
     {
@@ -54,7 +64,7 @@ public partial class SkillButton : TouchScreenButton
             return;
         }
         float left = player.Skills.CooldownLeft(skill!);
-        cooldown.Value = left / skill!.Cooldown;
+        cooldown.Value = left / player.Skills.CooldownOf(skill!);
         int seconds = Mathf.CeilToInt(left);
         if (seconds != shownSeconds)
         {

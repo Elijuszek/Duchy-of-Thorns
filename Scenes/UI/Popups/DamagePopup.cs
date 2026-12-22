@@ -19,10 +19,13 @@ public partial class DamagePopup : Marker2D, IPoolable
     // Colours of the PopupLabel theme type.
     private static readonly StringName HealColor = "heal_color";
     private static readonly StringName DamageColor = "damage_color";
+    private static readonly StringName CriticalColor = "critical_color";
     private static readonly StringName FontColor = "font_color";
 
     /// <summary>How fast the number drifts away from the actor, in pixels per second.</summary>
     private static readonly Vector2 Drift = new(-10, 0);
+
+    private const float CriticalSize = 1.5f;
 
     [Export] private Label label = null!;
     private Vector2 startScale;
@@ -39,14 +42,19 @@ public partial class DamagePopup : Marker2D, IPoolable
         GlobalPosition = target.GlobalPosition + offset;
         ResetPhysicsInterpolation();
         label.Text = amount.ToString(CultureInfo.InvariantCulture);
-        label.AddThemeColorOverride(FontColor, label.GetThemeColor(type == DamagePopupType.Heal ? HealColor : DamageColor));
+        label.AddThemeColorOverride(FontColor, label.GetThemeColor(type switch
+        {
+            DamagePopupType.Heal => HealColor,
+            DamagePopupType.Critical => CriticalColor,
+            _ => DamageColor,
+        }));
 
         Scale = startScale;
         // Animated on physics ticks, like the actor it follows, so physics interpolation keeps them in step.
         tween = CreateTween().SetProcessMode(Tween.TweenProcessMode.Physics);
         tween.SetTrans(Tween.TransitionType.Linear);
         tween.SetEase(Tween.EaseType.Out);
-        tween.TweenProperty(this, "scale", Vector2.One, 0.7f);
+        tween.TweenProperty(this, "scale", type == DamagePopupType.Critical ? Vector2.One * CriticalSize : Vector2.One, 0.7f);
         tween.Chain().TweenProperty(this, "scale", new Vector2(0.1f, 0.1f), 0.7f).SetDelay(0.3f);
         tween.TweenCallback(Callable.From(RemoveFromScene));
     }

@@ -25,12 +25,30 @@ public partial class Weapon : Node2D
     protected Team team;
     /// <summary>How far the attack is; 1 is the full <see cref="AttackDuration"/>.</summary>
     protected float AttackProgress { get; private set; }
+    /// <summary>Set by <see cref="Initialize"/>, before the weapon is used.</summary>
     protected Actor? Wielder { get; private set; }
 
     /// <summary>The damage of an attack made now, with the stats of whoever holds the weapon.</summary>
-    public float AttackDamage => Wielder?.Stats.ScaleDamage(Damage, DamageType) ?? Damage;
+    public float AttackDamage
+    {
+        get
+        {
+            float damage = Wielder!.Stats.ScaleDamage(Damage, DamageType);
+            return Style == WeaponStyle.FISTS ? damage * Wielder.Stats[StatType.FIST_DAMAGE] : damage;
+        }
+    }
 
-    public override void _Ready() => SetPhysicsProcess(false);
+    /// <summary>How long an attack takes with the speed of whoever holds the weapon.</summary>
+    public float AttackSeconds => AttackDuration / AttackSpeed;
+    private float AttackSpeed => Wielder!.Stats.AttackSpeed(DamageType);
+    /// <summary>The cooldown set in the scene.</summary>
+    private double normalCooldown;
+
+    public override void _Ready()
+    {
+        normalCooldown = attackCooldown.WaitTime;
+        SetPhysicsProcess(false);
+    }
 
     public virtual void Initialize(Actor wielder)
     {
@@ -47,7 +65,7 @@ public partial class Weapon : Node2D
         SetPhysicsProcess(true);
     }
 
-    public override void _PhysicsProcess(double delta) => AttackProgress += (float)delta / AttackDuration;
+    public override void _PhysicsProcess(double delta) => AttackProgress += (float)delta / AttackSeconds;
 
     /// <summary>Stops an attack halfway.</summary>
     public virtual void Cancel()
@@ -60,7 +78,7 @@ public partial class Weapon : Node2D
     public void PlayAttackSound() => attackSound.Play();
     public void PlayHitSound() => deliverSound.Play();
 
-    public void StartCooldown() => attackCooldown.Start();
+    public void StartCooldown() => attackCooldown.Start(normalCooldown / AttackSpeed);
 
     protected void Finish()
     {

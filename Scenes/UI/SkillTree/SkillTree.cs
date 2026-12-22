@@ -1,0 +1,190 @@
+using System.Collections.Generic;
+
+namespace DuchyOfThorns;
+
+/// <summary>
+/// All skills on a round map that can be moved with one finger or the mouse, and zoomed with two fingers or the wheel.
+/// The skills are placed in the editor; the lines between them follow from <see cref="SkillInfo.Requires"/>.
+/// </summary>
+public partial class SkillTree : Control
+{
+    /// <summary>What moves and zooms. Its origin is the middle of the tree.</summary>
+    [Export] private Control map = null!;
+    [Export] private Node2D links = null!;
+    [Export] private PackedScene linkScene = null!;
+    [Export] private InfoPopup popup = null!;
+    /// <summary>From the middle to the edge, in pixels.</summary>
+    [Export] private float radius = 880;
+    [Export] private float startZoom = 0.8f;
+    [Export] private float maxZoom = 1.6f;
+
+    /// <summary>Moving less than this, in pixels, is still a tap.</summary>
+    private const float DragDistance = 14;
+    private const float WheelStep = 1.15f;
+
+    /// <summary>Raised when a skill is tapped or clicked, but not when it is held or dragged.</summary>
+    public event Action<SkillInfo>? SkillPressed;
+
+    private SkillNode[] nodes = [];
+    private readonly List<SkillLink> shownLinks = [];
+    /// <summary>Where each finger is, by its index. The mouse has a number of its own.</summary>
+    private readonly Dictionary<int, Vector2> pointers = [];
+    private const int MousePointer = -1;
+    private Vector2 dragStart;
+    private bool dragging;
+    /// <summary>The place in the tree that is in the middle of the screen.</summary>
+    private Vector2 center;
+    private float zoom;
+
+    public override void _Ready()
+    {
+        nodes = [.. FindChildren("*", nameof(TextureButton), owned: false).OfType<SkillNode>()];
+        Dictionary<SkillInfo, SkillNode> places = nodes.ToDictionary(node => node.Skill);
+        foreach (SkillNode node in nodes)
+        {
+            node.Pressed += () => SkillPressed?.Invoke(node.Skill);
+            foreach (SkillInfo required in node.Skill.Requires)
+            {
+                SkillLink link = linkScene.Instantiate<SkillLink>();
+                links.AddChild(link);
+                link.Connect(places[required], node);
+                shownLinks.Add(link);
+            }
+        }
+        zoom = startZoom;
+        UpdateView();
+    }
+
+    /// <summary>Lets the popup explain every skill.</summary>
+    public void Explain(Func<SkillInfo, InfoContent> describe)
+    {
+        foreach (SkillNode node in nodes)
+        {
+            popup.Attach(node, () => describe(node.Skill));
+        }
+    }
+
+    public void ShowState(SkillBook book)
+    {
+        foreach (SkillNode node in nodes)
+        {
+            node.ShowState(book.LevelOf(node.Skill), book.CanLearn(node.Skill));
+        }
+        foreach (SkillLink link in shownLinks)
+        {
+            link.ShowState(book);
+        }
+        popup.Refresh();
+    }
+
+    /// <summary>Also gets what happens on the skills, because they pass it on. Godot makes touches of the mouse and the other way around; those are left out.</summary>
+    public override void _GuiInput(InputEvent @event)
+    {
+        if (@event.Device == InputEvent.DeviceIdEmulation)
+        {
+            return;
+        }
+        switch (@event)
+        {
+            case InputEventScreenTouch touch:
+                Press(touch.Index, touch.Position, touch.Pressed);
+                break;
+            case InputEventScreenDrag drag:
+                Drag(drag.Index, drag.Position);
+                break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.Left } click:
+                Press(MousePointer, click.Position, click.Pressed);
+                break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.WheelUp, Pressed: true } wheel:
+                Zoom(WheelStep, wheel.Position, wheel.Position);
+                break;
+            case InputEventMouseButton { ButtonIndex: MouseButton.WheelDown, Pressed: true } wheel:
+                Zoom(1 / WheelStep, wheel.Position, wheel.Position);
+                break;
+            case InputEventMouseMotion motion when !motion.ButtonMask.HasFlag(MouseButtonMask.Left):
+                // The release is missed when it happens in another window.
+                pointers.Remove(MousePointer);
+                break;
+            case InputEventMouseMotion motion:
+                Drag(MousePointer, motion.Position);
+                break;
+        }
+    }
+
+    private void Press(int pointer, Vector2 position, bool pressed)
+    {
+        if (!pressed)
+        {
+            pointers.Remove(pointer);
+            return;
+        }
+        pointers[pointer] = position;
+        if (pointers.Count == 1)
+        {
+            dragStart = position;
+            dragging = false;
+        }
+        else
+        {
+            StartDragging();
+        }
+    }
+
+    private void Drag(int pointer, Vector2 position)
+    {
+        // While a finger holds a skill to read about it, the tree stays where it is.
+        if (!pointers.TryGetValue(pointer, out Vector2 before) || popup.IsHeld)
+        {
+            return;
+        }
+        if (!dragging)
+        {
+            if (position.DistanceTo(dragStart) < DragDistance)
+            {
+                return;
+            }
+            StartDragging();
+        }
+        if (pointers.Count == 1)
+        {
+            center -= (position - before) / zoom;
+            UpdateView();
+        }
+        else
+        {
+            // The first other finger. More than two don't add anything.
+            Vector2 other = pointers.First(entry => entry.Key != pointer).Value;
+            float distance = Mathf.Max(before.DistanceTo(other), 1);
+            Zoom(position.DistanceTo(other) / distance, (before + other) / 2, (position + other) / 2);
+        }
+        pointers[pointer] = position;
+    }
+
+    /// <summary>From now on it isn't a tap or a hold: the skill under the finger forgets that it was pressed.</summary>
+    private void StartDragging()
+    {
+        dragging = true;
+        popup.Close();
+        map.PropagateNotification((int)NotificationScrollBegin);
+    }
+
+    /// <summary>Zooms so that the place in the tree under one point of the screen ends up under another.</summary>
+    private void Zoom(float factor, Vector2 from, Vector2 to)
+    {
+        Vector2 place = center + (from - Size / 2) / zoom;
+        zoom = Mathf.Clamp(zoom * factor, MinZoom, maxZoom);
+        center = place - (to - Size / 2) / zoom;
+        UpdateView();
+    }
+
+    /// <summary>With this the whole tree fits.</summary>
+    private float MinZoom => Mathf.Min(Mathf.Min(Size.X, Size.Y) / (radius * 2), startZoom);
+
+    /// <summary>Called too when the screen changes size.</summary>
+    private void UpdateView()
+    {
+        center = center.LimitLength(radius);
+        map.Scale = Vector2.One * zoom;
+        map.Position = Size / 2 - center * zoom;
+    }
+}

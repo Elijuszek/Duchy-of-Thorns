@@ -257,14 +257,16 @@ public partial class Troop : Actor, IPoolable
         // The player can be gone by the time an arrow lands.
         if (hit.Attacker is Player player && IsInstanceValid(player))
         {
-            player.GainExperience(hit.Type, experience * (healthBefore - Stats.Health) / Stats.MaxHealth);
+            float taken = healthBefore - Stats.Health;
+            player.GainExperience(hit.Type, experience * taken / Stats.MaxHealth);
+            player.StealLife(hit, taken);
         }
         if (Stats.Health <= 0)
         {
             Die();
             return;
         }
-        ShowHit(damage, bleeds: damage > 9, impactPosition);
+        ShowHit(damage, bleeds: damage > 9, impactPosition, hit.Critical);
         Stun(hit.StunSeconds);
     }
 

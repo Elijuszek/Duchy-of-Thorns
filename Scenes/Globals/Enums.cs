@@ -69,7 +69,63 @@ public enum StatType
     MAGIC_DAMAGE,
     MAX_MANA,
     /// <summary>Per second.</summary>
-    MANA_REGENERATION
+    MANA_REGENERATION,
+
+    // Resource files save the number, so only add at the end.
+
+    /// <summary>How fast melee weapons attack, and the same for bows and staffs.</summary>
+    SWING_SPEED,
+    DRAW_SPEED,
+    CAST_SPEED,
+    /// <summary>The chance of a critical hit, from 0 to 1.</summary>
+    MELEE_CRITICAL,
+    RANGED_CRITICAL,
+    /// <summary>Times the damage of a normal hit.</summary>
+    CRITICAL_DAMAGE,
+    /// <summary>The share of melee damage that comes back as health.</summary>
+    LIFE_STEAL,
+    /// <summary>Added to the share of a hit that a shield stops.</summary>
+    SHIELD_STRENGTH,
+    /// <summary>Times the normal speed.</summary>
+    BLOCKING_SPEED,
+    /// <summary>How far a shot can go off target after aiming long enough.</summary>
+    AIM_SPREAD,
+    /// <summary>How fast the aim gets better.</summary>
+    AIM_SPEED,
+    ARROW_SPEED,
+    SPELL_SPEED,
+    ARROW_RANGE,
+    /// <summary>The chance that an arrow isn't used up.</summary>
+    ARROW_SAVING,
+    SPELL_SIZE,
+    /// <summary>Times the normal time before a skill can be used again.</summary>
+    COOLDOWN,
+    /// <summary>Of those this character stuns.</summary>
+    STUN_DURATION,
+    /// <summary>The chance that a skill takes no mana and doesn't have to cool down.</summary>
+    FREE_SKILL,
+    /// <summary>Per second.</summary>
+    HEALTH_REGENERATION,
+    FIST_DAMAGE,
+    POTION_STRENGTH,
+    GOLD_FOUND,
+    EXPERIENCE_GAIN,
+    /// <summary>The share of melee damage that is done back to the attacker.</summary>
+    THORNS
+}
+
+/// <summary>
+/// Whose points a skill takes. One that belongs to more classes takes a point of each. The bits are in the
+/// order of <see cref="DamageType"/>.
+/// </summary>
+[Flags]
+public enum SkillBranch
+{
+    /// <summary>The middle of the tree.</summary>
+    GENERAL = 0,
+    WARRIOR = 1,
+    RANGER = 2,
+    MAGE = 4
 }
 
 public enum ItemSlot

@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace DuchyOfThorns;
 
 /// <summary>
@@ -10,18 +12,19 @@ public abstract partial class ActiveSkill : SkillInfo
     [Export] public float ManaCost { get; set; }
     /// <summary>Seconds before it can be used again.</summary>
     [Export] public float Cooldown { get; set; } = 10;
-    /// <summary>The class level that teaches it. It gains a level every <see cref="LevelsPerRank"/> class levels.</summary>
-    [Export] public int UnlockLevel { get; set; } = 1;
-    /// <summary>For a skill that every class has: the class with the highest level counts, not the one in use.</summary>
-    [Export] public bool IsUniversal { get; set; }
     /// <summary>Of the ring on the ground that shows its reach.</summary>
     [Export] public Color EffectColor { get; set; } = Colors.White;
 
-    private const int LevelsPerRank = 3;
+    public sealed override IEnumerable<(string Name, string Value)> EffectsAt(int level) =>
+    [
+        .. base.EffectsAt(level),
+        .. UseAt(level),
+        ("Mana", StatText.Number(ManaCost)),
+        ("Cooldown", StatText.Seconds(Cooldown)),
+    ];
 
-    /// <summary>The skill level that comes with a class level; 0 when it isn't learned yet.</summary>
-    public int LevelAt(int classLevel) =>
-        classLevel < UnlockLevel ? 0 : Math.Min(1 + (classLevel - UnlockLevel) / LevelsPerRank, MaxLevel);
+    /// <summary>What using it does at a level, in the same form as <see cref="SkillInfo.EffectsAt"/>.</summary>
+    protected abstract IEnumerable<(string Name, string Value)> UseAt(int level);
 
     /// <summary>False when using it now would be a waste, so the player attacks as normal.</summary>
     public virtual bool IsUseful(Player player, int level) => true;

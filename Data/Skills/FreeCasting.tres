@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="SkillInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/SkillInfo.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/FreeCasting.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+[ext_resource type="Resource" path="res://Data/Skills/Fireball.tres" id="Fireball"]
+[ext_resource type="Resource" path="res://Data/Skills/LongStuns.tres" id="LongStuns"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 27
+Amount = 0.08
+
+[resource]
+script = ExtResource("1_skill")
+Branch = 4
+RequiredLevel = 8
+LevelStep = 2
+Requires = [ExtResource("Fireball"), ExtResource("LongStuns")]
+Modifiers = [SubResource("Modifier_1")]
+Name = "Free casting"
+Description = "Any skill has a chance to take no mana and be ready again at once."
+Icon = ExtResource("2_icon")

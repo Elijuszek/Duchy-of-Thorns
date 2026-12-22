@@ -4,8 +4,8 @@ namespace DuchyOfThorns;
 /// A projectile that leaves a weapon.
 /// </summary>
 /// <param name="Position">On the ground.</param>
-/// <param name="Size">1 is the normal size.</param>
-public readonly record struct Shot(ProjectileType Type, Hit Hit, Vector2 Position, Vector2 Direction, float Size = 1);
+/// <param name="Size">1 is the normal size, and the same for the speed and the range.</param>
+public readonly record struct Shot(ProjectileType Type, Hit Hit, Vector2 Position, Vector2 Direction, float Size = 1, float Speed = 1, float Range = 1);
 
 /// <summary>
 /// What a skill makes of the next shot of a bow or staff.

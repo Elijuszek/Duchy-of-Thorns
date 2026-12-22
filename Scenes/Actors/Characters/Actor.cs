@@ -42,6 +42,14 @@ public partial class Actor : CharacterBody2D
 
 	public virtual void HandleHit(Hit hit, Vector2 impactPosition) => GD.PrintErr("Calling HandleHit from Actor class");
 	public virtual void Die() => GD.PrintErr("Calling Die from Actor class");
+	/// <summary>A hit by this actor, made stronger by its stats. Each one can be critical.</summary>
+	/// <param name="damage">With the damage stats, such as <see cref="Weapon.AttackDamage"/>.</param>
+	public Hit CreateHit(float damage, DamageType type, float stunSeconds = 0)
+	{
+		bool critical = Stats.RollCritical(type);
+		return new Hit(critical ? damage * Stats[StatType.CRITICAL_DAMAGE] : damage, type, Team, this, stunSeconds * Stats[StatType.STUN_DURATION], critical);
+	}
+
 	public void HandleKnockback(float amount, Vector2 impactPosition)
 	{
 		Vector2 direction = impactPosition.DirectionTo(GlobalPosition);
@@ -126,14 +134,14 @@ public partial class Actor : CharacterBody2D
 	}
 
 	/// <summary>Shows a hit: blood, the damage, and a flinch when it isn't doing something else.</summary>
-	protected void ShowHit(float damage, bool bleeds, Vector2 impactPosition)
+	protected void ShowHit(float damage, bool bleeds, Vector2 impactPosition, bool critical)
 	{
 		if (bleeds)
 		{
 			Vector2 chest = GlobalPosition + Vector2.Up * CharacterSprite.ChestHeight;
 			Globals.Instance.SpillBlood(chest, impactPosition.DirectionTo(GlobalPosition).Angle());
 		}
-		Globals.Instance.ShowDamage(ShownDamage(damage), DamagePopupType.Damage, this);
+		Globals.Instance.ShowDamage(ShownDamage(damage), critical ? DamagePopupType.Critical : DamagePopupType.Damage, this);
 		if (!character.IsActing)
 		{
 			character.Play(CharacterAnimations.Hit, FlinchSeconds);

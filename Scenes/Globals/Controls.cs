@@ -19,7 +19,7 @@ public partial class Controls : Node
     [
         InputActions.Up, InputActions.Down, InputActions.Left, InputActions.Right,
         InputActions.Attack, InputActions.Cancel, InputActions.Block, .. InputActions.Skills,
-        InputActions.Potion, InputActions.SwapWeapon, InputActions.Pause,
+        InputActions.Potion, InputActions.SwapWeapon, InputActions.SkillTree, InputActions.Pause,
     ];
 
     /// <summary>Raised when the player switches between touch and keyboard, and when a key is changed.</summary>
@@ -179,6 +179,15 @@ public partial class Controls : Node
             if (config.HasSectionKey(Section, action) && Read(config.GetValue(Section, action).AsString()) is InputEvent input)
             {
                 SetMainInput(action, input);
+            }
+        }
+        // An action that is newer than the saved keys can have a key that the player already uses for something else.
+        foreach (StringName action in rebindable)
+        {
+            if (!config.HasSectionKey(Section, action) && MainInput(action) is InputEvent unsaved
+                && rebindable.Any(other => config.HasSectionKey(Section, other) && MainInput(other) is InputEvent main && Describe(main) == Describe(unsaved)))
+            {
+                InputMap.ActionEraseEvent(action, unsaved);
             }
         }
         // Only the first keys are saved, so the second ones that were taken by another action are back.

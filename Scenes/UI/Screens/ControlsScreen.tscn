@@ -15,7 +15,7 @@ text = "Controls"
 layout_mode = 2
 theme_override_constants/h_separation = 20
 theme_override_constants/v_separation = 4
-columns = 4
+columns = 6
 
 [node name="UpLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="0"]
 layout_mode = 2
@@ -33,69 +33,69 @@ text = "Attack"
 layout_mode = 2
 action = &"ATTACK"
 
-[node name="DownLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="4"]
-layout_mode = 2
-text = "Walk down"
-
-[node name="Down" parent="Root/Center/Panel/Rows/Content/Keys" index="5" instance=ExtResource("3_key")]
-layout_mode = 2
-action = &"DOWN"
-
-[node name="CancelLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="6"]
-layout_mode = 2
-text = "Cancel attack"
-
-[node name="Cancel" parent="Root/Center/Panel/Rows/Content/Keys" index="7" instance=ExtResource("3_key")]
-layout_mode = 2
-action = &"CANCEL"
-
-[node name="LeftLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="8"]
-layout_mode = 2
-text = "Walk left"
-
-[node name="Left" parent="Root/Center/Panel/Rows/Content/Keys" index="9" instance=ExtResource("3_key")]
-layout_mode = 2
-action = &"LEFT"
-
-[node name="Skill1Label" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="10"]
+[node name="Skill1Label" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="4"]
 layout_mode = 2
 text = "Skill 1"
 
-[node name="Skill1" parent="Root/Center/Panel/Rows/Content/Keys" index="11" instance=ExtResource("3_key")]
+[node name="Skill1" parent="Root/Center/Panel/Rows/Content/Keys" index="5" instance=ExtResource("3_key")]
 layout_mode = 2
 action = &"SKILL_1"
 
-[node name="RightLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="12"]
+[node name="DownLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="6"]
 layout_mode = 2
-text = "Walk right"
+text = "Walk down"
 
-[node name="Right" parent="Root/Center/Panel/Rows/Content/Keys" index="13" instance=ExtResource("3_key")]
+[node name="Down" parent="Root/Center/Panel/Rows/Content/Keys" index="7" instance=ExtResource("3_key")]
 layout_mode = 2
-action = &"RIGHT"
+action = &"DOWN"
 
-[node name="Skill2Label" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="14"]
+[node name="CancelLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="8"]
+layout_mode = 2
+text = "Cancel attack"
+
+[node name="Cancel" parent="Root/Center/Panel/Rows/Content/Keys" index="9" instance=ExtResource("3_key")]
+layout_mode = 2
+action = &"CANCEL"
+
+[node name="Skill2Label" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="10"]
 layout_mode = 2
 text = "Skill 2"
 
-[node name="Skill2" parent="Root/Center/Panel/Rows/Content/Keys" index="15" instance=ExtResource("3_key")]
+[node name="Skill2" parent="Root/Center/Panel/Rows/Content/Keys" index="11" instance=ExtResource("3_key")]
 layout_mode = 2
 action = &"SKILL_2"
 
-[node name="PotionLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="16"]
+[node name="LeftLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="12"]
+layout_mode = 2
+text = "Walk left"
+
+[node name="Left" parent="Root/Center/Panel/Rows/Content/Keys" index="13" instance=ExtResource("3_key")]
+layout_mode = 2
+action = &"LEFT"
+
+[node name="PotionLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="14"]
 layout_mode = 2
 text = "Potion"
 
-[node name="Potion" parent="Root/Center/Panel/Rows/Content/Keys" index="17" instance=ExtResource("3_key")]
+[node name="Potion" parent="Root/Center/Panel/Rows/Content/Keys" index="15" instance=ExtResource("3_key")]
 layout_mode = 2
 action = &"POTION"
 
-[node name="Skill3Label" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="18"]
+[node name="Skill3Label" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="16"]
 layout_mode = 2
 text = "Skill 3"
 
-[node name="Skill3" parent="Root/Center/Panel/Rows/Content/Keys" index="19" instance=ExtResource("3_key")]
+[node name="Skill3" parent="Root/Center/Panel/Rows/Content/Keys" index="17" instance=ExtResource("3_key")]
 layout_mode = 2
 action = &"SKILL_3"
+
+[node name="RightLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="18"]
+layout_mode = 2
+text = "Walk right"
+
+[node name="Right" parent="Root/Center/Panel/Rows/Content/Keys" index="19" instance=ExtResource("3_key")]
+layout_mode = 2
+action = &"RIGHT"
 
 [node name="SwapWeaponLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="20"]
 layout_mode = 2
@@ -113,21 +113,29 @@ text = "Skill 4"
 layout_mode = 2
 action = &"SKILL_4"
 
-[node name="PauseLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="24"]
-layout_mode = 2
-text = "Pause"
-
-[node name="Pause" parent="Root/Center/Panel/Rows/Content/Keys" index="25" instance=ExtResource("3_key")]
-layout_mode = 2
-action = &"PAUSE"
-
-[node name="BlockLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="26"]
+[node name="BlockLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="24"]
 layout_mode = 2
 text = "Block"
 
-[node name="Block" parent="Root/Center/Panel/Rows/Content/Keys" index="27" instance=ExtResource("3_key")]
+[node name="Block" parent="Root/Center/Panel/Rows/Content/Keys" index="25" instance=ExtResource("3_key")]
 layout_mode = 2
 action = &"BLOCK"
+
+[node name="SkillTreeLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="26"]
+layout_mode = 2
+text = "Skill tree"
+
+[node name="SkillTree" parent="Root/Center/Panel/Rows/Content/Keys" index="27" instance=ExtResource("3_key")]
+layout_mode = 2
+action = &"SKILL_TREE"
+
+[node name="PauseLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="28"]
+layout_mode = 2
+text = "Pause"
+
+[node name="Pause" parent="Root/Center/Panel/Rows/Content/Keys" index="29" instance=ExtResource("3_key")]
+layout_mode = 2
+action = &"PAUSE"
 
 [node name="Buttons" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content" index="1"]
 layout_mode = 2

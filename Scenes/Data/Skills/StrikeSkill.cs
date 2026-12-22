@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace DuchyOfThorns;
 
 /// <summary>
@@ -29,11 +31,21 @@ public partial class StrikeSkill : ActiveSkill
         player.Perform(Clip, Duration, HitAt, () => Land(player, level, damage));
     }
 
+    private float DamageAt(int level) => Damage + DamagePerLevel * (level - 1);
+    private float StunAt(int level) => StunSeconds + StunPerLevel * (level - 1);
+
+    protected override IEnumerable<(string Name, string Value)> UseAt(int level)
+    {
+        yield return ("Damage", StatText.Percent(DamageAt(level)));
+        if (StunSeconds > 0)
+        {
+            yield return ("Stuns for", StatText.Seconds(StunAt(level)));
+        }
+    }
+
     private void Land(Player player, int level, float weaponDamage)
     {
         Vector2 position = player.GlobalPosition;
-        Hit hit = new(weaponDamage * (Damage + DamagePerLevel * (level - 1)), DamageType.PHYSICAL, player.Team, player,
-            StunSeconds + StunPerLevel * (level - 1));
         bool landed = false;
         foreach (Actor target in Battlefield.FindAll(position, Range, player.Team, opponents: true))
         {
@@ -46,7 +58,7 @@ public partial class StrikeSkill : ActiveSkill
             {
                 target.HandleKnockback(Knockback, position);
             }
-            target.HandleHit(hit, position);
+            target.HandleHit(player.CreateHit(weaponDamage * DamageAt(level), DamageType.PHYSICAL, StunAt(level)), position);
             landed = true;
         }
         if (landed)

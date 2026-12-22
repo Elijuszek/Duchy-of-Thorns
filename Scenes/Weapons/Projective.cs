@@ -18,6 +18,9 @@ public partial class Projective : Weapon
     /// <summary>Radians between two arrows of one shot.</summary>
     private const float FanAngle = 0.12f;
 
+    /// <summary>A chance above this counts as always, because five times 20% may not be exactly 1.</summary>
+    private const float AlwaysSaved = 0.999f;
+
     public bool UsesAmmo => MaxAmmo > 0;
 
     /// <summary>True when the weapon is fully drawn.</summary>
@@ -35,15 +38,27 @@ public partial class Projective : Weapon
     {
         deliverSound.Play();
         SpecialShot shot = special ?? new SpecialShot(projectileType);
-        int count = UsesAmmo ? Math.Min(shot.Count, CurrentAmmo) : shot.Count;
+        CharacterStats stats = Wielder!.Stats;
+        bool isArrow = DamageType == DamageType.RANGED;
+        float speed = stats[isArrow ? StatType.ARROW_SPEED : StatType.SPELL_SPEED];
+        float range = isArrow ? stats[StatType.ARROW_RANGE] : 1;
+        float size = isArrow ? shot.Size : shot.Size * stats[StatType.SPELL_SIZE];
+        // Who never loses an arrow needs only one, also for more at once.
+        bool needsOne = stats[StatType.ARROW_SAVING] > AlwaysSaved;
+        int count = UsesAmmo && !needsOne ? Math.Min(shot.Count, CurrentAmmo) : shot.Count;
+        int used = 0;
         Vector2 forward = Vector2.FromAngle(GlobalRotation);
-        Hit hit = new(AttackDamage * shot.Damage, DamageType, team, Wielder, shot.StunSeconds);
         for (int i = 0; i < count; i++)
         {
             float angle = deviation + (i - (count - 1) / 2f) * FanAngle;
-            Globals.Instance.FireProjectile(new Shot(shot.Type, hit, GlobalPosition + forward * MuzzleDistance, forward.Rotated(angle), shot.Size));
+            Hit hit = Wielder.CreateHit(AttackDamage * shot.Damage, DamageType, shot.StunSeconds);
+            Globals.Instance.FireProjectile(new Shot(shot.Type, hit, GlobalPosition + forward * MuzzleDistance, forward.Rotated(angle), size, speed, range));
+            if (!needsOne && !stats.Roll(StatType.ARROW_SAVING))
+            {
+                used++;
+            }
         }
-        SetCurrentAmmo(CurrentAmmo - count);
+        SetCurrentAmmo(CurrentAmmo - used);
         Finish();
     }
 

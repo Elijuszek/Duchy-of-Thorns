@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace DuchyOfThorns;
 
 /// <summary>
@@ -35,10 +37,19 @@ public partial class HealSkill : ActiveSkill
         Globals.Instance.ShowSkill(player.GlobalPosition, HealsAllies(level) ? AllyRange : OwnRange, EffectColor);
     }
 
+    protected override IEnumerable<(string Name, string Value)> UseAt(int level) =>
+    [
+        ("Health", StatText.Number(AmountAt(level))),
+        ("Takes", StatText.Seconds(SecondsAt(level))),
+        ("Heals allies", HealsAllies(level) ? "yes" : "no"),
+    ];
+
+    private float AmountAt(int level) => Amount + AmountPerLevel * (level - 1);
+
     /// <summary>Gives a share of the whole, from 0 to 1. Returns how much health the player got back.</summary>
     public float Mend(Player player, int level, float share)
     {
-        float amount = (Amount + AmountPerLevel * (level - 1)) * share;
+        float amount = AmountAt(level) * share;
         if (HealsAllies(level))
         {
             Vector2 position = player.GlobalPosition;

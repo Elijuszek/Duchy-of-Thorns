@@ -1,0 +1,20 @@
+[gd_resource type="Resource" script_class="SkillInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/SkillInfo.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/HealthRegeneration.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+[ext_resource type="Resource" path="res://Data/Skills/Heal.tres" id="Heal"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 28
+Amount = 0.4
+
+[resource]
+script = ExtResource("1_skill")
+RequiredLevel = 2
+Requires = [ExtResource("Heal")]
+Modifiers = [SubResource("Modifier_1")]
+Name = "Recovery"
+Description = "Your health slowly comes back by itself."
+Icon = ExtResource("2_icon")

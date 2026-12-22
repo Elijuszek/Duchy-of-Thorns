@@ -1,0 +1,558 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/UI/SkillTree/SkillTree.cs" id="1_tree"]
+[ext_resource type="Script" path="res://Scenes/UI/SkillTree/SkillBranchNodes.cs" id="2_branch"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/SkillTree/SkillNode.tscn" id="3_node"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/SkillTree/SkillLink.tscn" id="4_link"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Components/InfoPopup.tscn" id="5_popup"]
+[ext_resource type="Resource" path="res://Data/Skills/Strength.tres" id="Strength"]
+[ext_resource type="Resource" path="res://Data/Skills/Toughness.tres" id="Toughness"]
+[ext_resource type="Resource" path="res://Data/Skills/CriticalHits.tres" id="CriticalHits"]
+[ext_resource type="Resource" path="res://Data/Skills/SwingSpeed.tres" id="SwingSpeed"]
+[ext_resource type="Resource" path="res://Data/Skills/ShieldStrength.tres" id="ShieldStrength"]
+[ext_resource type="Resource" path="res://Data/Skills/HeavyBlows.tres" id="HeavyBlows"]
+[ext_resource type="Resource" path="res://Data/Skills/SteadyGuard.tres" id="SteadyGuard"]
+[ext_resource type="Resource" path="res://Data/Skills/ArmourTraining.tres" id="ArmourTraining"]
+[ext_resource type="Resource" path="res://Data/Skills/Bloodthirst.tres" id="Bloodthirst"]
+[ext_resource type="Resource" path="res://Data/Skills/SteadyHand.tres" id="SteadyHand"]
+[ext_resource type="Resource" path="res://Data/Skills/StrongDraw.tres" id="StrongDraw"]
+[ext_resource type="Resource" path="res://Data/Skills/QuickEye.tres" id="QuickEye"]
+[ext_resource type="Resource" path="res://Data/Skills/SwiftArrows.tres" id="SwiftArrows"]
+[ext_resource type="Resource" path="res://Data/Skills/QuickDraw.tres" id="QuickDraw"]
+[ext_resource type="Resource" path="res://Data/Skills/LongShot.tres" id="LongShot"]
+[ext_resource type="Resource" path="res://Data/Skills/WeakSpots.tres" id="WeakSpots"]
+[ext_resource type="Resource" path="res://Data/Skills/LightFeet.tres" id="LightFeet"]
+[ext_resource type="Resource" path="res://Data/Skills/EndlessQuiver.tres" id="EndlessQuiver"]
+[ext_resource type="Resource" path="res://Data/Skills/SpellPower.tres" id="SpellPower"]
+[ext_resource type="Resource" path="res://Data/Skills/ManaPool.tres" id="ManaPool"]
+[ext_resource type="Resource" path="res://Data/Skills/SpellSize.tres" id="SpellSize"]
+[ext_resource type="Resource" path="res://Data/Skills/CastSpeed.tres" id="CastSpeed"]
+[ext_resource type="Resource" path="res://Data/Skills/ManaRegeneration.tres" id="ManaRegeneration"]
+[ext_resource type="Resource" path="res://Data/Skills/Warding.tres" id="Warding"]
+[ext_resource type="Resource" path="res://Data/Skills/LongStuns.tres" id="LongStuns"]
+[ext_resource type="Resource" path="res://Data/Skills/Focus.tres" id="Focus"]
+[ext_resource type="Resource" path="res://Data/Skills/FreeCasting.tres" id="FreeCasting"]
+[ext_resource type="Resource" path="res://Data/Skills/RunningSpeed.tres" id="RunningSpeed"]
+[ext_resource type="Resource" path="res://Data/Skills/GoldFound.tres" id="GoldFound"]
+[ext_resource type="Resource" path="res://Data/Skills/ExperienceGain.tres" id="ExperienceGain"]
+[ext_resource type="Resource" path="res://Data/Skills/Fists.tres" id="Fists"]
+[ext_resource type="Resource" path="res://Data/Skills/HealthRegeneration.tres" id="HealthRegeneration"]
+[ext_resource type="Resource" path="res://Data/Skills/Potions.tres" id="Potions"]
+[ext_resource type="Resource" path="res://Data/Skills/Spellblade.tres" id="Spellblade"]
+[ext_resource type="Resource" path="res://Data/Skills/EnchantedArmour.tres" id="EnchantedArmour"]
+[ext_resource type="Resource" path="res://Data/Skills/BattleMage.tres" id="BattleMage"]
+[ext_resource type="Resource" path="res://Data/Skills/EnchantedArrows.tres" id="EnchantedArrows"]
+[ext_resource type="Resource" path="res://Data/Skills/WindMagic.tres" id="WindMagic"]
+[ext_resource type="Resource" path="res://Data/Skills/ClearMind.tres" id="ClearMind"]
+[ext_resource type="Resource" path="res://Data/Skills/WeaponMaster.tres" id="WeaponMaster"]
+[ext_resource type="Resource" path="res://Data/Skills/ScoutArmour.tres" id="ScoutArmour"]
+[ext_resource type="Resource" path="res://Data/Skills/HuntersInstinct.tres" id="HuntersInstinct"]
+[ext_resource type="Resource" path="res://Data/Skills/CrownOfThorns.tres" id="CrownOfThorns"]
+[ext_resource type="Resource" path="res://Data/Skills/BattleCry.tres" id="BattleCry"]
+[ext_resource type="Resource" path="res://Data/Skills/ShieldBash.tres" id="ShieldBash"]
+[ext_resource type="Resource" path="res://Data/Skills/SpinningAttack.tres" id="SpinningAttack"]
+[ext_resource type="Resource" path="res://Data/Skills/MultiShot.tres" id="MultiShot"]
+[ext_resource type="Resource" path="res://Data/Skills/StunningArrow.tres" id="StunningArrow"]
+[ext_resource type="Resource" path="res://Data/Skills/FireArrow.tres" id="FireArrow"]
+[ext_resource type="Resource" path="res://Data/Skills/StunSpell.tres" id="StunSpell"]
+[ext_resource type="Resource" path="res://Data/Skills/MagicShield.tres" id="MagicShield"]
+[ext_resource type="Resource" path="res://Data/Skills/Fireball.tres" id="Fireball"]
+[ext_resource type="Resource" path="res://Data/Skills/Heal.tres" id="Heal"]
+
+[node name="SkillTree" type="Control" node_paths=PackedStringArray("map", "links", "popup")]
+clip_contents = true
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_tree")
+map = NodePath("Map")
+links = NodePath("Map/Links")
+linkScene = ExtResource("4_link")
+popup = NodePath("InfoPopup")
+
+[node name="Map" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 1
+
+[node name="Links" type="Node2D" parent="Map"]
+
+[node name="General" type="Control" parent="Map"]
+layout_mode = 0
+mouse_filter = 1
+script = ExtResource("2_branch")
+Color = Color(0.98, 0.76, 0.25, 1)
+
+[node name="RunningSpeed" parent="Map/General" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 109.0
+offset_top = -46.0
+offset_right = 201.0
+offset_bottom = 46.0
+Skill = ExtResource("RunningSpeed")
+
+[node name="GoldFound" parent="Map/General" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 32.0
+offset_top = 88.0
+offset_right = 124.0
+offset_bottom = 180.0
+Skill = ExtResource("GoldFound")
+
+[node name="ExperienceGain" parent="Map/General" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -123.0
+offset_top = 88.0
+offset_right = -31.0
+offset_bottom = 180.0
+Skill = ExtResource("ExperienceGain")
+
+[node name="Fists" parent="Map/General" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -201.0
+offset_top = -46.0
+offset_right = -109.0
+offset_bottom = 46.0
+Skill = ExtResource("Fists")
+
+[node name="HealthRegeneration" parent="Map/General" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -124.0
+offset_top = -180.0
+offset_right = -32.0
+offset_bottom = -88.0
+Skill = ExtResource("HealthRegeneration")
+
+[node name="Potions" parent="Map/General" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 32.0
+offset_top = -180.0
+offset_right = 124.0
+offset_bottom = -88.0
+Skill = ExtResource("Potions")
+
+[node name="Heal" parent="Map/General" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -46.0
+offset_top = -46.0
+offset_right = 46.0
+offset_bottom = 46.0
+Skill = ExtResource("Heal")
+
+[node name="Warrior" type="Control" parent="Map"]
+layout_mode = 0
+mouse_filter = 1
+script = ExtResource("2_branch")
+Color = Color(0.93, 0.3, 0.2, 1)
+
+[node name="Strength" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -318.0
+offset_top = 81.0
+offset_right = -226.0
+offset_bottom = 173.0
+Skill = ExtResource("Strength")
+
+[node name="Toughness" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -318.0
+offset_top = -173.0
+offset_right = -226.0
+offset_bottom = -81.0
+Skill = ExtResource("Toughness")
+
+[node name="CriticalHits" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -418.0
+offset_top = 169.0
+offset_right = -326.0
+offset_bottom = 261.0
+Skill = ExtResource("CriticalHits")
+
+[node name="SwingSpeed" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -469.0
+offset_top = 29.0
+offset_right = -377.0
+offset_bottom = 121.0
+Skill = ExtResource("SwingSpeed")
+
+[node name="ShieldStrength" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -418.0
+offset_top = -261.0
+offset_right = -326.0
+offset_bottom = -169.0
+Skill = ExtResource("ShieldStrength")
+
+[node name="HeavyBlows" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -558.0
+offset_top = 182.0
+offset_right = -466.0
+offset_bottom = 274.0
+Skill = ExtResource("HeavyBlows")
+
+[node name="SteadyGuard" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -601.0
+offset_top = -124.0
+offset_right = -509.0
+offset_bottom = -32.0
+Skill = ExtResource("SteadyGuard")
+
+[node name="ArmourTraining" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -558.0
+offset_top = -274.0
+offset_right = -466.0
+offset_bottom = -182.0
+Skill = ExtResource("ArmourTraining")
+
+[node name="Bloodthirst" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -726.0
+offset_top = -46.0
+offset_right = -634.0
+offset_bottom = 46.0
+Skill = ExtResource("Bloodthirst")
+
+[node name="BattleCry" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -346.0
+offset_top = -46.0
+offset_right = -254.0
+offset_bottom = 46.0
+Skill = ExtResource("BattleCry")
+
+[node name="ShieldBash" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -469.0
+offset_top = -121.0
+offset_right = -377.0
+offset_bottom = -29.0
+Skill = ExtResource("ShieldBash")
+
+[node name="SpinningAttack" parent="Map/Warrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -601.0
+offset_top = 32.0
+offset_right = -509.0
+offset_bottom = 124.0
+Skill = ExtResource("SpinningAttack")
+
+[node name="Mage" type="Control" parent="Map"]
+layout_mode = 0
+mouse_filter = 1
+script = ExtResource("2_branch")
+Color = Color(0.32, 0.62, 1, 1)
+
+[node name="SpellPower" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -173.0
+offset_top = -318.0
+offset_right = -81.0
+offset_bottom = -226.0
+Skill = ExtResource("SpellPower")
+
+[node name="ManaPool" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 81.0
+offset_top = -318.0
+offset_right = 173.0
+offset_bottom = -226.0
+Skill = ExtResource("ManaPool")
+
+[node name="SpellSize" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -261.0
+offset_top = -418.0
+offset_right = -169.0
+offset_bottom = -326.0
+Skill = ExtResource("SpellSize")
+
+[node name="CastSpeed" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -121.0
+offset_top = -469.0
+offset_right = -29.0
+offset_bottom = -377.0
+Skill = ExtResource("CastSpeed")
+
+[node name="ManaRegeneration" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 169.0
+offset_top = -418.0
+offset_right = 261.0
+offset_bottom = -326.0
+Skill = ExtResource("ManaRegeneration")
+
+[node name="Warding" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -274.0
+offset_top = -558.0
+offset_right = -182.0
+offset_bottom = -466.0
+Skill = ExtResource("Warding")
+
+[node name="LongStuns" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 32.0
+offset_top = -601.0
+offset_right = 124.0
+offset_bottom = -509.0
+Skill = ExtResource("LongStuns")
+
+[node name="Focus" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 182.0
+offset_top = -558.0
+offset_right = 274.0
+offset_bottom = -466.0
+Skill = ExtResource("Focus")
+
+[node name="FreeCasting" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -46.0
+offset_top = -726.0
+offset_right = 46.0
+offset_bottom = -634.0
+Skill = ExtResource("FreeCasting")
+
+[node name="StunSpell" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -46.0
+offset_top = -346.0
+offset_right = 46.0
+offset_bottom = -254.0
+Skill = ExtResource("StunSpell")
+
+[node name="MagicShield" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 29.0
+offset_top = -469.0
+offset_right = 121.0
+offset_bottom = -377.0
+Skill = ExtResource("MagicShield")
+
+[node name="Fireball" parent="Map/Mage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -124.0
+offset_top = -601.0
+offset_right = -32.0
+offset_bottom = -509.0
+Skill = ExtResource("Fireball")
+
+[node name="Ranger" type="Control" parent="Map"]
+layout_mode = 0
+mouse_filter = 1
+script = ExtResource("2_branch")
+Color = Color(0.38, 0.82, 0.3, 1)
+
+[node name="SteadyHand" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 226.0
+offset_top = -173.0
+offset_right = 318.0
+offset_bottom = -81.0
+Skill = ExtResource("SteadyHand")
+
+[node name="StrongDraw" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 226.0
+offset_top = 81.0
+offset_right = 318.0
+offset_bottom = 173.0
+Skill = ExtResource("StrongDraw")
+
+[node name="QuickEye" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 326.0
+offset_top = -261.0
+offset_right = 418.0
+offset_bottom = -169.0
+Skill = ExtResource("QuickEye")
+
+[node name="SwiftArrows" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 377.0
+offset_top = -121.0
+offset_right = 469.0
+offset_bottom = -29.0
+Skill = ExtResource("SwiftArrows")
+
+[node name="QuickDraw" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 326.0
+offset_top = 169.0
+offset_right = 418.0
+offset_bottom = 261.0
+Skill = ExtResource("QuickDraw")
+
+[node name="LongShot" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 466.0
+offset_top = -274.0
+offset_right = 558.0
+offset_bottom = -182.0
+Skill = ExtResource("LongShot")
+
+[node name="WeakSpots" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 509.0
+offset_top = 32.0
+offset_right = 601.0
+offset_bottom = 124.0
+Skill = ExtResource("WeakSpots")
+
+[node name="LightFeet" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 466.0
+offset_top = 182.0
+offset_right = 558.0
+offset_bottom = 274.0
+Skill = ExtResource("LightFeet")
+
+[node name="EndlessQuiver" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 634.0
+offset_top = -46.0
+offset_right = 726.0
+offset_bottom = 46.0
+Skill = ExtResource("EndlessQuiver")
+
+[node name="MultiShot" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 254.0
+offset_top = -46.0
+offset_right = 346.0
+offset_bottom = 46.0
+Skill = ExtResource("MultiShot")
+
+[node name="StunningArrow" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 377.0
+offset_top = 29.0
+offset_right = 469.0
+offset_bottom = 121.0
+Skill = ExtResource("StunningArrow")
+
+[node name="FireArrow" parent="Map/Ranger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 509.0
+offset_top = -124.0
+offset_right = 601.0
+offset_bottom = -32.0
+Skill = ExtResource("FireArrow")
+
+[node name="WarriorMage" type="Control" parent="Map"]
+layout_mode = 0
+mouse_filter = 1
+script = ExtResource("2_branch")
+Color = Color(0.78, 0.42, 0.95, 1)
+
+[node name="Spellblade" parent="Map/WarriorMage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -315.0
+offset_top = -315.0
+offset_right = -223.0
+offset_bottom = -223.0
+Skill = ExtResource("Spellblade")
+
+[node name="EnchantedArmour" parent="Map/WarriorMage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -463.0
+offset_top = -463.0
+offset_right = -371.0
+offset_bottom = -371.0
+Skill = ExtResource("EnchantedArmour")
+
+[node name="BattleMage" parent="Map/WarriorMage" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -612.0
+offset_top = -612.0
+offset_right = -520.0
+offset_bottom = -520.0
+Skill = ExtResource("BattleMage")
+
+[node name="MageRanger" type="Control" parent="Map"]
+layout_mode = 0
+mouse_filter = 1
+script = ExtResource("2_branch")
+Color = Color(0.25, 0.85, 0.8, 1)
+
+[node name="EnchantedArrows" parent="Map/MageRanger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 223.0
+offset_top = -315.0
+offset_right = 315.0
+offset_bottom = -223.0
+Skill = ExtResource("EnchantedArrows")
+
+[node name="WindMagic" parent="Map/MageRanger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 371.0
+offset_top = -463.0
+offset_right = 463.0
+offset_bottom = -371.0
+Skill = ExtResource("WindMagic")
+
+[node name="ClearMind" parent="Map/MageRanger" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 520.0
+offset_top = -612.0
+offset_right = 612.0
+offset_bottom = -520.0
+Skill = ExtResource("ClearMind")
+
+[node name="RangerWarrior" type="Control" parent="Map"]
+layout_mode = 0
+mouse_filter = 1
+script = ExtResource("2_branch")
+Color = Color(0.92, 0.62, 0.22, 1)
+
+[node name="WeaponMaster" parent="Map/RangerWarrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -46.0
+offset_top = 334.0
+offset_right = 46.0
+offset_bottom = 426.0
+Skill = ExtResource("WeaponMaster")
+
+[node name="ScoutArmour" parent="Map/RangerWarrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -228.0
+offset_top = 515.0
+offset_right = -136.0
+offset_bottom = 607.0
+Skill = ExtResource("ScoutArmour")
+
+[node name="HuntersInstinct" parent="Map/RangerWarrior" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = 136.0
+offset_top = 515.0
+offset_right = 228.0
+offset_bottom = 607.0
+Skill = ExtResource("HuntersInstinct")
+
+[node name="Everything" type="Control" parent="Map"]
+layout_mode = 0
+mouse_filter = 1
+script = ExtResource("2_branch")
+Color = Color(1, 0.95, 0.8, 1)
+
+[node name="CrownOfThorns" parent="Map/Everything" instance=ExtResource("3_node")]
+layout_mode = 0
+offset_left = -46.0
+offset_top = 754.0
+offset_right = 46.0
+offset_bottom = 846.0
+Skill = ExtResource("CrownOfThorns")
+
+[node name="InfoPopup" parent="." instance=ExtResource("5_popup")]
+visible = false
+layout_mode = 1
+
+[connection signal="resized" from="." to="." method="UpdateView"]

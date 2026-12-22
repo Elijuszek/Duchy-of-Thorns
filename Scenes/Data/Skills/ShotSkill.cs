@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace DuchyOfThorns;
 
 /// <summary>
@@ -19,6 +21,20 @@ public partial class ShotSkill : ActiveSkill
     [Export] public float Size { get; set; } = 1;
 
     public override void Use(Player player, int level) { }
+
+    protected override IEnumerable<(string Name, string Value)> UseAt(int level)
+    {
+        SpecialShot shot = GetShot(level);
+        yield return ("Damage", StatText.Percent(shot.Damage));
+        if (Counts.Length > 1)
+        {
+            yield return ("Arrows", StatText.Number(shot.Count));
+        }
+        if (StunSeconds > 0)
+        {
+            yield return ("Stuns for", StatText.Seconds(shot.StunSeconds));
+        }
+    }
 
     public SpecialShot GetShot(int level) => new(
         Projectile,

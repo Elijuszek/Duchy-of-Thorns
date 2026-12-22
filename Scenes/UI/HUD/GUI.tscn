@@ -14,6 +14,8 @@
 [ext_resource type="Texture2D" uid="uid://co5o5k3dg4bo2" path="res://Sprites/UI/Icons/Sword.svg" id="12_sword"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/HUD/BlockButton.tscn" id="13_block"]
 
+[ext_resource type="PackedScene" path="res://Scenes/UI/HUD/SkillTreeButton.tscn" id="14_tree"]
+
 [sub_resource type="Animation" id="Animation_reset"]
 resource_name = "RESET"
 length = 0.001
@@ -90,7 +92,7 @@ _data = {
 &"RESET": SubResource("Animation_resetlevel")
 }
 
-[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "flashPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "attackArrows", "cancelButton", "moveJoystick", "attackJoystick", "manaBar", "manaLabel", "classIcon", "experienceBar", "classLabel", "skillButtons", "blockButton", "potionButton", "levelUpLabel", "newSkillLabel")]
+[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "flashPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "attackArrows", "cancelButton", "moveJoystick", "attackJoystick", "manaBar", "manaLabel", "classIcon", "experienceBar", "classLabel", "skillButtons", "blockButton", "potionButton", "levelUpLabel", "pointsLabel")]
 physics_interpolation_mode = 2
 script = ExtResource("1_gui")
 animationPlayer = NodePath("AnimationPlayer")
@@ -114,7 +116,7 @@ blockButton = NodePath("SafeArea/Hud/RightHand/Side/Block/BlockButton")
 skillButtons = [NodePath("SafeArea/Hud/RightHand/Side/Skills/Skill1/SkillButton"), NodePath("SafeArea/Hud/RightHand/Side/Skills/Skill2/SkillButton"), NodePath("SafeArea/Hud/RightHand/Side/Skills/Skill3/SkillButton"), NodePath("SafeArea/Hud/RightHand/Side/Skills/Skill4/SkillButton")]
 potionButton = NodePath("SafeArea/Hud/Potion/PotionButton")
 levelUpLabel = NodePath("SafeArea/Hud/Top/LevelUp/LevelUpLabel")
-newSkillLabel = NodePath("SafeArea/Hud/Top/LevelUp/NewSkillLabel")
+pointsLabel = NodePath("SafeArea/Hud/Status/SkillTree/SkillTreeButton/Points")
 
 [node name="SafeArea" parent="." unique_id=914308170 instance=ExtResource("2_safearea")]
 
@@ -258,6 +260,14 @@ theme_type_variation = &"NumberLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
 
+[node name="SkillTree" type="Control" parent="SafeArea/Hud/Status"]
+custom_minimum_size = Vector2(80, 92)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SkillTreeButton" parent="SafeArea/Hud/Status/SkillTree" instance=ExtResource("14_tree")]
+position = Vector2(0, 12)
+
 [node name="Top" type="VBoxContainer" parent="SafeArea/Hud"]
 layout_mode = 1
 anchors_preset = 5
@@ -289,7 +299,7 @@ horizontal_alignment = 1
 [node name="NewSkillLabel" type="Label" parent="SafeArea/Hud/Top/LevelUp"]
 layout_mode = 2
 theme_type_variation = &"PopupLabel"
-text = "New skill"
+text = "New skill points"
 horizontal_alignment = 1
 
 [node name="Pause" type="Control" parent="SafeArea/Hud" unique_id=1218996821]
@@ -485,6 +495,7 @@ libraries/ = SubResource("AnimationLibrary_flash")
 [connection signal="pressed" from="SafeArea/Hud/RightHand/AttackJoystick" to="SafeArea/Hud/Cancel/CancelButton" method="show"]
 [connection signal="released" from="SafeArea/Hud/RightHand/AttackJoystick" to="." method="AttackJoystickReleased" unbinds=1]
 [connection signal="released" from="SafeArea/Hud/RightHand/AttackJoystick" to="SafeArea/Hud/Cancel/CancelButton" method="hide" unbinds=1]
+[connection signal="pressed" from="SafeArea/Hud/Status/SkillTree/SkillTreeButton" to="." method="SkillTreeButtonPressed"]
 [connection signal="SkillPressed" from="SafeArea/Hud/RightHand/Side/Skills/Skill1/SkillButton" to="." method="SkillButtonPressed"]
 [connection signal="SkillPressed" from="SafeArea/Hud/RightHand/Side/Skills/Skill2/SkillButton" to="." method="SkillButtonPressed"]
 [connection signal="SkillPressed" from="SafeArea/Hud/RightHand/Side/Skills/Skill3/SkillButton" to="." method="SkillButtonPressed"]
@@ -492,6 +503,7 @@ libraries/ = SubResource("AnimationLibrary_flash")
 [connection signal="pressed" from="SafeArea/Hud/RightHand/Side/Block/BlockButton" to="." method="BlockButtonPressed"]
 [connection signal="released" from="SafeArea/Hud/RightHand/Side/Block/BlockButton" to="." method="BlockButtonReleased"]
 
+[editable path="SafeArea/Hud/Status/SkillTree/SkillTreeButton"]
 [editable path="SafeArea/Hud/Weapon/WeaponButton"]
 [editable path="SafeArea/Hud/RightHand/Side/Skills/Skill1/SkillButton"]
 [editable path="SafeArea/Hud/RightHand/Side/Skills/Skill2/SkillButton"]

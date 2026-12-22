@@ -1,0 +1,212 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://baft1clbknb4q" path="res://Scenes/UI/Components/ModalScreen.tscn" id="1_modalscr"]
+[ext_resource type="Script" path="res://Scenes/UI/Screens/SkillTreeScreen.cs" id="2_screen"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/SkillTree/SkillTree.tscn" id="3_tree"]
+[ext_resource type="PackedScene" uid="uid://f8lmbehyroef" path="res://Scenes/UI/Components/SafeArea.tscn" id="4_safearea"]
+[ext_resource type="Texture2D" uid="uid://co5o5k3dg4bo2" path="res://Sprites/UI/Icons/Sword.svg" id="5_warrior"]
+[ext_resource type="Texture2D" uid="uid://d3e8bxnmse4jk" path="res://Sprites/UI/Icons/Bow.svg" id="6_ranger"]
+[ext_resource type="Texture2D" uid="uid://1a4eecns762x" path="res://Sprites/UI/Icons/Magic.svg" id="7_mage"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Star.svg" id="8_general"]
+[ext_resource type="Texture2D" uid="uid://qutxk31tl2w4" path="res://Sprites/UI/Icons/Coin.svg" id="9_coin"]
+
+[node name="SkillTreeScreen" node_paths=PackedStringArray("tree", "classPoints", "generalPoints", "goldLabel", "resetButton", "resetQuestion", "resetLabel", "click") instance=ExtResource("1_modalscr")]
+layer = 4
+script = ExtResource("2_screen")
+tree = NodePath("Root/SkillTree")
+classPoints = [NodePath("Root/SafeArea/Hud/Points/Row/Warrior/Count"), NodePath("Root/SafeArea/Hud/Points/Row/Ranger/Count"), NodePath("Root/SafeArea/Hud/Points/Row/Mage/Count")]
+generalPoints = NodePath("Root/SafeArea/Hud/Points/Row/General/Count")
+goldLabel = NodePath("Root/SafeArea/Hud/Points/Row/Gold/Count")
+resetButton = NodePath("Root/SafeArea/Hud/Buttons/ResetButton")
+resetQuestion = NodePath("ResetQuestion")
+resetLabel = NodePath("ResetQuestion/Root/Center/Panel/Rows/Content/Question")
+click = NodePath("Click")
+
+[node name="Dim" parent="Root" index="0"]
+theme_type_variation = &"SkillTreeBack"
+
+[node name="Center" parent="Root" index="1"]
+visible = false
+
+[node name="SkillTree" parent="Root" index="2" instance=ExtResource("3_tree")]
+layout_mode = 1
+
+[node name="SafeArea" parent="Root" index="3" instance=ExtResource("4_safearea")]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Hud" type="Control" parent="Root/SafeArea" index="0"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Points" type="PanelContainer" parent="Root/SafeArea/Hud" index="0"]
+layout_mode = 0
+mouse_filter = 2
+theme_type_variation = &"HudPanel"
+
+[node name="Row" type="HBoxContainer" parent="Root/SafeArea/Hud/Points"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Label" type="Label" parent="Root/SafeArea/Hud/Points/Row"]
+layout_mode = 2
+text = "Points"
+
+[node name="Warrior" type="HBoxContainer" parent="Root/SafeArea/Hud/Points/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Root/SafeArea/Hud/Points/Row/Warrior"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("5_warrior")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Root/SafeArea/Hud/Points/Row/Warrior"]
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
+
+[node name="Ranger" type="HBoxContainer" parent="Root/SafeArea/Hud/Points/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Root/SafeArea/Hud/Points/Row/Ranger"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6_ranger")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Root/SafeArea/Hud/Points/Row/Ranger"]
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
+
+[node name="Mage" type="HBoxContainer" parent="Root/SafeArea/Hud/Points/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Root/SafeArea/Hud/Points/Row/Mage"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_mage")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Root/SafeArea/Hud/Points/Row/Mage"]
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
+
+[node name="General" type="HBoxContainer" parent="Root/SafeArea/Hud/Points/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Root/SafeArea/Hud/Points/Row/General"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("8_general")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Root/SafeArea/Hud/Points/Row/General"]
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
+
+[node name="Divider" type="VSeparator" parent="Root/SafeArea/Hud/Points/Row"]
+layout_mode = 2
+
+[node name="Gold" type="HBoxContainer" parent="Root/SafeArea/Hud/Points/Row"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Icon" type="TextureRect" parent="Root/SafeArea/Hud/Points/Row/Gold"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Root/SafeArea/Hud/Points/Row/Gold"]
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
+
+[node name="Buttons" type="HBoxContainer" parent="Root/SafeArea/Hud" index="1"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+grow_horizontal = 0
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="ResetButton" type="Button" parent="Root/SafeArea/Hud/Buttons" index="0"]
+layout_mode = 2
+focus_mode = 0
+text = "Reset"
+
+[node name="CloseButton" type="Button" parent="Root/SafeArea/Hud/Buttons" index="1"]
+layout_mode = 2
+focus_mode = 0
+text = "Close"
+
+[node name="ResetQuestion" parent="." index="3" instance=ExtResource("1_modalscr")]
+visible = false
+layer = 5
+
+[node name="Heading" parent="ResetQuestion/Root/Center/Panel/Rows" index="0"]
+text = "Reset all skills?"
+
+[node name="Question" type="Label" parent="ResetQuestion/Root/Center/Panel/Rows/Content" index="0"]
+layout_mode = 2
+text = "You get all points back."
+horizontal_alignment = 1
+
+[node name="Answers" type="HBoxContainer" parent="ResetQuestion/Root/Center/Panel/Rows/Content" index="1"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="YesButton" type="Button" parent="ResetQuestion/Root/Center/Panel/Rows/Content/Answers" index="0"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Reset"
+
+[node name="NoButton" type="Button" parent="ResetQuestion/Root/Center/Panel/Rows/Content/Answers" index="1"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Keep"
+
+[connection signal="pressed" from="Root/SafeArea/Hud/Buttons/ResetButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/SafeArea/Hud/Buttons/ResetButton" to="ResetQuestion" method="show"]
+[connection signal="pressed" from="Root/SafeArea/Hud/Buttons/CloseButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/SafeArea/Hud/Buttons/CloseButton" to="." method="Close"]
+[connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton" to="Click" method="play"]
+[connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton" to="." method="ResetConfirmed"]
+[connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/NoButton" to="Click" method="play"]
+[connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/NoButton" to="ResetQuestion" method="hide"]
+
+[editable path="ResetQuestion"]

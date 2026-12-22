@@ -1,0 +1,148 @@
+using System.Collections.Generic;
+
+namespace DuchyOfThorns;
+
+/// <summary>
+/// What the player has learned in the skill tree, and the points for it. Each class level gives points for the
+/// skills of that class, and one for the middle of the tree. <see cref="PlayerSkills"/> is for using skills.
+/// </summary>
+public sealed class SkillBook(Player player)
+{
+    /// <summary>The branches that have points of their own, in the order of <see cref="DamageType"/>.</summary>
+    private static readonly SkillBranch[] classBranches = [SkillBranch.WARRIOR, SkillBranch.RANGER, SkillBranch.MAGE];
+
+    private const int ClassPointsPerLevel = 2;
+    private const int GeneralPointsPerLevel = 1;
+    /// <summary>Gold for each point that a reset gives back.</summary>
+    private const int GoldPerPoint = 20;
+
+    /// <summary>Raised when a skill was learned, and when all were reset.</summary>
+    public event Action? Changed;
+
+    /// <summary>Only what was learned with points; the levels are with the free ones.</summary>
+    private readonly Dictionary<SkillInfo, int> levels = [];
+
+    public int LevelOf(SkillInfo skill) => levels.GetValueOrDefault(skill, skill.FreeLevels);
+
+    /// <summary>The points left for one branch.</summary>
+    public int PointsFor(SkillBranch branch)
+    {
+        // Never below 0, also when a later version gives fewer points.
+        int spent = levels.Sum(entry => Takes(entry.Key, branch) ? entry.Value - entry.Key.FreeLevels : 0);
+        int earned = branch == SkillBranch.GENERAL
+            ? GeneralPointsPerLevel * classBranches.Sum(each => LevelIn(each) - 1)
+            : ClassPointsPerLevel * (LevelIn(branch) - 1);
+        return Math.Max(earned - spent, 0);
+    }
+
+    /// <summary>All points that are left.</summary>
+    public int PointsLeft => PointsFor(SkillBranch.GENERAL) + classBranches.Sum(PointsFor);
+
+    public int ResetCost => GoldPerPoint * levels.Sum(entry => (entry.Value - entry.Key.FreeLevels) * BranchesOf(entry.Key).Count());
+
+    public bool CanLearn(SkillInfo skill) => LevelOf(skill) < skill.MaxLevel && !MissingFor(skill).Any();
+
+    /// <summary>True when the classes have the level that the next level of a skill needs.</summary>
+    public bool HasLevelFor(SkillInfo skill) =>
+        BranchesOf(skill).All(branch => LevelIn(branch) >= skill.RequiredLevelFor(LevelOf(skill) + 1));
+
+    /// <summary>What the player still needs for the next level of a skill, as text.</summary>
+    public IEnumerable<string> MissingFor(SkillInfo skill)
+    {
+        foreach (SkillInfo required in skill.Requires)
+        {
+            if (LevelOf(required) == 0)
+            {
+                yield return required.Name;
+            }
+        }
+        int level = skill.RequiredLevelFor(LevelOf(skill) + 1);
+        foreach (SkillBranch branch in BranchesOf(skill))
+        {
+            if (LevelIn(branch) < level)
+            {
+                yield return branch == SkillBranch.GENERAL ? $"Any class at level {level}" : $"{NameOf(branch)} level {level}";
+            }
+            if (PointsFor(branch) == 0)
+            {
+                yield return PointOf(branch);
+            }
+        }
+    }
+
+    /// <summary>What a level of a skill takes, as text.</summary>
+    public string CostOf(SkillInfo skill) => string.Join(", ", BranchesOf(skill).Select(PointOf));
+
+    /// <summary>Spends the points for one level. Returns false when that isn't possible.</summary>
+    public bool Learn(SkillInfo skill)
+    {
+        if (!CanLearn(skill))
+        {
+            return false;
+        }
+        int level = LevelOf(skill) + 1;
+        levels[skill] = level;
+        player.Progress.Skills[skill.Id] = level;
+        Apply(skill, level);
+        Changed?.Invoke();
+        return true;
+    }
+
+    /// <summary>Gives all points back, for gold. Returns false when there is nothing to reset or too little gold.</summary>
+    public bool Reset()
+    {
+        int cost = ResetCost;
+        if (cost == 0 || player.Gold < cost)
+        {
+            return false;
+        }
+        player.SetGold(player.Gold - cost);
+        foreach (SkillInfo skill in levels.Keys)
+        {
+            Apply(skill, 0);
+        }
+        levels.Clear();
+        player.Progress.Skills.Clear();
+        player.Skills.ForgetUnlearned();
+        Changed?.Invoke();
+        return true;
+    }
+
+    /// <summary>Takes the levels from the progress of a player who was just loaded.</summary>
+    public void Load()
+    {
+        levels.Clear();
+        foreach ((string id, int level) in player.Progress.Skills)
+        {
+            if (GameData.FindSkill(id) is SkillInfo skill && level > skill.FreeLevels)
+            {
+                levels[skill] = Math.Min(level, skill.MaxLevel);
+                Apply(skill, levels[skill]);
+            }
+        }
+    }
+
+    private void Apply(SkillInfo skill, int level)
+    {
+        // Without this, a skill that gives stats for a while would lose them.
+        if (skill.Modifiers.Length > 0)
+        {
+            player.Stats.SetModifiers(skill, skill.Modifiers, level);
+        }
+    }
+
+    private int LevelIn(SkillBranch branch) => branch == SkillBranch.GENERAL
+        ? player.HighestLevel
+        : player.LevelOf((DamageType)Array.IndexOf(classBranches, branch));
+
+    private string NameOf(SkillBranch branch) => player.ClassOf((DamageType)Array.IndexOf(classBranches, branch)).Name;
+
+    private string PointOf(SkillBranch branch) =>
+        branch == SkillBranch.GENERAL ? "1 general point" : $"1 {NameOf(branch).ToLowerInvariant()} point";
+
+    private static bool Takes(SkillInfo skill, SkillBranch branch) =>
+        branch == SkillBranch.GENERAL ? skill.Branch == SkillBranch.GENERAL : skill.Branch.HasFlag(branch);
+
+    private static IEnumerable<SkillBranch> BranchesOf(SkillInfo skill) =>
+        skill.Branch == SkillBranch.GENERAL ? [SkillBranch.GENERAL] : classBranches.Where(branch => skill.Branch.HasFlag(branch));
+}

@@ -34,7 +34,8 @@ public partial class GUI : CanvasLayer
     [Export] private TouchScreenButton blockButton = null!;
     [Export] private HealingPotion potionButton = null!;
     [Export] private Label levelUpLabel = null!;
-    [Export] private Label newSkillLabel = null!;
+    /// <summary>On the button of the skill tree, while there are points to spend.</summary>
+    [Export] private Label pointsLabel = null!;
 
     private Tween? healthTween;
     private Tween? goldTween;
@@ -46,6 +47,7 @@ public partial class GUI : CanvasLayer
     private bool attackKeyHeld;
     private bool blockKeyHeld;
     private int shownMana = -1;
+    private float shownHealth;
 
     public override void _Ready()
     {
@@ -127,6 +129,11 @@ public partial class GUI : CanvasLayer
         {
             WeaponButtonPressed();
         }
+        else if (@event.IsActionPressed(InputActions.SkillTree))
+        {
+            GetViewport().SetInputAsHandled();
+            SkillTreeButtonPressed();
+        }
         else if (@event.IsActionPressed(InputActions.Pause))
         {
             GetViewport().SetInputAsHandled();
@@ -168,12 +175,15 @@ public partial class GUI : CanvasLayer
         goldTween?.Kill();
         healthBar.MaxValue = player.Stats.MaxHealth;
         healthBar.Value = player.Stats.Health;
+        shownHealth = player.Stats.Health;
         ShowHealthText(player.Stats.Health);
         ShowGold(player.Gold);
         shownMana = -1;
         SetWeapon(player.WeaponsManager.GetCurrentWeapon());
         player.ExperienceChanged += ShowExperience;
         player.LeveledUp += ShowLevelUp;
+        player.SkillBook.Changed += ShowPoints;
+        ShowPoints();
         player.Stats.Changed += ShowMana;
         player.PlayerHealthChanged += SetCurrentHealth;
         player.PlayerGoldChanged += SetCurrentGold;
@@ -259,24 +269,37 @@ public partial class GUI : CanvasLayer
         experienceBar.Value = player.ExperienceOf(info) - start;
     }
 
-    private void ShowLevelUp(ClassInfo info, int level, ActiveSkill? learned)
+    private void ShowPoints()
     {
+        int points = player!.SkillBook.PointsLeft;
+        pointsLabel.Visible = points > 0;
+        pointsLabel.Text = points.ToString(CultureInfo.InvariantCulture);
+        foreach (SkillButton button in skillButtons)
+        {
+            button.ShowLock();
+        }
+    }
+
+    private void ShowLevelUp(ClassInfo info, int level)
+    {
+        ShowPoints();
         levelUpLabel.Text = $"{info.Name} level {level}";
-        newSkillLabel.Visible = learned is not null;
-        newSkillLabel.Text = $"New skill: {learned?.Name}";
         animationPlayer.Stop();
         animationPlayer.Play(AnimationNames.LevelUp);
     }
 
     private void SetCurrentHealth(float newHealth)
     {
-        healthBar.MaxValue = player!.Stats.MaxHealth;
-        if (newHealth < healthBar.Value)
+        // Resetting skills can lower both. That doesn't hurt.
+        bool lowerMaximum = player!.Stats.MaxHealth < healthBar.MaxValue;
+        healthBar.MaxValue = player.Stats.MaxHealth;
+        if (newHealth < shownHealth && !lowerMaximum)
         {
             // Restart the flash when the player is hit again while it plays.
             flashPlayer.Stop();
             flashPlayer.Play(AnimationNames.HealthFlash);
         }
+        shownHealth = newHealth;
         healthTween?.Kill();
         healthTween = CreateTween();
         healthTween.TweenProperty(healthBar, "value", newHealth, 0.4f);
@@ -308,5 +331,6 @@ public partial class GUI : CanvasLayer
     private void BlockButtonPressed() => player?.Block(true);
     private void BlockButtonReleased() => player?.Block(false);
     private void PauseButtonPressed() => (GetParent() as World)?.Pause();
+    private void SkillTreeButtonPressed() => (GetParent() as World)?.OpenSkillTree();
     private void NewWaveButtonPressed() => EmitSignalNewWaveStarted();
 }

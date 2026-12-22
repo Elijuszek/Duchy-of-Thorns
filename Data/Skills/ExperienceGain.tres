@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/SkillInfo.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/ExperienceGain.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+[ext_resource type="Resource" path="res://Data/Skills/Heal.tres" id="Heal"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 32
+Amount = 8.0
+IsPercentage = true
+
+[resource]
+script = ExtResource("1_skill")
+RequiredLevel = 2
+Requires = [ExtResource("Heal")]
+Modifiers = [SubResource("Modifier_1")]
+Name = "Fast learner"
+Description = "You get more experience, for every class."
+Icon = ExtResource("2_icon")

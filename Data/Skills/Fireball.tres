@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Scenes/Data/Skills/ShotSkill.cs" id="1_skill"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Fireball.svg" id="2_icon"]
+[ext_resource type="Resource" path="res://Data/Skills/CastSpeed.tres" id="CastSpeed"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -11,7 +12,10 @@ DamagePerLevel = 0.2
 Size = 1.5
 ManaCost = 30.0
 Cooldown = 7.0
-UnlockLevel = 4
+Branch = 4
+RequiredLevel = 4
+LevelStep = 2
+Requires = [ExtResource("CastSpeed")]
 EffectColor = Color(1, 0.95, 0.8, 0.8)
 Name = "Fireball"
 Description = "A ball of fire, for 2.5 times the damage."

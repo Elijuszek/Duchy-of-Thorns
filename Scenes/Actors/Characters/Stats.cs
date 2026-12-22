@@ -33,6 +33,15 @@ public partial class Stats : Resource
         StatType.MAGIC_DAMAGE => MagicDamage,
         StatType.MAX_MANA => MaxMana,
         StatType.MANA_REGENERATION => ManaRegeneration,
+        // The same for everyone; only skills and items change these.
+        StatType.CRITICAL_DAMAGE => 1.5f,
+        StatType.BLOCKING_SPEED => 0.5f,
+        StatType.SWING_SPEED or StatType.DRAW_SPEED or StatType.CAST_SPEED or StatType.AIM_SPREAD or StatType.AIM_SPEED
+            or StatType.ARROW_SPEED or StatType.SPELL_SPEED or StatType.ARROW_RANGE or StatType.SPELL_SIZE or StatType.COOLDOWN
+            or StatType.STUN_DURATION or StatType.FIST_DAMAGE or StatType.POTION_STRENGTH or StatType.GOLD_FOUND
+            or StatType.EXPERIENCE_GAIN => 1,
+        StatType.MELEE_CRITICAL or StatType.RANGED_CRITICAL or StatType.LIFE_STEAL or StatType.SHIELD_STRENGTH
+            or StatType.ARROW_SAVING or StatType.FREE_SKILL or StatType.HEALTH_REGENERATION or StatType.THORNS => 0,
         _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, null),
     };
 }

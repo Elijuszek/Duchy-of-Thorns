@@ -4,7 +4,7 @@ namespace DuchyOfThorns;
 
 public enum SkillState
 {
-    /// <summary>The class level is too low.</summary>
+    /// <summary>Not learned yet.</summary>
     LOCKED,
     COOLING_DOWN,
     NO_MANA,
@@ -39,15 +39,11 @@ public sealed class PlayerSkills(Player player)
     /// <summary>True while a skill changes the stats.</summary>
     public bool HasStatBuff => buffs.Keys.Any(buff => buff.TemporaryModifiers.Length > 0);
 
-    /// <summary>
-    /// What the class level gives. Phase 7 replaces this with the points spent in the skill tree, which are
-    /// in <see cref="PlayerProgress.Skills"/>.
-    /// </summary>
-    public int LevelOf(ActiveSkill skill) => Math.Max(
-        skill.LevelAt(skill.IsUniversal ? player.HighestLevel : player.LevelOf(player.ActiveClass)),
-        player.Progress.Skills.GetValueOrDefault(skill.Id));
+    private int LevelOf(ActiveSkill skill) => player.SkillBook.LevelOf(skill);
 
     public float CooldownLeft(ActiveSkill skill) => cooldowns.GetValueOrDefault(skill);
+    /// <summary>The seconds before a skill can be used again.</summary>
+    public float CooldownOf(ActiveSkill skill) => skill.Cooldown * player.Stats[StatType.COOLDOWN];
 
     public SkillState StateOf(ActiveSkill skill)
     {
@@ -73,6 +69,18 @@ public sealed class PlayerSkills(Player player)
         else if (LevelOf(skill) > 0)
         {
             selected[player.ActiveClass] = skill;
+        }
+    }
+
+    /// <summary>Takes skills that are no longer learned out of the selection.</summary>
+    public void ForgetUnlearned()
+    {
+        foreach ((ClassInfo info, ActiveSkill skill) in selected)
+        {
+            if (LevelOf(skill) == 0)
+            {
+                selected.Remove(info);
+            }
         }
     }
 
@@ -104,8 +112,12 @@ public sealed class PlayerSkills(Player player)
 
     private void Pay(ActiveSkill skill)
     {
+        if (player.Stats.Roll(StatType.FREE_SKILL))
+        {
+            return;
+        }
         player.Stats.SetMana(player.Stats.Mana - skill.ManaCost);
-        cooldowns[skill] = skill.Cooldown;
+        cooldowns[skill] = CooldownOf(skill);
     }
 
     public void StartBuff(BuffSkill buff, int level)

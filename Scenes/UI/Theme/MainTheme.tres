@@ -23,6 +23,8 @@
 [ext_resource type="Texture2D" path="res://Sprites/UI/Bars/BarFillMana.svg" id="20_barmana"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Bars/BarFillExperience.svg" id="21_barexp"]
 
+[ext_resource type="Texture2D" path="res://Sprites/UI/Panels/InfoPanel.svg" id="22_infopane"]
+
 [sub_resource type="StyleBoxTexture" id="MainPanel"]
 content_margin_left = 48.0
 content_margin_top = 40.0
@@ -209,6 +211,20 @@ texture = ExtResource("16_joystick")
 [sub_resource type="StyleBoxFlat" id="Dim"]
 bg_color = Color(0.070588, 0.05098, 0.043137, 0.7)
 
+[sub_resource type="StyleBoxTexture" id="InfoPanel"]
+content_margin_left = 20.0
+content_margin_top = 16.0
+content_margin_right = 22.0
+content_margin_bottom = 16.0
+texture = ExtResource("22_infopane")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxFlat" id="SkillTreeBack"]
+bg_color = Color(0.105882, 0.0823529, 0.0705882, 1)
+
 [resource]
 default_font = ExtResource("17_medieval")
 default_font_size = 24
@@ -262,6 +278,10 @@ KeyLabel/constants/outline_size = 8
 KeyLabel/font_sizes/font_size = 20
 ManaBar/base_type = &"ProgressBar"
 ManaBar/styles/fill = SubResource("BarFillMana")
+InfoGoodLabel/base_type = &"PopupLabel"
+InfoGoodLabel/colors/font_color = Color(0.498039, 0.768627, 0.411765, 1)
+InfoMissingLabel/base_type = &"PopupLabel"
+InfoMissingLabel/colors/font_color = Color(0.92, 0.38, 0.3, 1)
 NoticeLabel/base_type = &"Label"
 NoticeLabel/colors/font_color = Color(0.968627, 0.72549, 0.184314, 1)
 NoticeLabel/constants/outline_size = 8
@@ -270,12 +290,17 @@ NumberLabel/base_type = &"Label"
 NumberLabel/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
 NumberLabel/constants/outline_size = 8
 NumberLabel/font_sizes/font_size = 24
+InfoPanel/base_type = &"PanelContainer"
+InfoPanel/styles/panel = SubResource("InfoPanel")
+SkillTreeBack/base_type = &"Panel"
+SkillTreeBack/styles/panel = SubResource("SkillTreeBack")
 PanelContainer/styles/panel = SubResource("MainPanel")
 PopupLabel/base_type = &"Label"
 PopupLabel/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
 PopupLabel/constants/outline_size = 6
 PopupLabel/font_sizes/font_size = 20
 PopupLabel/colors/damage_color = Color(0.878431, 0.262745, 0.184314, 1)
+PopupLabel/colors/critical_color = Color(1, 0.8, 0.25, 1)
 PopupLabel/colors/heal_color = Color(0.435294, 0.811765, 0.352941, 1)
 ProgressBar/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
 ProgressBar/colors/font_outline_color = Color(0.070588, 0.05098, 0.043137, 1)

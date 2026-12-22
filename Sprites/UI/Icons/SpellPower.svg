@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 48 48">
+<defs><linearGradient id="gold" x1="0" y1="0" x2="0.4" y2="1"><stop offset="0" stop-color="#ffe59a"/><stop offset="0.5" stop-color="#f7b92f"/><stop offset="1" stop-color="#94570f"/></linearGradient></defs>
+<g transform="translate(21 24) scale(0.95) translate(-24 -24)">
+<defs>
+<linearGradient id="u10f" x1="0" y1="0" x2="0" y2="1"><stop offset="0.000" stop-color="#f08a2a"/><stop offset="0.500" stop-color="#c23a1e"/><stop offset="1.000" stop-color="#7c1616"/></linearGradient>
+</defs>
+<path d="M25 3 C27 11 37 15 38 27 C38.8 37 32 45 24 45 C16 45 9.5 38 10 29 C10.4 22 15 20 15.5 13 C19 15 20.5 18 20.5 21 C24 16 26 10 25 3Z" fill="url(#u10f)" stroke="#120d0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 17 C26 23 32 26 32 33 C32 39 28 42 24 42 C19.5 42 16 39 16 34 C16 30 19 28 19.5 25 C21.5 26 22 28 22 29.5 C24 26 25 22 25 17Z" fill="#f7b92f"/><path d="M24.5 28 C25 32 28 33 28 36.5 C28 39.5 26 41 24 41 C22 41 20 39.5 20 37 C20 34 24 32 24.5 28Z" fill="#fff2c0"/>
+</g><path d="M30 35 L38 26.5 L46 35 L42 35 L42 44 L34 44 L34 35Z" fill="url(#gold)" stroke="#120d0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+</svg>

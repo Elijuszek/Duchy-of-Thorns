@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bq3b7t5qmb2g7" path="res://Scenes/UI/HUD/HudButton.tscn" id="1_hudbutto"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/SkillTree.svg" id="2_icon"]
+
+[node name="SkillTreeButton" instance=ExtResource("1_hudbutto")]
+
+[node name="Icon" parent="." index="0"]
+texture = ExtResource("2_icon")
+
+[node name="KeyHint" parent="." index="1"]
+Action = &"SKILL_TREE"
+
+[node name="Points" type="Label" parent="." index="2"]
+visible = false
+offset_left = 48.0
+offset_top = 50.0
+offset_right = 88.0
+offset_bottom = 82.0
+theme_type_variation = &"NoticeLabel"
+text = "2"
+horizontal_alignment = 1
+vertical_alignment = 1

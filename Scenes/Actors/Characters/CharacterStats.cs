@@ -69,6 +69,9 @@ public sealed class CharacterStats
     /// <summary>The mana that comes back by itself.</summary>
     public void RegenerateMana(float seconds) => SetMana(Mana + this[StatType.MANA_REGENERATION] * seconds);
 
+    /// <summary>The health that comes back by itself.</summary>
+    public void RegenerateHealth(float seconds) => SetHealth(Health + this[StatType.HEALTH_REGENERATION] * seconds);
+
     /// <summary>The damage this character deals with an attack of <paramref name="amount"/>.</summary>
     public float ScaleDamage(float amount, DamageType type) => amount * this[type switch
     {
@@ -76,6 +79,25 @@ public sealed class CharacterStats
         DamageType.RANGED => StatType.RANGED_DAMAGE,
         _ => StatType.MAGIC_DAMAGE,
     }];
+
+    /// <summary>How fast attacks of a kind are; 1 is the normal speed of the weapon.</summary>
+    public float AttackSpeed(DamageType type) => this[type switch
+    {
+        DamageType.PHYSICAL => StatType.SWING_SPEED,
+        DamageType.RANGED => StatType.DRAW_SPEED,
+        _ => StatType.CAST_SPEED,
+    }];
+
+    /// <summary>Whether a hit made now is a critical one. Magic never is.</summary>
+    public bool RollCritical(DamageType type) => type switch
+    {
+        DamageType.PHYSICAL => Roll(StatType.MELEE_CRITICAL),
+        DamageType.RANGED => Roll(StatType.RANGED_CRITICAL),
+        _ => false,
+    };
+
+    /// <summary>True as often as a stat that is a chance says.</summary>
+    public bool Roll(StatType chance) => Random.Shared.NextSingle() < this[chance];
 
     /// <summary>
     /// Takes a hit and returns the damage done, to the magic shield first and then to the health. Resistance takes off a percentage that never

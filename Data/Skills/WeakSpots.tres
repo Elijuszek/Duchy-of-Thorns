@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/SkillInfo.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/WeakSpots.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+[ext_resource type="Resource" path="res://Data/Skills/StunningArrow.tres" id="StunningArrow"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 13
+Amount = 0.05
+
+[resource]
+script = ExtResource("1_skill")
+Branch = 2
+RequiredLevel = 4
+Requires = [ExtResource("StunningArrow")]
+Modifiers = [SubResource("Modifier_1")]
+Name = "Weak spots"
+Description = "Arrows have a chance to do extra damage."
+Icon = ExtResource("2_icon")

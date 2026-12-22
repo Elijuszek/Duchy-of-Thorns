@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="44" height="44" viewBox="0 0 48 48">
+<defs></defs>
+<g transform="translate(16 26) scale(0.95) translate(-24 -24)">
+<defs>
+<linearGradient id="u20f" x1="0" y1="0" x2="0" y2="1"><stop offset="0.000" stop-color="#f08a2a"/><stop offset="0.500" stop-color="#c23a1e"/><stop offset="1.000" stop-color="#7c1616"/></linearGradient>
+</defs>
+<path d="M25 3 C27 11 37 15 38 27 C38.8 37 32 45 24 45 C16 45 9.5 38 10 29 C10.4 22 15 20 15.5 13 C19 15 20.5 18 20.5 21 C24 16 26 10 25 3Z" fill="url(#u20f)" stroke="#120d0b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/><path d="M25 17 C26 23 32 26 32 33 C32 39 28 42 24 42 C19.5 42 16 39 16 34 C16 30 19 28 19.5 25 C21.5 26 22 28 22 29.5 C24 26 25 22 25 17Z" fill="#f7b92f"/><path d="M24.5 28 C25 32 28 33 28 36.5 C28 39.5 26 41 24 41 C22 41 20 39.5 20 37 C20 34 24 32 24.5 28Z" fill="#fff2c0"/>
+</g><g transform="translate(27 23) scale(0.92) translate(-24 -24)">
+<defs>
+<linearGradient id="u21s" x1="0" y1="0" x2="1" y2="0"><stop offset="0.000" stop-color="#f0f0f5"/><stop offset="0.500" stop-color="#a3a2ab"/><stop offset="1.000" stop-color="#5b5a62"/></linearGradient>
+<linearGradient id="u21w" x1="0" y1="0" x2="1" y2="0"><stop offset="0.000" stop-color="#8a6040"/><stop offset="0.500" stop-color="#5e4230"/><stop offset="1.000" stop-color="#3a2719"/></linearGradient>
+<linearGradient id="u21g" x1="0" y1="0" x2="0" y2="1"><stop offset="0.000" stop-color="#ffe59a"/><stop offset="0.500" stop-color="#f7b92f"/><stop offset="1.000" stop-color="#94570f"/></linearGradient>
+</defs>
+<g transform="rotate(45 24 24)"><path d="M24 -5 L28.6 2 L28 29 L20 29 L19.4 2Z" fill="url(#u21s)" stroke="#120d0b" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M24 1 L24 27" fill="none" stroke="#5b5a62" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 28 Q24 33 36 28 L36.5 32.5 Q24 37 11.5 32.5Z" fill="url(#u21g)" stroke="#120d0b" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><rect x="21.4" y="34.5" width="5.2" height="12" rx="1.5" fill="url(#u21w)" stroke="#120d0b" stroke-width="1.8"/><path d="M21.5 38.5 L26.5 37 M21.5 42.5 L26.5 41" fill="none" stroke="#c79a68" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="24.00" cy="49.50" r="3.7" fill="url(#u21g)" stroke="#120d0b" stroke-width="1.8"/></g>
+</g>
+</svg>

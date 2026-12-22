@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Scenes/Data/Skills/ShotSkill.cs" id="1_skill"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/StunningArrow.svg" id="2_icon"]
+[ext_resource type="Resource" path="res://Data/Skills/MultiShot.tres" id="MultiShot"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -10,7 +11,10 @@ StunSeconds = 2.0
 StunPerLevel = 0.3
 ManaCost = 15.0
 Cooldown = 10.0
-UnlockLevel = 3
+Branch = 2
+RequiredLevel = 3
+LevelStep = 2
+Requires = [ExtResource("MultiShot")]
 EffectColor = Color(1, 0.95, 0.8, 0.8)
 Name = "Stunning arrow"
 Description = "An arrow that stuns who it hits."

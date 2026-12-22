@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/SkillInfo.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/ShieldStrength.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+[ext_resource type="Resource" path="res://Data/Skills/Toughness.tres" id="Toughness"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 16
+Amount = 0.04
+
+[resource]
+script = ExtResource("1_skill")
+Branch = 1
+RequiredLevel = 2
+Requires = [ExtResource("Toughness")]
+Modifiers = [SubResource("Modifier_1")]
+Name = "Shield strength"
+Description = "A raised shield stops more of each hit."
+Icon = ExtResource("2_icon")

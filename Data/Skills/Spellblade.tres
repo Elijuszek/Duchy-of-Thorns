@@ -1,0 +1,29 @@
+[gd_resource type="Resource" script_class="SkillInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/SkillInfo.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Spellblade.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+[ext_resource type="Resource" path="res://Data/Skills/Toughness.tres" id="Toughness"]
+[ext_resource type="Resource" path="res://Data/Skills/SpellPower.tres" id="SpellPower"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 4
+Amount = 5.0
+IsPercentage = true
+
+[sub_resource type="Resource" id="Modifier_2"]
+script = ExtResource("3_modifier")
+Stat = 6
+Amount = 5.0
+IsPercentage = true
+
+[resource]
+script = ExtResource("1_skill")
+Branch = 5
+RequiredLevel = 3
+Requires = [ExtResource("Toughness"), ExtResource("SpellPower")]
+Modifiers = [SubResource("Modifier_1"), SubResource("Modifier_2")]
+Name = "Spellblade"
+Description = "Melee weapons and spells both do more damage."
+Icon = ExtResource("2_icon")

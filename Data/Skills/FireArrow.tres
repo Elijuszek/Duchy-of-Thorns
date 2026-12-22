@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Scenes/Data/Skills/ShotSkill.cs" id="1_skill"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/FireArrow.svg" id="2_icon"]
+[ext_resource type="Resource" path="res://Data/Skills/SwiftArrows.tres" id="SwiftArrows"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -10,7 +11,10 @@ Damage = 2.0
 DamagePerLevel = 0.15
 ManaCost = 20.0
 Cooldown = 8.0
-UnlockLevel = 4
+Branch = 2
+RequiredLevel = 4
+LevelStep = 2
+Requires = [ExtResource("SwiftArrows")]
 EffectColor = Color(1, 0.95, 0.8, 0.8)
 Name = "Fire arrow"
 Description = "An arrow that burns, for double damage."

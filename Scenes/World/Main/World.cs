@@ -27,6 +27,7 @@ public partial class World : Node2D
     [Export] protected PackedScene playerScene = null!;
     [Export] protected PackedScene pauseMenuScene = null!;
     [Export] protected PackedScene deathScreenScene = null!;
+    [Export] private PackedScene skillTreeScene = null!;
     /// <summary>The least arrows a player has after respawning.</summary>
     [Export] private int respawnAmmo = 15;
     protected Globals globals = null!;
@@ -135,7 +136,7 @@ public partial class World : Node2D
 
     protected virtual bool CanSave => true;
 
-    private void HealPlayer(float health) => player?.Heal(health);
+    private void HealPlayer(float health) => player?.Heal(health * player.Stats[StatType.POTION_STRENGTH]);
 
     // Doesn't run while the game is paused.
     public override void _Process(double delta) => playTime += delta;
@@ -161,6 +162,8 @@ public partial class World : Node2D
         }
         newPlayer.SetCameraTransform(camera.GetPath());
         newPlayer.Died += ShowDeathScreen;
+        // Points that were spent are saved at once.
+        newPlayer.SkillBook.Changed += Autosave;
         gui.SetPlayer(newPlayer);
         player = newPlayer;
         return newPlayer;
@@ -219,6 +222,17 @@ public partial class World : Node2D
     {
         PauseScreen pauseScreen = pauseMenuScene.Instantiate<PauseScreen>();
         AddChild(pauseScreen);
+    }
+
+    public void OpenSkillTree()
+    {
+        if (player is null or { IsDying: true } || GetTree().Paused)
+        {
+            return;
+        }
+        SkillTreeScreen screen = skillTreeScene.Instantiate<SkillTreeScreen>();
+        AddChild(screen);
+        screen.Initialize(player);
     }
 
     protected void SetCameraLimits()

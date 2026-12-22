@@ -16,7 +16,7 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 
 - `Stats` is a resource with base values. It is shared, so it never changes while playing.
 - `CharacterStats` belongs to one living character. It adds the modifiers and holds the current health. Nothing else calculates stats or damage.
-- A stat is `(base + flat modifiers) x (1 + percentages)`. Call `SetModifiers(source, modifiers, times)` to add, replace or remove what one skill, item or building gives.
+- A stat is `(base + flat modifiers) x (1 + percentages)`. Call `SetModifiers(source, modifiers, times)` to add, replace or remove what one skill, item or building gives. For a new stat, add it at the end of `StatType` (resources save the number), give it a base value in `Stats.Get` and a name in `StatText`.
 - Damage is physical, ranged or magic. Armour reduces the first two, magic resistance the last: `damage x 100 / (100 + resistance)`, so 25 takes off a fifth, 100 takes off half, and a hit is never 0.
 
 - A hit is a `Hit`: damage, type, team, attacker and stun. `Actor.HandleHit` is the only way to hurt someone, and the attacker gets the XP.
@@ -27,9 +27,15 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 - Each class has its own XP, in `PlayerProgress`. The curve is in `Levels`. There is no level for the whole player. An enemy is worth `TroopInfo.Experience`, split by the share of its health the player took.
 - Skills are resources in `Data/Skills`. `StrikeSkill` hits around the player, `HealSkill` heals bit by bit while the player walks slowly and can't attack, `BuffSkill` gives stats or a shield for a while, and `ShotSkill` changes a shot, and is paid for when that leaves. For a new kind of skill, inherit `ActiveSkill`.
 - The player selects a skill in the panel at the bottom left, and attacks then use it. While it can't be used, they are normal attacks. It stays selected, for each class apart.
-- A skill with `IsUniversal`, such as the heal, belongs to every class. Its level follows the class with the highest level.
-- `PlayerSkills` keeps the selection, the running heal, cooldowns and buffs. Until the skill tree exists, skill levels come from the class level.
+- `PlayerSkills` keeps the selection, the running heal, cooldowns and buffs. `SkillBook` keeps the levels, points and rules of the skill tree.
 - `Actor.Stun` stops anyone, and `StunStars` shows it, also around a shot that stuns. `Actor.Mend` gives health with a green glow (`HealAura`); `Heal` also shows the number.
+
+## Skill tree
+
+- Every skill is a `SkillInfo`. One that only gives stats needs no code: list them in `Modifiers`, as given by each level. `Branch` says which classes it belongs to (none for the middle), `Requires` which skills come first, and `RequiredLevel` and `LevelStep` the class level for the first and each next level. `FreeLevels` are known from the start.
+- To add one, make the resource in `Data/Skills` and put a `SkillNode` with it under its branch in `SkillTree/SkillTree.tscn`. The lines are drawn from `Requires`; the branch gives the colour.
+- Each class level after the first gives 2 points for that class, and 1 for the middle. A skill between branches costs a point of each class. Points aren't saved: they follow from the class levels and the learned skills. The numbers are in `SkillBook`.
+- Resetting costs gold for every point that was spent.
 
 ## Blocking
 
@@ -366,8 +372,9 @@ Everything is in `Scenes/UI`, with its textures in `Sprites/UI`. Menus inherit `
 2. **Layout uses anchors and containers**, never fixed screen coordinates.
 3. **Animations are `AnimationPlayer` nodes.** Tweens are only for values known at runtime, such as counting up gold.
 4. **Signals are connected in the editor**, straight to built-in methods (`show`, `hide`, `play`) when no logic is needed.
-5. **C# only supplies data or calls game systems.** It never sets colours, sizes or positions. The one exception is `AttackArrow`, which follows the camera.
+5. **C# only supplies data or calls game systems.** It never sets colours, sizes or positions. The exceptions follow something that moves: `AttackArrow` the camera, `InfoPopup` what it explains, and `SkillTree` and `SkillLink` the map of skills.
 6. **Shared structure is an inherited scene**, not a copy.
+7. **Anything with an icon to choose, buy or upgrade is explained by `Components/InfoPopup.tscn`.** Put one in the screen and call `Attach` with a function that returns an `InfoContent`. It opens by hovering, or by holding for 0.4 seconds, which never presses the button.
 
 UI textures are SVGs drawn at their size on a 1280 x 720 screen, and imported as `DPITexture` (Import dock > Import As). Godot redraws those at the real screen resolution, so they stay sharp on every display. The project's default filter is Nearest, for the pixel art in the world, so the root of a UI scene sets its texture filter to Linear.
 

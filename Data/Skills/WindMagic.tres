@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="SkillInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/SkillInfo.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/WindMagic.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+[ext_resource type="Resource" path="res://Data/Skills/EnchantedArrows.tres" id="EnchantedArrows"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 20
+Amount = 8.0
+IsPercentage = true
+
+[sub_resource type="Resource" id="Modifier_2"]
+script = ExtResource("3_modifier")
+Stat = 21
+Amount = 15.0
+IsPercentage = true
+
+[resource]
+script = ExtResource("1_skill")
+Branch = 6
+RequiredLevel = 5
+Requires = [ExtResource("EnchantedArrows")]
+Modifiers = [SubResource("Modifier_1"), SubResource("Modifier_2")]
+Name = "Wind magic"
+Description = "Arrows and spells fly faster."
+Icon = ExtResource("2_icon")

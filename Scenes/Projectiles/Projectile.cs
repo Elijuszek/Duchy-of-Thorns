@@ -46,14 +46,14 @@ public partial class Projectile : Area2D, IPoolable
         {
             return;
         }
-        float moveAmount = (float)delta * Speed;
+        float moveAmount = (float)delta * Speed * shot.Speed;
         GlobalPosition += direction * moveAmount;
         traveledDistance += moveAmount;
         if (TryHit(GroundPosition))
         {
             return;
         }
-        if (traveledDistance > Range)
+        if (traveledDistance > Range * shot.Range)
         {
             RemoveFromScene();
         }

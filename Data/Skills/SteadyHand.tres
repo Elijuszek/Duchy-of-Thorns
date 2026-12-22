@@ -1,0 +1,21 @@
+[gd_resource type="Resource" script_class="SkillInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/SkillInfo.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/SteadyHand.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+[ext_resource type="Resource" path="res://Data/Skills/MultiShot.tres" id="MultiShot"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 18
+Amount = -15.0
+IsPercentage = true
+
+[resource]
+script = ExtResource("1_skill")
+Branch = 2
+Requires = [ExtResource("MultiShot")]
+Modifiers = [SubResource("Modifier_1")]
+Name = "Steady hand"
+Description = "After aiming long enough, shots go closer to where you aim. Also for spells."
+Icon = ExtResource("2_icon")

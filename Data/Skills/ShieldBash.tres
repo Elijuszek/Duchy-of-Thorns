@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Scenes/Data/Skills/StrikeSkill.cs" id="1_skill"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/ShieldBash.svg" id="2_icon"]
+[ext_resource type="Resource" path="res://Data/Skills/BattleCry.tres" id="BattleCry"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -16,7 +17,10 @@ Duration = 0.5
 HitAt = 0.35
 ManaCost = 15.0
 Cooldown = 8.0
-UnlockLevel = 3
+Branch = 1
+RequiredLevel = 3
+LevelStep = 2
+Requires = [ExtResource("BattleCry")]
 EffectColor = Color(1, 0.95, 0.8, 0.8)
 Name = "Shield bash"
 Description = "Hits enemies in front of you and stuns them."

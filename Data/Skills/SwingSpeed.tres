@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="SkillInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/SkillInfo.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/SwingSpeed.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+[ext_resource type="Resource" path="res://Data/Skills/Strength.tres" id="Strength"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 9
+Amount = 7.0
+IsPercentage = true
+
+[resource]
+script = ExtResource("1_skill")
+Branch = 1
+RequiredLevel = 2
+Requires = [ExtResource("Strength")]
+Modifiers = [SubResource("Modifier_1")]
+Name = "Swing speed"
+Description = "You attack faster with melee weapons."
+Icon = ExtResource("2_icon")

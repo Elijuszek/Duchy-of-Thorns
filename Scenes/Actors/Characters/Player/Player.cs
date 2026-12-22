@@ -22,12 +22,13 @@ public partial class Player : Actor
     [Export] private CanvasItem shieldAura = null!;
     [Export] public int Gold { get; private set; } = 100;
 
-    /// <summary>Raised when experience was gained, and separately when that gave a class level: with the class, its level and the skill it teaches.</summary>
+    /// <summary>Raised when experience was gained, and separately when that gave a class level.</summary>
     public event Action? ExperienceChanged;
-    public event Action<ClassInfo, int, ActiveSkill?>? LeveledUp;
+    public event Action<ClassInfo, int>? LeveledUp;
 
     public PlayerProgress Progress { get; private set; } = new();
     public PlayerSkills Skills { get; }
+    public SkillBook SkillBook { get; }
     /// <summary>The class of the weapon in hand.</summary>
     public ClassInfo ActiveClass => classes[(int)WeaponsManager.CurrentWeapon.DamageType];
     private readonly Dictionary<ItemSlot, ItemInfo> equipment = [];
@@ -44,8 +45,9 @@ public partial class Player : Actor
     private const float SkillSeconds = 0.35f;
     private const float RaiseShieldSeconds = 0.18f;
     /// <summary>Times the normal speed.</summary>
-    private const float BlockingSpeed = 0.5f;
     private const float HealingSpeed = 0.5f;
+    /// <summary>A shield never stops more than this share of a hit.</summary>
+    private const float MaxBlock = 0.95f;
     /// <summary>A shield covers this many degrees to each side.</summary>
     private const float BlockAngle = 75;
     /// <summary>On a touch screen, where nothing aims a shield, the player turns to an enemy this close.</summary>
@@ -62,10 +64,16 @@ public partial class Player : Actor
     private float performing;
     /// <summary>Experience that isn't a whole point yet, for each class.</summary>
     private readonly float[] partialExperience = new float[Enum.GetValues<DamageType>().Length];
+    /// <summary>Found gold that isn't a whole piece yet.</summary>
+    private float partialGold;
     /// <summary>True while the death animation plays.</summary>
     public bool IsDying { get; private set; }
 
-    public Player() => Skills = new PlayerSkills(this);
+    public Player()
+    {
+        Skills = new PlayerSkills(this);
+        SkillBook = new SkillBook(this);
+    }
 
     public override void _Ready()
     {
@@ -80,6 +88,7 @@ public partial class Player : Actor
     public override void _PhysicsProcess(double delta)
     {
         Stats.RegenerateMana((float)delta);
+        RegenerateHealth((float)delta);
         Skills.Update((float)delta);
         buffAura.Visible = Skills.HasStatBuff;
         shieldAura.Visible = Stats.Shield > 0;
@@ -96,7 +105,7 @@ public partial class Player : Actor
         Direction = Input.GetVector(InputActions.Left, InputActions.Right, InputActions.Up, InputActions.Down, JoystickDeadzone).Normalized();
 
         UpdateBlocking();
-        float speed = Stats.Speed * (IsBlocking ? BlockingSpeed : Skills.IsHealing ? HealingSpeed : 1);
+        float speed = Stats.Speed * (IsBlocking ? Stats[StatType.BLOCKING_SPEED] : Skills.IsHealing ? HealingSpeed : 1);
         Velocity = Direction * speed;
         MoveAndSlide();
 
@@ -124,6 +133,16 @@ public partial class Player : Actor
         }
     }
 
+    private void RegenerateHealth(float seconds)
+    {
+        int shown = Mathf.CeilToInt(Stats.Health);
+        Stats.RegenerateHealth(seconds);
+        if (Mathf.CeilToInt(Stats.Health) != shown)
+        {
+            EmitSignalPlayerHealthChanged(Stats.Health);
+        }
+    }
+
     protected override void TurnWeapon(float angle) => WeaponsManager.Turn(angle);
 
     /// <summary>Turns to where the attack joystick or the mouse points.</summary>
@@ -148,7 +167,7 @@ public partial class Player : Actor
         // The weapon can have been swapped since the last tick, to one without a shield.
         ItemInfo? shield = IsBlocking ? Shield : null;
         bool blocked = shield is not null && Mathf.Abs(Facing.AngleTo(GlobalPosition.DirectionTo(impactPosition))) < Mathf.DegToRad(BlockAngle);
-        float damage = Stats.TakeDamage(blocked ? hit.Damage * (1 - shield!.Block) : hit.Damage, hit.Type);
+        float damage = Stats.TakeDamage(blocked ? hit.Damage * (1 - Mathf.Min(shield!.Block + Stats[StatType.SHIELD_STRENGTH], MaxBlock)) : hit.Damage, hit.Type);
         EmitSignalPlayerHealthChanged(Stats.Health);
         if (Stats.Health <= 0)
         {
@@ -164,11 +183,32 @@ public partial class Player : Actor
         }
         else
         {
-            ShowHit(damage, bleeds: !blocked, impactPosition);
+            ShowHit(damage, bleeds: !blocked, impactPosition, hit.Critical);
             if (!blocked)
             {
                 Stun(hit.StunSeconds);
             }
+            ReturnDamage(hit, damage);
+        }
+    }
+
+    /// <summary>Hurts who hit the player from close by, with a share of that damage.</summary>
+    private void ReturnDamage(Hit hit, float damage)
+    {
+        float returned = damage * Stats[StatType.THORNS];
+        if (returned > 0 && hit.Type == DamageType.PHYSICAL && IsInstanceValid(hit.Attacker) && hit.Attacker!.InBattle)
+        {
+            hit.Attacker.HandleHit(new Hit(returned, DamageType.PHYSICAL, Team, this, Returned: true), GlobalPosition);
+        }
+    }
+
+    /// <summary>Gives health back for the damage done with a melee weapon.</summary>
+    public void StealLife(Hit hit, float damage)
+    {
+        float stolen = damage * Stats[StatType.LIFE_STEAL];
+        if (stolen > 0 && hit is { Type: DamageType.PHYSICAL, Returned: false } && !IsDying)
+        {
+            Mend(stolen);
         }
     }
 
@@ -186,10 +226,14 @@ public partial class Player : Actor
         EmitSignalDied();
         QueueFree();
     }
+    /// <summary>Takes gold that was found. Skills can make it more.</summary>
     public void GetGold(int gold)
     {
         int oldGold = Gold;
-        Gold += gold;
+        float total = gold * Stats[StatType.GOLD_FOUND] + partialGold;
+        int whole = Mathf.FloorToInt(total);
+        partialGold = total - whole;
+        Gold += whole;
         coinsSound.Play();
         EmitSignalPlayerGoldChanged(Gold, oldGold);
     }
@@ -331,6 +375,8 @@ public partial class Player : Actor
 
     /// <summary>The level of a class, from its own experience.</summary>
     public int LevelOf(ClassInfo info) => Levels.Of(ExperienceOf(info));
+    public int LevelOf(DamageType type) => LevelOf(ClassOf(type));
+    public ClassInfo ClassOf(DamageType type) => classes[(int)type];
     /// <summary>The level of the class that has the most.</summary>
     public int HighestLevel
     {
@@ -349,7 +395,7 @@ public partial class Player : Actor
     /// <summary>Adds experience to the class that did the damage.</summary>
     public void GainExperience(DamageType type, float amount)
     {
-        float total = partialExperience[(int)type] + amount;
+        float total = partialExperience[(int)type] + amount * Stats[StatType.EXPERIENCE_GAIN];
         int whole = Mathf.FloorToInt(total);
         partialExperience[(int)type] = total - whole;
         if (whole == 0)
@@ -358,15 +404,12 @@ public partial class Player : Actor
         }
         ClassInfo info = classes[(int)type];
         int levelBefore = LevelOf(info);
-        int highestBefore = HighestLevel;
         Progress.AddExperience(type, whole);
         ExperienceChanged?.Invoke();
         int level = LevelOf(info);
         if (level > levelBefore)
         {
-            // One that every class has can be known already from another class.
-            ActiveSkill? learned = info.Skills.LastOrDefault(skill => skill.UnlockLevel <= level && skill.UnlockLevel > (skill.IsUniversal ? highestBefore : levelBefore));
-            LeveledUp?.Invoke(info, level, learned);
+            LeveledUp?.Invoke(info, level);
         }
     }
 
@@ -403,7 +446,7 @@ public partial class Player : Actor
         }
         if (WeaponsManager.Attack())
         {
-            character.PlayAttack(WeaponsManager.CurrentWeapon.AttackDuration);
+            character.PlayAttack(WeaponsManager.CurrentWeapon.AttackSeconds);
         }
     }
 
@@ -510,13 +553,7 @@ public partial class Player : Actor
         Position = new Vector2(data.PosX, data.PosY);
         ResetPhysicsInterpolation();
         Progress = data.Progress.Copy();
-        foreach ((string id, int level) in Progress.Skills)
-        {
-            if (GameData.FindSkill(id) is SkillInfo skill)
-            {
-                Stats.SetModifiers(skill, skill.Modifiers, level);
-            }
-        }
+        SkillBook.Load();
         foreach (EquippedItemSave saved in data.Equipment)
         {
             if (GameData.FindItem(saved.Item) is ItemInfo item)

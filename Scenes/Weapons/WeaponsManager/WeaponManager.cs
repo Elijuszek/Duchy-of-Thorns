@@ -17,6 +17,11 @@ public partial class WeaponManager : Node2D
     /// <summary>The distance at which <see cref="Aiming.GetDirection"/> is measured, in pixels.</summary>
     private const float AimDistance = 431;
 
+    /// <summary>How wide the aim is at first and at its best, and how long it takes to get there, without skills.</summary>
+    private const float AimStart = 2;
+    private const float AimEnd = 0.2f;
+    private const float AimSeconds = 2;
+
     /// <summary>The fists, the primary weapon and the secondary weapon; null when a slot is empty.</summary>
     private readonly Weapon?[] weapons = new Weapon?[3];
     private Player wielder = null!;
@@ -125,7 +130,8 @@ public partial class WeaponManager : Node2D
         }
         if (CurrentWeapon is Projective projective)
         {
-            aiming.StartAiming(2f, 0.1f, 2f, projective.AttackDuration); // start, end, duration, delay
+            CharacterStats stats = wielder.Stats;
+            aiming.StartAiming(AimStart, AimEnd * stats[StatType.AIM_SPREAD], AimSeconds / stats[StatType.AIM_SPEED], projective.AttackSeconds);
         }
         CurrentWeapon.Attack();
         return true;

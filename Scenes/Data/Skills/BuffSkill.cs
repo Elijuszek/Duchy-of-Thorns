@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace DuchyOfThorns;
 
 /// <summary>
@@ -19,6 +21,19 @@ public partial class BuffSkill : ActiveSkill
     {
         player.Skills.StartBuff(this, level);
         Globals.Instance.ShowSkill(player.GlobalPosition, ShownRange, EffectColor);
+    }
+
+    protected override IEnumerable<(string Name, string Value)> UseAt(int level)
+    {
+        foreach ((string, string) effect in StatText.Describe(TemporaryModifiers, level))
+        {
+            yield return effect;
+        }
+        if (Shield > 0)
+        {
+            yield return ("Damage stopped", StatText.Number(GetShield(level)));
+        }
+        yield return ("Lasts", StatText.Seconds(Duration));
     }
 
     public float GetShield(int level) => Shield > 0 ? Shield + ShieldPerLevel * (level - 1) : 0;

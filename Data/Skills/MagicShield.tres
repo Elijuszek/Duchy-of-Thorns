@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" path="res://Scenes/Data/Skills/BuffSkill.cs" id="1_skill"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/MagicShield.svg" id="2_icon"]
+[ext_resource type="Resource" path="res://Data/Skills/StunSpell.tres" id="StunSpell"]
 
 [resource]
 script = ExtResource("1_skill")
@@ -10,7 +11,10 @@ Shield = 50.0
 ShieldPerLevel = 20.0
 ManaCost = 30.0
 Cooldown = 20.0
-UnlockLevel = 3
+Branch = 4
+RequiredLevel = 3
+LevelStep = 2
+Requires = [ExtResource("StunSpell")]
 EffectColor = Color(0.45, 0.75, 1, 0.9)
 Name = "Magic shield"
 Description = "Takes damage in your place for 10 seconds."

@@ -31,8 +31,8 @@ public static class InputActions
     public static readonly StringName Potion = "POTION";
     public static readonly StringName SwapWeapon = "SWAP_WEAPON";
     public static readonly StringName Pause = "PAUSE";
-    // Phase 7 and 8 make the screens for these.
     public static readonly StringName SkillTree = "SKILL_TREE";
+    // Phase 8 makes the screen for this.
     public static readonly StringName Inventory = "INVENTORY";
 }
 
