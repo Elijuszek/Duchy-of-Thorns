@@ -13,7 +13,8 @@ config_version=5
 config/name="Duchy of Thorns"
 run/main_scene="res://Scenes/UI/Screens/TitleScreen.tscn"
 config/features=PackedStringArray("4.8", "C#", "Mobile")
-config/icon="res://icon.svg"
+config/icon="res://Sprites/AppIcon/Icon.png"
+config/windows_native_icon="res://Sprites/AppIcon/Icon.ico"
 
 [autoload]
 
