@@ -872,6 +872,12 @@ def reach(rig, side, target, elbow_way):
     bpy.context.view_layer.update()
 
 
+def across(way):
+    """Up, as far as that is square to a direction."""
+    way = Vector(way).normalized()
+    return Vector((0, 0, 1)) - way * way.z
+
+
 def hips_turn(p):
     value = p.fk.get("Hips", (0, 0, 0))
     return value if isinstance(value, Quaternion) else turn_of(value)
@@ -900,8 +906,13 @@ def apply(rig, p, frame=None):
         string.location = (0, STRING - p.pull, 0)
         bow_hand = rig.pose.bones["Grip.L"]
         aim = bow_hand.matrix.to_3x3() @ Vector((0, 1, 0))
-        right = (bow_hand.head - aim * p.pull, aim, (0, 0, 1))
-    if right:
+        # The fingers are around the string with the thumb up, and the wrist is straight: the hand follows the forearm.
+        place, back = bow_hand.head - aim * p.pull, p.elbow
+        for _ in range(6):
+            reach(rig, "R", (place, across(back), back), p.elbow)
+            fore = rig.pose.bones["Forearm.R"]
+            back = fore.head - fore.tail
+    elif right:
         reach(rig, "R", right, p.elbow)
     if frame is None:
         return
@@ -1117,9 +1128,9 @@ def animate_draw(rig):
 
 
 def animate_loose(rig):
-    fk, up = dict(BOW_TWIST, **BOW_LEGS), Vector((0, 0, 1))
-    open_hand = (Vector((-0.03, -0.02, 1.38)), Vector((0, -1, 0.2)), up)
-    after = (Vector((-0.13, 0.12, 1.40)), Vector((0, -1, 0.3)), up)
+    fk, back, later = dict(BOW_TWIST, **BOW_LEGS), Vector((-0.54, 0.80, 0.28)), Vector((-0.10, 0.96, 0.25))
+    open_hand = (Vector((-0.03, -0.02, 1.38)), across(back), back)
+    after = (Vector((-0.13, 0.12, 1.40)), across(later), later)
     return play(rig, [(1, Pose(fk, -0.03, left=BOW_AIM, right=open_hand, aside=BOW_ASIDE, elbow=DRAWN_ELBOW)), (4, Pose(fk, -0.03, left=BOW_AIM, right=after, aside=BOW_ASIDE, elbow=DRAWN_ELBOW)),
                       (6, Pose(fk, -0.03, left=BOW_AIM, right=after, aside=BOW_ASIDE, elbow=DRAWN_ELBOW)), (13, bow_idle(rig))], every_frame=True)
 
