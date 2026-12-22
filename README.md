@@ -34,8 +34,10 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 
 - Every skill is a `SkillInfo`. One that only gives stats needs no code: list them in `Modifiers`, as given by each level. `Branch` says which classes it belongs to (none for the middle), `Requires` which skills come first, and `RequiredLevel` and `LevelStep` the class level for the first and each next level. `FreeLevels` are known from the start.
 - To add one, make the resource in `Data/Skills` and put a `SkillNode` with it under its branch in `SkillTree/SkillTree.tscn`. The lines are drawn from `Requires`; the branch gives the colour.
-- Each class level after the first gives 2 points for that class, and 1 for the middle. A skill between branches costs a point of each class. Points aren't saved: they follow from the class levels and the learned skills. The numbers are in `SkillBook`.
+- The first skill of a class is at the edge, and its branch grows towards the middle. The player only sees what is learned and what comes right after it (`SkillBook.IsRevealed`); the rest are faint stars. Pressing a skill asks before it spends points.
+- Each class level after the first gives 2 points for that class. The experience of all classes together gives the common level, and that 2 points for the middle. A skill between branches costs a point of each class. Points aren't saved: they follow from the class levels and the learned skills. The numbers are in `SkillBook`.
 - Resetting costs gold for every point that was spent.
+- The sky, rune rings and stars behind it are made by `ArtSource/build_skill_tree.py`, in Blender. The ring is one quarter, turned four times. The shaders in `Material/Shaders/SkillTree` make all of it move: twinkling stars, drifting mist, light along the runes and the lines, and glowing skills. In the picture of the stars, red is not a colour but the moment each star twinkles.
 
 ## Blocking
 
@@ -374,7 +376,7 @@ Everything is in `Scenes/UI`, with its textures in `Sprites/UI`. Menus inherit `
 4. **Signals are connected in the editor**, straight to built-in methods (`show`, `hide`, `play`) when no logic is needed.
 5. **C# only supplies data or calls game systems.** It never sets colours, sizes or positions. The exceptions follow something that moves: `AttackArrow` the camera, `InfoPopup` what it explains, and `SkillTree` and `SkillLink` the map of skills.
 6. **Shared structure is an inherited scene**, not a copy.
-7. **Anything with an icon to choose, buy or upgrade is explained by `Components/InfoPopup.tscn`.** Put one in the screen and call `Attach` with a function that returns an `InfoContent`. It opens by hovering, or by holding for 0.4 seconds, which never presses the button.
+7. **Anything with an icon to choose, buy or upgrade is explained by `Components/InfoPopup.tscn`.** Put one in the screen and call `Attach` with a function that returns an `InfoContent`. It opens by hovering, or by holding for 0.4 seconds, which never presses the button. To show the same in a question before buying, use `Components/InfoView.tscn`.
 
 UI textures are SVGs drawn at their size on a 1280 x 720 screen, and imported as `DPITexture` (Import dock > Import As). Godot redraws those at the real screen resolution, so they stay sharp on every display. The project's default filter is Nearest, for the pixel art in the world, so the root of a UI scene sets its texture filter to Linear.
 

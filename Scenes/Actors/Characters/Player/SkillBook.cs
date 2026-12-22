@@ -4,15 +4,14 @@ namespace DuchyOfThorns;
 
 /// <summary>
 /// What the player has learned in the skill tree, and the points for it. Each class level gives points for the
-/// skills of that class, and one for the middle of the tree. <see cref="PlayerSkills"/> is for using skills.
+/// skills of that class, and each common level for the middle of the tree. <see cref="PlayerSkills"/> is for using skills.
 /// </summary>
 public sealed class SkillBook(Player player)
 {
     /// <summary>The branches that have points of their own, in the order of <see cref="DamageType"/>.</summary>
     private static readonly SkillBranch[] classBranches = [SkillBranch.WARRIOR, SkillBranch.RANGER, SkillBranch.MAGE];
 
-    private const int ClassPointsPerLevel = 2;
-    private const int GeneralPointsPerLevel = 1;
+    private const int PointsPerLevel = 2;
     /// <summary>Gold for each point that a reset gives back.</summary>
     private const int GoldPerPoint = 20;
 
@@ -29,16 +28,17 @@ public sealed class SkillBook(Player player)
     {
         // Never below 0, also when a later version gives fewer points.
         int spent = levels.Sum(entry => Takes(entry.Key, branch) ? entry.Value - entry.Key.FreeLevels : 0);
-        int earned = branch == SkillBranch.GENERAL
-            ? GeneralPointsPerLevel * classBranches.Sum(each => LevelIn(each) - 1)
-            : ClassPointsPerLevel * (LevelIn(branch) - 1);
-        return Math.Max(earned - spent, 0);
+        return Math.Max(PointsPerLevel * (LevelIn(branch) - 1) - spent, 0);
     }
 
     /// <summary>All points that are left.</summary>
     public int PointsLeft => PointsFor(SkillBranch.GENERAL) + classBranches.Sum(PointsFor);
 
     public int ResetCost => GoldPerPoint * levels.Sum(entry => (entry.Value - entry.Key.FreeLevels) * BranchesOf(entry.Key).Count());
+
+    /// <summary>The player only sees what is learned and what comes right after that. The rest is a surprise.</summary>
+    public bool IsRevealed(SkillInfo skill) =>
+        LevelOf(skill) > 0 || skill.Requires.Length == 0 || skill.Requires.Any(required => LevelOf(required) > 0);
 
     public bool CanLearn(SkillInfo skill) => LevelOf(skill) < skill.MaxLevel && !MissingFor(skill).Any();
 
@@ -53,7 +53,7 @@ public sealed class SkillBook(Player player)
         {
             if (LevelOf(required) == 0)
             {
-                yield return required.Name;
+                yield return IsRevealed(required) ? required.Name : "a skill you haven't found";
             }
         }
         int level = skill.RequiredLevelFor(LevelOf(skill) + 1);
@@ -61,7 +61,7 @@ public sealed class SkillBook(Player player)
         {
             if (LevelIn(branch) < level)
             {
-                yield return branch == SkillBranch.GENERAL ? $"Any class at level {level}" : $"{NameOf(branch)} level {level}";
+                yield return branch == SkillBranch.GENERAL ? $"common level {level}" : $"{NameOf(branch).ToLowerInvariant()} level {level}";
             }
             if (PointsFor(branch) == 0)
             {
@@ -132,13 +132,13 @@ public sealed class SkillBook(Player player)
     }
 
     private int LevelIn(SkillBranch branch) => branch == SkillBranch.GENERAL
-        ? player.HighestLevel
+        ? player.CommonLevel
         : player.LevelOf((DamageType)Array.IndexOf(classBranches, branch));
 
     private string NameOf(SkillBranch branch) => player.ClassOf((DamageType)Array.IndexOf(classBranches, branch)).Name;
 
     private string PointOf(SkillBranch branch) =>
-        branch == SkillBranch.GENERAL ? "1 general point" : $"1 {NameOf(branch).ToLowerInvariant()} point";
+        branch == SkillBranch.GENERAL ? "1 common point" : $"1 {NameOf(branch).ToLowerInvariant()} point";
 
     private static bool Takes(SkillInfo skill, SkillBranch branch) =>
         branch == SkillBranch.GENERAL ? skill.Branch == SkillBranch.GENERAL : skill.Branch.HasFlag(branch);

@@ -24,7 +24,7 @@ public partial class Player : Actor
 
     /// <summary>Raised when experience was gained, and separately when that gave a class level.</summary>
     public event Action? ExperienceChanged;
-    public event Action<ClassInfo, int>? LeveledUp;
+    public event Action<string, int>? LeveledUp;
 
     public PlayerProgress Progress { get; private set; } = new();
     public PlayerSkills Skills { get; }
@@ -377,20 +377,10 @@ public partial class Player : Actor
     public int LevelOf(ClassInfo info) => Levels.Of(ExperienceOf(info));
     public int LevelOf(DamageType type) => LevelOf(ClassOf(type));
     public ClassInfo ClassOf(DamageType type) => classes[(int)type];
-    /// <summary>The level of the class that has the most.</summary>
-    public int HighestLevel
-    {
-        get
-        {
-            int highest = 1;
-            foreach (ClassInfo info in classes)
-            {
-                highest = Math.Max(highest, LevelOf(info));
-            }
-            return highest;
-        }
-    }
     public int ExperienceOf(ClassInfo info) => Progress.Experience.GetValueOrDefault(info.Type);
+    /// <summary>Of all classes together. It gives the common level, for the skills that every class has.</summary>
+    public int CommonExperience => Progress.Experience.Values.Sum();
+    public int CommonLevel => Levels.Of(CommonExperience);
 
     /// <summary>Adds experience to the class that did the damage.</summary>
     public void GainExperience(DamageType type, float amount)
@@ -404,12 +394,17 @@ public partial class Player : Actor
         }
         ClassInfo info = classes[(int)type];
         int levelBefore = LevelOf(info);
+        int commonBefore = CommonLevel;
         Progress.AddExperience(type, whole);
         ExperienceChanged?.Invoke();
         int level = LevelOf(info);
         if (level > levelBefore)
         {
-            LeveledUp?.Invoke(info, level);
+            LeveledUp?.Invoke(info.Name, level);
+        }
+        else if (CommonLevel > commonBefore)
+        {
+            LeveledUp?.Invoke("Common", CommonLevel);
         }
     }
 

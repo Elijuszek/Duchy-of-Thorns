@@ -10,16 +10,25 @@ public partial class SkillTree : Control
 {
     /// <summary>What moves and zooms. Its origin is the middle of the tree.</summary>
     [Export] private Control map = null!;
+    /// <summary>Behind the stars, but moves and zooms with the map.</summary>
+    [Export] private Control sky = null!;
+    /// <summary>Tiles of stars that move less than the map, so they seem further away. The first is the furthest.</summary>
+    [Export] private Control[] stars = [];
     [Export] private Node2D links = null!;
     [Export] private PackedScene linkScene = null!;
     [Export] private InfoPopup popup = null!;
     /// <summary>From the middle to the edge, in pixels.</summary>
-    [Export] private float radius = 880;
+    [Export] private float radius = 1640;
     [Export] private float startZoom = 0.8f;
     [Export] private float maxZoom = 1.6f;
 
     /// <summary>Moving less than this, in pixels, is still a tap.</summary>
     private const float DragDistance = 14;
+    /// <summary>How much of the movement of the map the first layer of stars has. The second has twice as much.</summary>
+    private const float StarMovement = 0.12f;
+    private const float StarTile = 512;
+    /// <summary>The first skill of a class is at the edge. This part of that distance shows what follows it too.</summary>
+    private const float StartDistance = 0.82f;
     private const float WheelStep = 1.15f;
 
     /// <summary>Raised when a skill is tapped or clicked, but not when it is held or dragged.</summary>
@@ -55,8 +64,17 @@ public partial class SkillTree : Control
         UpdateView();
     }
 
-    /// <summary>Lets the popup explain every skill.</summary>
-    public void Explain(Func<SkillInfo, InfoContent> describe)
+    /// <summary>Looks at the place where the skills of a class begin.</summary>
+    public void LookAtStart(SkillBranch branch)
+    {
+        center = nodes.First(node => node.Skill.Branch == branch && node.Skill.Requires.Length == 0).Center * StartDistance;
+        UpdateView();
+    }
+
+    public void ClosePopup() => popup.Close();
+
+    /// <summary>Lets the popup explain every skill. It tells nothing when that is null.</summary>
+    public void Explain(Func<SkillInfo, InfoContent?> describe)
     {
         foreach (SkillNode node in nodes)
         {
@@ -68,7 +86,7 @@ public partial class SkillTree : Control
     {
         foreach (SkillNode node in nodes)
         {
-            node.ShowState(book.LevelOf(node.Skill), book.CanLearn(node.Skill));
+            node.ShowState(book.LevelOf(node.Skill), book.CanLearn(node.Skill), book.IsRevealed(node.Skill));
         }
         foreach (SkillLink link in shownLinks)
         {
@@ -186,5 +204,11 @@ public partial class SkillTree : Control
         center = center.LimitLength(radius);
         map.Scale = Vector2.One * zoom;
         map.Position = Size / 2 - center * zoom;
+        sky.Scale = map.Scale;
+        sky.Position = map.Position;
+        for (int i = 0; i < stars.Length; i++)
+        {
+            stars[i].Position = (-center * zoom * StarMovement * (i + 1)).PosMod(StarTile) - Vector2.One * StarTile;
+        }
     }
 }

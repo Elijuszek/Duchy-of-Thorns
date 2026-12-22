@@ -13,10 +13,12 @@ public partial class SkillLink : Node2D
     private const float PointDistance = 16;
 
     private SkillInfo from = null!;
+    private SkillInfo to = null!;
 
     public void Connect(SkillNode start, SkillNode end)
     {
         from = start.Skill;
+        to = end.Skill;
         Modulate = end.GetParent<SkillBranchNodes>().Color;
         Vector2[] points = Curve(start.Center, end.Center);
         foreach (Line2D line in lines)
@@ -25,7 +27,11 @@ public partial class SkillLink : Node2D
         }
     }
 
-    public void ShowState(SkillBook book) => lit.Visible = book.LevelOf(from) > 0;
+    public void ShowState(SkillBook book)
+    {
+        Visible = book.IsRevealed(from) && book.IsRevealed(to);
+        lit.Visible = book.LevelOf(from) > 0;
+    }
 
     private static Vector2[] Curve(Vector2 start, Vector2 end)
     {

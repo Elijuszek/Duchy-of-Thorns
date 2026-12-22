@@ -7,19 +7,24 @@
 [ext_resource type="Texture2D" uid="uid://co5o5k3dg4bo2" path="res://Sprites/UI/Icons/Sword.svg" id="5_warrior"]
 [ext_resource type="Texture2D" uid="uid://d3e8bxnmse4jk" path="res://Sprites/UI/Icons/Bow.svg" id="6_ranger"]
 [ext_resource type="Texture2D" uid="uid://1a4eecns762x" path="res://Sprites/UI/Icons/Magic.svg" id="7_mage"]
-[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Star.svg" id="8_general"]
 [ext_resource type="Texture2D" uid="uid://qutxk31tl2w4" path="res://Sprites/UI/Icons/Coin.svg" id="9_coin"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/SkillTree/LevelBar.tscn" id="10_bar"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Components/InfoView.tscn" id="11_view"]
 
-[node name="SkillTreeScreen" node_paths=PackedStringArray("tree", "classPoints", "generalPoints", "goldLabel", "resetButton", "resetQuestion", "resetLabel", "click") instance=ExtResource("1_modalscr")]
+[node name="SkillTreeScreen" node_paths=PackedStringArray("tree", "classBars", "commonBar", "goldLabel", "resetButton", "resetQuestion", "resetLabel", "upgradeQuestion", "upgradeHeading", "upgradeView", "upgradeButton", "click") instance=ExtResource("1_modalscr")]
 layer = 4
 script = ExtResource("2_screen")
 tree = NodePath("Root/SkillTree")
-classPoints = [NodePath("Root/SafeArea/Hud/Points/Row/Warrior/Count"), NodePath("Root/SafeArea/Hud/Points/Row/Ranger/Count"), NodePath("Root/SafeArea/Hud/Points/Row/Mage/Count")]
-generalPoints = NodePath("Root/SafeArea/Hud/Points/Row/General/Count")
-goldLabel = NodePath("Root/SafeArea/Hud/Points/Row/Gold/Count")
-resetButton = NodePath("Root/SafeArea/Hud/Buttons/ResetButton")
+classBars = [NodePath("Root/SafeArea/Hud/Levels/Row/Warrior"), NodePath("Root/SafeArea/Hud/Levels/Row/Ranger"), NodePath("Root/SafeArea/Hud/Levels/Row/Mage")]
+commonBar = NodePath("Root/SafeArea/Hud/Levels/Row/Common")
+goldLabel = NodePath("Root/SafeArea/Hud/Reset/Gold/Row/Count")
+resetButton = NodePath("Root/SafeArea/Hud/Reset/ResetButton")
 resetQuestion = NodePath("ResetQuestion")
 resetLabel = NodePath("ResetQuestion/Root/Center/Panel/Rows/Content/Question")
+upgradeQuestion = NodePath("UpgradeQuestion")
+upgradeHeading = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Heading")
+upgradeView = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Content/InfoView")
+upgradeButton = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton")
 click = NodePath("Click")
 
 [node name="Dim" parent="Root" index="0"]
@@ -43,105 +48,83 @@ grow_vertical = 2
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Points" type="PanelContainer" parent="Root/SafeArea/Hud" index="0"]
+[node name="Levels" type="PanelContainer" parent="Root/SafeArea/Hud" index="0"]
 layout_mode = 0
 mouse_filter = 2
 theme_type_variation = &"HudPanel"
 
-[node name="Row" type="HBoxContainer" parent="Root/SafeArea/Hud/Points"]
+[node name="Row" type="HBoxContainer" parent="Root/SafeArea/Hud/Levels"]
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 20
 
-[node name="Label" type="Label" parent="Root/SafeArea/Hud/Points/Row"]
+[node name="Warrior" parent="Root/SafeArea/Hud/Levels/Row" instance=ExtResource("10_bar")]
 layout_mode = 2
-text = "Points"
+title = "Warrior"
 
-[node name="Warrior" type="HBoxContainer" parent="Root/SafeArea/Hud/Points/Row"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
-
-[node name="Icon" type="TextureRect" parent="Root/SafeArea/Hud/Points/Row/Warrior"]
-custom_minimum_size = Vector2(36, 36)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
+[node name="Icon" parent="Root/SafeArea/Hud/Levels/Row/Warrior" index="0"]
 texture = ExtResource("5_warrior")
-expand_mode = 1
-stretch_mode = 5
 
-[node name="Count" type="Label" parent="Root/SafeArea/Hud/Points/Row/Warrior"]
-layout_mode = 2
-theme_type_variation = &"NumberLabel"
-text = "0"
+[node name="Bar" parent="Root/SafeArea/Hud/Levels/Row/Warrior/Rows" index="1"]
+theme_type_variation = &"HealthBar"
 
-[node name="Ranger" type="HBoxContainer" parent="Root/SafeArea/Hud/Points/Row"]
+[node name="Ranger" parent="Root/SafeArea/Hud/Levels/Row" instance=ExtResource("10_bar")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
+title = "Ranger"
 
-[node name="Icon" type="TextureRect" parent="Root/SafeArea/Hud/Points/Row/Ranger"]
-custom_minimum_size = Vector2(36, 36)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
+[node name="Icon" parent="Root/SafeArea/Hud/Levels/Row/Ranger" index="0"]
 texture = ExtResource("6_ranger")
-expand_mode = 1
-stretch_mode = 5
 
-[node name="Count" type="Label" parent="Root/SafeArea/Hud/Points/Row/Ranger"]
-layout_mode = 2
-theme_type_variation = &"NumberLabel"
-text = "0"
+[node name="Bar" parent="Root/SafeArea/Hud/Levels/Row/Ranger/Rows" index="1"]
+theme_type_variation = &"ExperienceBar"
 
-[node name="Mage" type="HBoxContainer" parent="Root/SafeArea/Hud/Points/Row"]
+[node name="Mage" parent="Root/SafeArea/Hud/Levels/Row" instance=ExtResource("10_bar")]
 layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 6
+title = "Mage"
 
-[node name="Icon" type="TextureRect" parent="Root/SafeArea/Hud/Points/Row/Mage"]
-custom_minimum_size = Vector2(36, 36)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
+[node name="Icon" parent="Root/SafeArea/Hud/Levels/Row/Mage" index="0"]
 texture = ExtResource("7_mage")
-expand_mode = 1
-stretch_mode = 5
 
-[node name="Count" type="Label" parent="Root/SafeArea/Hud/Points/Row/Mage"]
-layout_mode = 2
-theme_type_variation = &"NumberLabel"
-text = "0"
+[node name="Bar" parent="Root/SafeArea/Hud/Levels/Row/Mage/Rows" index="1"]
+theme_type_variation = &"ManaBar"
 
-[node name="General" type="HBoxContainer" parent="Root/SafeArea/Hud/Points/Row"]
+[node name="Common" parent="Root/SafeArea/Hud/Levels/Row" instance=ExtResource("10_bar")]
 layout_mode = 2
+title = "Common"
+
+[node name="CloseButton" type="Button" parent="Root/SafeArea/Hud" index="1"]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+grow_horizontal = 0
+focus_mode = 0
+text = "Close"
+
+[node name="Reset" type="HBoxContainer" parent="Root/SafeArea/Hud" index="2"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 12
 
-[node name="Icon" type="TextureRect" parent="Root/SafeArea/Hud/Points/Row/General"]
-custom_minimum_size = Vector2(36, 36)
+[node name="Gold" type="PanelContainer" parent="Root/SafeArea/Hud/Reset"]
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
-texture = ExtResource("8_general")
-expand_mode = 1
-stretch_mode = 5
+theme_type_variation = &"HudPanel"
 
-[node name="Count" type="Label" parent="Root/SafeArea/Hud/Points/Row/General"]
-layout_mode = 2
-theme_type_variation = &"NumberLabel"
-text = "0"
-
-[node name="Divider" type="VSeparator" parent="Root/SafeArea/Hud/Points/Row"]
-layout_mode = 2
-
-[node name="Gold" type="HBoxContainer" parent="Root/SafeArea/Hud/Points/Row"]
+[node name="Row" type="HBoxContainer" parent="Root/SafeArea/Hud/Reset/Gold"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 8
 
-[node name="Icon" type="TextureRect" parent="Root/SafeArea/Hud/Points/Row/Gold"]
+[node name="Icon" type="TextureRect" parent="Root/SafeArea/Hud/Reset/Gold/Row"]
 custom_minimum_size = Vector2(36, 36)
 layout_mode = 2
 size_flags_vertical = 4
@@ -150,29 +133,15 @@ texture = ExtResource("9_coin")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Count" type="Label" parent="Root/SafeArea/Hud/Points/Row/Gold"]
+[node name="Count" type="Label" parent="Root/SafeArea/Hud/Reset/Gold/Row"]
 layout_mode = 2
 theme_type_variation = &"NumberLabel"
 text = "0"
 
-[node name="Buttons" type="HBoxContainer" parent="Root/SafeArea/Hud" index="1"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-grow_horizontal = 0
-mouse_filter = 2
-theme_override_constants/separation = 12
-
-[node name="ResetButton" type="Button" parent="Root/SafeArea/Hud/Buttons" index="0"]
+[node name="ResetButton" type="Button" parent="Root/SafeArea/Hud/Reset"]
 layout_mode = 2
 focus_mode = 0
 text = "Reset"
-
-[node name="CloseButton" type="Button" parent="Root/SafeArea/Hud/Buttons" index="1"]
-layout_mode = 2
-focus_mode = 0
-text = "Close"
 
 [node name="ResetQuestion" parent="." index="3" instance=ExtResource("1_modalscr")]
 visible = false
@@ -200,13 +169,48 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Keep"
 
-[connection signal="pressed" from="Root/SafeArea/Hud/Buttons/ResetButton" to="Click" method="play"]
-[connection signal="pressed" from="Root/SafeArea/Hud/Buttons/ResetButton" to="ResetQuestion" method="show"]
-[connection signal="pressed" from="Root/SafeArea/Hud/Buttons/CloseButton" to="Click" method="play"]
-[connection signal="pressed" from="Root/SafeArea/Hud/Buttons/CloseButton" to="." method="Close"]
+[node name="UpgradeQuestion" parent="." index="4" instance=ExtResource("1_modalscr")]
+visible = false
+layer = 5
+
+[node name="Heading" parent="UpgradeQuestion/Root/Center/Panel/Rows" index="0"]
+text = "Upgrade skill?"
+
+[node name="Content" parent="UpgradeQuestion/Root/Center/Panel/Rows" index="2"]
+custom_minimum_size = Vector2(480, 0)
+
+[node name="InfoView" parent="UpgradeQuestion/Root/Center/Panel/Rows/Content" index="0" instance=ExtResource("11_view")]
+layout_mode = 2
+
+[node name="Answers" type="HBoxContainer" parent="UpgradeQuestion/Root/Center/Panel/Rows/Content" index="1"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="YesButton" type="Button" parent="UpgradeQuestion/Root/Center/Panel/Rows/Content/Answers" index="0"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Upgrade"
+
+[node name="NoButton" type="Button" parent="UpgradeQuestion/Root/Center/Panel/Rows/Content/Answers" index="1"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Cancel"
+
+[connection signal="pressed" from="Root/SafeArea/Hud/Reset/ResetButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/SafeArea/Hud/Reset/ResetButton" to="ResetQuestion" method="show"]
+[connection signal="pressed" from="Root/SafeArea/Hud/CloseButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/SafeArea/Hud/CloseButton" to="." method="Close"]
 [connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton" to="Click" method="play"]
 [connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton" to="." method="ResetConfirmed"]
 [connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/NoButton" to="Click" method="play"]
 [connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/NoButton" to="ResetQuestion" method="hide"]
+[connection signal="pressed" from="UpgradeQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton" to="Click" method="play"]
+[connection signal="pressed" from="UpgradeQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton" to="." method="UpgradeConfirmed"]
+[connection signal="pressed" from="UpgradeQuestion/Root/Center/Panel/Rows/Content/Answers/NoButton" to="Click" method="play"]
+[connection signal="pressed" from="UpgradeQuestion/Root/Center/Panel/Rows/Content/Answers/NoButton" to="UpgradeQuestion" method="hide"]
 
 [editable path="ResetQuestion"]
+[editable path="UpgradeQuestion"]
+[editable path="Root/SafeArea/Hud/Levels/Row/Warrior"]
+[editable path="Root/SafeArea/Hud/Levels/Row/Ranger"]
+[editable path="Root/SafeArea/Hud/Levels/Row/Mage"]

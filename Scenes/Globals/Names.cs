@@ -10,6 +10,7 @@ public static class AnimationNames
     public static readonly StringName PixelateInOut = "PixelateInOut";
     public static readonly StringName HealthFlash = "HealthFlash";
     public static readonly StringName LevelUp = "LevelUp";
+    public static readonly StringName Learned = "Learned";
 }
 
 /// <summary>Input map actions from the project settings.</summary>

@@ -1,0 +1,63 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/UI/SkillTree/LevelBar.cs" id="1_bar"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Star.svg" id="2_icon"]
+
+[node name="LevelBar" type="HBoxContainer" node_paths=PackedStringArray("levelLabel", "pointsLabel", "bar", "experienceLabel")]
+mouse_filter = 2
+theme_override_constants/separation = 8
+script = ExtResource("1_bar")
+title = "Common"
+levelLabel = NodePath("Rows/Texts/Level")
+pointsLabel = NodePath("Rows/Texts/Points")
+bar = NodePath("Rows/Bar")
+experienceLabel = NodePath("Rows/Bar/Experience")
+
+[node name="Icon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(40, 40)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("2_icon")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Rows" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Texts" type="HBoxContainer" parent="Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Level" type="Label" parent="Rows/Texts"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"PopupLabel"
+text = "Common 1"
+
+[node name="Points" type="Label" parent="Rows/Texts"]
+layout_mode = 2
+theme_type_variation = &"PointsLabel"
+text = "0 points"
+
+[node name="Bar" type="ProgressBar" parent="Rows"]
+custom_minimum_size = Vector2(0, 32)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"CommonBar"
+show_percentage = false
+
+[node name="Experience" type="Label" parent="Rows/Bar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"PopupLabel"
+text = "0/30 XP"
+horizontal_alignment = 1
+vertical_alignment = 1

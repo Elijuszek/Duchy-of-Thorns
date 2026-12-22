@@ -13,7 +13,7 @@ public partial class SkillInfo : GameInfo
     [Export] public int MaxLevel { get; set; } = 5;
     /// <summary>Levels that everyone has from the start.</summary>
     [Export] public int FreeLevels { get; set; }
-    /// <summary>The class level needed for the first level, in each class it belongs to. In the middle of the tree the highest class counts.</summary>
+    /// <summary>The class level needed for the first level, in each class it belongs to. In the middle of the tree it is the common level.</summary>
     [Export] public int RequiredLevel { get; set; } = 1;
     /// <summary>How many class levels more each next level needs.</summary>
     [Export] public int LevelStep { get; set; } = 1;

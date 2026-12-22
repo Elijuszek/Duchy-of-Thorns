@@ -280,10 +280,10 @@ public partial class GUI : CanvasLayer
         }
     }
 
-    private void ShowLevelUp(ClassInfo info, int level)
+    private void ShowLevelUp(string name, int level)
     {
         ShowPoints();
-        levelUpLabel.Text = $"{info.Name} level {level}";
+        levelUpLabel.Text = $"{name} level {level}";
         animationPlayer.Stop();
         animationPlayer.Play(AnimationNames.LevelUp);
     }

@@ -13,6 +13,13 @@ public partial class SkillNode : TextureButton
     [Export] private CanvasItem shade = null!;
     /// <summary>Around a skill that can be learned now.</summary>
     [Export] private CanvasItem halo = null!;
+    /// <summary>In the colour of the branch, around a skill that is learned.</summary>
+    [Export] private CanvasItem glow = null!;
+    [Export] private CanvasItem burst = null!;
+    [Export] private AnimationPlayer animationPlayer = null!;
+
+    /// <summary>Null until the tree is filled for the first time.</summary>
+    private int? shownLevel;
 
     /// <summary>In the tree, before it is moved and zoomed.</summary>
     public Vector2 Center => Position + Size / 2;
@@ -21,13 +28,27 @@ public partial class SkillNode : TextureButton
     {
         icon.Texture = Skill.Icon;
         ring.MaxValue = Skill.MaxLevel;
-        ring.TintProgress = GetParent<SkillBranchNodes>().Color;
+        Color color = GetParent<SkillBranchNodes>().Color;
+        ring.TintProgress = color;
+        glow.Modulate = color;
+        burst.Modulate = color;
     }
 
-    public void ShowState(int level, bool canLearn)
+    /// <summary>One that isn't revealed is only a faint star, which can't be pressed.</summary>
+    public void ShowState(int level, bool canLearn, bool revealed)
     {
+        Disabled = !revealed;
+        icon.Visible = revealed;
+        ring.Visible = revealed;
         ring.Value = level;
-        shade.Visible = level == 0;
+        shade.Visible = revealed && level == 0;
         halo.Visible = canLearn;
+        glow.Visible = level > 0;
+        if (level > shownLevel)
+        {
+            animationPlayer.Stop();
+            animationPlayer.Play(AnimationNames.Learned);
+        }
+        shownLevel = level;
     }
 }

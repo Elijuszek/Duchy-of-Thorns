@@ -22,6 +22,7 @@
 
 [ext_resource type="Texture2D" path="res://Sprites/UI/Bars/BarFillMana.svg" id="20_barmana"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Bars/BarFillExperience.svg" id="21_barexp"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Bars/BarGold.svg" id="23_bargold"]
 
 [ext_resource type="Texture2D" path="res://Sprites/UI/Panels/InfoPanel.svg" id="22_infopane"]
 
@@ -156,6 +157,17 @@ texture_margin_top = 14.0
 texture_margin_right = 14.0
 texture_margin_bottom = 14.0
 
+[sub_resource type="StyleBoxTexture" id="BarFillCommon"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("23_bargold")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
 [sub_resource type="StyleBoxTexture" id="SliderTrack"]
 content_margin_left = 8.0
 content_margin_top = 8.0
@@ -223,7 +235,7 @@ texture_margin_right = 14.0
 texture_margin_bottom = 14.0
 
 [sub_resource type="StyleBoxFlat" id="SkillTreeBack"]
-bg_color = Color(0.105882, 0.0823529, 0.0705882, 1)
+bg_color = Color(0.0392157, 0.0352941, 0.0705882, 1)
 
 [resource]
 default_font = ExtResource("17_medieval")
@@ -249,6 +261,8 @@ DefeatLabel/constants/outline_size = 10
 DefeatLabel/font_sizes/font_size = 44
 DimPanel/base_type = &"Panel"
 DimPanel/styles/panel = SubResource("Dim")
+CommonBar/base_type = &"ProgressBar"
+CommonBar/styles/fill = SubResource("BarFillCommon")
 ExperienceBar/base_type = &"ProgressBar"
 ExperienceBar/styles/fill = SubResource("BarFillExperience")
 HSeparator/constants/separation = 16
@@ -290,6 +304,8 @@ NumberLabel/base_type = &"Label"
 NumberLabel/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
 NumberLabel/constants/outline_size = 8
 NumberLabel/font_sizes/font_size = 24
+PointsLabel/base_type = &"PopupLabel"
+PointsLabel/colors/font_color = Color(0.968627, 0.72549, 0.184314, 1)
 InfoPanel/base_type = &"PanelContainer"
 InfoPanel/styles/panel = SubResource("InfoPanel")
 SkillTreeBack/base_type = &"Panel"

@@ -1,30 +1,35 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-/// The skill tree with the points that are left. The game is paused for as long as it is open.
+/// The skill tree with the levels, and the points that are left. The game is paused for as long as it is open.
 /// </summary>
 public partial class SkillTreeScreen : CanvasLayer
 {
     [Export] private SkillTree tree = null!;
-    /// <summary>The points of each class, in the order of <see cref="DamageType"/>, and those for the middle.</summary>
-    [Export] private Label[] classPoints = [];
-    [Export] private Label generalPoints = null!;
+    /// <summary>In the order of <see cref="DamageType"/>.</summary>
+    [Export] private LevelBar[] classBars = [];
+    [Export] private LevelBar commonBar = null!;
     [Export] private Label goldLabel = null!;
     [Export] private Button resetButton = null!;
     [Export] private CanvasLayer resetQuestion = null!;
     [Export] private Label resetLabel = null!;
+    [Export] private CanvasLayer upgradeQuestion = null!;
+    [Export] private Label upgradeHeading = null!;
+    [Export] private InfoView upgradeView = null!;
+    [Export] private Button upgradeButton = null!;
     [Export] private AudioStreamPlayer click = null!;
 
     private Player player = null!;
+    /// <summary>The skill the player is asked about.</summary>
+    private SkillInfo? asked;
 
     public void Initialize(Player player)
     {
         this.player = player;
         GetTree().Paused = true;
-        // The game is paused behind the tree, so frames only need drawing when the tree changes.
-        OS.LowProcessorUsageMode = true;
         tree.Explain(Describe);
-        tree.SkillPressed += Learn;
+        tree.SkillPressed += AskUpgrade;
+        tree.LookAtStart((SkillBranch)(1 << (int)player.ActiveClass.Type));
         player.SkillBook.Changed += Refresh;
         Refresh();
     }
@@ -32,11 +37,6 @@ public partial class SkillTreeScreen : CanvasLayer
     public override void _ExitTree()
     {
         player.SkillBook.Changed -= Refresh;
-        // Once closed this screen only waits for its click sound, and another one may be open.
-        if (Visible)
-        {
-            OS.LowProcessorUsageMode = false;
-        }
     }
 
     /// <summary>The key that opened it also closes it.</summary>
@@ -52,6 +52,10 @@ public partial class SkillTreeScreen : CanvasLayer
         {
             resetQuestion.Hide();
         }
+        else if (upgradeQuestion.Visible)
+        {
+            upgradeQuestion.Hide();
+        }
         else
         {
             Close();
@@ -62,26 +66,42 @@ public partial class SkillTreeScreen : CanvasLayer
     {
         SkillBook book = player.SkillBook;
         tree.ShowState(book);
-        for (int i = 0; i < classPoints.Length; i++)
+        for (int i = 0; i < classBars.Length; i++)
         {
-            classPoints[i].Text = Text(book.PointsFor((SkillBranch)(1 << i)));
+            classBars[i].ShowLevel(player.ExperienceOf(player.ClassOf((DamageType)i)), book.PointsFor((SkillBranch)(1 << i)));
         }
-        generalPoints.Text = Text(book.PointsFor(SkillBranch.GENERAL));
-        goldLabel.Text = Text(player.Gold);
+        commonBar.ShowLevel(player.CommonExperience, book.PointsFor(SkillBranch.GENERAL));
+        goldLabel.Text = player.Gold.ToString(CultureInfo.InvariantCulture);
         int cost = book.ResetCost;
         resetButton.Disabled = cost == 0 || player.Gold < cost;
         resetButton.Text = cost == 0 ? "Reset" : $"Reset ({cost} gold)";
         resetLabel.Text = $"You get all points back, for {cost} gold.";
     }
 
-    private static string Text(int number) => number.ToString(CultureInfo.InvariantCulture);
-
-    private void Learn(SkillInfo skill)
+    /// <summary>Shows what the next level changes. Points are only spent after the player agrees.</summary>
+    private void AskUpgrade(SkillInfo skill)
     {
-        if (player.SkillBook.Learn(skill))
+        if (Describe(skill) is not InfoContent content)
         {
-            click.Play();
+            return;
         }
+        SkillBook book = player.SkillBook;
+        int level = book.LevelOf(skill);
+        asked = skill;
+        tree.ClosePopup();
+        click.Play();
+        upgradeHeading.Text = level == skill.MaxLevel ? "Fully upgraded" : level == 0 ? "Learn skill?" : "Upgrade skill?";
+        upgradeView.Fill(content);
+        upgradeButton.Text = level == 0 ? "Learn" : "Upgrade";
+        upgradeButton.Visible = level < skill.MaxLevel;
+        upgradeButton.Disabled = !book.CanLearn(skill);
+        upgradeQuestion.Show();
+    }
+
+    private void UpgradeConfirmed()
+    {
+        upgradeQuestion.Hide();
+        player.SkillBook.Learn(asked!);
     }
 
     private void ResetConfirmed()
@@ -93,14 +113,18 @@ public partial class SkillTreeScreen : CanvasLayer
     private void Close()
     {
         GetTree().Paused = false;
-        OS.LowProcessorUsageMode = false;
         Hide();
         click.Finished += QueueFree;
     }
 
-    private InfoContent Describe(SkillInfo skill)
+    /// <summary>Null for a skill the player doesn't know about yet.</summary>
+    private InfoContent? Describe(SkillInfo skill)
     {
         SkillBook book = player.SkillBook;
+        if (!book.IsRevealed(skill))
+        {
+            return null;
+        }
         int level = book.LevelOf(skill);
         bool learned = level > 0;
         bool hasNext = level < skill.MaxLevel;
@@ -111,9 +135,9 @@ public partial class SkillTreeScreen : CanvasLayer
             Icon = skill.Icon,
             Subtitle = learned ? $"Level {level} of {skill.MaxLevel}" : "Not learned",
             Description = skill.Description,
-            NowTitle = learned ? "Now" : "",
+            NowTitle = "Now",
             NextTitle = hasNext ? $"Level {level + 1}" : "",
-            Rows = [.. current.Zip(next, (now, then) => new InfoRow(now.Name, now.Value, then.Value))],
+            Rows = [.. current.Zip(next, (now, then) => new InfoRow(now.Name, learned ? now.Value : "-", then.Value))],
             Cost = hasNext ? book.CostOf(skill) : "",
             Missing = hasNext ? [.. book.MissingFor(skill)] : [],
         };

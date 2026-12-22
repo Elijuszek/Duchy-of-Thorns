@@ -6,20 +6,102 @@
 [ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/NodeShade.svg" id="4_shade"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/NodeHalo.svg" id="5_halo"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Heal.svg" id="6_icon"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/NodeHidden.svg" id="7_hidden"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/NodeGlow.svg" id="8_glow"]
+[ext_resource type="Shader" path="res://Material/Shaders/SkillTree/Glow.gdshader" id="9_glow"]
+[ext_resource type="Shader" path="res://Material/Shaders/SkillTree/Ring.gdshader" id="10_ring"]
 
-[node name="SkillNode" type="TextureButton" node_paths=PackedStringArray("icon", "ring", "shade", "halo")]
+[sub_resource type="ShaderMaterial" id="Glow"]
+shader = ExtResource("9_glow")
+
+[sub_resource type="ShaderMaterial" id="Halo"]
+shader = ExtResource("9_glow")
+shader_parameter/speed = 3.2
+shader_parameter/low = 0.3
+
+[sub_resource type="ShaderMaterial" id="Ring"]
+shader = ExtResource("10_ring")
+
+[sub_resource type="Animation" id="Animation_reset"]
+length = 0.001
+tracks/0/type = "value"
+tracks/0/path = NodePath("Burst:scale")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Burst:self_modulate")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_learned"]
+resource_name = "Learned"
+length = 0.9
+tracks/0/type = "value"
+tracks/0/path = NodePath("Burst:scale")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.9),
+"transitions": PackedFloat32Array(0.35, 1),
+"update": 0,
+"values": [Vector2(0.4, 0.4), Vector2(2.4, 2.4)]
+}
+tracks/1/type = "value"
+tracks/1/path = NodePath("Burst:self_modulate")
+tracks/1/interp = 1
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 0.12, 0.9),
+"transitions": PackedFloat32Array(1, 0.7, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="Animations"]
+_data = {
+&"Learned": SubResource("Animation_learned"),
+&"RESET": SubResource("Animation_reset")
+}
+
+[node name="SkillNode" type="TextureButton" node_paths=PackedStringArray("icon", "ring", "shade", "halo", "glow", "burst", "animationPlayer")]
 offset_right = 92.0
 offset_bottom = 92.0
 focus_mode = 0
 mouse_filter = 1
 texture_normal = ExtResource("2_node")
+texture_disabled = ExtResource("7_hidden")
 script = ExtResource("1_node")
 icon = NodePath("Icon")
 ring = NodePath("Ring")
 shade = NodePath("Shade")
 halo = NodePath("Halo")
+glow = NodePath("Glow")
+burst = NodePath("Burst")
+animationPlayer = NodePath("AnimationPlayer")
+
+[node name="Glow" type="TextureRect" parent="."]
+visible = false
+show_behind_parent = true
+material = SubResource("Glow")
+layout_mode = 0
+offset_left = -54.0
+offset_top = -54.0
+offset_right = 146.0
+offset_bottom = 146.0
+pivot_offset = Vector2(100, 100)
+mouse_filter = 2
+texture = ExtResource("8_glow")
 
 [node name="Halo" type="TextureRect" parent="."]
+material = SubResource("Halo")
 visible = false
 show_behind_parent = true
 layout_mode = 0
@@ -49,6 +131,7 @@ mouse_filter = 2
 texture = ExtResource("4_shade")
 
 [node name="Ring" type="TextureProgressBar" parent="."]
+material = SubResource("Ring")
 layout_mode = 0
 offset_right = 92.0
 offset_bottom = 92.0
@@ -56,3 +139,17 @@ mouse_filter = 2
 max_value = 5.0
 fill_mode = 4
 texture_progress = ExtResource("3_ring")
+
+[node name="Burst" type="TextureRect" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+layout_mode = 0
+offset_left = -54.0
+offset_top = -54.0
+offset_right = 146.0
+offset_bottom = 146.0
+pivot_offset = Vector2(100, 100)
+mouse_filter = 2
+texture = ExtResource("8_glow")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("Animations")

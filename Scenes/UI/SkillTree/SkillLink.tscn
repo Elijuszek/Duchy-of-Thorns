@@ -1,6 +1,17 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scenes/UI/SkillTree/SkillLink.cs" id="1_link"]
+[ext_resource type="Shader" path="res://Material/Shaders/SkillTree/Link.gdshader" id="2_link"]
+
+[sub_resource type="ShaderMaterial" id="Link"]
+shader = ExtResource("2_link")
+
+[sub_resource type="Gradient" id="WhiteGradient"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture1D" id="White"]
+width = 1
+gradient = SubResource("WhiteGradient")
 
 [node name="SkillLink" type="Node2D" node_paths=PackedStringArray("lines", "lit")]
 script = ExtResource("1_link")
@@ -21,7 +32,10 @@ antialiased = true
 
 [node name="Lit" type="Line2D" parent="."]
 visible = false
+material = SubResource("Link")
 width = 7.0
 default_color = Color(1, 1, 1, 1)
 joint_mode = 2
 antialiased = true
+texture = SubResource("White")
+texture_mode = 2
