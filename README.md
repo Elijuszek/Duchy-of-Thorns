@@ -382,6 +382,14 @@ UI textures are SVGs drawn at their size on a 1280 x 720 screen, and imported as
 
 Controls used during play are `TouchScreenButton` or `VirtualJoystick` nodes: a normal `Button` only reacts to the first finger.
 
+## Loading screen
+
+- `SceneChanger.ChangeScene` always shows `Transitions/LoadingScreen.tscn`. It loads the scene in the background, swaps it when the screen is covered, and draws it paused for a few frames, so the slow first frames stay hidden. Input does nothing until then.
+- A game then appears in large pixels that get sharp (`Transitions/PixelationTransition.tscn`). The title screen only fades in.
+- Each painting is a scene in `Transitions/Paintings`, inherited from `Painting.tscn`, with its own effects: stars, drifting mist, a flickering light and sparks. They are settings of its material (`Material/Shaders/Loading/Painting.gdshader`) and of `Sparks`. The depth picture next to each painting keeps stars in the sky and mist between things.
+- The sparks are `CPUParticles2D`: the shader of GPU particles takes seconds to compile the first time, which froze the screen.
+- The paintings are made by `ArtSource/build_loading_art.py`, in Blender, with the characters of the game. Its first lines say how to make one again, or a small preview. For a new one, add a function to `SCENES`, inherit a scene from `Painting.tscn` and add it to `Paintings` in the loading screen. Godot can't read a JPEG with a colour profile, so the script removes it.
+
 # Material
 ______________________
 ## Sprites

@@ -1,11 +1,10 @@
 [gd_scene format=3 uid="uid://ci0vgh7ujaxm2"]
 
-[ext_resource type="Script" uid="uid://c73u1keqd5x3h" path="res://Scenes/UI/Transitions/PixelationTransition.cs" id="1_pixelati"]
 [ext_resource type="Material" uid="uid://vsgj47hh2k4g" path="res://Material/Shaders/Transitions/PixelationTransition.tres" id="2_pixelati"]
 
-[sub_resource type="Animation" id="Animation_inout"]
-resource_name = "PixelateInOut"
-length = 2.0
+[sub_resource type="Animation" id="Animation_unpixelate"]
+resource_name = "Unpixelate"
+length = 1.3
 step = 0.01
 tracks/0/type = "value"
 tracks/0/imported = false
@@ -14,36 +13,21 @@ tracks/0/path = NodePath("Screen:material:shader_parameter/pixel_size")
 tracks/0/interp = 1
 tracks/0/loop_wrap = true
 tracks/0/keys = {
-"times": PackedFloat32Array(0, 1, 1.2, 2),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.35, 1.3),
+"transitions": PackedFloat32Array(1, 0.45, 1),
 "update": 0,
-"values": [1.0, 64.0, 64.0, 1.0]
+"values": [72.0, 72.0, 1.0]
 }
-tracks/1/type = "value"
+tracks/1/type = "method"
 tracks/1/imported = false
 tracks/1/enabled = true
-tracks/1/path = NodePath("Screen:material:shader_parameter/darkness")
+tracks/1/path = NodePath(".")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.4, 0.95, 1.2, 1.6),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
-"update": 0,
-"values": [0.0, 0.0, 1.0, 1.0, 0.0]
-}
-tracks/2/type = "method"
-tracks/2/imported = false
-tracks/2/enabled = true
-tracks/2/path = NodePath(".")
-tracks/2/interp = 1
-tracks/2/loop_wrap = true
-tracks/2/keys = {
-"times": PackedFloat32Array(1, 2),
-"transitions": PackedFloat32Array(1, 1),
+"times": PackedFloat32Array(1.3),
+"transitions": PackedFloat32Array(1),
 "values": [{
-"args": [],
-"method": &"HoldCovered"
-}, {
 "args": [],
 "method": &"queue_free"
 }]
@@ -51,14 +35,12 @@ tracks/2/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_transition"]
 _data = {
-&"PixelateInOut": SubResource("Animation_inout")
+&"Unpixelate": SubResource("Animation_unpixelate")
 }
 
-[node name="PixelationTransition" type="CanvasLayer" unique_id=1955976120 node_paths=PackedStringArray("transition")]
+[node name="PixelationTransition" type="CanvasLayer" unique_id=1955976120]
 process_mode = 3
-layer = 5
-script = ExtResource("1_pixelati")
-transition = NodePath("AnimationPlayer")
+layer = 9
 
 [node name="Screen" type="ColorRect" parent="." unique_id=1634850782]
 material = ExtResource("2_pixelati")
@@ -70,3 +52,4 @@ grow_vertical = 2
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2120380150]
 libraries/ = SubResource("AnimationLibrary_transition")
+autoplay = &"Unpixelate"

@@ -1,24 +1,28 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-/// Autoload that changes scenes. The next scene loads on a background thread, so the
-/// current scene (or the transition) keeps animating instead of the screen freezing.
+/// Autoload that changes scenes behind a <see cref="LoadingScreen"/>. The next scene loads on a background
+/// thread, so the loading screen keeps moving. A game then appears in large pixels that get sharp.
 /// </summary>
 public partial class SceneChanger : Node
 {
 	/// <summary>The autoloaded instance. Set before any scene node's _Ready runs.</summary>
 	public static SceneChanger Instance { get; private set; } = null!;
 
-	/// <summary>Transition speed for changes between the title screen and the game.</summary>
-	public const float MenuTransitionSpeed = 1.5f;
+	/// <summary>
+	/// Frames the new scene is drawn behind the loading screen before it shows. The first ones are slow,
+	/// because the graphics card gets its textures and shaders ready.
+	/// </summary>
+	private const int SettleFrames = 6;
 
-	// A script autoload has no scene to assign exports in, so it loads by uid.
-	private readonly PackedScene transitionScene = ResourceLoader.Load<PackedScene>(ScenePaths.PixelationTransition);
 	private string? loadingPath;
-	/// <summary>False while a transition is still covering the screen; the scene is only swapped when it is covered.</summary>
+	/// <summary>False while the loading screen is not covering the screen yet; the scene is only swapped when it is covered.</summary>
 	private bool readyToSwap;
-	private PixelationTransition? transition;
+	/// <summary>Counts down after the swap.</summary>
+	private int framesToSettle;
+	private LoadingScreen? loadingScreen;
 	private WorldStart? pendingWorldStart;
+	private readonly Godot.Collections.Array progress = [];
 
 	public override void _EnterTree()
 	{
@@ -31,14 +35,13 @@ public partial class SceneChanger : Node
 	public override void _Ready() => SetProcess(false);
 
 	/// <summary>True while a scene change is in progress; further requests are ignored.</summary>
-	public bool IsChanging => loadingPath is not null;
+	public bool IsChanging => loadingScreen is not null;
 
 	/// <summary>
-	/// Loads <paramref name="path"/> in the background and switches to it.
+	/// Shows the loading screen, loads <paramref name="path"/> in the background and switches to it.
 	/// A World scene starts as <paramref name="worldStart"/> (a new game when null).
-	/// With a <paramref name="transitionSpeed"/> above 0 the pixelation transition covers the change.
 	/// </summary>
-	public void ChangeScene(string path, WorldStart? worldStart = null, float transitionSpeed = 0)
+	public void ChangeScene(string path, WorldStart? worldStart = null)
 	{
 		if (IsChanging)
 		{
@@ -52,14 +55,11 @@ public partial class SceneChanger : Node
 		}
 		loadingPath = path;
 		pendingWorldStart = worldStart;
-		readyToSwap = transitionSpeed <= 0;
-		if (!readyToSwap)
-		{
-			transition = transitionScene.Instantiate<PixelationTransition>();
-			transition.ScreenCovered += () => readyToSwap = true;
-			GetTree().Root.AddChild(transition);
-			transition.PlayInOut(transitionSpeed);
-		}
+		readyToSwap = false;
+		// Loaded now instead of kept, so its pictures don't take memory during the game.
+		loadingScreen = ResourceLoader.Load<PackedScene>(ScenePaths.LoadingScreen).Instantiate<LoadingScreen>();
+		loadingScreen.ScreenCovered += () => readyToSwap = true;
+		GetTree().Root.AddChild(loadingScreen);
 		SetProcess(true);
 	}
 
@@ -67,14 +67,14 @@ public partial class SceneChanger : Node
 	/// Starts loading the saved game. Returns false, and changes nothing, when there is
 	/// no save this version can load.
 	/// </summary>
-	public bool LoadSavedGame(float transitionSpeed = 0)
+	public bool LoadSavedGame()
 	{
 		SaveFile? save = SaveSystem.Read();
 		if (save is null)
 		{
 			return false;
 		}
-		ChangeScene(save.World.Map, new WorldStart.FromSave(save), transitionSpeed);
+		ChangeScene(save.World.Map, new WorldStart.FromSave(save));
 		return true;
 	}
 
@@ -88,23 +88,41 @@ public partial class SceneChanger : Node
 
 	public override void _Process(double delta)
 	{
-		if (loadingPath is null || !readyToSwap)
+		if (loadingScreen is null)
 		{
 			return;
 		}
-		ResourceLoader.ThreadLoadStatus status = ResourceLoader.LoadThreadedGetStatus(loadingPath);
-		if (status == ResourceLoader.ThreadLoadStatus.InProgress)
+		if (loadingPath is null)
 		{
+			framesToSettle--;
+			if (framesToSettle <= 0 && loadingScreen.IsBarFull)
+			{
+				Reveal();
+			}
 			return;
 		}
 
-		string path = loadingPath;
+		ResourceLoader.ThreadLoadStatus status = ResourceLoader.LoadThreadedGetStatus(loadingPath, progress);
+		if (status == ResourceLoader.ThreadLoadStatus.InProgress)
+		{
+			loadingScreen.Progress = progress[0].AsDouble();
+			return;
+		}
+		loadingScreen.Progress = 1;
+		if (readyToSwap)
+		{
+			Swap(loadingPath, status);
+		}
+	}
+
+	private void Swap(string path, ResourceLoader.ThreadLoadStatus status)
+	{
 		loadingPath = null;
-		SetProcess(false);
+		framesToSettle = SettleFrames;
 		if (status == ResourceLoader.ThreadLoadStatus.Loaded && ResourceLoader.LoadThreadedGet(path) is PackedScene scene)
 		{
-			// Menus pause the game; the old scene stays paused while the new one loads, and the new one starts unpaused.
-			GetTree().Paused = false;
+			// The new scene waits, so no battle starts before the player can see it.
+			GetTree().Paused = true;
 			GetTree().ChangeSceneToPacked(scene);
 		}
 		else
@@ -112,7 +130,19 @@ public partial class SceneChanger : Node
 			GD.PushError($"Can't load scene {path}: {status}");
 			pendingWorldStart = null;
 		}
-		transition?.Reveal();
-		transition = null;
+	}
+
+	private void Reveal()
+	{
+		// Also when loading failed: the menu that asked for it had paused the game.
+		GetTree().Paused = false;
+		if (GetTree().CurrentScene is World)
+		{
+			// Below the loading screen, so that fades away to large pixels.
+			GetTree().Root.AddChild(ResourceLoader.Load<PackedScene>(ScenePaths.PixelationTransition).Instantiate());
+		}
+		loadingScreen?.Leave();
+		loadingScreen = null;
+		SetProcess(false);
 	}
 }

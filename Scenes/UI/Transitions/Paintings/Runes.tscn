@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/Paintings/Painting.tscn" id="1_painting"]
+[ext_resource type="Shader" path="res://Material/Shaders/Loading/Painting.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Runes.jpg" id="3_picture"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/RunesDepth.png" id="4_depth"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="5_clouds"]
+
+[sub_resource type="ShaderMaterial" id="Living"]
+shader = ExtResource("2_shader")
+shader_parameter/depth = ExtResource("4_depth")
+shader_parameter/clouds = ExtResource("5_clouds")
+shader_parameter/mist_one = Color(0.46, 0.24, 0.95, 0.62)
+shader_parameter/mist_two = Color(0.12, 0.36, 0.85, 0.55)
+shader_parameter/mist_near = 0.12
+shader_parameter/mist_far = 0.42
+shader_parameter/mist_sky = 0.8
+shader_parameter/mist_speed = 1.5
+shader_parameter/glow_place = Vector2(0.516, 0.44)
+shader_parameter/glow_size = 0.8
+shader_parameter/glow_color = Color(0.8, 0.55, 1, 0.5)
+shader_parameter/glow_speed = 0.5
+
+[node name="Runes" instance=ExtResource("1_painting")]
+material = SubResource("Living")
+texture = ExtResource("3_picture")
+
+[node name="Sparks" parent="Bottom" index="0"]
+color = Color(1, 0.72, 0.34, 1)
+amount = 110

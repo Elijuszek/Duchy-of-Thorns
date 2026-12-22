@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/Paintings/Painting.tscn" id="1_painting"]
+[ext_resource type="Shader" path="res://Material/Shaders/Loading/Painting.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Camp.jpg" id="3_picture"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/CampDepth.png" id="4_depth"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="5_clouds"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/Stars.png" id="6_stars"]
+
+[sub_resource type="ShaderMaterial" id="Living"]
+shader = ExtResource("2_shader")
+shader_parameter/depth = ExtResource("4_depth")
+shader_parameter/clouds = ExtResource("5_clouds")
+shader_parameter/stars = ExtResource("6_stars")
+shader_parameter/star_light = 1.5
+shader_parameter/star_horizon = 0.62
+shader_parameter/mist_one = Color(0.22, 0.32, 0.62, 0.42)
+shader_parameter/mist_two = Color(0.12, 0.2, 0.46, 0.3)
+shader_parameter/mist_near = 0.4
+shader_parameter/mist_far = 0.75
+shader_parameter/mist_sky = 0.12
+shader_parameter/glow_place = Vector2(0.5, 0.86)
+shader_parameter/glow_size = 0.75
+shader_parameter/glow_color = Color(1, 0.5, 0.18, 0.34)
+
+[node name="Camp" instance=ExtResource("1_painting")]
+material = SubResource("Living")
+texture = ExtResource("3_picture")
+
+[node name="Sparks" parent="Bottom" index="0"]
+position = Vector2(0, -110)
+color = Color(1, 0.52, 0.16, 1)
+amount = 70
+lifetime = 5.0
+preprocess = 5.0
+emission_rect_extents = Vector2(34, 26)
+spread = 16.0
+initial_velocity_min = 50.0
+initial_velocity_max = 130.0
+gravity = Vector2(0, -6)
+scale_amount_max = 0.42

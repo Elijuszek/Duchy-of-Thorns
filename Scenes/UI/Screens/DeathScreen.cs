@@ -53,5 +53,5 @@ public partial class DeathScreen : CanvasLayer
         }
     }
     private void MainMenuButtonPressed() =>
-        SceneChanger.Instance.ChangeScene(ScenePaths.TitleScreen, transitionSpeed: SceneChanger.MenuTransitionSpeed);
+        SceneChanger.Instance.ChangeScene(ScenePaths.TitleScreen);
 }

@@ -49,6 +49,6 @@ public partial class PauseScreen : CanvasLayer
     private void MainMenuButtonPressed()
     {
         (GetParent() as World)?.SaveProgress();
-        SceneChanger.Instance.ChangeScene(ScenePaths.TitleScreen, transitionSpeed: SceneChanger.MenuTransitionSpeed);
+        SceneChanger.Instance.ChangeScene(ScenePaths.TitleScreen);
     }
 }

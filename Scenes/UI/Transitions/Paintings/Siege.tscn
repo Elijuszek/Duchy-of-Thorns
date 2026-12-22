@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/Paintings/Painting.tscn" id="1_painting"]
+[ext_resource type="Shader" path="res://Material/Shaders/Loading/Painting.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Siege.jpg" id="3_picture"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/SiegeDepth.png" id="4_depth"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="5_clouds"]
+
+[sub_resource type="ShaderMaterial" id="Living"]
+shader = ExtResource("2_shader")
+shader_parameter/depth = ExtResource("4_depth")
+shader_parameter/clouds = ExtResource("5_clouds")
+shader_parameter/mist_one = Color(1, 0.7, 0.42, 0.62)
+shader_parameter/mist_two = Color(0.95, 0.52, 0.34, 0.5)
+shader_parameter/mist_near = 0.35
+shader_parameter/mist_far = 0.72
+shader_parameter/mist_sky = 0.45
+
+[node name="Siege" instance=ExtResource("1_painting")]
+material = SubResource("Living")
+texture = ExtResource("3_picture")
+
+[node name="Sparks" parent="Bottom" index="0"]
+color = Color(1, 0.78, 0.42, 1)
+amount = 36

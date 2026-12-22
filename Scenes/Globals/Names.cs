@@ -7,7 +7,7 @@ namespace DuchyOfThorns;
 public static class AnimationNames
 {
     public static readonly StringName DayNightCycle = "DayNightCycle";
-    public static readonly StringName PixelateInOut = "PixelateInOut";
+    public static readonly StringName LoadingLeave = "Leave";
     public static readonly StringName HealthFlash = "HealthFlash";
     public static readonly StringName LevelUp = "LevelUp";
     public static readonly StringName Learned = "Learned";
@@ -43,5 +43,6 @@ public static class ScenePaths
     public const string TitleScreen = "uid://d00f7s8w5in73";
     public const string DefendWorld = "uid://cmr2iieop7qy0";
     public const string DebugMenu = "res://Scenes/UI/Debug/DebugMenu.tscn";
+    public const string LoadingScreen = "res://Scenes/UI/Transitions/LoadingScreen.tscn";
     public const string PixelationTransition = "uid://ci0vgh7ujaxm2";
 }

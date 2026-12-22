@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/Paintings/Painting.tscn" id="1_painting"]
+[ext_resource type="Shader" path="res://Material/Shaders/Loading/Painting.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clash.jpg" id="3_picture"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/ClashDepth.png" id="4_depth"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="5_clouds"]
+
+[sub_resource type="ShaderMaterial" id="Living"]
+shader = ExtResource("2_shader")
+shader_parameter/depth = ExtResource("4_depth")
+shader_parameter/clouds = ExtResource("5_clouds")
+shader_parameter/mist_one = Color(1, 0.76, 0.48, 0.7)
+shader_parameter/mist_two = Color(0.8, 0.55, 0.33, 0.62)
+shader_parameter/mist_near = 0.2
+shader_parameter/mist_far = 0.5
+shader_parameter/mist_sky = 0.55
+shader_parameter/mist_speed = 2.2
+
+[node name="Clash" instance=ExtResource("1_painting")]
+material = SubResource("Living")
+texture = ExtResource("3_picture")
+
+[node name="Sparks" parent="Bottom" index="0"]
+color = Color(1, 0.8, 0.5, 1)
+amount = 44
+gravity = Vector2(14, -3)
