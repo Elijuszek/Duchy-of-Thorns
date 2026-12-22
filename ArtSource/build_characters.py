@@ -816,12 +816,14 @@ def animate_backhand(rig):
 
 class Pose:
     """fk: turns like in pose(). right, left: (hand position, direction of the grip, which way its Z axis points).
-    pull: how far the string is behind the bow hand; the right hand then holds it. arrow: 1 when one is on the string."""
+    pull: how far the string is behind the bow hand; the right hand then holds it. arrow: 1 when one is on the string.
+    aside: how far the chest is moved, above the hips. elbow: the way the right elbow points."""
 
-    def __init__(self, fk=None, lift=0.0, right=None, left=None, pull=None, arrow=0):
+    def __init__(self, fk=None, lift=0.0, right=None, left=None, pull=None, arrow=0, aside=(0, 0, 0), elbow=(-0.55, 0.35, -0.75)):
         self.fk = dict(ARMS)
         self.fk.update({name.replace("_", "."): value for name, value in (fk or {}).items()})
         self.lift, self.right, self.left, self.pull, self.arrow = lift, right, left, pull, arrow
+        self.aside, self.elbow = Vector(aside), Vector(elbow)
 
 
 def turn_of(value):
@@ -832,7 +834,8 @@ def blend(a, b, t):
     def hand(p, q):
         return p and q and tuple(Vector(u).lerp(Vector(v), t) for u, v in zip(p, q))
     result = Pose(lift=a.lift + (b.lift - a.lift) * t, right=hand(a.right, b.right), left=hand(a.left, b.left),
-                  pull=a.pull if b.pull is None else b.pull if a.pull is None else a.pull + (b.pull - a.pull) * t, arrow=a.arrow)
+                  pull=a.pull if b.pull is None else b.pull if a.pull is None else a.pull + (b.pull - a.pull) * t, arrow=a.arrow,
+                  aside=a.aside.lerp(b.aside, t), elbow=a.elbow.lerp(b.elbow, t))
     # The string is only held between two poses that both hold it.
     if a.pull is None or b.pull is None:
         result.pull = None
@@ -840,8 +843,8 @@ def blend(a, b, t):
     return result
 
 
-def reach(rig, side, target):
-    """Bends the arm so that the hand holds something at a place, in a direction."""
+def reach(rig, side, target, elbow_way):
+    """Bends the arm so that the hand holds something at a place, in a direction. elbow_way: where the elbow points."""
     palm, aim, up = Vector(target[0]), Vector(target[1]).normalized(), Vector(target[2])
     bones_of = [rig.pose.bones[f"{name}.{side}"] for name in ("UpperArm", "Forearm", "Hand")]
     upper, fore, hand = bones_of
@@ -855,7 +858,7 @@ def reach(rig, side, target):
     way = wrist - shoulder
     far = min(max(way.length, abs(a - b) + 0.01), a + b - 0.002)
     way.normalize()
-    out = Vector((-0.55 if side == "R" else 0.55, 0.35, -0.75))
+    out = Vector(elbow_way)
     out = (out - way * out.dot(way)).normalized()
     along = (a * a - b * b + far * far) / (2 * far)
     elbow = shoulder + way * along + out * math.sqrt(max(a * a - along * along, 0))
@@ -867,6 +870,11 @@ def reach(rig, side, target):
         bpy.context.view_layer.update()
     hand.matrix = Matrix.LocRotScale(end, hand_turn, None)
     bpy.context.view_layer.update()
+
+
+def hips_turn(p):
+    value = p.fk.get("Hips", (0, 0, 0))
+    return value if isinstance(value, Quaternion) else turn_of(value)
 
 
 def apply(rig, p, frame=None):
@@ -881,10 +889,12 @@ def apply(rig, p, frame=None):
         bone.rotation_quaternion = (rest.inverted() @ turn @ rest).to_quaternion()
     hips, string = rig.pose.bones["Hips"], rig.pose.bones["String"]
     hips.location = hips.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, p.lift))
+    chest = rig.pose.bones["Chest"]
+    chest.location = chest.bone.matrix_local.to_3x3().inverted() @ (hips_turn(p).inverted() @ p.aside)
     string.scale = (1, 1, 1) if p.arrow else (HIDDEN, HIDDEN, HIDDEN)
     bpy.context.view_layer.update()
     if p.left:
-        reach(rig, "L", p.left)
+        reach(rig, "L", p.left, (0.55, 0.35, -0.75))
     right = p.right
     if p.pull is not None:
         string.location = (0, STRING - p.pull, 0)
@@ -892,16 +902,17 @@ def apply(rig, p, frame=None):
         aim = bow_hand.matrix.to_3x3() @ Vector((0, 1, 0))
         right = (bow_hand.head - aim * p.pull, aim, (0, 0, 1))
     if right:
-        reach(rig, "R", right)
+        reach(rig, "R", right, p.elbow)
     if frame is None:
         return
     for bone in rig.pose.bones:
         # The upper arms may be set as a matrix, which moves them by a rounding error.
-        if bone.name not in ("Hips", "String"):
+        if bone.name not in ("Hips", "Chest", "String"):
             bone.location = (0, 0, 0)
         bone.rotation_quaternion.make_compatible(before[bone.name])
         bone.keyframe_insert("rotation_quaternion", frame=frame)
     hips.keyframe_insert("location", frame=frame)
+    chest.keyframe_insert("location", frame=frame)
     string.keyframe_insert("location", frame=frame)
     string.keyframe_insert("scale", frame=frame)
 
@@ -1077,10 +1088,14 @@ def punch(side):
     return animate
 
 
-BOW_TWIST = {"Hips": (0, 0, -26), "Chest": (0, 0, -40), "Head": (0, 0, 62)}
+BOW_TWIST = {"Hips": (0, 0, -26), "Chest": (-7, 0, -40), "Head": (7, 0, 62)}
 BOW_LEGS = {"Thigh_L": (-24, -12, 14), "Shin_L": (20, 0, 0), "Foot_L": (2, 0, 0), "Thigh_R": (14, 14, -8), "Shin_R": (10, 0, 0), "Foot_R": (-20, 0, 0)}
 # Straight ahead of the middle of the body and at CharacterSprite.ChestHeight, so the arrow lies on the line of the aim.
-BOW_AIM = (Vector((0, -0.60, 1.362)), Vector((0, -1, 0)), Vector((0.12, 0, 1)))
+BOW_AIM = (Vector((0, -0.63, 1.362)), Vector((0, -1, 0)), Vector((0.12, 0, 1)))
+
+# The body stands beside the arrow, or the hand on the string would be inside the chest. The elbow is behind the arrow.
+BOW_ASIDE = (0.13, 0.02, 0)
+DRAWN_ELBOW = (-0.75, 0.55, 0.30)
 
 
 def bow_idle(rig):
@@ -1095,18 +1110,18 @@ def animate_draw(rig):
     quiver = (Vector((-0.24, 0.10, 1.56)), Vector((0, 0.4, 1)), Vector((0, 1, 0)))
     return play(rig, [
         (1, bow_idle(rig)),
-        (6, Pose(fk, -0.02, left=low, right=quiver)),
-        (10, Pose(fk, -0.03, left=BOW_AIM, pull=0.17, arrow=1)),
-        (12, Pose(fk, -0.03, left=BOW_AIM, pull=0.20, arrow=1)),
-        (21, Pose(fk, -0.03, left=BOW_AIM, pull=0.58, arrow=1))], every_frame=True)
+        (6, Pose(fk, -0.02, left=low, right=quiver, aside=BOW_ASIDE)),
+        (10, Pose(fk, -0.03, left=BOW_AIM, pull=0.17, arrow=1, aside=BOW_ASIDE)),
+        (12, Pose(fk, -0.03, left=BOW_AIM, pull=0.20, arrow=1, aside=BOW_ASIDE)),
+        (21, Pose(fk, -0.03, left=BOW_AIM, pull=0.55, arrow=1, aside=BOW_ASIDE, elbow=DRAWN_ELBOW))], every_frame=True)
 
 
 def animate_loose(rig):
     fk, up = dict(BOW_TWIST, **BOW_LEGS), Vector((0, 0, 1))
-    open_hand = (Vector((-0.16, 0.12, 1.42)), Vector((0, -1, 0.2)), up)
-    after = (Vector((-0.30, 0.16, 1.36)), Vector((0, -1, 0.3)), up)
-    return play(rig, [(1, Pose(fk, -0.03, left=BOW_AIM, right=open_hand)), (4, Pose(fk, -0.03, left=BOW_AIM, right=after)),
-                      (6, Pose(fk, -0.03, left=BOW_AIM, right=after)), (13, bow_idle(rig))], every_frame=True)
+    open_hand = (Vector((-0.03, -0.02, 1.38)), Vector((0, -1, 0.2)), up)
+    after = (Vector((-0.13, 0.12, 1.40)), Vector((0, -1, 0.3)), up)
+    return play(rig, [(1, Pose(fk, -0.03, left=BOW_AIM, right=open_hand, aside=BOW_ASIDE, elbow=DRAWN_ELBOW)), (4, Pose(fk, -0.03, left=BOW_AIM, right=after, aside=BOW_ASIDE, elbow=DRAWN_ELBOW)),
+                      (6, Pose(fk, -0.03, left=BOW_AIM, right=after, aside=BOW_ASIDE, elbow=DRAWN_ELBOW)), (13, bow_idle(rig))], every_frame=True)
 
 
 def cast_pose(rig, right=None, left=None, twist=0, lean=0, legs=STANCE, lift=-0.012):

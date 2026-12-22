@@ -26,6 +26,8 @@ public partial class CharacterModel : Node3D
     private Skeleton3D skeleton = null!;
     private int hips;
     private int chest;
+    /// <summary>Where the chest is above the hips. A clip can move it aside, as for a bow.</summary>
+    private Vector3 chestRest;
     private int[] thighs = [];
     private StringName? current;
     private double length;
@@ -37,6 +39,7 @@ public partial class CharacterModel : Node3D
         skeleton = body.GetParent<Skeleton3D>();
         hips = skeleton.FindBone(HipsName);
         chest = skeleton.FindBone(ChestName);
+        chestRest = skeleton.GetBoneRest(chest).Origin;
         thighs = [.. Enumerable.Range(0, skeleton.GetBoneCount()).Where(bone => skeleton.GetBoneName(bone).StartsWith("Thigh", StringComparison.Ordinal))];
     }
 
@@ -63,6 +66,8 @@ public partial class CharacterModel : Node3D
             animationPlayer.Play(clip);
             length = animationPlayer.CurrentAnimationLength;
         }
+        // Most clips don't move it, so they wouldn't bring it back either.
+        skeleton.SetBonePosePosition(chest, chestRest);
         // Just before the end: at the end the player would stop, and no longer listen to Seek.
         animationPlayer.Seek(Math.Min(progress, 0.999f) * length, true);
     }
@@ -83,6 +88,7 @@ public partial class CharacterModel : Node3D
         Quaternion hipsPose = new Quaternion(Vector3.Up, hipsTurn) * skeleton.GetBonePoseRotation(hips);
         skeleton.SetBonePoseRotation(hips, hipsPose);
         skeleton.SetBonePoseRotation(chest, hipsPose.Inverse() * chestTurn);
+        skeleton.SetBonePosePosition(chest, chestRest + hipsPose.Inverse() * (skeleton.GetBonePosePosition(chest) - chestRest));
         float rest = Mathf.AngleDifference(hipsTurn, legsTurn);
         if (Mathf.Abs(rest) > 0.01f)
         {
@@ -111,7 +117,7 @@ public partial class CharacterModel : Node3D
         foreach (StringName name in animationPlayer.GetAnimationLibrary("").GetAnimationList())
         {
             Animation clip = (Animation)animationPlayer.GetAnimation(name).Duplicate();
-            FreeChest(clip);
+            FreeChest(clip, chestRest);
             for (int track = clip.GetTrackCount() - 1; track >= 0; track--)
             {
                 string bone = clip.TrackGetPath(track).GetConcatenatedSubNames();
@@ -125,14 +131,22 @@ public partial class CharacterModel : Node3D
         return library;
     }
 
-    /// <summary>Makes the turn of the chest in a clip include that of the hips below it.</summary>
-    private static void FreeChest(Animation clip)
+    /// <summary>Makes the turn and the place of the chest in a clip include the turn of the hips below it.</summary>
+    private static void FreeChest(Animation clip, Vector3 chestRest)
     {
-        int FindTurn(string bone) => Enumerable.Range(0, clip.GetTrackCount())
-            .First(track => clip.TrackGetType(track) == Animation.TrackType.Rotation3D && clip.TrackGetPath(track).GetConcatenatedSubNames() == bone);
+        int[] FindTracks(string bone, Animation.TrackType type) => [.. Enumerable.Range(0, clip.GetTrackCount())
+            .Where(track => clip.TrackGetType(track) == type && clip.TrackGetPath(track).GetConcatenatedSubNames() == bone)];
 
-        int hipsTrack = FindTurn(HipsName);
-        int chestTrack = FindTurn(ChestName);
+        int hipsTrack = FindTracks(HipsName, Animation.TrackType.Rotation3D)[0];
+        int chestTrack = FindTracks(ChestName, Animation.TrackType.Rotation3D)[0];
+        foreach (int place in FindTracks(ChestName, Animation.TrackType.Position3D))
+        {
+            for (int key = 0; key < clip.TrackGetKeyCount(place); key++)
+            {
+                Vector3 aside = clip.TrackGetKeyValue(place, key).AsVector3() - chestRest;
+                clip.TrackSetKeyValue(place, key, chestRest + clip.RotationTrackInterpolate(hipsTrack, clip.TrackGetKeyTime(place, key)) * aside);
+            }
+        }
         int freed = clip.AddTrack(Animation.TrackType.Rotation3D);
         clip.TrackSetPath(freed, clip.TrackGetPath(chestTrack));
         int last = Mathf.CeilToInt(clip.Length / ChestKeySeconds);
