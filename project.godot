@@ -24,9 +24,9 @@ SceneChanger="*res://Scenes/Globals/SceneChanger.cs"
 
 window/size/viewport_width=1280
 window/size/viewport_height=720
+window/frame_pacing/android/enable_frame_pacing=false
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
-window/frame_pacing/android/enable_frame_pacing=false
 
 [dotnet]
 
