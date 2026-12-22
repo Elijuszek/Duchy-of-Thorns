@@ -73,7 +73,8 @@ class Builder:
         self.colors.append(color)
 
     def tube(self, rings, sides=10, caps=(True, True), frame=None, square=1.0):
-        """rings: (centre, radius x, radius y, colour up to the next ring, bone weights)."""
+        """rings: (centre, radius x, radius y, colour up to the next ring, bone weights).
+        The weights can also be a function of the place of each vertex."""
         across, along = frame or (Vector((1, 0, 0)), Vector((0, 1, 0)))
         rows = []
         for centre, rx, ry, _, weights in rings:
@@ -83,7 +84,8 @@ class Builder:
                 c, s = math.cos(a), math.sin(a)
                 c = math.copysign(abs(c) ** square, c)
                 s = math.copysign(abs(s) ** square, s)
-                row.append(self.vert(Vector(centre) + across * (c * rx) + along * (s * ry), weights))
+                place = Vector(centre) + across * (c * rx) + along * (s * ry)
+                row.append(self.vert(place, weights(place) if callable(weights) else weights))
             rows.append(row)
         for lower, upper, ring in zip(rows, rows[1:], rings):
             for i in range(sides):
@@ -196,6 +198,25 @@ def bones(side):
 CHEST, HIPS, HEAD, WAIST = {"Chest": 1}, {"Hips": 1}, {"Head": 1}, {"Chest": 0.5, "Hips": 0.5}
 
 
+def step(low, high, value):
+    """0 below low, 1 above high, and smooth between them. low may be the higher one."""
+    t = min(max((value - low) / (high - low), 0), 1)
+    return t * t * (3 - 2 * t)
+
+
+def skirt(place):
+    """What hangs from the belt goes with the leg under it, more the lower it is. So no leg comes through."""
+    swing, right = step(0.97, 0.80, place.z), step(0.05, -0.05, place.x)
+    weights = {"Hips": 1 - swing, "Thigh.R": swing * right, "Thigh.L": swing * (1 - right)}
+    return {bone: weight for bone, weight in weights.items() if weight > 0.01}
+
+
+def mantle(place):
+    """What lies over the shoulders lifts with the arms."""
+    lift = 0.65 * step(0.13, 0.27, abs(place.x))
+    return {"Chest": 1 - lift, f"UpperArm.{'R' if place.x < 0 else 'L'}": lift} if lift > 0.01 else CHEST
+
+
 # ---- The body ---------------------------------------------------------------
 
 def face(b):
@@ -283,25 +304,29 @@ def sleeves(b, color, size=1.0, shoulder=True):
             b.ball(mirror(SHOULDER + Vector((0.02, 0, 0)), side), (0.092 * size, 0.092 * size, 0.085 * size), color, w["upper"], sides=8)
         b.tube([(mirror(SHOULDER, side), 0.080 * size, 0.080 * size, color, w["upper"]),
                 (mirror(SHOULDER.lerp(ELBOW, 0.75), side), 0.074 * size, 0.074 * size, color, w["upper"]),
-                (mirror(ELBOW, side), 0.069 * size, 0.069 * size, color, w["elbow"]),
-                (mirror(ELBOW.lerp(WRIST, 0.12), side), 0.062, 0.062, color, w["fore"])], sides=8)
+                (mirror(ELBOW, side), 0.071 * size, 0.071 * size, color, w["elbow"]),
+                (mirror(ELBOW.lerp(WRIST, 0.16), side), 0.069, 0.069, color, w["fore"])], sides=8)
 
 
 def forearms(b, cuff, sleeve, palm, cuff_size=1.0):
     for side in "RL":
         w = bones(side)
-        b.tube([(mirror(ELBOW, side), 0.064, 0.064, sleeve, w["elbow"]),
+        # Thin where the sleeve is around it.
+        b.tube([(mirror(ELBOW, side), 0.050, 0.050, sleeve, w["elbow"]),
+                (mirror(ELBOW.lerp(WRIST, 0.16), side), 0.056, 0.056, sleeve, w["fore"]),
                 (mirror(ELBOW.lerp(WRIST, 0.30), side), 0.066 * cuff_size, 0.066 * cuff_size, cuff, w["fore"]),
                 (mirror(WRIST, side), 0.057 * cuff_size, 0.057 * cuff_size, cuff, w["fore"])], sides=8)
         b.ball(mirror(PALM + Vector((0, 0, 0.01)), side), (0.058, 0.066, 0.076), palm, w["hand"], sides=8, rows=5)
 
 
 def trousers(b, color, knee, size=1.0):
-    b.tube([((0, 0.01, 0.82), 0.19, 0.145, color, HIPS), ((0, 0.01, 0.98), 0.165, 0.122, color, HIPS)], sides=10)
+    """Thin at the top, where a skirt is always over them."""
+    b.tube([((0, 0.01, 0.80), 0.150, 0.100, color, skirt), ((0, 0.01, 0.98), 0.150, 0.105, color, HIPS)], sides=10)
     for side in "RL":
         w = bones(side)
-        b.tube([(mirror(HIP + Vector((0, 0, 0.02)), side), 0.108 * size, 0.115 * size, color, w["thigh"]),
-                (mirror(HIP.lerp(KNEE, 0.6), side), 0.092 * size, 0.098 * size, color, w["thigh"]),
+        b.tube([(mirror(HIP + Vector((0.015, 0, 0.01)), side), 0.070, 0.080, color, w["thigh"]),
+                (mirror(HIP.lerp(KNEE, 0.30), side), 0.090 * size, 0.098 * size, color, w["thigh"]),
+                (mirror(HIP.lerp(KNEE, 0.6), side), 0.091 * size, 0.097 * size, color, w["thigh"]),
                 (mirror(KNEE, side), 0.078 * size, 0.082 * size, knee, w["knee"]),
                 (mirror(KNEE.lerp(ANKLE, 0.35), side), 0.076, 0.080, color, w["shin"]),
                 (mirror(KNEE.lerp(ANKLE, 0.75), side), 0.062, 0.066, color, w["shin"])], sides=8)
@@ -320,32 +345,58 @@ def boots(b, top, leather, sole, rim, size=1.0):
                 ((x, -0.010, 0.11), 0.066 * size, 0.095, leather, w["foot"])], sides=10)
 
 
-def torso(b, main, collar, belt, skirt, skirt_edge, size=1.0, low=0.72, buckle=GOLD):
-    b.tube([((0, 0.01, low), 0.235 * size, 0.185 * size, skirt_edge, HIPS),
-            ((0, 0.01, low + 0.04), 0.225 * size, 0.175 * size, skirt, HIPS),
-            ((0, 0, 0.98), 0.175 * size, 0.130 * size, belt, HIPS),
-            ((0, 0, 1.04), 0.172 * size, 0.128 * size, main, WAIST),
+# Half the width and depth of a skirt at some heights.
+SKIRT = [(0.60, 0.262, 0.215), (0.72, 0.250, 0.198), (0.84, 0.228, 0.172), (0.91, 0.198, 0.147), (0.95, 0.174, 0.128), (0.98, 0.158, 0.114)]
+
+
+def skirt_size(z, size=1.0):
+    for (low, *a), (high, *c) in zip(SKIRT, SKIRT[1:]):
+        if z <= high:
+            t = (z - low) / (high - low)
+            return tuple((u + (v - u) * t) * size for u, v in zip(a, c))
+    return tuple(v * size for v in SKIRT[-1][1:])
+
+
+def skirt_rings(heights, colors, size=1.0):
+    return [((0, 0.01 * step(0.98, 0.90, z), z), *skirt_size(z, size), color, skirt) for z, color in zip(heights, colors)]
+
+
+def torso(b, main, collar, belt, cloth, edge, size=1.0, low=0.72, buckle=GOLD):
+    """low: how far down the skirt reaches. None for no skirt."""
+    if low:
+        between = [z for z in (0.78, 0.84, 0.91, 0.95) if z > low + 0.05]
+        b.tube(skirt_rings([low, low + 0.04, *between, 0.98], [edge] + [cloth] * 6, size), sides=16)
+    b.tube([((0, 0, 0.950), 0.186 * size, 0.140 * size, belt, HIPS), ((0, 0, 1.025), 0.184 * size, 0.138 * size, belt, HIPS)], sides=16)
+    b.tube([((0, 0, 1.00), 0.170 * size, 0.126 * size, main, HIPS),
+            ((0, 0, 1.035), 0.170 * size, 0.126 * size, main, WAIST),
             ((0, 0, 1.22), 0.215 * size, 0.145 * size, main, CHEST),
             ((0, 0.005, 1.36), 0.235 * size, 0.140 * size, main, CHEST),
             ((0, 0.01, 1.44), 0.150, 0.110, collar, CHEST),
             ((0, 0.01, 1.48), 0.085, 0.085, collar, CHEST)], sides=12)
-    b.box((0, -0.135 * size, 1.01), (0.07, 0.03, 0.07), buckle, HIPS)
+    b.box((0, -0.144 * size, 0.99), (0.07, 0.03, 0.07), buckle, HIPS)
 
 
 def pouch(b):
-    b.box((0.15, -0.09, 0.95), (0.09, 0.08, 0.11), LEATHER_DARK, HIPS)
+    b.box((0.145, -0.125, 0.945), (0.085, 0.07, 0.10), LEATHER_DARK, HIPS)
 
 
 def tabard(b, size, low):
-    """A strip of team cloth over armour, front and back."""
-    for y, turn in ((-1, 1), (1, -1)):
-        depth = 0.150 * size
-        rows = [((0.095, y * (depth + 0.030), low), HIPS), ((0.085, y * depth, 0.98), HIPS),
-                ((0.095, y * (depth + 0.020), 1.20), CHEST), ((0.085, y * (depth + 0.004), 1.38), CHEST)]
-        made = [(b.vert((-x, yy, z), w), b.vert((x, yy, z), w)) for (x, yy, z), w in rows]
-        for i, (p, q) in enumerate(zip(made, made[1:])):
-            quad = (p[0], p[1], q[1], q[0])
-            b.face(quad if turn > 0 else reversed(quad), CLOTH_DARK if i == 0 else CLOTH)
+    """A strip of team cloth over armour, front and back, bent around what is under it."""
+    body = [(0.96, 0.186, 0.140), (1.03, 0.184, 0.138), (1.06, 0.180, 0.130), (1.22, 0.215, 0.145), (1.34, 0.232, 0.141), (1.39, 0.200, 0.128)]
+    rows = [(z, *skirt_size(z), skirt, 0.013) for z in (low, 0.70, 0.78, 0.84, 0.91)]
+    rows += [(z, rx, ry, WAIST if z == 1.06 else CHEST if z > 1.06 else HIPS, 0.006 if z > 1.3 else 0.011) for z, rx, ry in body]
+    for side in (-1, 1):
+        made = []
+        for z, rx, ry, weights, gap in rows:
+            half, line = 0.088, []
+            for x in (-half, -0.045, 0, 0.045, half):
+                place = Vector((x, side * (ry * size * math.sqrt(1 - (x / (rx * size)) ** 2) + gap) + 0.01 * step(0.98, 0.90, z), z))
+                line.append(b.vert(place, weights(place) if callable(weights) else weights))
+            made.append(line)
+        for i, (lower, upper) in enumerate(zip(made, made[1:])):
+            for k in range(4):
+                quad = (lower[k], lower[k + 1], upper[k + 1], upper[k])
+                b.face(quad if side < 0 else reversed(quad), CLOTH_DARK if i == 0 else CLOTH)
 
 
 def plain_chest(b):
@@ -390,8 +441,7 @@ def leather_shoulders(b):
 def leather_chest(b):
     """A laced jerkin over a shirt of the team colour."""
     torso(b, LEATHER, LEATHER_DARK, LEATHER_DARK, CLOTH, CLOTH_DARK, 1.06)
-    b.tube([((0, 0.01, 0.84), 0.226, 0.178, LEATHER_DARK, HIPS), ((0, 0.01, 0.87), 0.222, 0.172, LEATHER, HIPS),
-            ((0, 0, 0.985), 0.188, 0.140, LEATHER, HIPS)], sides=12, caps=(False, False))
+    b.tube(skirt_rings([0.81, 0.84, 0.91, 0.95, 0.98], [LEATHER_DARK, LEATHER, LEATHER, LEATHER, LEATHER], 1.06 * 1.05), sides=16, caps=(False, False))
     sleeves(b, CLOTH)
     for z in (1.12, 1.20, 1.28):
         b.box((0, -0.158, z), (0.075, 0.022, 0.018), LINEN, CHEST)
@@ -425,9 +475,9 @@ def mail_head(b):
 
 def mail_shoulders(b):
     """A mail mantle with small iron caps."""
-    b.tube([((0, 0.01, 1.30), 0.285, 0.185, MAIL_DARK, CHEST),
-            ((0, 0.01, 1.33), 0.278, 0.180, MAIL, CHEST),
-            ((0, 0.01, 1.43), 0.205, 0.140, MAIL, CHEST),
+    b.tube([((0, 0.01, 1.30), 0.292, 0.202, MAIL_DARK, mantle),
+            ((0, 0.01, 1.33), 0.288, 0.198, MAIL, mantle),
+            ((0, 0.01, 1.43), 0.222, 0.166, MAIL, mantle),
             ((0, 0.01, 1.48), 0.105, 0.100, MAIL_DARK, CHEST)], sides=14, caps=(False, True))
     for side in "RL":
         s = mirror(SHOULDER, side)
@@ -489,11 +539,9 @@ def plate_shoulders(b):
 
 def plate_chest(b):
     """A breastplate with a ridge, over mail sleeves and a skirt of plates and cloth."""
-    torso(b, MAIL_DARK, MAIL_DARK, LEATHER, CLOTH, CLOTH_DARK, 1.0, low=0.66)
-    b.tube([((0, 0.01, 0.80), 0.236, 0.186, STEEL_DARK, HIPS),
-            ((0, 0.01, 0.86), 0.226, 0.176, STEEL, HIPS),
-            ((0, 0.01, 0.94), 0.202, 0.157, STEEL_DARK, HIPS),
-            ((0, 0, 1.00), 0.190, 0.145, LEATHER, HIPS),
+    torso(b, MAIL_DARK, MAIL_DARK, LEATHER, CLOTH, CLOTH_DARK, 1.0, low=0.64)
+    b.tube(skirt_rings([0.78, 0.84, 0.91, 0.95, 0.98], [STEEL_DARK, STEEL, STEEL_DARK, STEEL_DARK, STEEL_DARK], 1.07), sides=16, caps=(False, False))
+    b.tube([((0, 0, 0.95), 0.197, 0.150, LEATHER, HIPS),
             ((0, 0, 1.055), 0.188, 0.144, STEEL, WAIST),
             ((0, -0.01, 1.22), 0.238, 0.176, STEEL, CHEST),
             ((0, 0.000, 1.35), 0.250, 0.160, STEEL, CHEST),
@@ -517,8 +565,8 @@ def plate_legs(b):
     trousers(b, MAIL_DARK, MAIL_DARK)
     for side in "RL":
         w = bones(side)
-        b.tube([(mirror(HIP.lerp(KNEE, 0.15), side), 0.122, 0.128, STEEL, w["thigh"]),
-                (mirror(HIP.lerp(KNEE, 0.80), side), 0.098, 0.104, STEEL_DARK, w["thigh"])], sides=8)
+        b.tube([(mirror(HIP.lerp(KNEE, 0.34), side), 0.104, 0.112, STEEL, w["thigh"]),
+                (mirror(HIP.lerp(KNEE, 0.80), side), 0.099, 0.106, STEEL_DARK, w["thigh"])], sides=8)
         b.ball(mirror(KNEE + Vector((0, -0.020, 0)), side), (0.094, 0.098, 0.082), STEEL_LIGHT, w["knee"], sides=8, rows=5)
 
 
@@ -543,27 +591,19 @@ def robe_head(b):
 
 def robe_chest(b):
     """A robe to the ankles with wide sleeves."""
-    torso(b, CLOTH, CLOTH_DARK, GOLD, CLOTH, CLOTH, 1.03, low=0.80, buckle=LEATHER_DARK)
-    # The front and back of the hem swing with both legs, the sides with their own.
-    rings, sides = [(0.12, 0.300, 0.290, 0.80), (0.18, 0.290, 0.280, 0.80), (0.46, 0.250, 0.225, 0.70), (0.88, 0.205, 0.155, 0.0)], 14
-    rows = []
-    for z, rx, ry, swing in rings:
-        row = []
-        for i in range(sides):
-            a = math.tau * (i + 0.5) / sides
-            right = 0.5 - 0.5 * math.cos(a)
-            # The back of the hem is pushed out by the heel that comes up behind.
-            shin = 0.6 if z < 0.4 and math.sin(a) > -0.3 else 0
-            weights = {"Hips": 1 - swing}
-            for leg, share in (("R", right), ("L", 1 - right)):
-                weights[f"Thigh.{leg}"] = swing * share * (1 - shin)
-                weights[f"Shin.{leg}"] = swing * share * shin
-            row.append(b.vert((math.cos(a) * rx, 0.01 + math.sin(a) * ry, z), {k: v for k, v in weights.items() if v > 0.01}))
-        rows.append(row)
-    for index, (low, high) in enumerate(zip(rows, rows[1:])):
-        for i in range(sides):
-            j = (i + 1) % sides
-            b.face((low[i], low[j], high[j], high[i]), GOLD if index == 0 else CLOTH)
+    torso(b, CLOTH, CLOTH_DARK, GOLD, CLOTH, CLOTH, 1.03, low=None, buckle=LEATHER_DARK)
+    def hem(place):
+        """Like a skirt, and below the knee the back goes up with the heel."""
+        weights = skirt(place)
+        share = step(0.55, 0.30, place.z) * (0.45 + 0.30 * step(-0.10, 0.08, place.y))
+        for side in "RL":
+            thigh = weights.pop(f"Thigh.{side}", 0)
+            weights[f"Thigh.{side}"], weights[f"Shin.{side}"] = thigh * (1 - share), thigh * share
+        return {bone: weight for bone, weight in weights.items() if weight > 0.01}
+
+    rings = [(0.12, 0.310, 0.300), (0.17, 0.304, 0.292), (0.30, 0.288, 0.268), (0.45, 0.272, 0.242), (0.60, 0.258, 0.216),
+             (0.72, 0.246, 0.196), (0.84, 0.230, 0.174), (0.91, 0.203, 0.151), (0.95, 0.180, 0.132), (0.98, 0.162, 0.118)]
+    b.tube([((0, 0.01 * step(0.98, 0.90, z), z), rx, ry, GOLD if z < 0.15 else CLOTH, hem) for z, rx, ry in rings], sides=18)
     sleeves(b, CLOTH, 1.05)
     for side in "RL":
         w = bones(side)
