@@ -321,20 +321,6 @@ Roboto Mono © 2015 The Roboto Mono Project Authors, Apache License 2.0"
 horizontal_alignment = 1
 autowrap_mode = 2
 
-[node name="SoundsTitle" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
-layout_mode = 2
-theme_type_variation = &"NoticeLabel"
-text = "Sounds"
-horizontal_alignment = 1
-autowrap_mode = 2
-
-[node name="Sounds" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
-layout_mode = 2
-theme_type_variation = &"PopupLabel"
-text = "Fire: PagDev"
-horizontal_alignment = 1
-autowrap_mode = 2
-
 [node name="LicenseTitle" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
 layout_mode = 2
 theme_type_variation = &"NoticeLabel"
