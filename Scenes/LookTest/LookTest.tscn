@@ -1,0 +1,275 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/LookTest/LookTest.cs" id="1"]
+[ext_resource type="Script" path="res://Scenes/LookTest/CharacterAtlas.cs" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/LookTest/Human.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Scenes/LookTest/LookTestCharacter.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Scenes/LookTest/Camp.tscn" id="5"]
+[ext_resource type="Script" uid="uid://dowe1xn7fxlx3" path="res://Scenes/World/Main/DayNightCycle.cs" id="6"]
+[ext_resource type="PackedScene" uid="uid://f8lmbehyroef" path="res://Scenes/UI/Components/SafeArea.tscn" id="7"]
+[ext_resource type="Material" path="res://Scenes/LookTest/Outline.tres" id="8"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Main/Objects/!Decoration.png" id="9"]
+
+[sub_resource type="Animation" id="Animation_q3uva"]
+resource_name = "DayNightCycle"
+length = 24.0
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:color")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 7, 12, 18, 21.1, 24),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(0.172549, 0.121569, 0.333333, 1), Color(0.282353, 0.309804, 0.219608, 1), Color(0.956863, 0.933333, 0.752941, 1), Color(0.956863, 0.74902, 0.772549, 1), Color(0.298039, 0.352941, 0.462745, 1), Color(0.0980392, 0.156863, 0.309804, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("../Camp/Objects/Fire/Light:color")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0, 6, 9, 16.5, 19.5, 24),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 0.62, 0.28, 1), Color(0.8, 0.5, 0.22, 1), Color(0.16, 0.09, 0.03, 1), Color(0.16, 0.09, 0.03, 1), Color(0.8, 0.5, 0.22, 1), Color(1, 0.62, 0.28, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_o1hwb"]
+_data = {
+&"DayNightCycle": SubResource("Animation_q3uva")
+}
+
+[sub_resource type="AtlasTexture" id="Fire_1"]
+atlas = ExtResource("9")
+region = Rect2(288, 104, 48, 88)
+
+[sub_resource type="AtlasTexture" id="Fire_2"]
+atlas = ExtResource("9")
+region = Rect2(336, 104, 48, 88)
+
+[sub_resource type="AtlasTexture" id="Fire_3"]
+atlas = ExtResource("9")
+region = Rect2(384, 104, 48, 88)
+
+[sub_resource type="SpriteFrames" id="Frames_fire"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Fire_1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Fire_2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Fire_3")
+}],
+"loop": true,
+"name": &"default",
+"speed": 7.0
+}]
+
+[sub_resource type="CanvasItemMaterial" id="Material_unshaded"]
+light_mode = 1
+
+[sub_resource type="Gradient" id="Gradient_light"]
+offsets = PackedFloat32Array(0, 0.35, 0.7, 1)
+colors = PackedColorArray(1, 1, 1, 1, 0.5, 0.5, 0.5, 1, 0.12, 0.12, 0.12, 1, 0, 0, 0, 1)
+
+[sub_resource type="GradientTexture2D" id="Texture_light"]
+gradient = SubResource("Gradient_light")
+width = 256
+height = 256
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Animation" id="Animation_flicker"]
+resource_name = "Flicker"
+length = 1.2
+loop_mode = 1
+tracks/0/type = "value"
+tracks/0/path = NodePath("Light:energy")
+tracks/0/interp = 1
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.2, 0.45, 0.7, 0.95, 1.2),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1, 1),
+"update": 0,
+"values": [1.15, 1.3, 1.1, 1.25, 1.05, 1.15]
+}
+
+[sub_resource type="AnimationLibrary" id="Library_flicker"]
+_data = {
+&"Flicker": SubResource("Animation_flicker")
+}
+
+[node name="LookTest" type="Node2D" node_paths=PackedStringArray("atlas", "objects", "camera", "dayNight", "performance", "results", "controls")]
+script = ExtResource("1")
+characterScene = ExtResource("4")
+atlas = NodePath("CharacterAtlas")
+objects = NodePath("Camp/Objects")
+camera = NodePath("Camera")
+dayNight = NodePath("DayNight")
+performance = NodePath("UI/SafeArea/Rows/Performance")
+results = NodePath("UI/SafeArea/Rows/Results")
+controls = NodePath("UI/SafeArea/Rows/Buttons")
+walkArea = Rect2(60, 470, 1800, 620)
+
+[node name="CharacterAtlas" type="SubViewport" parent="." node_paths=PackedStringArray("models", "camera", "outlined")]
+physics_interpolation_mode = 2
+disable_3d = true
+transparent_bg = true
+gui_disable_input = true
+render_target_update_mode = 0
+script = ExtResource("2")
+modelScene = ExtResource("3")
+models = NodePath("Models")
+camera = NodePath("Models/Camera")
+outlined = NodePath("Outlined")
+
+[node name="Models" type="SubViewport" parent="CharacterAtlas"]
+own_world_3d = true
+transparent_bg = true
+gui_disable_input = true
+positional_shadow_atlas_size = 0
+render_target_update_mode = 0
+
+[node name="Camera" type="Camera3D" parent="CharacterAtlas/Models"]
+projection = 1
+far = 120.0
+current = true
+
+[node name="Outlined" type="Sprite2D" parent="CharacterAtlas"]
+material = ExtResource("8")
+centered = false
+
+[node name="Camp" parent="." instance=ExtResource("5")]
+
+[node name="Fire" type="AnimatedSprite2D" parent="Camp/Objects"]
+material = SubResource("Material_unshaded")
+position = Vector2(1008, 590)
+sprite_frames = SubResource("Frames_fire")
+autoplay = "default"
+offset = Vector2(0, -26)
+
+[node name="Light" type="PointLight2D" parent="Camp/Objects/Fire"]
+position = Vector2(0, -14)
+color = Color(1, 0.62, 0.28, 1)
+energy = 1.15
+texture = SubResource("Texture_light")
+texture_scale = 3.2
+
+[node name="Flicker" type="AnimationPlayer" parent="Camp/Objects/Fire"]
+libraries/ = SubResource("Library_flicker")
+autoplay = &"Flicker"
+
+[node name="Camera" type="Camera2D" parent="."]
+physics_interpolation_mode = 2
+position = Vector2(935, 545)
+zoom = Vector2(1.5, 1.5)
+process_callback = 1
+limit_left = 0
+limit_top = 0
+limit_right = 1920
+limit_bottom = 1152
+
+[node name="DayNight" type="CanvasModulate" parent="." node_paths=PackedStringArray("animationPlayer")]
+script = ExtResource("6")
+startTime = 360.0
+active = false
+animationPlayer = NodePath("AnimationPlayer")
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="DayNight"]
+libraries/ = SubResource("AnimationLibrary_o1hwb")
+
+[node name="UI" type="CanvasLayer" parent="."]
+physics_interpolation_mode = 2
+
+[node name="SafeArea" parent="UI" instance=ExtResource("7")]
+
+[node name="Rows" type="VBoxContainer" parent="UI/SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Buttons" type="HFlowContainer" parent="UI/SafeArea/Rows"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Hour" type="Button" parent="UI/SafeArea/Rows/Buttons"]
+layout_mode = 2
+text = "Time of day"
+
+[node name="Armour" type="Button" parent="UI/SafeArea/Rows/Buttons"]
+layout_mode = 2
+text = "Armour"
+
+[node name="Attack" type="Button" parent="UI/SafeArea/Rows/Buttons"]
+layout_mode = 2
+text = "Swing"
+
+[node name="Crowd" type="Button" parent="UI/SafeArea/Rows/Buttons"]
+layout_mode = 2
+toggle_mode = true
+text = "30 characters"
+
+[node name="Smooth" type="Button" parent="UI/SafeArea/Rows/Buttons"]
+layout_mode = 2
+toggle_mode = true
+text = "Smooth"
+
+[node name="Sheet" type="Button" parent="UI/SafeArea/Rows/Buttons"]
+layout_mode = 2
+toggle_mode = true
+text = "Pre-rendered"
+
+[node name="Measure" type="Button" parent="UI/SafeArea/Rows/Buttons"]
+layout_mode = 2
+text = "Measure"
+
+[node name="Performance" type="Label" parent="UI/SafeArea/Rows"]
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+
+[node name="Results" type="Label" parent="UI/SafeArea/Rows"]
+layout_mode = 2
+
+[node name="Overlay" type="Control" parent="UI/SafeArea"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="MoveJoystick" type="VirtualJoystick" parent="UI/SafeArea/Overlay"]
+custom_minimum_size = Vector2(192, 192)
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+offset_left = 32.0
+offset_top = -216.0
+offset_right = 224.0
+offset_bottom = -24.0
+grow_vertical = 0
+joystick_size = 192.0
+tip_size = 96.0
+action_left = &"LEFT"
+action_right = &"RIGHT"
+action_up = &"UP"
+action_down = &"DOWN"
+
+[node name="Timer" type="Timer" parent="."]
+wait_time = 0.5
+autostart = true
+
+[connection signal="pressed" from="UI/SafeArea/Rows/Buttons/Hour" to="." method="NextHourPressed"]
+[connection signal="pressed" from="UI/SafeArea/Rows/Buttons/Armour" to="." method="ArmourPressed"]
+[connection signal="pressed" from="UI/SafeArea/Rows/Buttons/Attack" to="." method="AttackPressed"]
+[connection signal="toggled" from="UI/SafeArea/Rows/Buttons/Crowd" to="." method="CrowdToggled"]
+[connection signal="toggled" from="UI/SafeArea/Rows/Buttons/Smooth" to="." method="SmoothToggled"]
+[connection signal="toggled" from="UI/SafeArea/Rows/Buttons/Sheet" to="." method="SheetToggled"]
+[connection signal="pressed" from="UI/SafeArea/Rows/Buttons/Measure" to="." method="MeasurePressed"]
+[connection signal="timeout" from="Timer" to="." method="UpdatePerformance"]
+
+[editable path="Camp"]

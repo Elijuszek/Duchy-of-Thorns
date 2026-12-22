@@ -51,6 +51,7 @@ atlassian-ide-plugin.xml
 # Other
 /build/
 *.blend*
+!/ArtSource/*.blend
 *.swp*
 
 # Android build template and its build output (Project > Install Android Build Template recreates it)

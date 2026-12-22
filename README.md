@@ -33,6 +33,18 @@ Troops decide what to do in `Troop.Think`, five times per second, each starting 
 - Every atlas in a `TileSet` is loaded, even when no tile uses it, so only add the ones a map needs. Keep `use_texture_padding` off: it makes an extra, uncompressed copy of the atlas.
 - Debug builds have a **Debug** button in the game: FPS, waves, gold, XP, and a battle of 30 troops to measure with. Measure speed in a release build.
 
+## 3D characters (look test)
+
+The game itself still uses the old sprites. `Scenes/LookTest` tries out their replacement:
+
+- `CharacterAtlas` draws all 3D characters into one texture, each in its own cell, and adds the outline. A `Sprite2D` shows one cell, so Y-sorting works as usual. Nothing draws until `Redraw` is called.
+- `HumanModel` is one character. The weapon hangs on the `Grip.R` bone.
+- `SpriteSheet` is the pre-rendered alternative, only there to compare.
+
+Models come from `ArtSource/build_look_test.py`, which Godot ignores. Run it with `blender --background --factory-startup --python ArtSource/build_look_test.py`; it writes the GLB files in `Models`. Colours are vertex colours, and alpha 0 marks cloth that takes the team colour.
+
+When you add nodes inside an instanced scene, turn on Editable Children for it. Without that they work in the editor but are missing from exported builds.
+
 ## Actors
 
 
