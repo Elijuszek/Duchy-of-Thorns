@@ -10,17 +10,35 @@ public partial class CharacterModel : Node3D
 {
     private static readonly StringName teamColorParameter = "team_color";
     private static readonly StringName upperBodyLibrary = "Upper";
+    private const string HipsName = "Hips";
+    private const string ChestName = "Chest";
     /// <summary>The bones that follow the steps while the rest of the body attacks.</summary>
-    private static readonly string[] stepBones = ["Hips", "Thigh", "Shin", "Foot"];
+    private static readonly string[] stepBones = [HipsName, "Thigh", "Shin", "Foot"];
+    /// <summary>How far the waist can twist, in radians. The legs turn the rest of the way below the hips.</summary>
+    private const float MaxTwist = 1.2f;
+    /// <summary>Seconds between the keys that are made for the chest.</summary>
+    private const double ChestKeySeconds = 1 / 30.0;
     private static readonly Dictionary<StringName, StringName> upperBodyNames = [];
 
     [Export] private AnimationPlayer animationPlayer = null!;
     [Export] private MeshInstance3D body = null!;
 
+    private Skeleton3D skeleton = null!;
+    private int hips;
+    private int chest;
+    private int[] thighs = [];
     private StringName? current;
     private double length;
 
     public Skin Skin => body.Skin;
+
+    public override void _Ready()
+    {
+        skeleton = body.GetParent<Skeleton3D>();
+        hips = skeleton.FindBone(HipsName);
+        chest = skeleton.FindBone(ChestName);
+        thighs = [.. Enumerable.Range(0, skeleton.GetBoneCount()).Where(bone => skeleton.GetBoneName(bone).StartsWith("Thigh", StringComparison.Ordinal))];
+    }
 
     public void Dress(ArrayMesh mesh, Color teamColor)
     {
@@ -29,9 +47,12 @@ public partial class CharacterModel : Node3D
     }
 
     /// <summary>Turns the figure to a direction on the screen.</summary>
-    public void Face(Vector2 direction) =>
+    public void Face(Vector2 direction) => Rotation = new Vector3(0, GroundAngle(direction), 0);
+
+    /// <summary>The turn of a figure that faces a direction on the screen.</summary>
+    public static float GroundAngle(Vector2 direction) =>
         // The ground is seen at an angle, so going up the screen is further than it looks.
-        Rotation = new Vector3(0, Mathf.Atan2(direction.X, direction.Y / CharacterRenderer.GroundScale), 0);
+        Mathf.Atan2(direction.X, direction.Y / CharacterRenderer.GroundScale);
 
     /// <summary>Shows one moment of a clip, from 0 to 1. The caller keeps the time, so nothing runs on its own.</summary>
     public void Pose(StringName clip, float progress)
@@ -46,8 +67,34 @@ public partial class CharacterModel : Node3D
         animationPlayer.Seek(Math.Min(progress, 0.999f) * length, true);
     }
 
-    /// <summary>Like <see cref="Pose"/>, but leaves the hips and legs as they are.</summary>
-    public void PoseUpperBody(StringName clip, float progress)
+    /// <summary>
+    /// Walks with one clip and does something else with the rest of the body. Everything above the hips is held exactly
+    /// as in its own clip, whatever the legs do, so a weapon keeps pointing where it should.
+    /// </summary>
+    /// <param name="legsTurn">Radians between where the figure faces and where its legs go.</param>
+    public void PoseWalking(StringName steps, float stepsProgress, float legsTurn, StringName clip, float progress)
+    {
+        Pose(steps, stepsProgress);
+        PoseUpperBody(clip, progress);
+        // CreateUpperBodyLibrary gave the chest its turn in the whole figure, instead of on top of the hips.
+        Quaternion chestTurn = skeleton.GetBonePoseRotation(chest);
+        float chestAngle = (chestTurn * Vector3.Back) is var ahead ? Mathf.Atan2(ahead.X, ahead.Z) : 0;
+        float hipsTurn = chestAngle + Mathf.Clamp(Mathf.AngleDifference(chestAngle, legsTurn), -MaxTwist, MaxTwist);
+        Quaternion hipsPose = new Quaternion(Vector3.Up, hipsTurn) * skeleton.GetBonePoseRotation(hips);
+        skeleton.SetBonePoseRotation(hips, hipsPose);
+        skeleton.SetBonePoseRotation(chest, hipsPose.Inverse() * chestTurn);
+        float rest = Mathf.AngleDifference(hipsTurn, legsTurn);
+        if (Mathf.Abs(rest) > 0.01f)
+        {
+            Quaternion turn = new((hipsPose.Inverse() * Vector3.Up).Normalized(), rest);
+            foreach (int thigh in thighs)
+            {
+                skeleton.SetBonePoseRotation(thigh, turn * skeleton.GetBonePoseRotation(thigh));
+            }
+        }
+    }
+
+    private void PoseUpperBody(StringName clip, float progress)
     {
         if (!upperBodyNames.TryGetValue(clip, out StringName? name))
         {
@@ -57,13 +104,14 @@ public partial class CharacterModel : Node3D
         Pose(name, progress);
     }
 
-    /// <summary>Makes the clips for <see cref="PoseUpperBody"/>. Models share them.</summary>
+    /// <summary>Makes the clips for <see cref="PoseWalking"/>. Models share them.</summary>
     public AnimationLibrary CreateUpperBodyLibrary()
     {
         AnimationLibrary library = new();
         foreach (StringName name in animationPlayer.GetAnimationLibrary("").GetAnimationList())
         {
             Animation clip = (Animation)animationPlayer.GetAnimation(name).Duplicate();
+            FreeChest(clip);
             for (int track = clip.GetTrackCount() - 1; track >= 0; track--)
             {
                 string bone = clip.TrackGetPath(track).GetConcatenatedSubNames();
@@ -75,6 +123,25 @@ public partial class CharacterModel : Node3D
             library.AddAnimation(name, clip);
         }
         return library;
+    }
+
+    /// <summary>Makes the turn of the chest in a clip include that of the hips below it.</summary>
+    private static void FreeChest(Animation clip)
+    {
+        int FindTurn(string bone) => Enumerable.Range(0, clip.GetTrackCount())
+            .First(track => clip.TrackGetType(track) == Animation.TrackType.Rotation3D && clip.TrackGetPath(track).GetConcatenatedSubNames() == bone);
+
+        int hipsTrack = FindTurn(HipsName);
+        int chestTrack = FindTurn(ChestName);
+        int freed = clip.AddTrack(Animation.TrackType.Rotation3D);
+        clip.TrackSetPath(freed, clip.TrackGetPath(chestTrack));
+        int last = Mathf.CeilToInt(clip.Length / ChestKeySeconds);
+        for (int key = 0; key <= last; key++)
+        {
+            double time = Math.Min(key * ChestKeySeconds, clip.Length);
+            clip.RotationTrackInsertKey(freed, time, clip.RotationTrackInterpolate(hipsTrack, time) * clip.RotationTrackInterpolate(chestTrack, time));
+        }
+        clip.RemoveTrack(chestTrack);
     }
 
     public void UseUpperBodyLibrary(AnimationLibrary library) => animationPlayer.AddAnimationLibrary(upperBodyLibrary, library);

@@ -21,8 +21,7 @@ public partial class Ranged : Troop
     {
         using PhysicsRayQueryParameters2D query = PhysicsRayQueryParameters2D.Create(from, to, CollisionLayers.Obstacle);
         using Godot.Collections.Dictionary hit = GetWorld2D().DirectSpaceState.IntersectRay(query);
-        // Projectiles fly through a fire.
-        return hit.Count == 0 || hit["collider"].AsGodotObject() is Fireplace;
+        return hit.Count == 0;
     }
 
     public override void _PhysicsProcess(double delta)

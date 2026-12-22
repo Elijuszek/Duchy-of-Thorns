@@ -17,7 +17,7 @@ aimPivot = NodePath("AimPivot")
 Damage = 15.0
 
 [node name="AimPivot" type="Node2D" parent="."]
-position = Vector2(0, -44)
+position = Vector2(0, -48)
 
 [node name="Aiming" parent="AimPivot" unique_id=2096958277 instance=ExtResource("2")]
 modulate = Color(1, 1, 1, 0.392157)

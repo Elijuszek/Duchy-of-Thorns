@@ -940,6 +940,10 @@ POLE = (Vector((-0.42, -0.16, 1.02)), Vector((-0.04, -0.12, 1)), Vector((0, 1, 0
 BOW = (Vector((0.42, -0.15, 0.86)), Vector((0.10, -1, -0.30)), Vector((0, -0.3, 1)))
 
 
+# Where a one-handed weapon points on the move.
+BLADE_AHEAD = Vector((0.06, -1, 0.42))
+
+
 def carried(hold, x=0.0, y=0.0, z=0.0):
     return (hold[0] + Vector((x, y, z)), hold[1], hold[2])
 
@@ -959,6 +963,9 @@ def idle(hold=None):
 
 
 WALK = ([(-32, 6, -8, 26, 18, 10, -0.045), (-24, 22, 2, 14, 52, 14, -0.060), (-4, 8, -2, -14, 62, 6, -0.010), (14, 6, -4, -34, 34, -6, 0.000)], 24, 5, 14)
+# Walking while attacking: low and even, so the weapon stays steady. The game turns these legs to where somebody walks,
+# plays them backwards when that is behind them, and takes everything above the hips from the attack.
+STEP = ([(-28, 14, -4, 22, 24, 6, -0.050), (-20, 28, 0, 10, 48, 10, -0.056), (-4, 18, -6, -14, 54, 4, -0.046), (10, 14, -8, -30, 34, -6, -0.044)], 24, 3, 0)
 RUN = ([(-46, 16, -6, 34, 42, 14, -0.040), (-32, 42, 2, 8, 88, 16, -0.085), (-4, 16, -4, -30, 96, 8, -0.030), (20, 12, 4, -50, 64, -4, 0.030)], 20, 15, 20)
 
 
@@ -983,9 +990,14 @@ def move(gait, hold=None):
             if hold is BOW:
                 fk.update(UpperArm_R=(-arm * swing, 4, 0), Forearm_R=(bend - 12 * swing, 0, 0), Hand_R=(0, 0, 0))
             forward = -0.02 * lean * 0.6
+            right = carried(POLE, y=forward - 0.05 * swing, z=lift) if hold is POLE else None
+            if hold is None:
+                # The hand swings with the step, but the blade points where they go instead of out to the side.
+                (place, *_), _ = hands(rig, Pose(fk, lift))
+                right = (place, BLADE_AHEAD, Vector((0, 0.3, 1)))
             keys.append((1 + i * length // 8, Pose(
                 fk, lift,
-                right=carried(POLE, y=forward - 0.05 * swing, z=lift) if hold is POLE else None,
+                right=right,
                 left=carried(BOW, y=forward + 0.06 * swing, z=lift) if hold is BOW else None)))
         return play(rig, keys)
     return animate
@@ -1066,8 +1078,9 @@ def punch(side):
 
 
 BOW_TWIST = {"Hips": (0, 0, -26), "Chest": (0, 0, -40), "Head": (0, 0, 62)}
-BOW_LEGS = {"Thigh_L": (-18, -10, 14), "Shin_L": (14, 0, 0), "Thigh_R": (10, 12, 0), "Shin_R": (8, 0, 0), "Foot_R": (-14, 0, 0)}
-BOW_AIM = (Vector((-0.05, -0.60, 1.40)), Vector((0, -1, 0)), Vector((0.12, 0, 1)))
+BOW_LEGS = {"Thigh_L": (-24, -12, 14), "Shin_L": (20, 0, 0), "Foot_L": (2, 0, 0), "Thigh_R": (14, 14, -8), "Shin_R": (10, 0, 0), "Foot_R": (-20, 0, 0)}
+# Straight ahead of the middle of the body and at CharacterSprite.ChestHeight, so the arrow lies on the line of the aim.
+BOW_AIM = (Vector((0, -0.60, 1.362)), Vector((0, -1, 0)), Vector((0.12, 0, 1)))
 
 
 def bow_idle(rig):
@@ -1146,6 +1159,7 @@ ANIMATIONS = {
     "Idle": idle(), "IdlePole": idle(POLE), "IdleBow": idle(BOW),
     "Walk": move(WALK), "WalkPole": move(WALK, POLE), "WalkBow": move(WALK, BOW),
     "Run": move(RUN), "RunPole": move(RUN, POLE), "RunBow": move(RUN, BOW),
+    "Step": move(STEP),
     "Hit": animate_hit, "Stunned": animate_stunned, "Death": animate_death,
     "SwordSwing": animate_swing, "SwordChop": animate_chop, "SwordBackhand": animate_backhand,
     "SpearThrust": lambda rig: play(rig, spear_keys(rig, False), every_frame=True),

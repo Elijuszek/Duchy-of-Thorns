@@ -26,6 +26,8 @@ public static class CharacterAnimations
     public static readonly StringName Death = "Death";
     public static readonly StringName Block = "Block";
     public static readonly StringName Spin = "Spin";
+    /// <summary>The legs of someone who walks while doing something else.</summary>
+    public static readonly StringName Step = "Step";
 
     /// <summary>Indexed by <see cref="Movement"/>.</summary>
     private static readonly StringName[] oneHanded = ["Idle", "Walk", "Run"];

@@ -129,7 +129,7 @@ public partial class Troop : Actor, IPoolable
                 break;
         }
 
-        character.Move(walkingSpeed);
+        character.Move(walkingSpeed, Direction);
         Velocity = velocity;
         if (velocity != Vector2.Zero)
         {

@@ -9,17 +9,28 @@ namespace DuchyOfThorns;
 public partial class CharacterSprite : Node2D
 {
     /// <summary>World pixels from the feet up to the chest, where weapons are held and hits land.</summary>
-    public const float ChestHeight = 44;
+    public const float ChestHeight = 48;
     /// <summary>World pixels from the feet to just above the head.</summary>
     public const float FullHeight = 72;
 
     /// <summary>The speed in pixels per second that the steps of each clip were made for.</summary>
     private const float WalkSpeed = 90;
     private const float RunSpeed = 135;
+    private const float StepSpeed = 75;
     /// <summary>From this speed a character runs.</summary>
     private const float RunFrom = 92;
-    /// <summary>How fast the figure turns to a new direction.</summary>
+    /// <summary>How fast the figure turns to a new direction, and how fast it does with a weapon that is being aimed.</summary>
     private const float TurnSpeed = 14;
+    private const float AimTurnSpeed = 45;
+    private const float LegsTurnSpeed = 12;
+    /// <summary>
+    /// While attacking, the legs go forward to this side of where the figure faces, in radians, and as far as a
+    /// quarter turn from there. In other directions they step back. A bow is held with the left side in front.
+    /// </summary>
+    private const float ForwardSide = 0;
+    private const float BowForwardSide = -0.9f;
+    /// <summary>Keeps someone who walks right on the edge between the two from changing all the time.</summary>
+    private const float StepBackMargin = 0.2f;
     /// <summary>Someone who stands still is only posed every so many draws.</summary>
     private const int IdleSteps = 3;
 
@@ -34,6 +45,9 @@ public partial class CharacterSprite : Node2D
     /// <summary>Starts at a random moment, so a group doesn't breathe and step in time.</summary>
     private float movementProgress = Utilities.GetRandomFloat(0, 1);
     private float speed;
+    private Vector2 heading = Vector2.Down;
+    private float legsTurn;
+    private bool stepsBack;
     private int idleStep;
     private StringName? action;
     private float actionTime;
@@ -115,9 +129,11 @@ public partial class CharacterSprite : Node2D
     }
 
     /// <summary>Stands still, walks or runs, depending on the speed in pixels per second.</summary>
-    public void Move(float pixelsPerSecond)
+    /// <param name="direction">Where it goes, on the screen. During an attack that can be another way than it faces.</param>
+    public void Move(float pixelsPerSecond, Vector2 direction = default)
     {
         speed = pixelsPerSecond;
+        heading = direction == Vector2.Zero ? Facing : direction;
         Movement next = speed < 1 ? Movement.IDLE : speed < RunFrom ? Movement.WALK : Movement.RUN;
         if (next != movement)
         {
@@ -154,13 +170,14 @@ public partial class CharacterSprite : Node2D
     /// <summary>Moves the animation on and poses the figure. Returns true when it looks different than before.</summary>
     public bool Advance(float seconds)
     {
+        bool walksInAction = action is not null && movement != Movement.IDLE && action != CharacterAnimations.Death;
         float rate = movement switch
         {
-            Movement.WALK => speed / WalkSpeed,
+            Movement.WALK => speed / (walksInAction ? StepSpeed : WalkSpeed),
             Movement.RUN => speed / RunSpeed,
             _ => 1,
         };
-        movementProgress = (movementProgress + seconds * rate / cycleSeconds[(int)movement]) % 1;
+        movementProgress = Mathf.PosMod(movementProgress + seconds * (walksInAction && stepsBack ? -rate : rate) / cycleSeconds[(int)movement], 1);
         if (action is not null)
         {
             actionTime += seconds;
@@ -176,7 +193,7 @@ public partial class CharacterSprite : Node2D
 
         float wanted = Facing.Angle();
         bool turning = Mathf.Abs(Mathf.AngleDifference(shownAngle, wanted)) > 0.01f;
-        shownAngle = Mathf.LerpAngle(shownAngle, wanted, 1 - Mathf.Exp(-TurnSpeed * seconds));
+        shownAngle = Mathf.LerpAngle(shownAngle, wanted, 1 - Mathf.Exp(-(IsAiming ? AimTurnSpeed : TurnSpeed) * seconds));
         bool dressing = !dressed;
         if (dressing)
         {
@@ -189,21 +206,40 @@ public partial class CharacterSprite : Node2D
         }
 
         model.Face(Vector2.FromAngle(shownAngle));
+        TurnLegs(walksInAction, seconds);
         if (action is null)
         {
             model.Pose(CharacterAnimations.Of(Style, movement), movementProgress);
             return true;
         }
         float progress = Mathf.Min(actionTime / actionDuration, 1);
-        if (movement == Movement.IDLE || action == CharacterAnimations.Death)
+        if (walksInAction)
         {
-            model.Pose(action, progress);
+            StringName steps = movement == Movement.RUN ? CharacterAnimations.Of(Style, movement) : CharacterAnimations.Step;
+            model.PoseWalking(steps, movementProgress, legsTurn, action, progress);
         }
         else
         {
-            model.Pose(CharacterAnimations.Of(Style, movement), movementProgress);
-            model.PoseUpperBody(action, progress);
+            model.Pose(action, progress);
         }
         return true;
+    }
+
+    /// <summary>True while a drawn bow or raised staff waits for the shot.</summary>
+    private bool IsAiming => action is not null && actionHeld && Style is WeaponStyle.BOW or WeaponStyle.STAFF;
+
+    /// <summary>Turns the legs to where it goes while the rest of the body faces something else.</summary>
+    private void TurnLegs(bool walksInAction, float seconds)
+    {
+        if (!walksInAction)
+        {
+            legsTurn = 0;
+            stepsBack = false;
+            return;
+        }
+        float turn = Mathf.AngleDifference(CharacterModel.GroundAngle(Vector2.FromAngle(shownAngle)), CharacterModel.GroundAngle(heading));
+        float side = Style == WeaponStyle.BOW ? BowForwardSide : ForwardSide;
+        stepsBack = Mathf.Abs(Mathf.AngleDifference(side, turn)) > Mathf.Pi / 2 + (stepsBack ? -StepBackMargin : StepBackMargin);
+        legsTurn = Mathf.LerpAngle(legsTurn, stepsBack ? turn + Mathf.Pi : turn, 1 - Mathf.Exp(-LegsTurnSpeed * seconds));
     }
 }

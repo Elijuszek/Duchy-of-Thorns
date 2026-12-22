@@ -46,6 +46,9 @@ public partial class Player : Actor
     private const float RaiseShieldSeconds = 0.18f;
     /// <summary>Times the normal speed.</summary>
     private const float HealingSpeed = 0.5f;
+    private const float AttackingSpeed = 0.55f;
+    /// <summary>How much of the speed comes or goes per second when an attack starts or ends.</summary>
+    private const float SpeedChange = 4;
     /// <summary>A shield never stops more than this share of a hit.</summary>
     private const float MaxBlock = 0.95f;
     /// <summary>A shield covers this many degrees to each side.</summary>
@@ -60,6 +63,8 @@ public partial class Player : Actor
     public bool IsBlocking { get; private set; }
     /// <summary>The shield that is worn, unless the weapon needs both hands.</summary>
     public ItemInfo? Shield => !WeaponsManager.CurrentWeapon.IsLeftHanded && Equipped(ItemSlot.SECONDARY_WEAPON) is { Block: > 0 } shield ? shield : null;
+    /// <summary>The share of the speed that is left while attacking.</summary>
+    private float attackSlowdown = 1;
     /// <summary>Seconds left of a skill that needs the whole body, during which there are no other attacks.</summary>
     private float performing;
     /// <summary>Experience that isn't a whole point yet, for each class.</summary>
@@ -105,7 +110,9 @@ public partial class Player : Actor
         Direction = Input.GetVector(InputActions.Left, InputActions.Right, InputActions.Up, InputActions.Down, JoystickDeadzone).Normalized();
 
         UpdateBlocking();
-        float speed = Stats.Speed * (IsBlocking ? Stats[StatType.BLOCKING_SPEED] : Skills.IsHealing ? HealingSpeed : 1);
+        bool attacks = attackHeld || performing > 0 || WeaponsManager.CurrentWeapon.IsAttacking;
+        attackSlowdown = Mathf.MoveToward(attackSlowdown, attacks ? AttackingSpeed : 1, SpeedChange * (float)delta);
+        float speed = Stats.Speed * (IsBlocking ? Stats[StatType.BLOCKING_SPEED] : Skills.IsHealing ? HealingSpeed : attackSlowdown);
         Velocity = Direction * speed;
         MoveAndSlide();
 
@@ -126,7 +133,7 @@ public partial class Player : Actor
             character.Play(CharacterAnimations.ShotOf(shooter.Style), ShotSeconds);
         }
 
-        character.Move(Direction == Vector2.Zero ? 0 : speed);
+        character.Move(Direction == Vector2.Zero ? 0 : speed, Direction);
         if (Direction != Vector2.Zero && !attackHeld && !character.IsActing)
         {
             Facing = Direction;
