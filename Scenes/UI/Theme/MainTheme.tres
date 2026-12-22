@@ -25,6 +25,7 @@
 [ext_resource type="Texture2D" path="res://Sprites/UI/Bars/BarGold.svg" id="23_bargold"]
 
 [ext_resource type="Texture2D" path="res://Sprites/UI/Panels/InfoPanel.svg" id="22_infopane"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Panels/LevelPanel.svg" id="24_level"]
 
 [sub_resource type="StyleBoxTexture" id="MainPanel"]
 content_margin_left = 48.0
@@ -36,7 +37,6 @@ texture_margin_left = 72.0
 texture_margin_top = 72.0
 texture_margin_right = 72.0
 texture_margin_bottom = 72.0
-axis_stretch_vertical = 2
 
 [sub_resource type="StyleBoxTexture" id="HudPanel"]
 content_margin_left = 12.0
@@ -196,7 +196,7 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 texture = ExtResource("13_joystick")
-modulate_color = Color(1, 1, 1, 0.3)
+modulate_color = Color(1, 1, 1, 0.42)
 
 [sub_resource type="StyleBoxTexture" id="JoystickBasePressed"]
 content_margin_left = 0.0
@@ -211,7 +211,7 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 texture = ExtResource("15_joystick")
-modulate_color = Color(1, 1, 1, 0.3)
+modulate_color = Color(1, 1, 1, 0.42)
 
 [sub_resource type="StyleBoxTexture" id="JoystickTipPressed"]
 content_margin_left = 0.0
@@ -221,7 +221,7 @@ content_margin_bottom = 0.0
 texture = ExtResource("16_joystick")
 
 [sub_resource type="StyleBoxFlat" id="Dim"]
-bg_color = Color(0.070588, 0.05098, 0.043137, 0.7)
+bg_color = Color(0.015686, 0.011765, 0.05098, 0.74)
 
 [sub_resource type="StyleBoxTexture" id="InfoPanel"]
 content_margin_left = 20.0
@@ -232,6 +232,17 @@ texture = ExtResource("22_infopane")
 texture_margin_left = 14.0
 texture_margin_top = 14.0
 texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="LevelPanel"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 12.0
+texture = ExtResource("24_level")
+texture_margin_left = 16.0
+texture_margin_top = 8.0
+texture_margin_right = 16.0
 texture_margin_bottom = 14.0
 
 [sub_resource type="StyleBoxFlat" id="SkillTreeBack"]
@@ -245,7 +256,7 @@ Button/colors/font_disabled_color = Color(0.541176, 0.498039, 0.415686, 1)
 Button/colors/font_focus_color = Color(0.909804, 0.847059, 0.690196, 1)
 Button/colors/font_hover_color = Color(1, 0.878431, 0.541176, 1)
 Button/colors/font_hover_pressed_color = Color(0.968627, 0.72549, 0.184314, 1)
-Button/colors/font_outline_color = Color(0.070588, 0.05098, 0.043137, 1)
+Button/colors/font_outline_color = Color(0.027451, 0.023529, 0.082353, 1)
 Button/colors/font_pressed_color = Color(0.968627, 0.72549, 0.184314, 1)
 Button/constants/outline_size = 6
 Button/font_sizes/font_size = 24
@@ -283,7 +294,7 @@ HeadingLabel/font_sizes/font_size = 44
 HudPanel/base_type = &"PanelContainer"
 HudPanel/styles/panel = SubResource("HudPanel")
 Label/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
-Label/colors/font_outline_color = Color(0.070588, 0.05098, 0.043137, 1)
+Label/colors/font_outline_color = Color(0.027451, 0.023529, 0.082353, 1)
 Label/constants/outline_size = 6
 Label/font_sizes/font_size = 24
 KeyLabel/base_type = &"Label"
@@ -308,6 +319,8 @@ PointsLabel/base_type = &"PopupLabel"
 PointsLabel/colors/font_color = Color(0.968627, 0.72549, 0.184314, 1)
 InfoPanel/base_type = &"PanelContainer"
 InfoPanel/styles/panel = SubResource("InfoPanel")
+LevelPanel/base_type = &"PanelContainer"
+LevelPanel/styles/panel = SubResource("LevelPanel")
 SkillTreeBack/base_type = &"Panel"
 SkillTreeBack/styles/panel = SubResource("SkillTreeBack")
 PanelContainer/styles/panel = SubResource("MainPanel")
@@ -319,7 +332,7 @@ PopupLabel/colors/damage_color = Color(0.878431, 0.262745, 0.184314, 1)
 PopupLabel/colors/critical_color = Color(1, 0.8, 0.25, 1)
 PopupLabel/colors/heal_color = Color(0.435294, 0.811765, 0.352941, 1)
 ProgressBar/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
-ProgressBar/colors/font_outline_color = Color(0.070588, 0.05098, 0.043137, 1)
+ProgressBar/colors/font_outline_color = Color(0.027451, 0.023529, 0.082353, 1)
 ProgressBar/constants/outline_size = 6
 ProgressBar/font_sizes/font_size = 20
 ProgressBar/styles/background = SubResource("BarFrame")

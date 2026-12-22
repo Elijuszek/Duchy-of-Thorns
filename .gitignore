@@ -63,3 +63,6 @@ atlassian-ide-plugin.xml
 # Local planning notes and reference screenshots
 /Task.md
 /Temp/
+
+# Python
+__pycache__/

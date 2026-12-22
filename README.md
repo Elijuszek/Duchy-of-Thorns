@@ -37,6 +37,8 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 - The first skill of a class is at the edge, and its branch grows towards the middle. The player only sees what is learned and what comes right after it (`SkillBook.IsRevealed`); the rest are faint stars. Pressing a skill asks before it spends points.
 - Each class level after the first gives 2 points for that class. The experience of all classes together gives the common level, and that 2 points for the middle. A skill between branches costs a point of each class. Points aren't saved: they follow from the class levels and the learned skills. The numbers are in `SkillBook`.
 - Resetting costs gold for every point that was spent.
+- A learned skill shines like a star (`Star.gdshader`). `SkillNode` gives it the part of its levels that is learned: each level makes it brighter, its rays longer, and adds a spark that circles it. The sparks are drawn by the shader, so there are no particle nodes.
+- The bar with the levels lies against the top and the sides of the screen. Only its content is in a `SafeArea`, so the notch of a phone moves the text and not the bar.
 - The sky, rune rings and stars behind it are made by `ArtSource/build_skill_tree.py`, in Blender. The ring is one quarter, turned four times. The shaders in `Material/Shaders/SkillTree` make all of it move: twinkling stars, drifting mist, light along the runes and the lines, and glowing skills. In the picture of the stars, red is not a colour but the moment each star twinkles.
 
 ## Blocking
@@ -382,6 +384,16 @@ Everything is in `Scenes/UI`, with its textures in `Sprites/UI`. Menus inherit `
 7. **Anything with an icon to choose, buy or upgrade is explained by `Components/InfoPopup.tscn`.** Put one in the screen and call `Attach` with a function that returns an `InfoContent`. It opens by hovering, or by holding for 0.4 seconds, which never presses the button. To show the same in a question before buying, use `Components/InfoView.tscn`.
 
 UI textures are SVGs drawn at their size on a 1280 x 720 screen, and imported as `DPITexture` (Import dock > Import As). Godot redraws those at the real screen resolution, so they stay sharp on every display. The project's default filter is Nearest, for the pixel art in the world, so the root of a UI scene sets its texture filter to Linear.
+
+### Making icons and frames
+
+Both are modelled and rendered in Blender by scripts, which need a few seconds for each. The SVG files have the picture inside, so they work like drawn ones. Their first lines say how to make one again.
+
+- `ArtSource/build_icons.py` makes `Sprites/UI/Icons`. An icon is a function that puts props together, such as `sword`, `flame` or `shield`.
+- `ArtSource/build_interface.py` makes the buttons, panels, bars, joysticks and the frames of the skills: night-blue enamel in gold, with the thorns and roses of the Duchy. The borders that the theme doesn't stretch are set in `MainTheme.tres`; keep decoration inside them.
+- `ScrollText`, `NodeRing`, `NodeGlow` and the shades are drawn by hand.
+
+A new SVG is first imported as an ordinary texture: change it to `DPITexture`, or it gets blurry.
 
 Controls used during play are `TouchScreenButton` or `VirtualJoystick` nodes: a normal `Button` only reacts to the first finger.
 
