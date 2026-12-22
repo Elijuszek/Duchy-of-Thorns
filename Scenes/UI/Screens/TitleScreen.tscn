@@ -103,6 +103,7 @@ bus = &"Music"
 
 [node name="Click" type="AudioStreamPlayer" parent="." unique_id=1099110592]
 stream = ExtResource("5_dagger_d")
+volume_db = -8.0
 bus = &"Effects"
 
 [connection signal="pressed" from="SafeArea/Rows/Buttons/NewGameButton" to="Click" method="play"]
