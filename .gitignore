@@ -51,6 +51,8 @@ atlassian-ide-plugin.xml
 # Other
 /build/
 *.blend*
+# The Blender scenes that the art is made from are kept.
+!ArtSource/LoadingScenes/*.blend
 !/ArtSource/*.blend
 *.swp*
 
