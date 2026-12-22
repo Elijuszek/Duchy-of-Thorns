@@ -15,8 +15,8 @@
 layer = 4
 script = ExtResource("2_screen")
 tree = NodePath("Root/SkillTree")
-classBars = [NodePath("Root/SafeArea/Hud/Levels/Row/Warrior"), NodePath("Root/SafeArea/Hud/Levels/Row/Ranger"), NodePath("Root/SafeArea/Hud/Levels/Row/Mage")]
-commonBar = NodePath("Root/SafeArea/Hud/Levels/Row/Common")
+classBars = [NodePath("Root/TopBar/SafeArea/Row/Levels/Warrior"), NodePath("Root/TopBar/SafeArea/Row/Levels/Ranger"), NodePath("Root/TopBar/SafeArea/Row/Levels/Mage")]
+commonBar = NodePath("Root/TopBar/SafeArea/Row/Levels/Common")
 goldLabel = NodePath("Root/SafeArea/Hud/Reset/Gold/Row/Count")
 resetButton = NodePath("Root/SafeArea/Hud/Reset/ResetButton")
 resetQuestion = NodePath("ResetQuestion")
@@ -48,60 +48,7 @@ grow_vertical = 2
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Levels" type="PanelContainer" parent="Root/SafeArea/Hud" index="0"]
-layout_mode = 0
-mouse_filter = 2
-theme_type_variation = &"HudPanel"
-
-[node name="Row" type="HBoxContainer" parent="Root/SafeArea/Hud/Levels"]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 20
-
-[node name="Warrior" parent="Root/SafeArea/Hud/Levels/Row" instance=ExtResource("10_bar")]
-layout_mode = 2
-title = "Warrior"
-
-[node name="Icon" parent="Root/SafeArea/Hud/Levels/Row/Warrior" index="0"]
-texture = ExtResource("5_warrior")
-
-[node name="Bar" parent="Root/SafeArea/Hud/Levels/Row/Warrior/Rows" index="1"]
-theme_type_variation = &"HealthBar"
-
-[node name="Ranger" parent="Root/SafeArea/Hud/Levels/Row" instance=ExtResource("10_bar")]
-layout_mode = 2
-title = "Ranger"
-
-[node name="Icon" parent="Root/SafeArea/Hud/Levels/Row/Ranger" index="0"]
-texture = ExtResource("6_ranger")
-
-[node name="Bar" parent="Root/SafeArea/Hud/Levels/Row/Ranger/Rows" index="1"]
-theme_type_variation = &"ExperienceBar"
-
-[node name="Mage" parent="Root/SafeArea/Hud/Levels/Row" instance=ExtResource("10_bar")]
-layout_mode = 2
-title = "Mage"
-
-[node name="Icon" parent="Root/SafeArea/Hud/Levels/Row/Mage" index="0"]
-texture = ExtResource("7_mage")
-
-[node name="Bar" parent="Root/SafeArea/Hud/Levels/Row/Mage/Rows" index="1"]
-theme_type_variation = &"ManaBar"
-
-[node name="Common" parent="Root/SafeArea/Hud/Levels/Row" instance=ExtResource("10_bar")]
-layout_mode = 2
-title = "Common"
-
-[node name="CloseButton" type="Button" parent="Root/SafeArea/Hud" index="1"]
-layout_mode = 1
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-grow_horizontal = 0
-focus_mode = 0
-text = "Close"
-
-[node name="Reset" type="HBoxContainer" parent="Root/SafeArea/Hud" index="2"]
+[node name="Reset" type="HBoxContainer" parent="Root/SafeArea/Hud" index="0"]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
@@ -142,6 +89,70 @@ text = "0"
 layout_mode = 2
 focus_mode = 0
 text = "Reset"
+
+[node name="TopBar" type="PanelContainer" parent="Root" index="4"]
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+theme_type_variation = &"LevelPanel"
+
+[node name="SafeArea" parent="Root/TopBar" instance=ExtResource("4_safearea")]
+layout_mode = 2
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_bottom = 8
+reachesBottom = false
+
+[node name="Row" type="HBoxContainer" parent="Root/TopBar/SafeArea" index="0"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Levels" type="HBoxContainer" parent="Root/TopBar/SafeArea/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 20
+
+[node name="Warrior" parent="Root/TopBar/SafeArea/Row/Levels" instance=ExtResource("10_bar")]
+layout_mode = 2
+title = "Warrior"
+
+[node name="Icon" parent="Root/TopBar/SafeArea/Row/Levels/Warrior" index="0"]
+texture = ExtResource("5_warrior")
+
+[node name="Bar" parent="Root/TopBar/SafeArea/Row/Levels/Warrior/Rows" index="1"]
+theme_type_variation = &"HealthBar"
+
+[node name="Ranger" parent="Root/TopBar/SafeArea/Row/Levels" instance=ExtResource("10_bar")]
+layout_mode = 2
+title = "Ranger"
+
+[node name="Icon" parent="Root/TopBar/SafeArea/Row/Levels/Ranger" index="0"]
+texture = ExtResource("6_ranger")
+
+[node name="Bar" parent="Root/TopBar/SafeArea/Row/Levels/Ranger/Rows" index="1"]
+theme_type_variation = &"ExperienceBar"
+
+[node name="Mage" parent="Root/TopBar/SafeArea/Row/Levels" instance=ExtResource("10_bar")]
+layout_mode = 2
+title = "Mage"
+
+[node name="Icon" parent="Root/TopBar/SafeArea/Row/Levels/Mage" index="0"]
+texture = ExtResource("7_mage")
+
+[node name="Bar" parent="Root/TopBar/SafeArea/Row/Levels/Mage/Rows" index="1"]
+theme_type_variation = &"ManaBar"
+
+[node name="Common" parent="Root/TopBar/SafeArea/Row/Levels" instance=ExtResource("10_bar")]
+layout_mode = 2
+title = "Common"
+
+[node name="CloseButton" type="Button" parent="Root/TopBar/SafeArea/Row"]
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+text = "Close"
 
 [node name="ResetQuestion" parent="." index="3" instance=ExtResource("1_modalscr")]
 visible = false
@@ -198,8 +209,8 @@ text = "Cancel"
 
 [connection signal="pressed" from="Root/SafeArea/Hud/Reset/ResetButton" to="Click" method="play"]
 [connection signal="pressed" from="Root/SafeArea/Hud/Reset/ResetButton" to="ResetQuestion" method="show"]
-[connection signal="pressed" from="Root/SafeArea/Hud/CloseButton" to="Click" method="play"]
-[connection signal="pressed" from="Root/SafeArea/Hud/CloseButton" to="." method="Close"]
+[connection signal="pressed" from="Root/TopBar/SafeArea/Row/CloseButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/TopBar/SafeArea/Row/CloseButton" to="." method="Close"]
 [connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton" to="Click" method="play"]
 [connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton" to="." method="ResetConfirmed"]
 [connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/NoButton" to="Click" method="play"]
@@ -211,6 +222,6 @@ text = "Cancel"
 
 [editable path="ResetQuestion"]
 [editable path="UpgradeQuestion"]
-[editable path="Root/SafeArea/Hud/Levels/Row/Warrior"]
-[editable path="Root/SafeArea/Hud/Levels/Row/Ranger"]
-[editable path="Root/SafeArea/Hud/Levels/Row/Mage"]
+[editable path="Root/TopBar/SafeArea/Row/Levels/Warrior"]
+[editable path="Root/TopBar/SafeArea/Row/Levels/Ranger"]
+[editable path="Root/TopBar/SafeArea/Row/Levels/Mage"]

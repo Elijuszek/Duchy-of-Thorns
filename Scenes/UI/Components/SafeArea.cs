@@ -11,6 +11,9 @@ public partial class SafeArea : MarginContainer
     private static readonly StringName Right = "margin_right";
     private static readonly StringName Bottom = "margin_bottom";
 
+    /// <summary>Off for something along the top of the screen, which doesn't come near the lower edge.</summary>
+    [Export] private bool reachesBottom = true;
+
     /// <summary>The margins set in the editor: left, top, right, bottom. Null until ready.</summary>
     private Vector4I? editorMargins;
 
@@ -40,7 +43,7 @@ public partial class SafeArea : MarginContainer
         SetMargin(Left, margins.X, topLeft.X);
         SetMargin(Top, margins.Y, topLeft.Y);
         SetMargin(Right, margins.Z, bottomRight.X);
-        SetMargin(Bottom, margins.W, bottomRight.Y);
+        SetMargin(Bottom, margins.W, reachesBottom ? bottomRight.Y : 0);
     }
 
     private void SetMargin(StringName side, int margin, float inset) =>

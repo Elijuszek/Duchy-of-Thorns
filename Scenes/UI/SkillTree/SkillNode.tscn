@@ -10,9 +10,13 @@
 [ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/NodeGlow.svg" id="8_glow"]
 [ext_resource type="Shader" path="res://Material/Shaders/SkillTree/Glow.gdshader" id="9_glow"]
 [ext_resource type="Shader" path="res://Material/Shaders/SkillTree/Ring.gdshader" id="10_ring"]
+[ext_resource type="Shader" path="res://Material/Shaders/SkillTree/Star.gdshader" id="11_star"]
 
-[sub_resource type="ShaderMaterial" id="Glow"]
-shader = ExtResource("9_glow")
+[sub_resource type="ShaderMaterial" id="Star"]
+shader = ExtResource("11_star")
+
+[sub_resource type="CanvasItemMaterial" id="Light"]
+blend_mode = 1
 
 [sub_resource type="ShaderMaterial" id="Halo"]
 shader = ExtResource("9_glow")
@@ -71,7 +75,7 @@ _data = {
 &"RESET": SubResource("Animation_reset")
 }
 
-[node name="SkillNode" type="TextureButton" node_paths=PackedStringArray("icon", "ring", "shade", "halo", "glow", "burst", "animationPlayer")]
+[node name="SkillNode" type="TextureButton" node_paths=PackedStringArray("icon", "ring", "shade", "halo", "glow", "core", "burst", "animationPlayer")]
 offset_right = 92.0
 offset_bottom = 92.0
 focus_mode = 0
@@ -84,19 +88,19 @@ ring = NodePath("Ring")
 shade = NodePath("Shade")
 halo = NodePath("Halo")
 glow = NodePath("Glow")
+core = NodePath("Core")
 burst = NodePath("Burst")
 animationPlayer = NodePath("AnimationPlayer")
 
 [node name="Glow" type="TextureRect" parent="."]
 visible = false
 show_behind_parent = true
-material = SubResource("Glow")
+material = SubResource("Star")
 layout_mode = 0
-offset_left = -54.0
-offset_top = -54.0
-offset_right = 146.0
-offset_bottom = 146.0
-pivot_offset = Vector2(100, 100)
+offset_left = -104.0
+offset_top = -104.0
+offset_right = 196.0
+offset_bottom = 196.0
 mouse_filter = 2
 texture = ExtResource("8_glow")
 
@@ -112,12 +116,24 @@ offset_bottom = 106.0
 mouse_filter = 2
 texture = ExtResource("5_halo")
 
+[node name="Core" type="TextureRect" parent="."]
+self_modulate = Color(1, 1, 1, 0)
+material = SubResource("Light")
+layout_mode = 0
+offset_left = 14.0
+offset_top = 14.0
+offset_right = 78.0
+offset_bottom = 78.0
+mouse_filter = 2
+texture = ExtResource("8_glow")
+expand_mode = 1
+
 [node name="Icon" type="TextureRect" parent="."]
 layout_mode = 0
-offset_left = 20.0
-offset_top = 20.0
-offset_right = 72.0
-offset_bottom = 72.0
+offset_left = 21.0
+offset_top = 21.0
+offset_right = 71.0
+offset_bottom = 71.0
 mouse_filter = 2
 texture = ExtResource("6_icon")
 expand_mode = 1
@@ -141,6 +157,7 @@ fill_mode = 4
 texture_progress = ExtResource("3_ring")
 
 [node name="Burst" type="TextureRect" parent="."]
+material = SubResource("Light")
 self_modulate = Color(1, 1, 1, 0)
 layout_mode = 0
 offset_left = -54.0

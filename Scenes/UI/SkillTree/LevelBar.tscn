@@ -14,7 +14,7 @@ bar = NodePath("Rows/Bar")
 experienceLabel = NodePath("Rows/Bar/Experience")
 
 [node name="Icon" type="TextureRect" parent="."]
-custom_minimum_size = Vector2(40, 40)
+custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2

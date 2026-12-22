@@ -13,10 +13,15 @@ public partial class SkillNode : TextureButton
     [Export] private CanvasItem shade = null!;
     /// <summary>Around a skill that can be learned now.</summary>
     [Export] private CanvasItem halo = null!;
-    /// <summary>In the colour of the branch, around a skill that is learned.</summary>
+    /// <summary>The star behind a skill that is learned, in the colour of the branch. It shines brighter with each level.</summary>
     [Export] private CanvasItem glow = null!;
+    /// <summary>The same light on the skill itself.</summary>
+    [Export] private CanvasItem core = null!;
     [Export] private CanvasItem burst = null!;
     [Export] private AnimationPlayer animationPlayer = null!;
+
+    private static readonly StringName Strength = "strength";
+    private static readonly StringName Phase = "phase";
 
     /// <summary>Null until the tree is filled for the first time.</summary>
     private int? shownLevel;
@@ -31,6 +36,8 @@ public partial class SkillNode : TextureButton
         Color color = GetParent<SkillBranchNodes>().Color;
         ring.TintProgress = color;
         glow.Modulate = color;
+        glow.SetInstanceShaderParameter(Phase, (Position.X + Position.Y * 3) % 100);
+        core.Modulate = color;
         burst.Modulate = color;
     }
 
@@ -43,7 +50,10 @@ public partial class SkillNode : TextureButton
         ring.Value = level;
         shade.Visible = revealed && level == 0;
         halo.Visible = canLearn;
+        float strength = (float)level / Skill.MaxLevel;
         glow.Visible = level > 0;
+        glow.SetInstanceShaderParameter(Strength, strength);
+        core.SelfModulate = new Color(1, 1, 1, strength);
         if (level > shownLevel)
         {
             animationPlayer.Stop();
