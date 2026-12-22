@@ -114,6 +114,8 @@ An actor never rotates. `Facing` turns the picture and the weapon's hit area. Pr
 
 **Adding armour or a weapon:** model it in `ArtSource/build_characters.py`, then use its name as `Model` in the item (armour) or in the weapon scene. Run the script with `blender --background --factory-startup --python ArtSource/build_characters.py`; it writes `Skeleton.glb`, `Parts.glb` and `Weapons.glb` in `Models`. Colours are vertex colours, and their alpha says what the game may recolour: 0 team cloth, 0.25 skin, 0.5 hair, 0.75 moves with the bow string, 1 fixed. Keep `Remove Immutable Tracks` off in the import settings, or a pose from one animation leaks into the next.
 
+What hangs from the belt uses the `skirt` weights of that script, so it goes with the leg under it, and what lies over the shoulders uses `mantle`. Leave at least 6 mm between layers, or the lower one shows through.
+
 The debug menu has buttons for the next armour, weapon and shield, and a random look.
 
 When you add nodes inside an instanced scene, turn on Editable Children for it. Without that they work in the editor but are missing from exported builds.
