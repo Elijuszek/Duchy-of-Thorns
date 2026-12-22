@@ -20,6 +20,9 @@
 [ext_resource type="Texture2D" uid="uid://cx0bhr1iocmgr" path="res://Sprites/UI/Bars/SliderGrabber.svg" id="18_slidergr"]
 [ext_resource type="Texture2D" uid="uid://cts22msgc8u4b" path="res://Sprites/UI/Bars/SliderGrabberHighlight.svg" id="19_slidergr"]
 
+[ext_resource type="Texture2D" path="res://Sprites/UI/Bars/BarFillMana.svg" id="20_barmana"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Bars/BarFillExperience.svg" id="21_barexp"]
+
 [sub_resource type="StyleBoxTexture" id="MainPanel"]
 content_margin_left = 48.0
 content_margin_top = 40.0
@@ -129,6 +132,28 @@ texture_margin_top = 14.0
 texture_margin_right = 14.0
 texture_margin_bottom = 14.0
 
+[sub_resource type="StyleBoxTexture" id="BarFillMana"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("20_barmana")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
+[sub_resource type="StyleBoxTexture" id="BarFillExperience"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("21_barexp")
+texture_margin_left = 14.0
+texture_margin_top = 14.0
+texture_margin_right = 14.0
+texture_margin_bottom = 14.0
+
 [sub_resource type="StyleBoxTexture" id="SliderTrack"]
 content_margin_left = 8.0
 content_margin_top = 8.0
@@ -157,6 +182,7 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 texture = ExtResource("13_joystick")
+modulate_color = Color(1, 1, 1, 0.3)
 
 [sub_resource type="StyleBoxTexture" id="JoystickBasePressed"]
 content_margin_left = 0.0
@@ -171,6 +197,7 @@ content_margin_top = 0.0
 content_margin_right = 0.0
 content_margin_bottom = 0.0
 texture = ExtResource("15_joystick")
+modulate_color = Color(1, 1, 1, 0.3)
 
 [sub_resource type="StyleBoxTexture" id="JoystickTipPressed"]
 content_margin_left = 0.0
@@ -206,6 +233,8 @@ DefeatLabel/constants/outline_size = 10
 DefeatLabel/font_sizes/font_size = 44
 DimPanel/base_type = &"Panel"
 DimPanel/styles/panel = SubResource("Dim")
+ExperienceBar/base_type = &"ProgressBar"
+ExperienceBar/styles/fill = SubResource("BarFillExperience")
 HSeparator/constants/separation = 16
 HSeparator/styles/separator = SubResource("Divider")
 HSlider/constants/center_grabber = 0
@@ -227,6 +256,16 @@ Label/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
 Label/colors/font_outline_color = Color(0.070588, 0.05098, 0.043137, 1)
 Label/constants/outline_size = 6
 Label/font_sizes/font_size = 24
+KeyLabel/base_type = &"Label"
+KeyLabel/colors/font_color = Color(0.968627, 0.72549, 0.184314, 1)
+KeyLabel/constants/outline_size = 8
+KeyLabel/font_sizes/font_size = 20
+ManaBar/base_type = &"ProgressBar"
+ManaBar/styles/fill = SubResource("BarFillMana")
+NoticeLabel/base_type = &"Label"
+NoticeLabel/colors/font_color = Color(0.968627, 0.72549, 0.184314, 1)
+NoticeLabel/constants/outline_size = 8
+NoticeLabel/font_sizes/font_size = 28
 NumberLabel/base_type = &"Label"
 NumberLabel/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
 NumberLabel/constants/outline_size = 8

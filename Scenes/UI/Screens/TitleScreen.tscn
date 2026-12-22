@@ -5,6 +5,7 @@
 [ext_resource type="PackedScene" uid="uid://bnm2ajepflhro" path="res://Scenes/UI/Screens/SettingsScreen.tscn" id="3_settings"]
 [ext_resource type="AudioStream" uid="uid://cd5xmik2h76tb" path="res://Sounds/Music/Intro.ogg" id="4_intro"]
 [ext_resource type="AudioStream" uid="uid://xm41xo7l6600" path="res://Sounds/UI/dagger_drawn2-89025.mp3" id="5_dagger_d"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Screens/ClassScreen.tscn" id="6_class"]
 
 [sub_resource type="Gradient" id="Gradient_shade"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -91,6 +92,9 @@ text = "Quit game"
 [node name="SettingsScreen" parent="." unique_id=1199638341 instance=ExtResource("3_settings")]
 visible = false
 
+[node name="ClassScreen" parent="." instance=ExtResource("6_class")]
+visible = false
+
 [node name="Music" type="AudioStreamPlayer" parent="." unique_id=2109723230]
 stream = ExtResource("4_intro")
 volume_db = 10.0
@@ -102,7 +106,8 @@ stream = ExtResource("5_dagger_d")
 bus = &"Effects"
 
 [connection signal="pressed" from="SafeArea/Rows/Buttons/NewGameButton" to="Click" method="play"]
-[connection signal="pressed" from="SafeArea/Rows/Buttons/NewGameButton" to="." method="NewGameButtonPressed"]
+[connection signal="pressed" from="SafeArea/Rows/Buttons/NewGameButton" to="ClassScreen" method="show"]
+[connection signal="ClassChosen" from="ClassScreen" to="." method="ClassChosen"]
 [connection signal="pressed" from="SafeArea/Rows/Buttons/LoadGameButton" to="Click" method="play"]
 [connection signal="pressed" from="SafeArea/Rows/Buttons/LoadGameButton" to="." method="LoadGameButtonPressed"]
 [connection signal="pressed" from="SafeArea/Rows/Buttons/SettingsButton" to="Click" method="play"]

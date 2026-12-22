@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://doygcoiioxhl1" path="res://Scenes/Projectiles/Arrows/Arrow.tscn" id="1"]
+[ext_resource type="Script" path="res://Scenes/Actors/Characters/StunStars.cs" id="9_stars"]
+[ext_resource type="Texture2D" path="res://Sprites/Effects/StunStar.png" id="9_star"]
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 1)
+colors = PackedColorArray(1, 0.9, 0.45, 0.85, 1, 0.75, 0.2, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_glow"]
+gradient = SubResource("Gradient_glow")
+width = 16
+height = 16
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="StunArrow" instance=ExtResource("1")]
+catchesFire = false
+Type = 4
+
+[node name="Glow" type="Sprite2D" parent="." index="3"]
+position = Vector2(4, 0)
+texture = SubResource("Texture_glow")
+
+[node name="StunStars" type="Node2D" parent="."]
+physics_interpolation_mode = 2
+script = ExtResource("9_stars")
+onShot = true
+
+[node name="Star1" type="Sprite2D" parent="StunStars"]
+texture = ExtResource("9_star")
+
+[node name="Star2" type="Sprite2D" parent="StunStars"]
+texture = ExtResource("9_star")
+
+[node name="Star3" type="Sprite2D" parent="StunStars"]
+texture = ExtResource("9_star")

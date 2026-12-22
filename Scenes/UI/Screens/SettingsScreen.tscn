@@ -3,13 +3,15 @@
 [ext_resource type="PackedScene" uid="uid://baft1clbknb4q" path="res://Scenes/UI/Components/ModalScreen.tscn" id="1_modalscr"]
 [ext_resource type="Script" uid="uid://dvpxheuh8jaki" path="res://Scenes/UI/Screens/SettingsScreen.cs" id="2_settings"]
 [ext_resource type="PackedScene" uid="uid://cycraawofjbvm" path="res://Scenes/UI/Components/VolumeSlider.tscn" id="3_volumesl"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Screens/ControlsScreen.tscn" id="4_controls"]
 
-[node name="SettingsScreen" unique_id=1500726994 node_paths=PackedStringArray("master", "music", "effects") instance=ExtResource("1_modalscr")]
+[node name="SettingsScreen" unique_id=1500726994 node_paths=PackedStringArray("master", "music", "effects", "controlsButton") instance=ExtResource("1_modalscr")]
 layer = 3
 script = ExtResource("2_settings")
 master = NodePath("Root/Center/Panel/Rows/Content/Volumes/Master")
 music = NodePath("Root/Center/Panel/Rows/Content/Volumes/Music")
 effects = NodePath("Root/Center/Panel/Rows/Content/Volumes/Effects")
+controlsButton = NodePath("Root/Center/Panel/Rows/Content/ControlsButton")
 
 [node name="Heading" parent="Root/Center/Panel/Rows" index="0"]
 text = "Settings"
@@ -44,10 +46,19 @@ text = "Effects"
 layout_mode = 2
 busName = "Effects"
 
-[node name="CloseButton" type="Button" parent="Root/Center/Panel/Rows/Content" index="1" unique_id=377632881]
+[node name="ControlsButton" type="Button" parent="Root/Center/Panel/Rows/Content" index="1"]
+layout_mode = 2
+text = "Controls"
+
+[node name="CloseButton" type="Button" parent="Root/Center/Panel/Rows/Content" index="2" unique_id=377632881]
 layout_mode = 2
 text = "Close"
 
+[node name="ControlsScreen" parent="." index="3" instance=ExtResource("4_controls")]
+visible = false
+
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/ControlsButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/ControlsButton" to="ControlsScreen" method="show"]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/CloseButton" to="Click" method="play"]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/CloseButton" to="." method="SaveData"]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/CloseButton" to="." method="hide"]

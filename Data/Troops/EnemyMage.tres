@@ -24,4 +24,5 @@ Scene = ExtResource("3_scene")
 Look = SubResource("Look")
 Stats = SubResource("Stats")
 Gold = 999
+Experience = 60
 Name = "Dark mage"

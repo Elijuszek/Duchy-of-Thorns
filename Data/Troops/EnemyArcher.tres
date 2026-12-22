@@ -25,4 +25,5 @@ Scene = ExtResource("3_scene")
 Look = SubResource("Look")
 Stats = SubResource("Stats")
 Gold = 19
+Experience = 15
 Name = "Enemy archer"

@@ -28,6 +28,8 @@ public static class CollisionLayers
         _ => Actors,
     };
 
+    public static uint WithoutActors(uint mask) => mask & ~Actors;
+
     /// <summary>Replaces the actor bits of <paramref name="mask"/> with the opponents of <paramref name="team"/>.</summary>
     public static uint WithOpponentsOf(uint mask, Team team) => (mask & ~Actors) | OpponentsOf(team);
 }

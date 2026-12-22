@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ClassInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/ClassInfo.cs" id="1_class"]
+[ext_resource type="Script" uid="uid://bpnrup7tohklt" path="res://Scenes/Actors/Characters/Stats.cs" id="2_stats"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Bow.svg" id="3_icon"]
+[ext_resource type="Resource" path="res://Data/Items/TrainingBow.tres" id="TrainingBow"]
+[ext_resource type="Resource" path="res://Data/Items/LevySpear.tres" id="LevySpear"]
+[ext_resource type="Resource" path="res://Data/Skills/MultiShot.tres" id="MultiShot"]
+[ext_resource type="Resource" path="res://Data/Skills/StunningArrow.tres" id="StunningArrow"]
+[ext_resource type="Resource" path="res://Data/Skills/Heal.tres" id="Heal"]
+[ext_resource type="Resource" path="res://Data/Skills/FireArrow.tres" id="FireArrow"]
+
+[sub_resource type="Resource" id="Stats"]
+script = ExtResource("2_stats")
+MaxHealth = 100.0
+Armour = 25.0
+MagicResistance = 5.0
+Speed = 122.0
+MaxMana = 80.0
+ManaRegeneration = 3.0
+
+[resource]
+script = ExtResource("1_class")
+Type = 1
+Stats = SubResource("Stats")
+StartingItems = [ExtResource("TrainingBow"), ExtResource("LevySpear")]
+Skills = [ExtResource("MultiShot"), ExtResource("Heal"), ExtResource("StunningArrow"), ExtResource("FireArrow")]
+Name = "Ranger"
+Description = "Fast, and deadly from far away, but needs arrows.\n\nKnows Shot and Multi-shot."
+Icon = ExtResource("3_icon")

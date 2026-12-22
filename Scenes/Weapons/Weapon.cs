@@ -14,7 +14,8 @@ public partial class Weapon : Node2D
     [Export] public float AttackDuration { get; set; } = 0.7f;
     /// <summary>Before the attacker's own damage stats.</summary>
     [Export] public float Damage { get; set; }
-    [Export] protected DamageType damageType;
+    /// <summary>Also the class the weapon belongs to.</summary>
+    [Export] public DamageType DamageType { get; set; }
     [Export] protected Timer attackCooldown = null!;
     [Export] protected AudioStreamPlayer2D deliverSound = null!;
     [Export] protected AudioStreamPlayer2D attackSound = null!;
@@ -24,16 +25,16 @@ public partial class Weapon : Node2D
     protected Team team;
     /// <summary>How far the attack is; 1 is the full <see cref="AttackDuration"/>.</summary>
     protected float AttackProgress { get; private set; }
-    private Actor? wielder;
+    protected Actor? Wielder { get; private set; }
 
     /// <summary>The damage of an attack made now, with the stats of whoever holds the weapon.</summary>
-    protected float AttackDamage => wielder?.Stats.ScaleDamage(Damage, damageType) ?? Damage;
+    public float AttackDamage => Wielder?.Stats.ScaleDamage(Damage, DamageType) ?? Damage;
 
     public override void _Ready() => SetPhysicsProcess(false);
 
     public virtual void Initialize(Actor wielder)
     {
-        this.wielder = wielder;
+        Wielder = wielder;
         team = wielder.Team;
     }
 
@@ -54,6 +55,10 @@ public partial class Weapon : Node2D
         IsAttacking = false;
         SetPhysicsProcess(false);
     }
+
+    /// <summary>For a skill that uses the weapon in its own way.</summary>
+    public void PlayAttackSound() => attackSound.Play();
+    public void PlayHitSound() => deliverSound.Play();
 
     public void StartCooldown() => attackCooldown.Start();
 

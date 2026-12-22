@@ -26,14 +26,16 @@ public sealed record SaveFile(int Version, DateTimeOffset SavedAt, double PlayTi
 /// <param name="Buildings">The level of each building, by <see cref="GameInfo.Id"/>.</param>
 public sealed record WorldSave(string Map, int Wave, Dictionary<string, int> Buildings);
 
-/// <summary>Only base facts: stats are calculated again from the skills and items.</summary>
+/// <summary>Only base facts: stats are calculated again from the class, skills and items.</summary>
+/// <param name="Mana">Null for full.</param>
 public sealed record PlayerSave(
     float PosX,
     float PosY,
     float Health,
     int Gold,
     EquippedItemSave[] Equipment,
-    PlayerProgress Progress);
+    PlayerProgress Progress,
+    float? Mana = null);
 
 /// <summary>An equipped item, by <see cref="GameInfo.Id"/>. Ammo is only set for ranged weapons.</summary>
 public sealed record EquippedItemSave(string Item, int? Ammo = null);
@@ -43,6 +45,8 @@ public sealed record EquippedItemSave(string Item, int? Ammo = null);
 /// </summary>
 public sealed class PlayerProgress
 {
+    /// <summary>The class chosen at the start, which gives the base stats. Null in saves from before there were classes.</summary>
+    public DamageType? StartingClass { get; set; }
     /// <summary>Experience for each kind of damage, which is also the class it belongs to: warrior, ranger or mage.</summary>
     public Dictionary<DamageType, int> Experience { get; init; } = [];
     /// <summary>The level of each learned skill, by <see cref="GameInfo.Id"/>.</summary>
@@ -55,6 +59,7 @@ public sealed class PlayerProgress
     /// <summary>A copy that stays the same while the player plays on, for a save.</summary>
     public PlayerProgress Copy() => new()
     {
+        StartingClass = StartingClass,
         Experience = new(Experience),
         Skills = new(Skills),
         Bag = new(Bag),

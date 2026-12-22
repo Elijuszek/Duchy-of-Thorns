@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="BuffSkill" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/Skills/BuffSkill.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/BattleCry.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 1
+Amount = 20.0
+
+[sub_resource type="Resource" id="Modifier_2"]
+script = ExtResource("3_modifier")
+Stat = 2
+Amount = 20.0
+
+[resource]
+script = ExtResource("1_skill")
+Duration = 10.0
+TemporaryModifiers = [SubResource("Modifier_1"), SubResource("Modifier_2")]
+ManaCost = 20.0
+Cooldown = 20.0
+UnlockLevel = 1
+EffectColor = Color(1, 0.75, 0.25, 0.9)
+Name = "Battle cry"
+Description = "More armour and magic resistance for 10 seconds."
+Icon = ExtResource("2_icon")

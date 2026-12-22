@@ -1,0 +1,17 @@
+[gd_resource type="Resource" script_class="ShotSkill" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/Skills/ShotSkill.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/FireArrow.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_skill")
+Projectile = 1
+Damage = 2.0
+DamagePerLevel = 0.15
+ManaCost = 20.0
+Cooldown = 8.0
+UnlockLevel = 4
+EffectColor = Color(1, 0.95, 0.8, 0.8)
+Name = "Fire arrow"
+Description = "An arrow that burns, for double damage."
+Icon = ExtResource("2_icon")

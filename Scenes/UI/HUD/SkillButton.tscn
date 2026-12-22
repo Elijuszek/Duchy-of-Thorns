@@ -1,0 +1,61 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bq3b7t5qmb2g7" path="res://Scenes/UI/HUD/HudButton.tscn" id="1_hudbutto"]
+[ext_resource type="Script" path="res://Scenes/UI/HUD/SkillButton.cs" id="2_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Controls/HudButtonShade.svg" id="3_shade"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Controls/HudButtonSelected.svg" id="4_selected"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Mana.svg" id="5_mana"]
+
+[node name="SkillButton" node_paths=PackedStringArray("icon", "cooldown", "cooldownLabel", "unavailable", "noMana", "lockLabel", "selected") instance=ExtResource("1_hudbutto")]
+script = ExtResource("2_skill")
+icon = NodePath("Icon")
+cooldown = NodePath("Cooldown")
+cooldownLabel = NodePath("CooldownLabel")
+unavailable = NodePath("Unavailable")
+noMana = NodePath("NoMana")
+lockLabel = NodePath("LockLabel")
+selected = NodePath("Selected")
+
+[node name="Unavailable" type="Sprite2D" parent="." index="2"]
+visible = false
+position = Vector2(40, 40)
+texture = ExtResource("3_shade")
+
+[node name="NoMana" type="Sprite2D" parent="." index="3"]
+visible = false
+position = Vector2(62, 62)
+scale = Vector2(0.75, 0.75)
+texture = ExtResource("5_mana")
+
+[node name="LockLabel" type="Label" parent="." index="4"]
+visible = false
+offset_right = 80.0
+offset_bottom = 80.0
+theme_type_variation = &"NumberLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Cooldown" type="TextureProgressBar" parent="." index="5"]
+visible = false
+offset_right = 80.0
+offset_bottom = 80.0
+mouse_filter = 2
+max_value = 1.0
+step = 0.01
+fill_mode = 5
+texture_progress = ExtResource("3_shade")
+
+[node name="CooldownLabel" type="Label" parent="." index="6"]
+visible = false
+offset_right = 80.0
+offset_bottom = 80.0
+theme_type_variation = &"NumberLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Selected" type="Sprite2D" parent="." index="7"]
+visible = false
+position = Vector2(40, 40)
+texture = ExtResource("4_selected")
+
+[connection signal="pressed" from="." to="." method="OnPressed"]

@@ -7,7 +7,8 @@ namespace DuchyOfThorns;
 public abstract record WorldStart
 {
 	/// <summary>A new game: a new player at the spawn point.</summary>
-	public sealed record NewGame : WorldStart;
+	/// <param name="Class">The class the player starts as.</param>
+	public sealed record NewGame(DamageType Class = DamageType.PHYSICAL) : WorldStart;
 
 	/// <summary>The same player continues on another map, or restarts this one.</summary>
 	public sealed record CarryOver(PlayerSave Player) : WorldStart;

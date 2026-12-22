@@ -4,6 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://doygcoiioxhl1" path="res://Scenes/Projectiles/Arrows/Arrow.tscn" id="101_arrowtsc"]
 [ext_resource type="PackedScene" uid="uid://1sh2satpxuon" path="res://Scenes/Projectiles/Arrows/FireArrow.tscn" id="102_firearro"]
 [ext_resource type="PackedScene" uid="uid://lexqmvx7n1ks" path="res://Scenes/Projectiles/Spells/FireSpell.tscn" id="103_firespel"]
+[ext_resource type="PackedScene" path="res://Scenes/Projectiles/Spells/Bolt.tscn" id="104_bolt"]
+[ext_resource type="PackedScene" path="res://Scenes/Projectiles/Arrows/StunArrow.tscn" id="105_stunarrow"]
+[ext_resource type="PackedScene" path="res://Scenes/Projectiles/Spells/StunSpell.tscn" id="106_stunspell"]
 
 [node name="ProjectileManager" type="Node2D" unique_id=117045525]
 z_index = 3
@@ -12,3 +15,6 @@ script = ExtResource("1_grkui")
 arrowScene = ExtResource("101_arrowtsc")
 fireArrowScene = ExtResource("102_firearro")
 fireSpellScene = ExtResource("103_firespel")
+boltScene = ExtResource("104_bolt")
+stunArrowScene = ExtResource("105_stunarrow")
+stunSpellScene = ExtResource("106_stunspell")

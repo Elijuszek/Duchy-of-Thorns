@@ -39,6 +39,7 @@ public partial class Troop : Actor, IPoolable
 
     private Actor? enemy;
     private int gold;
+    private int experience;
     private int ticksToThink;
     /// <summary>Away from actors that are too close; updated by <see cref="Think"/>.</summary>
     private Vector2 separation;
@@ -77,6 +78,7 @@ public partial class Troop : Actor, IPoolable
     {
         Stats.Reset(info.Stats);
         gold = info.Gold;
+        experience = info.Experience;
         GlobalPosition = position;
         ResetPhysicsInterpolation();
         Origin = origin;
@@ -92,6 +94,13 @@ public partial class Troop : Actor, IPoolable
     {
         if (CurrentState is TroopState.NONE or TroopState.DYING)
         {
+            return;
+        }
+        if (UpdateStun(delta))
+        {
+            character.Move(0);
+            Velocity = knockback;
+            MoveAndSlide();
             return;
         }
         // An enemy that just died is replaced at once.
@@ -236,20 +245,36 @@ public partial class Troop : Actor, IPoolable
         SetState(TroopState.ADVANCE);
     }
 
-    public override void HandleHit(float baseDamage, DamageType type, Vector2 impactPosition)
+    public override void HandleHit(Hit hit, Vector2 impactPosition)
     {
         // Two hits can land in the same tick; the second one finds the troop already dead.
         if (CurrentState is TroopState.NONE or TroopState.DYING)
         {
             return;
         }
-        float damage = Stats.TakeDamage(baseDamage, type);
+        float healthBefore = Stats.Health;
+        float damage = Stats.TakeDamage(hit.Damage, hit.Type);
+        // The player can be gone by the time an arrow lands.
+        if (hit.Attacker is Player player && IsInstanceValid(player))
+        {
+            player.GainExperience(hit.Type, experience * (healthBefore - Stats.Health) / Stats.MaxHealth);
+        }
         if (Stats.Health <= 0)
         {
             Die();
             return;
         }
         ShowHit(damage, bleeds: damage > 9, impactPosition);
+        Stun(hit.StunSeconds);
+    }
+
+    protected override void Stun(float seconds)
+    {
+        if (seconds > 0 && weapon.IsAttacking)
+        {
+            weapon.Cancel();
+        }
+        base.Stun(seconds);
     }
 
     public override void Die()
@@ -261,6 +286,7 @@ public partial class Troop : Actor, IPoolable
         SetState(TroopState.DYING);
         Battlefield.Leave(this);
         StopKnockback();
+        EndStun();
         // Deferred: a hit comes from a physics callback, where the physics world can't change.
         SetDeferred(CollisionObject2D.PropertyName.CollisionLayer, 0);
         character.Play(CharacterAnimations.Death, FallSeconds, held: true);
@@ -288,6 +314,7 @@ public partial class Troop : Actor, IPoolable
         enemy = null;
         separation = Vector2.Zero;
         StopKnockback();
+        EndStun();
         deathTween?.Kill();
         Modulate = Colors.White;
         character.StopAction();

@@ -6,7 +6,7 @@
 [node name="DebugMenu" type="CanvasLayer" node_paths=PackedStringArray("performanceLabel", "experienceLabel", "wave")]
 physics_interpolation_mode = 2
 script = ExtResource("1_debugmen")
-performanceLabel = NodePath("SafeArea/Rows/Bar/Performance")
+performanceLabel = NodePath("SafeArea/Rows/Performance")
 experienceLabel = NodePath("SafeArea/Rows/Panel/Actions/Experience")
 wave = NodePath("SafeArea/Rows/Panel/Actions/Wave")
 
@@ -14,17 +14,18 @@ wave = NodePath("SafeArea/Rows/Panel/Actions/Wave")
 
 [node name="Rows" type="VBoxContainer" parent="SafeArea"]
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 8
 size_flags_vertical = 0
 mouse_filter = 2
 
 [node name="Spacer" type="Control" parent="SafeArea/Rows"]
-custom_minimum_size = Vector2(0, 110)
+custom_minimum_size = Vector2(0, 84)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Bar" type="HBoxContainer" parent="SafeArea/Rows"]
 layout_mode = 2
+size_flags_horizontal = 8
 mouse_filter = 2
 theme_override_constants/separation = 12
 
@@ -33,14 +34,15 @@ layout_mode = 2
 toggle_mode = true
 text = "Debug"
 
-[node name="Performance" type="Label" parent="SafeArea/Rows/Bar"]
+[node name="Performance" type="Label" parent="SafeArea/Rows"]
 layout_mode = 2
-theme_type_variation = &"NumberLabel"
+theme_type_variation = &"PopupLabel"
+horizontal_alignment = 2
 
 [node name="Panel" type="PanelContainer" parent="SafeArea/Rows"]
 visible = false
 layout_mode = 2
-size_flags_horizontal = 0
+size_flags_horizontal = 8
 
 [node name="Actions" type="GridContainer" parent="SafeArea/Rows/Panel"]
 layout_mode = 2

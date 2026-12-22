@@ -16,6 +16,8 @@ public partial class DefendWorld : World
     [Export] private int respawnWait = 5;
     [Export] private int respawnWaitStep = 5;
     [Export] private int maxRespawnWait = 30;
+    /// <summary>What a quiver is filled up to after a wave, until arrows can be bought in phase 8.</summary>
+    [Export] private int arrowsPerWave = 50;
 
     public GamePhase Phase { get; private set; } = GamePhase.PEACE;
     private int safeGold;
@@ -74,6 +76,7 @@ public partial class DefendWorld : World
         int loot = survivor.Gold;
         safeGold += loot + reward;
         survivor.SetGold(safeGold);
+        survivor.RestockArrows(arrowsPerWave);
         Autosave();
 
         AssaultOverScreen assaultOver = assaultOverScreen.Instantiate<AssaultOverScreen>();

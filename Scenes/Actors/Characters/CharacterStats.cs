@@ -4,7 +4,7 @@ namespace DuchyOfThorns;
 
 /// <summary>
 /// The stats of one living character: base values, plus the modifiers of its skills, items and
-/// buildings, plus its current health. Every stat and every hit is calculated here and nowhere else.
+/// buildings, plus its current health and mana. Every stat and every hit is calculated here and nowhere else.
 /// </summary>
 public sealed class CharacterStats
 {
@@ -22,14 +22,27 @@ public sealed class CharacterStats
     public float MaxHealth => this[StatType.MAX_HEALTH];
     public float Speed => this[StatType.SPEED];
     public float Health { get; private set; }
+    public float MaxMana => this[StatType.MAX_MANA];
+    public float Mana { get; private set; }
+    /// <summary>Damage a magic shield still takes before the health does.</summary>
+    public float Shield { get; set; }
 
-    /// <summary>Starts over with new base values, no modifiers and full health.</summary>
+    /// <summary>Starts over with new base values, no modifiers, and full health and mana.</summary>
     public void Reset(Stats newBaseStats)
     {
         baseStats = newBaseStats;
         sources.Clear();
         Recalculate();
         Health = MaxHealth;
+        Mana = MaxMana;
+        Shield = 0;
+    }
+
+    /// <summary>Replaces the base values and keeps the modifiers.</summary>
+    public void SetBase(Stats newBaseStats)
+    {
+        baseStats = newBaseStats;
+        Recalculate();
     }
 
     /// <summary>
@@ -51,6 +64,11 @@ public sealed class CharacterStats
 
     public void SetHealth(float health) => Health = Mathf.Clamp(health, 0, MaxHealth);
 
+    public void SetMana(float mana) => Mana = Mathf.Clamp(mana, 0, MaxMana);
+
+    /// <summary>The mana that comes back by itself.</summary>
+    public void RegenerateMana(float seconds) => SetMana(Mana + this[StatType.MANA_REGENERATION] * seconds);
+
     /// <summary>The damage this character deals with an attack of <paramref name="amount"/>.</summary>
     public float ScaleDamage(float amount, DamageType type) => amount * this[type switch
     {
@@ -60,14 +78,16 @@ public sealed class CharacterStats
     }];
 
     /// <summary>
-    /// Takes a hit and returns the health lost. Resistance takes off a percentage that never
+    /// Takes a hit and returns the damage done, to the magic shield first and then to the health. Resistance takes off a percentage that never
     /// reaches 100, so weak hits always do something.
     /// </summary>
     public float TakeDamage(float amount, DamageType type)
     {
         float resistance = this[type == DamageType.MAGIC ? StatType.MAGIC_RESISTANCE : StatType.ARMOUR];
         float damage = amount * 100 / (100 + resistance);
-        SetHealth(Health - damage);
+        float absorbed = Mathf.Min(Shield, damage);
+        Shield -= absorbed;
+        SetHealth(Health - (damage - absorbed));
         return damage;
     }
 
@@ -99,6 +119,7 @@ public sealed class CharacterStats
             values[(int)stat] = Mathf.Max((baseStats!.Get(stat) + flat) * (1 + percent / 100), stat == StatType.MAX_HEALTH ? 1 : 0);
         }
         SetHealth(Health);
+        SetMana(Mana);
         Changed?.Invoke();
     }
 }

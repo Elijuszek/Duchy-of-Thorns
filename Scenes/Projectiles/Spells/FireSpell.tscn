@@ -76,6 +76,7 @@ energy = 0.3
 range_item_cull_mask = 3
 texture = ExtResource("5_wrv6e")
 texture_scale = 0.75
+hitRadius = 6.0
 
 [node name="FlyingSound" parent="." index="3" unique_id=1634428774]
 stream = ExtResource("3_iypeu")

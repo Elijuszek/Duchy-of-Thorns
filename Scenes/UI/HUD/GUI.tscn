@@ -9,6 +9,10 @@
 [ext_resource type="PackedScene" uid="uid://dntve5xu78enk" path="res://Scenes/UI/HUD/CancelButton.tscn" id="7_cancelbu"]
 [ext_resource type="PackedScene" uid="uid://dj2xp768vu3w" path="res://Scenes/UI/HUD/WeaponButton.tscn" id="8_weaponbu"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/HUD/AttackArrow.tscn" id="9_arrow"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/HUD/SkillButton.tscn" id="10_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Mana.svg" id="11_mana"]
+[ext_resource type="Texture2D" uid="uid://co5o5k3dg4bo2" path="res://Sprites/UI/Icons/Sword.svg" id="12_sword"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/HUD/BlockButton.tscn" id="13_block"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 resource_name = "RESET"
@@ -42,26 +46,75 @@ tracks/0/keys = {
 "values": [Color(1, 1, 1, 1), Color(1.9, 1.6, 1.6, 1), Color(1, 1, 1, 1)]
 }
 
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_gui"]
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_flash"]
 _data = {
 &"HealthFlash": SubResource("Animation_flash"),
 &"RESET": SubResource("Animation_reset")
 }
 
-[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "attackArrows", "cancelButton", "moveJoystick", "attackJoystick")]
+[sub_resource type="Animation" id="Animation_resetlevel"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SafeArea/Hud/Top/LevelUp:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="Animation" id="Animation_levelup"]
+resource_name = "LevelUp"
+length = 3.5
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SafeArea/Hud/Top/LevelUp:modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.25, 2.7, 3.5),
+"transitions": PackedFloat32Array(1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 0), Color(1, 1, 1, 1), Color(1, 1, 1, 1), Color(1, 1, 1, 0)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_gui"]
+_data = {
+&"LevelUp": SubResource("Animation_levelup"),
+&"RESET": SubResource("Animation_resetlevel")
+}
+
+[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "flashPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "attackArrows", "cancelButton", "moveJoystick", "attackJoystick", "manaBar", "manaLabel", "classIcon", "experienceBar", "classLabel", "skillButtons", "blockButton", "potionButton", "levelUpLabel", "newSkillLabel")]
 physics_interpolation_mode = 2
 script = ExtResource("1_gui")
 animationPlayer = NodePath("AnimationPlayer")
+flashPlayer = NodePath("FlashPlayer")
 healthBar = NodePath("SafeArea/Hud/Status/Health/HealthBar")
 healthLabel = NodePath("SafeArea/Hud/Status/Health/HealthBar/HealthLabel")
-goldLabel = NodePath("SafeArea/Hud/Status/Gold/Row/GoldLabel")
-weaponIcon = NodePath("SafeArea/Hud/Actions/Row/Weapon/WeaponButton/Icon")
-ammoLabel = NodePath("SafeArea/Hud/Actions/Row/Weapon/WeaponButton/Ammo")
-newWaveButton = NodePath("SafeArea/Hud/NewWaveButton")
+goldLabel = NodePath("SafeArea/Hud/Status/Health/GoldLabel")
+weaponIcon = NodePath("SafeArea/Hud/Weapon/WeaponButton/Icon")
+ammoLabel = NodePath("SafeArea/Hud/Weapon/WeaponButton/Ammo")
+newWaveButton = NodePath("SafeArea/Hud/Top/NewWaveButton")
 attackArrows = [NodePath("SafeArea/Hud/AttackArrows/North"), NodePath("SafeArea/Hud/AttackArrows/East"), NodePath("SafeArea/Hud/AttackArrows/South"), NodePath("SafeArea/Hud/AttackArrows/West")]
-cancelButton = NodePath("SafeArea/Hud/Actions/Row/Cancel/CancelButton")
+cancelButton = NodePath("SafeArea/Hud/Cancel/CancelButton")
 moveJoystick = NodePath("SafeArea/Hud/MoveJoystick")
-attackJoystick = NodePath("SafeArea/Hud/Actions/AttackJoystick")
+attackJoystick = NodePath("SafeArea/Hud/RightHand/AttackJoystick")
+manaBar = NodePath("SafeArea/Hud/Status/Mana/ManaBar")
+manaLabel = NodePath("SafeArea/Hud/Status/Mana/ManaBar/ManaLabel")
+classIcon = NodePath("SafeArea/Hud/Status/Class/ClassIcon")
+experienceBar = NodePath("SafeArea/Hud/Status/Class/ExperienceBar")
+classLabel = NodePath("SafeArea/Hud/Status/Class/ExperienceBar/ClassLabel")
+blockButton = NodePath("SafeArea/Hud/RightHand/Side/Block/BlockButton")
+skillButtons = [NodePath("SafeArea/Hud/RightHand/Side/Skills/Skill1/SkillButton"), NodePath("SafeArea/Hud/RightHand/Side/Skills/Skill2/SkillButton"), NodePath("SafeArea/Hud/RightHand/Side/Skills/Skill3/SkillButton"), NodePath("SafeArea/Hud/RightHand/Side/Skills/Skill4/SkillButton")]
+potionButton = NodePath("SafeArea/Hud/Potion/PotionButton")
+levelUpLabel = NodePath("SafeArea/Hud/Top/LevelUp/LevelUpLabel")
+newSkillLabel = NodePath("SafeArea/Hud/Top/LevelUp/NewSkillLabel")
 
 [node name="SafeArea" parent="." unique_id=914308170 instance=ExtResource("2_safearea")]
 
@@ -107,7 +160,7 @@ mouse_filter = 2
 texture = ExtResource("3_heart")
 
 [node name="HealthBar" type="ProgressBar" parent="SafeArea/Hud/Status/Health" unique_id=821538059]
-custom_minimum_size = Vector2(220, 40)
+custom_minimum_size = Vector2(220, 34)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"HealthBar"
@@ -127,38 +180,117 @@ text = "80/100"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Gold" type="PanelContainer" parent="SafeArea/Hud/Status" unique_id=1912248598]
+[node name="Coin" type="TextureRect" parent="SafeArea/Hud/Status/Health"]
+custom_minimum_size = Vector2(34, 34)
 layout_mode = 2
-size_flags_horizontal = 0
-mouse_filter = 2
-theme_type_variation = &"HudPanel"
-
-[node name="Row" type="HBoxContainer" parent="SafeArea/Hud/Status/Gold" unique_id=431599567]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 8
-
-[node name="Coin" type="TextureRect" parent="SafeArea/Hud/Status/Gold/Row" unique_id=2037824837]
-custom_minimum_size = Vector2(32, 32)
-layout_mode = 2
+size_flags_vertical = 4
 mouse_filter = 2
 texture = ExtResource("4_goldenco")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GoldLabel" type="Label" parent="SafeArea/Hud/Status/Gold/Row" unique_id=1452952879]
+[node name="GoldLabel" type="Label" parent="SafeArea/Hud/Status/Health"]
 layout_mode = 2
 theme_type_variation = &"NumberLabel"
 text = "1250"
 
-[node name="NewWaveButton" type="Button" parent="SafeArea/Hud" unique_id=904078243]
-visible = false
+[node name="Mana" type="HBoxContainer" parent="SafeArea/Hud/Status"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="Drop" type="TextureRect" parent="SafeArea/Hud/Status/Mana"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("11_mana")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ManaBar" type="ProgressBar" parent="SafeArea/Hud/Status/Mana"]
+custom_minimum_size = Vector2(220, 34)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ManaBar"
+show_percentage = false
+
+[node name="ManaLabel" type="Label" parent="SafeArea/Hud/Status/Mana/ManaBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"NumberLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Class" type="HBoxContainer" parent="SafeArea/Hud/Status"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="ClassIcon" type="TextureRect" parent="SafeArea/Hud/Status/Class"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("12_sword")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ExperienceBar" type="ProgressBar" parent="SafeArea/Hud/Status/Class"]
+custom_minimum_size = Vector2(220, 34)
+layout_mode = 2
+mouse_filter = 2
+theme_type_variation = &"ExperienceBar"
+show_percentage = false
+
+[node name="ClassLabel" type="Label" parent="SafeArea/Hud/Status/Class/ExperienceBar"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"NumberLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Top" type="VBoxContainer" parent="SafeArea/Hud"]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 grow_horizontal = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="NewWaveButton" type="Button" parent="SafeArea/Hud/Top" unique_id=904078243]
+visible = false
+layout_mode = 2
+size_flags_horizontal = 4
+focus_mode = 0
 text = "Start wave"
+
+[node name="LevelUp" type="VBoxContainer" parent="SafeArea/Hud/Top"]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = -4
+
+[node name="LevelUpLabel" type="Label" parent="SafeArea/Hud/Top/LevelUp"]
+layout_mode = 2
+theme_type_variation = &"NoticeLabel"
+text = "Warrior level 2"
+horizontal_alignment = 1
+
+[node name="NewSkillLabel" type="Label" parent="SafeArea/Hud/Top/LevelUp"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "New skill"
+horizontal_alignment = 1
 
 [node name="Pause" type="Control" parent="SafeArea/Hud" unique_id=1218996821]
 custom_minimum_size = Vector2(80, 80)
@@ -173,91 +305,195 @@ mouse_filter = 2
 
 [node name="PauseButton" parent="SafeArea/Hud/Pause" unique_id=1187023292 instance=ExtResource("5_pausebut")]
 
-[node name="MoveJoystick" type="VirtualJoystick" parent="SafeArea/Hud" unique_id=94866200]
-custom_minimum_size = Vector2(192, 192)
+[node name="MoveJoystick" type="VirtualJoystick" parent="SafeArea/Hud"]
+custom_minimum_size = Vector2(224, 224)
 layout_mode = 1
 anchors_preset = 2
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 32.0
-offset_top = -216.0
-offset_right = 224.0
+offset_top = -248.0
+offset_right = 256.0
 offset_bottom = -24.0
 grow_vertical = 0
-joystick_size = 192.0
-tip_size = 96.0
+joystick_size = 224.0
+tip_size = 112.0
 action_left = &"LEFT"
 action_right = &"RIGHT"
 action_up = &"UP"
 action_down = &"DOWN"
 
-[node name="Actions" type="VBoxContainer" parent="SafeArea/Hud" unique_id=147804519]
+[node name="RightHand" type="HBoxContainer" parent="SafeArea/Hud"]
 layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -224.0
-offset_top = -400.0
-offset_right = -32.0
+offset_left = -700.0
+offset_top = -248.0
+offset_right = -56.0
 offset_bottom = -24.0
 grow_horizontal = 0
 grow_vertical = 0
 mouse_filter = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 20
+alignment = 2
 
-[node name="Potion" type="Control" parent="SafeArea/Hud/Actions" unique_id=71259578]
+[node name="Side" type="VBoxContainer" parent="SafeArea/Hud/RightHand"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 20
+alignment = 2
+
+[node name="Block" type="Control" parent="SafeArea/Hud/RightHand/Side"]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
-size_flags_horizontal = 4
+size_flags_horizontal = 8
 mouse_filter = 2
 
-[node name="PotionButton" parent="SafeArea/Hud/Actions/Potion" unique_id=356415098 instance=ExtResource("6_potionbu")]
-
-[node name="Row" type="HBoxContainer" parent="SafeArea/Hud/Actions" unique_id=32309882]
-layout_mode = 2
-mouse_filter = 2
-theme_override_constants/separation = 32
-
-[node name="Cancel" type="Control" parent="SafeArea/Hud/Actions/Row" unique_id=105603809]
-custom_minimum_size = Vector2(80, 80)
-layout_mode = 2
-mouse_filter = 2
-
-[node name="CancelButton" parent="SafeArea/Hud/Actions/Row/Cancel" unique_id=1931935509 instance=ExtResource("7_cancelbu")]
+[node name="BlockButton" parent="SafeArea/Hud/RightHand/Side/Block" instance=ExtResource("13_block")]
 visible = false
 
-[node name="Weapon" type="Control" parent="SafeArea/Hud/Actions/Row" unique_id=1964675640]
+[node name="Skills" type="HBoxContainer" parent="SafeArea/Hud/RightHand/Side"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Skill1" type="Control" parent="SafeArea/Hud/RightHand/Side/Skills"]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="WeaponButton" parent="SafeArea/Hud/Actions/Row/Weapon" unique_id=1483285442 instance=ExtResource("8_weaponbu")]
+[node name="SkillButton" parent="SafeArea/Hud/RightHand/Side/Skills/Skill1" instance=ExtResource("10_skill")]
+slot = 0
 
-[node name="AttackJoystick" type="VirtualJoystick" parent="SafeArea/Hud/Actions" unique_id=1990533756]
-custom_minimum_size = Vector2(192, 192)
+[node name="KeyHint" parent="SafeArea/Hud/RightHand/Side/Skills/Skill1/SkillButton" index="1"]
+Action = &"SKILL_1"
+
+[node name="Skill2" type="Control" parent="SafeArea/Hud/RightHand/Side/Skills"]
+custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
-size_flags_horizontal = 4
-joystick_size = 192.0
-tip_size = 96.0
+mouse_filter = 2
+
+[node name="SkillButton" parent="SafeArea/Hud/RightHand/Side/Skills/Skill2" instance=ExtResource("10_skill")]
+slot = 1
+
+[node name="KeyHint" parent="SafeArea/Hud/RightHand/Side/Skills/Skill2/SkillButton" index="1"]
+Action = &"SKILL_2"
+
+[node name="Skill3" type="Control" parent="SafeArea/Hud/RightHand/Side/Skills"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SkillButton" parent="SafeArea/Hud/RightHand/Side/Skills/Skill3" instance=ExtResource("10_skill")]
+slot = 2
+
+[node name="KeyHint" parent="SafeArea/Hud/RightHand/Side/Skills/Skill3/SkillButton" index="1"]
+Action = &"SKILL_3"
+
+[node name="Skill4" type="Control" parent="SafeArea/Hud/RightHand/Side/Skills"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="SkillButton" parent="SafeArea/Hud/RightHand/Side/Skills/Skill4" instance=ExtResource("10_skill")]
+slot = 3
+
+[node name="KeyHint" parent="SafeArea/Hud/RightHand/Side/Skills/Skill4/SkillButton" index="1"]
+Action = &"SKILL_4"
+
+[node name="AttackJoystick" type="VirtualJoystick" parent="SafeArea/Hud/RightHand"]
+custom_minimum_size = Vector2(224, 224)
+layout_mode = 2
+joystick_size = 224.0
+tip_size = 112.0
 action_left = &"AIM_LEFT"
 action_right = &"AIM_RIGHT"
 action_up = &"AIM_UP"
 action_down = &"AIM_DOWN"
 
+[node name="Potion" type="Control" parent="SafeArea/Hud"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -448.0
+offset_right = 0.0
+offset_bottom = -368.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="PotionButton" parent="SafeArea/Hud/Potion" instance=ExtResource("6_potionbu")]
+
+[node name="Weapon" type="Control" parent="SafeArea/Hud"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -352.0
+offset_right = 0.0
+offset_bottom = -272.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="WeaponButton" parent="SafeArea/Hud/Weapon" instance=ExtResource("8_weaponbu")]
+
+[node name="Cancel" type="Control" parent="SafeArea/Hud"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -208.0
+offset_top = -432.0
+offset_right = -128.0
+offset_bottom = -352.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="CancelButton" parent="SafeArea/Hud/Cancel" instance=ExtResource("7_cancelbu")]
+visible = false
+
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=1102337377]
 libraries/ = SubResource("AnimationLibrary_gui")
 
-[connection signal="visibility_changed" from="." to="." method="ResetControls"]
-[connection signal="pressed" from="SafeArea/Hud/NewWaveButton" to="." method="NewWaveButtonPressed"]
-[connection signal="pressed" from="SafeArea/Hud/Pause/PauseButton" to="." method="PauseButtonPressed"]
-[connection signal="pressed" from="SafeArea/Hud/Actions/Row/Cancel/CancelButton" to="." method="CancelButtonPressed"]
-[connection signal="pressed" from="SafeArea/Hud/Actions/Row/Cancel/CancelButton" to="SafeArea/Hud/Actions/Row/Cancel/CancelButton" method="hide"]
-[connection signal="pressed" from="SafeArea/Hud/Actions/Row/Weapon/WeaponButton" to="." method="WeaponButtonPressed"]
-[connection signal="pressed" from="SafeArea/Hud/Actions/AttackJoystick" to="." method="AttackJoystickPressed"]
-[connection signal="pressed" from="SafeArea/Hud/Actions/AttackJoystick" to="SafeArea/Hud/Actions/Row/Cancel/CancelButton" method="show"]
-[connection signal="released" from="SafeArea/Hud/Actions/AttackJoystick" to="." method="AttackJoystickReleased" unbinds=1]
-[connection signal="released" from="SafeArea/Hud/Actions/AttackJoystick" to="SafeArea/Hud/Actions/Row/Cancel/CancelButton" method="hide" unbinds=1]
+[node name="FlashPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_flash")
 
-[editable path="SafeArea/Hud/Actions/Row/Weapon/WeaponButton"]
+[connection signal="visibility_changed" from="." to="." method="ResetControls"]
+[connection signal="pressed" from="SafeArea/Hud/Top/NewWaveButton" to="." method="NewWaveButtonPressed"]
+[connection signal="pressed" from="SafeArea/Hud/Pause/PauseButton" to="." method="PauseButtonPressed"]
+[connection signal="pressed" from="SafeArea/Hud/Cancel/CancelButton" to="." method="CancelButtonPressed"]
+[connection signal="pressed" from="SafeArea/Hud/Cancel/CancelButton" to="SafeArea/Hud/Cancel/CancelButton" method="hide"]
+[connection signal="pressed" from="SafeArea/Hud/Weapon/WeaponButton" to="." method="WeaponButtonPressed"]
+[connection signal="pressed" from="SafeArea/Hud/RightHand/AttackJoystick" to="." method="AttackJoystickPressed"]
+[connection signal="pressed" from="SafeArea/Hud/RightHand/AttackJoystick" to="SafeArea/Hud/Cancel/CancelButton" method="show"]
+[connection signal="released" from="SafeArea/Hud/RightHand/AttackJoystick" to="." method="AttackJoystickReleased" unbinds=1]
+[connection signal="released" from="SafeArea/Hud/RightHand/AttackJoystick" to="SafeArea/Hud/Cancel/CancelButton" method="hide" unbinds=1]
+[connection signal="SkillPressed" from="SafeArea/Hud/RightHand/Side/Skills/Skill1/SkillButton" to="." method="SkillButtonPressed"]
+[connection signal="SkillPressed" from="SafeArea/Hud/RightHand/Side/Skills/Skill2/SkillButton" to="." method="SkillButtonPressed"]
+[connection signal="SkillPressed" from="SafeArea/Hud/RightHand/Side/Skills/Skill3/SkillButton" to="." method="SkillButtonPressed"]
+[connection signal="SkillPressed" from="SafeArea/Hud/RightHand/Side/Skills/Skill4/SkillButton" to="." method="SkillButtonPressed"]
+[connection signal="pressed" from="SafeArea/Hud/RightHand/Side/Block/BlockButton" to="." method="BlockButtonPressed"]
+[connection signal="released" from="SafeArea/Hud/RightHand/Side/Block/BlockButton" to="." method="BlockButtonReleased"]
+
+[editable path="SafeArea/Hud/Weapon/WeaponButton"]
+[editable path="SafeArea/Hud/RightHand/Side/Skills/Skill1/SkillButton"]
+[editable path="SafeArea/Hud/RightHand/Side/Skills/Skill2/SkillButton"]
+[editable path="SafeArea/Hud/RightHand/Side/Skills/Skill3/SkillButton"]
+[editable path="SafeArea/Hud/RightHand/Side/Skills/Skill4/SkillButton"]

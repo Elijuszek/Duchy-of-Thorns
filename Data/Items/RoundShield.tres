@@ -6,4 +6,5 @@
 script = ExtResource("1_item")
 Slot = 9
 Model = "RoundShield"
+Block = 0.6
 Name = "Round shield"

@@ -7,6 +7,7 @@ public partial class PauseScreen : CanvasLayer
 {
     [Export] private Button loadGameButton = null!;
     [Export] private AudioStreamPlayer click = null!;
+    [Export] private CanvasLayer settings = null!;
 
     public override void _Ready()
     {
@@ -22,6 +23,17 @@ public partial class PauseScreen : CanvasLayer
         if (Visible)
         {
             OS.LowProcessorUsageMode = false;
+        }
+    }
+
+    /// <summary>The key that opened it also closes it.</summary>
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (Visible && !settings.Visible && @event.IsActionPressed(InputActions.Pause))
+        {
+            GetViewport().SetInputAsHandled();
+            click.Play();
+            ResumeButtonPressed();
         }
     }
 

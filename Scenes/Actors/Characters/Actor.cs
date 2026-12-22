@@ -24,9 +24,14 @@ public partial class Actor : CharacterBody2D
 		}
 	} = Vector2.Down;
 	[Export] protected CharacterSprite character = null!;
+	[Export] private StunStars stunStars = null!;
+	[Export] private HealAura healAura = null!;
 	protected Vector2 knockback = Vector2.Zero;
 	private Tween? knockbackTween;
 	private const float FlinchSeconds = 0.35f;
+	private float stunLeft;
+	/// <summary>While stunned it can't walk, attack or use skills.</summary>
+	public bool IsStunned => stunLeft > 0;
 
 	public override void _Ready()
 	{
@@ -35,7 +40,7 @@ public partial class Actor : CharacterBody2D
 	}
 	public override void _ExitTree() => Battlefield.Leave(this);
 
-	public virtual void HandleHit(float baseDamage, DamageType type, Vector2 impactPosition) => GD.PrintErr("Calling HandleHit from Actor class");
+	public virtual void HandleHit(Hit hit, Vector2 impactPosition) => GD.PrintErr("Calling HandleHit from Actor class");
 	public virtual void Die() => GD.PrintErr("Calling Die from Actor class");
 	public void HandleKnockback(float amount, Vector2 impactPosition)
 	{
@@ -47,6 +52,64 @@ public partial class Actor : CharacterBody2D
 		knockbackTween.TweenMethod(Callable.From<Vector2>(value => knockback = value), knockback, Vector2.Zero, 1f);
 		Velocity += knockback;
 	}
+	/// <summary>Gives health back at once and shows how much.</summary>
+	public void Heal(float amount) => ShowHealed(Mend(amount));
+
+	/// <summary>Gives health back with only a green glow. Returns how much it was.</summary>
+	public virtual float Mend(float amount)
+	{
+		float before = Stats.Health;
+		Stats.SetHealth(before + amount);
+		float healed = Stats.Health - before;
+		if (healed > 0)
+		{
+			healAura.Glow();
+		}
+		return healed;
+	}
+
+	public void ShowHealed(float amount)
+	{
+		int healed = Mathf.RoundToInt(amount);
+		if (healed > 0)
+		{
+			Globals.Instance.ShowDamage(healed, DamagePopupType.Heal, this);
+		}
+	}
+
+	/// <summary>Stops what it does for some seconds. A shorter stun doesn't replace a longer one.</summary>
+	protected virtual void Stun(float seconds)
+	{
+		if (seconds <= stunLeft)
+		{
+			return;
+		}
+		stunLeft = seconds;
+		stunStars.Start();
+		character.Play(CharacterAnimations.Stunned, seconds);
+	}
+
+	/// <summary>Counts down on every physics tick. Returns true while stunned.</summary>
+	protected bool UpdateStun(double delta)
+	{
+		if (stunLeft <= 0)
+		{
+			return false;
+		}
+		stunLeft -= (float)delta;
+		if (stunLeft <= 0)
+		{
+			EndStun();
+		}
+		return true;
+	}
+
+	protected void EndStun()
+	{
+		stunLeft = 0;
+		stunStars.Stop();
+	}
+
 	protected void StopKnockback()
 	{
 		knockbackTween?.Kill();

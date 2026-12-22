@@ -77,7 +77,14 @@ public partial class WeaponManager : Node2D
     }
 
     /// <summary>The ammo left for the weapon in a slot; null when it doesn't use any.</summary>
-    public int? GetAmmo(ItemSlot slot) => (weapons[GetIndex(slot)] as Projective)?.CurrentAmmo;
+    public int? GetAmmo(ItemSlot slot) => weapons[GetIndex(slot)] is Projective { UsesAmmo: true } weapon ? weapon.CurrentAmmo : null;
+
+    /// <summary>The bow the player carries, in hand or not.</summary>
+    public Projective? FindAmmoWeapon() => weapons.OfType<Projective>().FirstOrDefault(weapon => weapon.UsesAmmo);
+
+    /// <summary>The primary weapon, or the best that is there without one.</summary>
+    public Weapon FirstWeapon => weapons[1] ?? weapons[2] ?? weapons[0]!;
+    public void DrawFirstWeapon() => SwitchWeapon(FirstWeapon);
 
     private static int GetIndex(ItemSlot slot) => slot switch
     {
@@ -132,11 +139,12 @@ public partial class WeaponManager : Node2D
     }
 
     /// <summary>Lets the shot go that is being aimed.</summary>
-    public void Shoot()
+    /// <param name="special">What a skill makes of it; null for a normal shot.</param>
+    public void Shoot(SpecialShot? special)
     {
         if (CurrentWeapon is Projective projective)
         {
-            projective.Shoot(Mathf.Atan(aiming.GetDirection() / AimDistance));
+            projective.Shoot(Mathf.Atan(aiming.GetDirection() / AimDistance), special);
         }
     }
 }

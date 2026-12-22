@@ -4,10 +4,11 @@
 [ext_resource type="Script" uid="uid://dwdys55o4mfif" path="res://Scenes/UI/Screens/PauseScreen.cs" id="2_pausescr"]
 [ext_resource type="PackedScene" uid="uid://bnm2ajepflhro" path="res://Scenes/UI/Screens/SettingsScreen.tscn" id="3_settings"]
 
-[node name="PauseScreen" unique_id=2005107816 node_paths=PackedStringArray("loadGameButton", "click") instance=ExtResource("1_modalscr")]
+[node name="PauseScreen" unique_id=2005107816 node_paths=PackedStringArray("loadGameButton", "click", "settings") instance=ExtResource("1_modalscr")]
 script = ExtResource("2_pausescr")
 loadGameButton = NodePath("Root/Center/Panel/Rows/Content/LoadGameButton")
 click = NodePath("Click")
+settings = NodePath("SettingsScreen")
 
 [node name="Heading" parent="Root/Center/Panel/Rows" index="0"]
 text = "Paused"

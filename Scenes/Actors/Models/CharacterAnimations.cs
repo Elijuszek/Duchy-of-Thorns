@@ -57,6 +57,9 @@ public static class CharacterAnimations
         _ => swings,
     };
 
+    /// <summary>For a skill that needs no swing or shot, such as a heal.</summary>
+    public static StringName SkillOf(WeaponStyle style) => style == WeaponStyle.STAFF ? cast : Block;
+
     /// <summary>What follows when the shot leaves the weapon.</summary>
     public static StringName ShotOf(WeaponStyle style) => style == WeaponStyle.BOW ? loose : cast;
 }

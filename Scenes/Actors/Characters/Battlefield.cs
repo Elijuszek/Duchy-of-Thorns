@@ -12,6 +12,14 @@ public static class Battlefield
     /// <summary>Troops closer together than this push each other away.</summary>
     private const float PersonalSpace = 18;
 
+    /// <summary>
+    /// How far a shot can be off and still go through the picture of a body. That reaches from the feet to
+    /// <see cref="CharacterSprite.FullHeight"/>, and the shot is at <see cref="CharacterSprite.ChestHeight"/>.
+    /// </summary>
+    private const float BodyHalfWidth = 11;
+    private const float BodyAbove = CharacterSprite.FullHeight - CharacterSprite.ChestHeight - 6;
+    private const float BodyBelow = CharacterSprite.ChestHeight - 10;
+
     /// <summary>A new target must be this much closer than the current one, so troops don't keep switching.</summary>
     private const float SwitchTargetRatio = 0.75f;
 
@@ -69,6 +77,43 @@ public static class Battlefield
         }
         return closest;
     }
+
+    /// <summary>
+    /// The opponent that a shot flies through, or null. It counts what the player sees: a shot is drawn at the height
+    /// of a chest and a body is taller than the spot it stands on, so the box around that spot is much taller than wide.
+    /// </summary>
+    /// <param name="ground">The spot below the shot.</param>
+    public static Actor? FindHit(Vector2 ground, float radius, Team team)
+    {
+        Actor? closest = null;
+        float closestDistance = float.MaxValue;
+        foreach (Actor actor in actors)
+        {
+            if (actor.Team == team)
+            {
+                continue;
+            }
+            Vector2 offset = ground - actor.GlobalPosition;
+            if (Mathf.Abs(offset.X) > BodyHalfWidth + radius || offset.Y < -BodyAbove - radius || offset.Y > BodyBelow + radius)
+            {
+                continue;
+            }
+            float distance = offset.LengthSquared();
+            if (distance < closestDistance)
+            {
+                closest = actor;
+                closestDistance = distance;
+            }
+        }
+        return closest;
+    }
+
+    /// <summary>
+    /// Everyone of a team, or everyone else, within <paramref name="range"/> of a point. A new list,
+    /// so they can be hit while going through it, which can take them out of the battle.
+    /// </summary>
+    public static List<Actor> FindAll(Vector2 position, float range, Team team, bool opponents) =>
+        [.. actors.Where(actor => actor.Team == team != opponents && position.DistanceTo(actor.GlobalPosition) <= range)];
 
     /// <summary>The direction away from actors standing too close, with a length from 0 to 1.</summary>
     public static Vector2 GetSeparation(Actor actor)

@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="StrikeSkill" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/Skills/StrikeSkill.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/ShieldBash.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_skill")
+Range = 62.0
+Arc = 130.0
+DamagePerLevel = 0.1
+StunSeconds = 1.6
+StunPerLevel = 0.3
+Knockback = 90.0
+Clip = &"Block"
+Duration = 0.5
+HitAt = 0.35
+ManaCost = 15.0
+Cooldown = 8.0
+UnlockLevel = 3
+EffectColor = Color(1, 0.95, 0.8, 0.8)
+Name = "Shield bash"
+Description = "Hits enemies in front of you and stuns them."
+Icon = ExtResource("2_icon")

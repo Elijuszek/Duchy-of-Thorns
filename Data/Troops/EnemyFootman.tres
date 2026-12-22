@@ -25,4 +25,5 @@ Scene = ExtResource("3_scene")
 Look = SubResource("Look")
 Stats = SubResource("Stats")
 Gold = 5
+Experience = 10
 Name = "Enemy footman"

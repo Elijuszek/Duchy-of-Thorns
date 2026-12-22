@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/UI/Components/KeyButton.cs" id="1_key"]
+
+[node name="KeyButton" type="Button"]
+custom_minimum_size = Vector2(180, 0)
+focus_mode = 0
+text = "Key"
+script = ExtResource("1_key")
+
+[connection signal="pressed" from="." to="." method="OnPressed"]

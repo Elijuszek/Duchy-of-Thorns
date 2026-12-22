@@ -1,0 +1,30 @@
+[gd_resource type="Resource" script_class="ClassInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/ClassInfo.cs" id="1_class"]
+[ext_resource type="Script" uid="uid://bpnrup7tohklt" path="res://Scenes/Actors/Characters/Stats.cs" id="2_stats"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Sword.svg" id="3_icon"]
+[ext_resource type="Resource" path="res://Data/Items/ShortSword.tres" id="ShortSword"]
+[ext_resource type="Resource" path="res://Data/Items/RoundShield.tres" id="RoundShield"]
+[ext_resource type="Resource" path="res://Data/Skills/BattleCry.tres" id="BattleCry"]
+[ext_resource type="Resource" path="res://Data/Skills/ShieldBash.tres" id="ShieldBash"]
+[ext_resource type="Resource" path="res://Data/Skills/Heal.tres" id="Heal"]
+[ext_resource type="Resource" path="res://Data/Skills/SpinningAttack.tres" id="SpinningAttack"]
+
+[sub_resource type="Resource" id="Stats"]
+script = ExtResource("2_stats")
+MaxHealth = 150.0
+Armour = 40.0
+MagicResistance = 10.0
+Speed = 94.0
+MaxMana = 60.0
+ManaRegeneration = 2.0
+
+[resource]
+script = ExtResource("1_class")
+Type = 0
+Stats = SubResource("Stats")
+StartingItems = [ExtResource("ShortSword"), ExtResource("RoundShield")]
+Skills = [ExtResource("BattleCry"), ExtResource("Heal"), ExtResource("ShieldBash"), ExtResource("SpinningAttack")]
+Name = "Warrior"
+Description = "Tough but slow. Fights close by with sword and shield.\n\nKnows Slash and Battle cry."
+Icon = ExtResource("3_icon")

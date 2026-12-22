@@ -4,7 +4,7 @@ namespace DuchyOfThorns;
 /// A pooled projectile (arrow, fire arrow, spell). It flies in a straight line until it hits
 /// something or has travelled <see cref="Range"/>. Each kind is a scene with different exports.
 /// It is drawn at the height of a chest, while its collision shape follows the ground below it, where the
-/// shapes of characters, trees and walls are.
+/// shapes of trees and walls are. Characters are hit where it is seen to go through them (<see cref="Battlefield.FindHit"/>).
 /// </summary>
 public partial class Projectile : Area2D, IPoolable
 {
@@ -12,20 +12,28 @@ public partial class Projectile : Area2D, IPoolable
     [Export] public ProjectileType Type { get; set; }
     /// <summary>Pixels per second.</summary>
     [Export] public float Speed { get; set; } = 240;
-    [Export] public float Damage { get; set; } = 35;
     /// <summary>Distance in pixels before the projectile is removed.</summary>
     [Export] public float Range { get; set; } = 600;
     /// <summary>When true, flying into a fireplace turns this projectile into a fire arrow (an arrow); otherwise it flies through.</summary>
     [Export] private bool catchesFire;
     /// <summary>Particles that trail the projectile while it flies, such as fire and embers.</summary>
     [Export] private GpuParticles2D[] trailParticles = [];
+    /// <summary>Of what hits characters, in pixels.</summary>
+    [Export] private float hitRadius = 2;
     [Export] protected AudioStreamPlayer2D flyingSound = null!;
     [Export] private CollisionShape2D collisionShape = null!;
 
     private float traveledDistance;
     private Vector2 direction = Vector2.Zero;
-    private Team team;
-    private DamageType damageType;
+    private Shot shot;
+    private Vector2 normalScale;
+
+    public override void _Ready()
+    {
+        normalScale = Scale;
+        // Only obstacles and walls stop it with their shapes.
+        CollisionMask = CollisionLayers.WithoutActors(CollisionMask);
+    }
 
     public override void _PhysicsProcess(double delta)
     {
@@ -33,28 +41,47 @@ public partial class Projectile : Area2D, IPoolable
         {
             return;
         }
+        // It starts at the tip of the weapon, which can be past somebody who stands very close.
+        if (traveledDistance == 0 && (TryHit(shot.Position - direction * Projective.MuzzleDistance / 2) || TryHit(shot.Position)))
+        {
+            return;
+        }
         float moveAmount = (float)delta * Speed;
         GlobalPosition += direction * moveAmount;
         traveledDistance += moveAmount;
+        if (TryHit(GroundPosition))
+        {
+            return;
+        }
         if (traveledDistance > Range)
         {
             RemoveFromScene();
         }
     }
 
+    /// <summary>Hits who is seen at a spot, and ends the flight.</summary>
+    private bool TryHit(Vector2 ground)
+    {
+        if (Battlefield.FindHit(ground, hitRadius * shot.Size, shot.Hit.Team) is not Actor target)
+        {
+            return false;
+        }
+        Hit hit = shot.Hit;
+        RemoveFromScene();
+        target.HandleHit(hit, ground);
+        return true;
+    }
+
     /// <summary>The point on the ground below it.</summary>
     private Vector2 GroundPosition => GlobalPosition + Vector2.Down * CharacterSprite.ChestHeight;
 
-    /// <summary>Starts a projectile taken from the pool, above a <paramref name="position"/> on the ground.</summary>
-    public void Launch(float damage, DamageType damageType, Team team, Vector2 position, Vector2 direction)
+    /// <summary>Starts a projectile taken from the pool, above a point on the ground.</summary>
+    public void Launch(Shot newShot)
     {
-        Damage = damage;
-        this.damageType = damageType;
-        this.team = team;
-        // Only the opposing team's actors are detected; obstacles and walls stay in the mask.
-        CollisionMask = CollisionLayers.WithOpponentsOf(CollisionMask, team);
-        GlobalPosition = position + Vector2.Up * CharacterSprite.ChestHeight;
-        this.direction = direction;
+        shot = newShot;
+        Scale = normalScale * shot.Size;
+        GlobalPosition = shot.Position + Vector2.Up * CharacterSprite.ChestHeight;
+        direction = shot.Direction;
         Rotation = direction.Angle();
         collisionShape.Position = GlobalTransform.AffineInverse() * GroundPosition;
         ResetPhysicsInterpolation();
@@ -64,14 +91,8 @@ public partial class Projectile : Area2D, IPoolable
     {
         switch (body)
         {
-            case Actor actor when actor.Team != team:
-                actor.HandleHit(Damage, damageType, GroundPosition);
-                RemoveFromScene();
-                break;
-            case Actor:
-                break;
             case Fireplace fireplace when catchesFire:
-                fireplace.SetOnFire(Damage * 2, damageType, team, GroundPosition, direction);
+                fireplace.SetOnFire(shot with { Hit = shot.Hit with { Damage = shot.Hit.Damage * 2 }, Position = GroundPosition });
                 RemoveFromScene();
                 break;
             case Fireplace:

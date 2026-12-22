@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShotSkill" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/Skills/ShotSkill.cs" id="1_skill"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Fireball.svg" id="2_icon"]
+
+[resource]
+script = ExtResource("1_skill")
+Projectile = 2
+Damage = 2.5
+DamagePerLevel = 0.2
+Size = 1.5
+ManaCost = 30.0
+Cooldown = 7.0
+UnlockLevel = 4
+EffectColor = Color(1, 0.95, 0.8, 0.8)
+Name = "Fireball"
+Description = "A ball of fire, for 2.5 times the damage."
+Icon = ExtResource("2_icon")

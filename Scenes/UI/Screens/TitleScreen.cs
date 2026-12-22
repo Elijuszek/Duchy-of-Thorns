@@ -20,8 +20,9 @@ public partial class TitleScreen : Control
 
     public override void _ExitTree() => OS.LowProcessorUsageMode = false;
 
-    private void NewGameButtonPressed() => SceneChanger.Instance.ChangeScene(
-        ScenePaths.DefendWorld, new WorldStart.NewGame(), SceneChanger.MenuTransitionSpeed);
+    /// <summary>Called by the class screen, which the new game button opens.</summary>
+    private void ClassChosen(int type) => SceneChanger.Instance.ChangeScene(
+        ScenePaths.DefendWorld, new WorldStart.NewGame((DamageType)type), SceneChanger.MenuTransitionSpeed);
     private void LoadGameButtonPressed() => SceneChanger.Instance.LoadSavedGame(SceneChanger.MenuTransitionSpeed);
     private void QuitGameButtonPressed() => GetTree().Quit();
 }

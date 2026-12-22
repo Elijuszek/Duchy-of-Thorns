@@ -27,6 +27,8 @@ public partial class World : Node2D
     [Export] protected PackedScene playerScene = null!;
     [Export] protected PackedScene pauseMenuScene = null!;
     [Export] protected PackedScene deathScreenScene = null!;
+    /// <summary>The least arrows a player has after respawning.</summary>
+    [Export] private int respawnAmmo = 15;
     protected Globals globals = null!;
 
     public override void _Ready()
@@ -39,6 +41,7 @@ public partial class World : Node2D
         globals.CoinsDropped += lootManager.HandleCoinsSpawned;
         globals.BloodSpilled += effectsManager.HandleBloodSpilled;
         globals.DamageShown += effectsManager.HandleDamageShown;
+        globals.SkillShown += effectsManager.HandleSkillShown;
         globals.HealingPotion += HealPlayer;
 
         switch (SceneChanger.Instance.TakeWorldStart())
@@ -48,6 +51,9 @@ public partial class World : Node2D
                 break;
             case WorldStart.CarryOver carryOver:
                 CreatePlayer(carryOver.Player);
+                break;
+            case WorldStart.NewGame newGame:
+                CreatePlayer(null, newGame.Class);
                 break;
             default:
                 CreatePlayer(null);
@@ -69,6 +75,7 @@ public partial class World : Node2D
         globals.CoinsDropped -= lootManager.HandleCoinsSpawned;
         globals.BloodSpilled -= effectsManager.HandleBloodSpilled;
         globals.DamageShown -= effectsManager.HandleDamageShown;
+        globals.SkillShown -= effectsManager.HandleSkillShown;
         globals.HealingPotion -= HealPlayer;
     }
 
@@ -135,9 +142,10 @@ public partial class World : Node2D
 
     /// <summary>
     /// Adds the player at the spawn point and connects it to the camera, GUI and events.
-    /// <paramref name="state"/> restores a saved or carried-over player; null makes a new one.
+    /// <paramref name="state"/> restores a saved or carried-over player; null makes a new one,
+    /// of the class <paramref name="startingClass"/>.
     /// </summary>
-    protected Player CreatePlayer(PlayerSave? state)
+    protected Player CreatePlayer(PlayerSave? state, DamageType startingClass = DamageType.PHYSICAL)
     {
         Player newPlayer = playerScene.Instantiate<Player>();
         newPlayer.Position = playerSpawn.Position;
@@ -145,7 +153,7 @@ public partial class World : Node2D
         AddMapModifiers(newPlayer);
         if (state is null)
         {
-            newPlayer.StartNew();
+            newPlayer.StartNew(startingClass);
         }
         else
         {
@@ -177,10 +185,11 @@ public partial class World : Node2D
     {
         // Limited to the maximum when it is loaded.
         Health = float.MaxValue,
+        Mana = null,
         PosX = playerSpawn.Position.X,
         PosY = playerSpawn.Position.Y,
-        // Weapons come back with their starting ammo; there is no other way to get more yet.
-        Equipment = [.. fallen.Equipment.Select(item => item with { Ammo = null })],
+        // Arrows are kept. A few are given to who ran out, or a ranger could do nothing until the wave ends.
+        Equipment = [.. fallen.Equipment.Select(item => item.Ammo is int ammo ? item with { Ammo = Math.Max(ammo, respawnAmmo) } : item)],
     };
 
     /// <summary>Seconds before the player who just died can respawn. Called once for each death.</summary>

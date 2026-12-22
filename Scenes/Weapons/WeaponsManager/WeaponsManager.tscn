@@ -14,7 +14,7 @@ aimPivot = NodePath("AimPivot")
 [node name="Hands" type="Node2D" parent="."]
 
 [node name="Fists" parent="Hands" instance=ExtResource("3")]
-Damage = 105.0
+Damage = 15.0
 
 [node name="AimPivot" type="Node2D" parent="."]
 position = Vector2(0, -44)

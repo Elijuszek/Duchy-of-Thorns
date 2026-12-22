@@ -8,4 +8,4 @@ script = ExtResource("2_yk18k")
 MaxAmmo = 0
 CurrentAmmo = 0
 projectileType = 0
-damageType = 1
+DamageType = 1

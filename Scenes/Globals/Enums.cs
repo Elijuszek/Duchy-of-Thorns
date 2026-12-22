@@ -37,7 +37,10 @@ public enum ProjectileType
 {
     ARROW,
     FIRE_ARROW,
-    FIRE_SPELL
+    FIRE_SPELL,
+    BOLT,
+    STUN_ARROW,
+    STUN_SPELL
 }
 
 public enum LootType
@@ -47,6 +50,7 @@ public enum LootType
     BRONZE
 }
 
+/// <summary>Also the class that deals it: warrior, ranger or mage. See <see cref="ClassInfo"/>.</summary>
 public enum DamageType
 {
     PHYSICAL,
@@ -62,7 +66,10 @@ public enum StatType
     SPEED,
     PHYSICAL_DAMAGE,
     RANGED_DAMAGE,
-    MAGIC_DAMAGE
+    MAGIC_DAMAGE,
+    MAX_MANA,
+    /// <summary>Per second.</summary>
+    MANA_REGENERATION
 }
 
 public enum ItemSlot

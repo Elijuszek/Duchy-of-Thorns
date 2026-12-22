@@ -1,0 +1,64 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/Actors/Characters/HealAura.cs" id="1_aura"]
+[ext_resource type="Texture2D" path="res://Sprites/Effects/HealCross.svg" id="2_cross"]
+
+[sub_resource type="Gradient" id="Gradient_ring"]
+offsets = PackedFloat32Array(0, 0.65, 0.88, 0.96, 1)
+colors = PackedColorArray(0.4, 1, 0.35, 0.3, 0.4, 1, 0.35, 0.18, 0.55, 1, 0.45, 0.95, 0.45, 1, 0.4, 0.5, 0.4, 1, 0.35, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_ring"]
+gradient = SubResource("Gradient_ring")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[sub_resource type="Gradient" id="Gradient_glow"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(0.45, 1, 0.4, 0.42, 0.4, 1, 0.35, 0.24, 0.35, 1, 0.3, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_glow"]
+gradient = SubResource("Gradient_glow")
+width = 64
+height = 64
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="HealAura" type="Node2D" node_paths=PackedStringArray("crosses", "ring")]
+visible = false
+modulate = Color(1, 1, 1, 0)
+texture_filter = 2
+script = ExtResource("1_aura")
+crosses = NodePath("Crosses")
+ring = NodePath("Ring")
+
+[node name="Ring" type="Sprite2D" parent="."]
+z_index = -1
+scale = Vector2(0.44, 0.28)
+texture = SubResource("Texture_ring")
+
+[node name="Glow" type="Sprite2D" parent="."]
+position = Vector2(0, -34)
+scale = Vector2(1.05, 1.5)
+texture = SubResource("Texture_glow")
+
+[node name="Crosses" type="Node2D" parent="."]
+
+[node name="Cross1" type="Sprite2D" parent="Crosses"]
+texture = ExtResource("2_cross")
+
+[node name="Cross2" type="Sprite2D" parent="Crosses"]
+texture = ExtResource("2_cross")
+
+[node name="Cross3" type="Sprite2D" parent="Crosses"]
+texture = ExtResource("2_cross")
+
+[node name="Cross4" type="Sprite2D" parent="Crosses"]
+texture = ExtResource("2_cross")
+
+[node name="Cross5" type="Sprite2D" parent="Crosses"]
+texture = ExtResource("2_cross")
+

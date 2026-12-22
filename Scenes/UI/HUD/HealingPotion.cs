@@ -13,7 +13,7 @@ public partial class HealingPotion : TouchScreenButton
     [Export] private AnimatedSprite2D sprite = null!;
     private int doses = FillAnimations.Length - 1;
 
-    private void OnPressed()
+    public void Drink()
     {
         if (doses == 0)
         {

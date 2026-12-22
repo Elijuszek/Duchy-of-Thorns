@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/World/Managers/SkillRing.cs" id="1"]
+
+[sub_resource type="Gradient" id="Gradient_ring"]
+offsets = PackedFloat32Array(0, 0.7, 0.9, 0.97, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 0.12, 1, 1, 1, 0.9, 1, 1, 1, 0.5, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_ring"]
+gradient = SubResource("Gradient_ring")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="SkillRing" type="Sprite2D"]
+z_index = 1
+texture_filter = 2
+texture = SubResource("Texture_ring")
+script = ExtResource("1")

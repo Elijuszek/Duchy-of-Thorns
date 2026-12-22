@@ -14,6 +14,9 @@ public partial class Stats : Resource
     [Export] public float MagicResistance { get; set; }
     /// <summary>Pixels per second.</summary>
     [Export] public float Speed { get; set; } = 100;
+    [Export] public float MaxMana { get; set; }
+    /// <summary>Mana per second.</summary>
+    [Export] public float ManaRegeneration { get; set; }
     [ExportGroup("Damage multipliers")]
     [Export] public float PhysicalDamage { get; set; } = 1;
     [Export] public float RangedDamage { get; set; } = 1;
@@ -28,6 +31,8 @@ public partial class Stats : Resource
         StatType.PHYSICAL_DAMAGE => PhysicalDamage,
         StatType.RANGED_DAMAGE => RangedDamage,
         StatType.MAGIC_DAMAGE => MagicDamage,
+        StatType.MAX_MANA => MaxMana,
+        StatType.MANA_REGENERATION => ManaRegeneration,
         _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, null),
     };
 }

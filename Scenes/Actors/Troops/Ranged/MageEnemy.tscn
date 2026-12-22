@@ -9,6 +9,7 @@ weapon = NodePath("Magic")
 Team = 1
 
 [node name="Magic" parent="." instance=ExtResource("2")]
+projectileType = 2
 Model = "FireStaff"
 AttackDuration = 0.8
 Damage = 25.0

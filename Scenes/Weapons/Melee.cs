@@ -68,7 +68,7 @@ public partial class Melee : Weapon
         {
             actor.HandleKnockback(knockBack, GlobalPosition);
         }
-        actor.HandleHit(AttackDamage, damageType, GlobalPosition);
+        actor.HandleHit(new Hit(AttackDamage, DamageType, team, Wielder), GlobalPosition);
         if (hitSounds.Length > 0)
         {
             deliverSound.Stream = hitSounds[Random.Shared.Next(hitSounds.Length)];

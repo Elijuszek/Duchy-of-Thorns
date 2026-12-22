@@ -45,7 +45,7 @@ public partial class DebugMenu : CanvasLayer
         {
             return;
         }
-        player.Progress.AddExperience((DamageType)type, ExperienceStep);
+        player.GainExperience((DamageType)type, ExperienceStep);
         experienceLabel.Text = string.Join("   ", player.Progress.Experience.Select(entry => $"{entry.Key}: {entry.Value}"));
     }
 

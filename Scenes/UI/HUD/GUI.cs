@@ -1,7 +1,8 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-/// The in-game GUI: shows the player's health, gold, weapon and ammo, and passes attack input to the player.
+/// The in-game GUI: shows the player's health, mana, class level, gold, weapon and skills, and passes input to the player,
+/// from the buttons on the screen or from keyboard and mouse (<see cref="Controls"/>).
 /// Movement and aiming go through input actions, which the joysticks press themselves.
 /// It is hidden while there is no living player.
 /// </summary>
@@ -10,6 +11,8 @@ public partial class GUI : CanvasLayer
     [Signal] public delegate void NewWaveStartedEventHandler();
 
     [Export] private AnimationPlayer animationPlayer = null!;
+    /// <summary>Apart from the other, so a hit doesn't cut off a message.</summary>
+    [Export] private AnimationPlayer flashPlayer = null!;
     [Export] private ProgressBar healthBar = null!;
     [Export] private Label healthLabel = null!;
     [Export] private Label goldLabel = null!;
@@ -21,11 +24,125 @@ public partial class GUI : CanvasLayer
     [Export] private TouchScreenButton cancelButton = null!;
     [Export] private VirtualJoystick moveJoystick = null!;
     [Export] private VirtualJoystick attackJoystick = null!;
+    [Export] private ProgressBar manaBar = null!;
+    [Export] private Label manaLabel = null!;
+    [Export] private TextureRect classIcon = null!;
+    [Export] private ProgressBar experienceBar = null!;
+    [Export] private Label classLabel = null!;
+    [Export] private SkillButton[] skillButtons = [];
+    /// <summary>Only there while a shield is held.</summary>
+    [Export] private TouchScreenButton blockButton = null!;
+    [Export] private HealingPotion potionButton = null!;
+    [Export] private Label levelUpLabel = null!;
+    [Export] private Label newSkillLabel = null!;
 
     private Tween? healthTween;
     private Tween? goldTween;
     private Player? player;
     private Projective? ammoSource;
+    /// <summary>Every button on the screen that the mouse can press too.</summary>
+    private TouchScreenButton[] touchButtons = [];
+    /// <summary>True while the attack key or mouse button is down.</summary>
+    private bool attackKeyHeld;
+    private bool blockKeyHeld;
+    private int shownMana = -1;
+
+    public override void _Ready()
+    {
+        touchButtons = [.. FindChildren("*", nameof(TouchScreenButton), owned: false).Cast<TouchScreenButton>()];
+        Controls.Changed += ShowControls;
+        ShowControls();
+    }
+
+    public override void _ExitTree() => Controls.Changed -= ShowControls;
+
+    /// <summary>The joysticks are only there for touch. The other buttons can be clicked too.</summary>
+    private void ShowControls()
+    {
+        if (moveJoystick.Visible != Controls.UsesTouch)
+        {
+            ResetControls();
+        }
+        moveJoystick.Visible = Controls.UsesTouch;
+        attackJoystick.Visible = Controls.UsesTouch;
+    }
+
+    public override void _Process(double delta)
+    {
+        if (player is null)
+        {
+            return;
+        }
+        // Checked here, because a release over a menu or button doesn't arrive as an event.
+        if (attackKeyHeld && !Input.IsActionPressed(InputActions.Attack))
+        {
+            attackKeyHeld = false;
+            player.ReleaseAttack();
+        }
+        if (blockKeyHeld && !Input.IsActionPressed(InputActions.Block))
+        {
+            blockKeyHeld = false;
+            player.Block(false);
+        }
+        blockButton.Visible = player.Shield is not null;
+        int mana = Mathf.FloorToInt(player.Stats.Mana);
+        if (mana != shownMana)
+        {
+            shownMana = mana;
+            ShowMana();
+        }
+    }
+
+    /// <summary>Keyboard and mouse. Not for touches: Godot also makes a mouse click of each, which even comes before the touch.</summary>
+    public override void _UnhandledInput(InputEvent @event)
+    {
+        if (player is null || Controls.UsesTouch || @event.IsEcho() || @event.Device == InputEvent.DeviceIdEmulation)
+        {
+            return;
+        }
+        // A click on a button only presses that button.
+        if (@event is InputEventMouseButton && touchButtons.Any(button => button.IsPressed()))
+        {
+            return;
+        }
+        if (@event.IsActionPressed(InputActions.Attack))
+        {
+            attackKeyHeld = true;
+            player.StartAttack();
+        }
+        else if (@event.IsActionPressed(InputActions.Cancel))
+        {
+            CancelButtonPressed();
+        }
+        else if (@event.IsActionPressed(InputActions.Block))
+        {
+            blockKeyHeld = true;
+            player.Block(true);
+        }
+        else if (@event.IsActionPressed(InputActions.Potion))
+        {
+            potionButton.Drink();
+        }
+        else if (@event.IsActionPressed(InputActions.SwapWeapon))
+        {
+            WeaponButtonPressed();
+        }
+        else if (@event.IsActionPressed(InputActions.Pause))
+        {
+            GetViewport().SetInputAsHandled();
+            PauseButtonPressed();
+        }
+        else
+        {
+            for (int slot = 0; slot < InputActions.Skills.Length; slot++)
+            {
+                if (@event.IsActionPressed(InputActions.Skills[slot]))
+                {
+                    player.SelectSkill(slot);
+                }
+            }
+        }
+    }
 
     public override void _Notification(int what)
     {
@@ -41,6 +158,10 @@ public partial class GUI : CanvasLayer
         Visible = player is not null;
         if (player is null)
         {
+            foreach (SkillButton button in skillButtons)
+            {
+                button.ShowSkill(null);
+            }
             return;
         }
         healthTween?.Kill();
@@ -49,7 +170,11 @@ public partial class GUI : CanvasLayer
         healthBar.Value = player.Stats.Health;
         ShowHealthText(player.Stats.Health);
         ShowGold(player.Gold);
+        shownMana = -1;
         SetWeapon(player.WeaponsManager.GetCurrentWeapon());
+        player.ExperienceChanged += ShowExperience;
+        player.LeveledUp += ShowLevelUp;
+        player.Stats.Changed += ShowMana;
         player.PlayerHealthChanged += SetCurrentHealth;
         player.PlayerGoldChanged += SetCurrentGold;
         player.WeaponsManager.WeaponChanged += SetWeapon;
@@ -62,7 +187,10 @@ public partial class GUI : CanvasLayer
         newWaveButton.Show();
     }
 
-    public void HideWaveOffer() => newWaveButton.Hide();
+    public void HideWaveOffer()
+    {
+        newWaveButton.Hide();
+    }
 
     /// <summary>Shows for some seconds from where enemies are about to come.</summary>
     public void WarnOfAttack(int road, Vector2 entrance, float seconds) => attackArrows[road].Warn(entrance, seconds);
@@ -85,6 +213,9 @@ public partial class GUI : CanvasLayer
         moveJoystick.Notification((int)Control.NotificationResized);
         attackJoystick.Notification((int)Control.NotificationResized);
         cancelButton.Hide();
+        attackKeyHeld = false;
+        blockKeyHeld = false;
+        player?.Block(false);
         player?.CancelAttack();
     }
 
@@ -94,7 +225,7 @@ public partial class GUI : CanvasLayer
         {
             ammoSource.WeaponAmmoChanged -= ShowAmmo;
         }
-        ammoSource = weapon as Projective;
+        ammoSource = weapon is Projective { UsesAmmo: true } bow ? bow : null;
         weaponIcon.Texture = weapon.Icon;
         ammoLabel.Visible = ammoSource is not null;
         if (ammoSource is not null)
@@ -102,6 +233,39 @@ public partial class GUI : CanvasLayer
             ShowAmmo(ammoSource.CurrentAmmo);
             ammoSource.WeaponAmmoChanged += ShowAmmo;
         }
+        // The weapon decides the class.
+        foreach (SkillButton button in skillButtons)
+        {
+            button.ShowSkill(player);
+        }
+        ShowExperience();
+    }
+
+    private void ShowMana()
+    {
+        manaBar.MaxValue = player!.Stats.MaxMana;
+        manaBar.Value = shownMana;
+        manaLabel.Text = string.Create(CultureInfo.InvariantCulture, $"{Math.Max(shownMana, 0)}/{manaBar.MaxValue:0}");
+    }
+
+    private void ShowExperience()
+    {
+        ClassInfo info = player!.ActiveClass;
+        int level = player.LevelOf(info);
+        int start = Levels.ExperienceFor(level);
+        classIcon.Texture = info.Icon;
+        classLabel.Text = $"{info.Name} {level}";
+        experienceBar.MaxValue = Levels.ExperienceFor(level + 1) - start;
+        experienceBar.Value = player.ExperienceOf(info) - start;
+    }
+
+    private void ShowLevelUp(ClassInfo info, int level, ActiveSkill? learned)
+    {
+        levelUpLabel.Text = $"{info.Name} level {level}";
+        newSkillLabel.Visible = learned is not null;
+        newSkillLabel.Text = $"New skill: {learned?.Name}";
+        animationPlayer.Stop();
+        animationPlayer.Play(AnimationNames.LevelUp);
     }
 
     private void SetCurrentHealth(float newHealth)
@@ -110,8 +274,8 @@ public partial class GUI : CanvasLayer
         if (newHealth < healthBar.Value)
         {
             // Restart the flash when the player is hit again while it plays.
-            animationPlayer.Stop();
-            animationPlayer.Play(AnimationNames.HealthFlash);
+            flashPlayer.Stop();
+            flashPlayer.Play(AnimationNames.HealthFlash);
         }
         healthTween?.Kill();
         healthTween = CreateTween();
@@ -131,12 +295,18 @@ public partial class GUI : CanvasLayer
     private void ShowHealthText(float health) =>
         healthLabel.Text = string.Create(CultureInfo.InvariantCulture, $"{Mathf.CeilToInt(Mathf.Max(health, 0))}/{healthBar.MaxValue:0}");
     private void ShowGold(int gold) => goldLabel.Text = gold.ToString(CultureInfo.InvariantCulture);
-    private void ShowAmmo(int ammo) => ammoLabel.Text = ammo.ToString(CultureInfo.InvariantCulture);
+    private void ShowAmmo(int ammo)
+    {
+        ammoLabel.Text = ammo.ToString(CultureInfo.InvariantCulture);
+    }
 
     private void AttackJoystickPressed() => player?.StartAttack();
     private void AttackJoystickReleased() => player?.ReleaseAttack();
     private void CancelButtonPressed() => player?.CancelAttack();
     private void WeaponButtonPressed() => player?.ChangeWeapon();
+    private void SkillButtonPressed(int slot) => player?.SelectSkill(slot);
+    private void BlockButtonPressed() => player?.Block(true);
+    private void BlockButtonReleased() => player?.Block(false);
     private void PauseButtonPressed() => (GetParent() as World)?.Pause();
     private void NewWaveButtonPressed() => EmitSignalNewWaveStarted();
 }

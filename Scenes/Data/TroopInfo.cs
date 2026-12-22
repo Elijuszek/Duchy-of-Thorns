@@ -13,4 +13,6 @@ public partial class TroopInfo : GameInfo
     [Export] public Stats Stats { get; set; } = null!;
     /// <summary>Gold dropped when it dies.</summary>
     [Export] public int Gold { get; set; }
+    /// <summary>For the player, by the share of its health they take off themselves.</summary>
+    [Export] public int Experience { get; set; }
 }

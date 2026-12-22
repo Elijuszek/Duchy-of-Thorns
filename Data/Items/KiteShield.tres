@@ -6,4 +6,5 @@
 script = ExtResource("1_item")
 Slot = 9
 Model = "KiteShield"
+Block = 0.75
 Name = "Kite shield"

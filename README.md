@@ -19,6 +19,26 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 - A stat is `(base + flat modifiers) x (1 + percentages)`. Call `SetModifiers(source, modifiers, times)` to add, replace or remove what one skill, item or building gives.
 - Damage is physical, ranged or magic. Armour reduces the first two, magic resistance the last: `damage x 100 / (100 + resistance)`, so 25 takes off a fifth, 100 takes off half, and a hit is never 0.
 
+- A hit is a `Hit`: damage, type, team, attacker and stun. `Actor.HandleHit` is the only way to hurt someone, and the attacker gets the XP.
+
+## Classes, XP and skills
+
+- A `ClassInfo` in `Data/Classes` has the starting stats and items of a class, and its skills. The class chosen at the start gives the stats. The weapon in hand decides which class is active, so which skills can be used and which XP grows. Bare hands count as warrior.
+- Each class has its own XP, in `PlayerProgress`. The curve is in `Levels`. There is no level for the whole player. An enemy is worth `TroopInfo.Experience`, split by the share of its health the player took.
+- Skills are resources in `Data/Skills`. `StrikeSkill` hits around the player, `HealSkill` heals bit by bit while the player walks slowly, `BuffSkill` gives stats or a shield for a while, and `ShotSkill` changes a shot, and is paid for when that leaves. For a new kind of skill, inherit `ActiveSkill`.
+- The player selects a skill in the panel at the bottom left, and attacks then use it. While it can't be used, they are normal attacks. It stays selected, for each class apart.
+- A skill with `IsUniversal`, such as the heal, belongs to every class. Its level follows the class with the highest level.
+- `PlayerSkills` keeps the selection, the running heal, cooldowns and buffs. Until the skill tree exists, skill levels come from the class level.
+- `Actor.Stun` stops anyone, and `StunStars` shows it, also around a shot that stuns. `Actor.Mend` gives health with a green glow (`HealAura`); `Heal` also shows the number.
+
+## Blocking
+
+A shield is an item with `Block`: the share of a hit from the front that it stops while the player holds the block button or key. It also stops stuns. Blocking is slow, and there are no attacks meanwhile. The button is only there with a shield in hand, so not with a bow.
+
+## Controls
+
+`Controls` knows whether the player uses touch or keyboard and mouse, and tells the HUD when that changes. The keys are input actions in the project settings; changed ones are saved in `user://settings.cfg`. To make a new action changeable, add a `KeyButton` for it to `ControlsScreen`. Godot also makes a mouse click of every touch, so ignore mouse events whose device is `DeviceIdEmulation`.
+
 ## Troops
 
 Troops decide what to do in `Troop.Think`, five times per second, each starting at a random moment. That is where targets, paths and distances between troops are worked out. Keep new troop logic there instead of in every physics tick, and use `Battlefield` to find others instead of an `Area2D`.
@@ -77,7 +97,7 @@ Every person in the game is a live 3D model shown as a 2D sprite. The code is in
 - `CharacterSprite` shows one cell and plays the animations. Its origin is at the feet.
 - `CharacterChoices` lists the hair, beards, bodies and colours. Saves keep the chosen names in `PlayerProgress.Appearance`, so renaming one needs a save upgrade step.
 
-An actor never rotates. `Facing` turns the picture and the weapon's hit area. Projectiles are drawn at chest height, but hit at ground level.
+An actor never rotates. `Facing` turns the picture and the weapon's hit area. Projectiles are drawn at chest height. Trees and walls stop them at ground level, but characters are hit where the shot is seen to go through them (`Battlefield.FindHit`).
 
 **Adding armour or a weapon:** model it in `ArtSource/build_characters.py`, then use its name as `Model` in the item (armour) or in the weapon scene. Run the script with `blender --background --factory-startup --python ArtSource/build_characters.py`; it writes `Skeleton.glb`, `Parts.glb` and `Weapons.glb` in `Models`. Colours are vertex colours, and their alpha says what the game may recolour: 0 team cloth, 0.25 skin, 0.5 hair, 0.75 moves with the bow string, 1 fixed. Keep `Remove Immutable Tracks` off in the import settings, or a pose from one animation leaks into the next.
 
@@ -106,7 +126,11 @@ classDiagram
         + Facing
         # CharacterSprite character
         # knockback
-        + HandleHit() Must be overridden
+        + HandleHit(Hit hit, Vector2 impactPosition) Must be overridden
+        + Heal(float amount)
+        + Mend(float amount) float
+        # Stun(float seconds)
+        + bool IsStunned
         + Die() Must be overridden
         + HandleKnockback()
         + GetTeam() Team
@@ -155,7 +179,12 @@ classDiagram
         + PackedScene damagePopup
         + GUI gui
         + Globals globals
-        + HandleHit(float baseDamage, DamageType type, Vector2 impactPosition)
+        + HandleHit(Hit hit, Vector2 impactPosition)
+        + PlayerSkills Skills
+        + ClassInfo ActiveClass
+        + SelectSkill(int slot)
+        + Block(bool held)
+        + GainExperience(DamageType type, float amount)
         + Die()
         + GetGold(int gold)
         + SetGold(int gold)
@@ -249,7 +278,7 @@ classDiagram
     class ProjectileManager {
         - int startingCount
         - Dictionary<ProjectileType, ObjectPool<Projectile>> projectilePool
-        + HandleProjectileFired(type, damage, damageType, team, position, direction)
+        + HandleProjectileFired(Shot shot)
     }
 ```
 
@@ -298,8 +327,8 @@ classDiagram
         + float AttackDuration
         + float Damage
         + bool IsAttacking
-        # DamageType damageType
-        # float AttackDamage
+        + DamageType DamageType
+        + float AttackDamage
         # Team team
         + Initialize(Actor wielder)
         + CanAttack() bool
@@ -320,12 +349,13 @@ classDiagram
         + int CurrentAmmo
         + bool IsReady
         # ProjectileType projectileType
-        + Shoot(float deviation)
+        + bool UsesAmmo
+        + Shoot(float deviation, SpecialShot? special)
         + SetCurrentAmmo(int newAmmo)
     }
 ```
 
-A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it needs no script. `Style` chooses its animations. A melee attack always finishes once started, and hits between `hitStart` and `hitEnd`, given as parts of `AttackDuration`. Bows and staffs shoot on release.
+A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it needs no script. `Style` chooses its animations. A melee attack always finishes once started, and hits between `hitStart` and `hitEnd`, given as parts of `AttackDuration`. Bows and staffs shoot on release. A `Projective` with `MaxAmmo` 0, such as a staff, never runs out.
 
 # UI
 ______________________

@@ -49,10 +49,13 @@ sprite = NodePath("Potion")
 [node name="Icon" parent="." index="0"]
 visible = false
 
-[node name="Potion" type="AnimatedSprite2D" parent="." index="1" unique_id=496861620]
+[node name="KeyHint" parent="." index="1"]
+Action = &"POTION"
+
+[node name="Potion" type="AnimatedSprite2D" parent="." index="2" unique_id=496861620]
 position = Vector2(40, 40)
 sprite_frames = SubResource("SpriteFrames_potion")
 animation = &"Full"
 autoplay = "Full"
 
-[connection signal="pressed" from="." to="." method="OnPressed"]
+[connection signal="pressed" from="." to="." method="Drink"]

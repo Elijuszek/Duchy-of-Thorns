@@ -9,6 +9,7 @@ public static class AnimationNames
     public static readonly StringName DayNightCycle = "DayNightCycle";
     public static readonly StringName PixelateInOut = "PixelateInOut";
     public static readonly StringName HealthFlash = "HealthFlash";
+    public static readonly StringName LevelUp = "LevelUp";
 }
 
 /// <summary>Input map actions from the project settings.</summary>
@@ -22,6 +23,17 @@ public static class InputActions
     public static readonly StringName AimRight = "AIM_RIGHT";
     public static readonly StringName AimUp = "AIM_UP";
     public static readonly StringName AimDown = "AIM_DOWN";
+    // The rest is for keyboard and mouse only; on a touch screen the buttons do this.
+    public static readonly StringName Attack = "ATTACK";
+    public static readonly StringName Cancel = "CANCEL";
+    public static readonly StringName[] Skills = ["SKILL_1", "SKILL_2", "SKILL_3", "SKILL_4"];
+    public static readonly StringName Block = "BLOCK";
+    public static readonly StringName Potion = "POTION";
+    public static readonly StringName SwapWeapon = "SWAP_WEAPON";
+    public static readonly StringName Pause = "PAUSE";
+    // Phase 7 and 8 make the screens for these.
+    public static readonly StringName SkillTree = "SKILL_TREE";
+    public static readonly StringName Inventory = "INVENTORY";
 }
 
 /// <summary>Scenes loaded by path. Uids keep working when a scene file is moved or renamed.</summary>
