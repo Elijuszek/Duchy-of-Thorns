@@ -45,15 +45,17 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 
 An `ItemInfo` in `Data/Items` is something to wear, a potion, or a bundle of arrows. `Slot` says where it goes, `Quality` (1 to 5) gives the colour of its frame, and `Branch` with `RequiredLevel` the class level it needs; without a branch that is the common level. A weapon has a `WeaponScene`, shared by all qualities of its kind, and `Model`, `Icon` and `Damage` in the item replace those of the scene. A weapon can go in the primary or the secondary slot.
 
-- `Player.Inventory` does everything with items: wear, take off, drink, buy, sell and pick up. Its rules (`MissingFor`, `MissingToBuy`) also give the texts of what is still needed. `Player.Equip` only puts something on, without the bag; use it for tests.
+- `Player.Inventory` does everything with items: wear, take off, drink, buy, sell and pick up. `MissingFor` gives the class level that is still needed, as text, and `MostToBuy` how many the player can buy with their level, gold and room. `Player.Equip` only puts something on, without the bag; use it for tests.
 - `Player.Quiver` holds the arrows for every bow, at most 100. Troops have no quiver and never run out.
 - A `ShopInfo` in `Data/Shops` lists what a trader sells: `Supplies` on top, and `Items` in rows of five, so put the five qualities of a kind together. Selling gives 40% of the price.
-- **Traders** are the children of `Traders` in `DefendWorld`, each with a shop and a look. They are there in peace. Close to one, a button (F) offers to talk.
+- **Traders** are the children of `Traders` in `DefendWorld`, each with a shop and a look. They are there in peace. Close to one, or with the mouse on them, their name shows. F opens the shop, and so does a double click from any distance. On a touch screen there is a button; for keyboard and mouse it can be turned on in the settings.
 - **Drops:** a `TroopInfo` with `DropChance` and `Drops` sometimes leaves an item. The more expensive, the rarer. What is still on the ground after a wave is given to the player.
 
-The screens are `InventoryScreen` and `ShopScreen`, built from the parts in `Scenes/UI/Items`. `ItemText` turns an item into an `InfoContent`, compared with what is worn in its place.
+The damage of a weapon is multiplied with the melee, arrow or magic multiplier of who holds it (`Weapon.AttackDamage`). That result is the attack damage in the inventory; the damage in the description of an item is without it.
 
-**Adding an item:** make a resource in `Data/Items`, and put it in a shop or in the drops of a troop.
+The screens are `InventoryScreen` and `ShopScreen`, built from the parts in `Scenes/UI/Items`. An `ItemButton` can be dragged to any `ItemButton` or `ItemGrid` whose `Accepts` says yes. In a shop that buys or sells one; a click asks first, with a slider for things that stack. What the player can't buy is grey and disabled. `ItemText` turns an item into an `InfoContent`, compared with what is worn in its place.
+
+**Adding an item:** make a resource in `Data/Items`, make its icon with `build_icons.py` (see "Making icons and frames"), and put it in a shop or in the drops of a troop.
 
 ## Blocking
 
@@ -61,7 +63,9 @@ A shield is an item with `Block`: the share of a hit from the front that it stop
 
 ## Controls
 
-`Controls` knows whether the player uses touch or keyboard and mouse, and tells the HUD when that changes. The keys are input actions in the project settings; changed ones are saved in `user://settings.cfg`. To make a new action changeable, add a `KeyButton` for it to `ControlsScreen`. Godot also makes a mouse click of every touch, so ignore mouse events whose device is `DeviceIdEmulation`.
+`Controls` knows whether the player uses touch or keyboard and mouse, and tells the HUD when that changes. The keys are input actions in the project settings; changed ones are saved in `user://settings.cfg`. To make a new action changeable, add it to `rebindable` in `Controls`, and a `KeyButton` for it to the Controls tab of `SettingsScreen`. An action can have more keys, such as Escape and P for pause; the player changes the first. Godot also makes a mouse click of every touch, so ignore mouse events whose device is `DeviceIdEmulation`.
+
+With keyboard and mouse, the player can turn the buttons of the HUD off (`Controls.ShowsButtons`). `InUse` then shows only the chosen skill, the weapon and the potions. A new HUD button that should go away too belongs in `buttons` of `GUI`.
 
 ## Troops
 
@@ -126,7 +130,7 @@ An actor never rotates. `Facing` turns the picture and the weapon's hit area. Pr
 
 **Attacking on the move:** the player slows down (`AttackingSpeed`), and `CharacterModel.PoseWalking` joins two clips: the legs of `Step`, turned to where somebody walks, and everything above the hips from the attack. The legs step backwards when that is behind them. The upper body never follows the hips, so a drawn bow stays on the line of the aim. `BOW_AIM` in the Blender script and `CharacterSprite.ChestHeight` must describe the same height.
 
-**Adding armour or a weapon:** model it in `ArtSource/build_characters.py`, then use its name as `Model` in the item, or in the scene of a weapon for troops. Another quality of the same piece only needs other colours: add it to `SETS` in that script. Run the script with `blender --background --factory-startup --python ArtSource/build_characters.py`; it writes `Skeleton.glb`, `Parts.glb` and `Weapons.glb` in `Models`. Colours are vertex colours, and their alpha says what the game may recolour: 0 team cloth, 0.25 skin, 0.5 hair, 0.75 moves with the bow string, 1 fixed. Keep `Remove Immutable Tracks` off in the import settings, or a pose from one animation leaks into the next.
+**Adding armour or a weapon:** model it in `ArtSource/build_characters.py`, then use its name as `Model` in the item, or in the scene of a weapon for troops. Another quality of the same piece only needs other colours: add it to `SETS` in that script. Run the script with `blender --background --factory-startup --python ArtSource/build_characters.py`; it writes `Skeleton.glb`, `Parts.glb` and `Weapons.glb` in `Models`. Colours are vertex colours, and their alpha says what the game may recolour: 0 team cloth, 0.25 skin, 0.5 hair, 0.75 moves with the bow string, 0.9 metal that shines, 1 fixed. Shining metal shows the sky, flashes in the sun and gleams now and then (`Toon.gdshader`). `DayNightCycle` sets the shader global `daylight`, so it is dull at night. Keep `Remove Immutable Tracks` off in the import settings, or a pose from one animation leaks into the next.
 
 What hangs from the belt uses the `skirt` weights of that script, so it goes with the leg under it, and what lies over the shoulders uses `mantle`. Leave at least 6 mm between layers, or the lower one shows through.
 
@@ -222,7 +226,7 @@ classDiagram
         + StartAttack()
         + ReleaseAttack()
         + CancelAttack()
-        + ChangeWeapon()
+        + ChangeWeapon(int step)
         + SetCameraTransform()
         + int Gold
         + PlayerProgress Progress
@@ -402,7 +406,7 @@ A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it need
 # UI
 ______________________
 
-Everything is in `Scenes/UI`, with its textures in `Sprites/UI`. Menus inherit `Components/ModalScreen.tscn`, which also has their click sound; only the title screen has its own. Round touch buttons inherit `HUD/HudButton.tscn`.
+Everything is in `Scenes/UI`, with its textures in `Sprites/UI`. Menus inherit `Components/ModalScreen.tscn`, which also has their click sound and, in its `Corner`, a button to go back that a scene can switch on. Other windows use `Components/BackButton.tscn`; there is no button with the word "Close". Only the title screen has its own structure. Round touch buttons inherit `HUD/HudButton.tscn`.
 
 1. **Looks live in the theme.** Colours, fonts and styles go in `Theme/MainTheme.tres`, the project theme. Scenes choose a theme type variation (such as `HeadingLabel`) instead of overriding styles. Spacing overrides on containers are fine.
 2. **Layout uses anchors and containers**, never fixed screen coordinates.
@@ -418,8 +422,8 @@ UI textures are SVGs drawn at their size on a 1280 x 720 screen, and imported as
 
 Both are modelled and rendered in Blender by scripts, which need a few seconds for each. The SVG files have the picture inside, so they work like drawn ones. Their first lines say how to make one again.
 
-- `ArtSource/build_icons.py` makes `Sprites/UI/Icons`. An icon is a function that puts props together, such as `sword`, `flame` or `shield`.
-- `ArtSource/build_interface.py` makes the buttons, panels, bars, joysticks and the frames of the skills: night-blue enamel in gold, with the thorns and roses of the Duchy. The borders that the theme doesn't stretch are set in `MainTheme.tres`; keep decoration inside them.
+- `ArtSource/build_icons.py` makes `Sprites/UI/Icons`. An icon is a function that puts props together, such as `sword`, `flame` or `shield`. The items in `Icons/Items` are pictures of their real models, from `build_characters.py`, and are named after their file in `Data/Items`. So after changing a model, make its icon again.
+- `ArtSource/build_interface.py` makes the buttons, panels, bars, joysticks and the frames of the skills: leather with embossed roses and vines, dark red enamel with gold engraving, and silver plates for the empty slots of the inventory. The frames of the skills stay night blue, like the sky behind them. The borders that the theme doesn't stretch are set in `MainTheme.tres`; keep decoration inside them.
 - `ScrollText`, `NodeRing`, `NodeGlow` and the shades are drawn by hand.
 
 A new SVG is first imported as an ordinary texture: change it to `DPITexture`, or it gets blurry.

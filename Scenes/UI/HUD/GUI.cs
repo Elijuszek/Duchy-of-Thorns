@@ -36,9 +36,15 @@ public partial class GUI : CanvasLayer
     [Export] private TouchScreenButton blockButton = null!;
     [Export] private PotionButton healthPotionButton = null!;
     [Export] private PotionButton manaPotionButton = null!;
-    /// <summary>The button and the name of the trader who is near.</summary>
+    /// <summary>The button for the trader who is near.</summary>
     [Export] private CanvasItem talk = null!;
-    [Export] private Label talkLabel = null!;
+    /// <summary>Everything that <see cref="inUse"/> takes the place of.</summary>
+    [Export] private CanvasItem[] buttons = [];
+    [Export] private InUse inUse = null!;
+    /// <summary>The buttons of the skill tree and the inventory. A thumb on the joystick would cover them where they are for keys.</summary>
+    [Export] private Control screens = null!;
+    [Export] private Control screensForTouch = null!;
+    [Export] private Control screensForKeys = null!;
     /// <summary>What happened, such as a new level, and what that gives.</summary>
     [Export] private Label noticeLabel = null!;
     [Export] private Label noticeDetailLabel = null!;
@@ -53,6 +59,8 @@ public partial class GUI : CanvasLayer
     /// <summary>True while the attack key or mouse button is down.</summary>
     private bool attackKeyHeld;
     private bool blockKeyHeld;
+    /// <summary>True while a trader is near.</summary>
+    private bool canTalk;
     private int shownMana = -1;
     private float shownHealth;
 
@@ -65,7 +73,7 @@ public partial class GUI : CanvasLayer
 
     public override void _ExitTree() => Controls.Changed -= ShowControls;
 
-    /// <summary>The joysticks are only there for touch. The other buttons can be clicked too.</summary>
+    /// <summary>The joysticks are only there for touch. The other buttons can be clicked too, unless the player has turned them off.</summary>
     private void ShowControls()
     {
         if (moveJoystick.Visible != Controls.UsesTouch)
@@ -74,6 +82,18 @@ public partial class GUI : CanvasLayer
         }
         moveJoystick.Visible = Controls.UsesTouch;
         attackJoystick.Visible = Controls.UsesTouch;
+        Control place = Controls.UsesTouch ? screensForTouch : screensForKeys;
+        if (screens.GetParent() != place)
+        {
+            // Deferred: at first the tree is still being set up.
+            screens.CallDeferred(Node.MethodName.Reparent, place, false);
+        }
+        foreach (CanvasItem button in buttons)
+        {
+            button.Visible = Controls.ShowsButtons;
+        }
+        inUse.Visible = !Controls.ShowsButtons;
+        talk.Visible = canTalk && Controls.ShowsTalkButton;
     }
 
     public override void _Process(double delta)
@@ -114,6 +134,10 @@ public partial class GUI : CanvasLayer
         {
             return;
         }
+        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click && GetParent() is World world && world.TryClick(click.DoubleClick))
+        {
+            return;
+        }
         if (@event.IsActionPressed(InputActions.Attack))
         {
             attackKeyHeld = true;
@@ -136,7 +160,7 @@ public partial class GUI : CanvasLayer
         {
             manaPotionButton.Drink();
         }
-        else if (@event.IsActionPressed(InputActions.Talk) && talk.Visible)
+        else if (@event.IsActionPressed(InputActions.Talk) && canTalk)
         {
             GetViewport().SetInputAsHandled();
             TalkButtonPressed();
@@ -149,6 +173,10 @@ public partial class GUI : CanvasLayer
         else if (@event.IsActionPressed(InputActions.SwapWeapon))
         {
             WeaponButtonPressed();
+        }
+        else if (@event.IsActionPressed(InputActions.PreviousWeapon))
+        {
+            player.ChangeWeapon(-1);
         }
         else if (@event.IsActionPressed(InputActions.SkillTree))
         {
@@ -184,6 +212,7 @@ public partial class GUI : CanvasLayer
     {
         this.player = player;
         Visible = player is not null;
+        inUse.SetPlayer(player);
         if (player is null)
         {
             foreach (SkillButton button in skillButtons)
@@ -216,11 +245,11 @@ public partial class GUI : CanvasLayer
         ShowAmmo();
     }
 
-    /// <summary>Lets the player talk to a trader, by name; null when nobody is near.</summary>
-    public void OfferTalk(string? name)
+    /// <summary>Lets the player talk to the trader who is near, with a key or a button.</summary>
+    public void OfferTalk(bool offered)
     {
-        talk.Visible = name is not null;
-        talkLabel.Text = name ?? "";
+        canTalk = offered;
+        talk.Visible = offered && Controls.ShowsTalkButton;
     }
 
     /// <summary>Lets the player start a wave, by its number from 1.</summary>
@@ -354,7 +383,7 @@ public partial class GUI : CanvasLayer
     private void AttackJoystickPressed() => player?.StartAttack();
     private void AttackJoystickReleased() => player?.ReleaseAttack();
     private void CancelButtonPressed() => player?.CancelAttack();
-    private void WeaponButtonPressed() => player?.ChangeWeapon();
+    private void WeaponButtonPressed() => player?.ChangeWeapon(1);
     private void SkillButtonPressed(int slot) => player?.SelectSkill(slot);
     private void BlockButtonPressed() => player?.Block(true);
     private void BlockButtonReleased() => player?.Block(false);

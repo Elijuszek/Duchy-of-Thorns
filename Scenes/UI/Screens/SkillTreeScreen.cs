@@ -74,9 +74,11 @@ public partial class SkillTreeScreen : CanvasLayer
         goldLabel.Text = player.Gold.ToString(CultureInfo.InvariantCulture);
         int cost = book.ResetCost;
         resetButton.Disabled = cost == 0 || player.Gold < cost;
-        resetButton.Text = cost == 0 ? "Reset" : $"Reset ({cost} gold)";
-        resetLabel.Text = $"You get all points back, for {cost} gold.";
+        resetLabel.Text = cost.ToString(CultureInfo.InvariantCulture);
     }
+
+    /// <summary>The keys move the tree, but not behind a question.</summary>
+    private void QuestionToggled() => tree.SetProcess(!resetQuestion.Visible && !upgradeQuestion.Visible);
 
     /// <summary>Shows what the next level changes. Points are only spent after the player agrees.</summary>
     private void AskUpgrade(SkillInfo skill)

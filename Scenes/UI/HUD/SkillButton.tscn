@@ -16,18 +16,18 @@ noMana = NodePath("NoMana")
 lockLabel = NodePath("LockLabel")
 selected = NodePath("Selected")
 
-[node name="Unavailable" type="Sprite2D" parent="." index="2"]
+[node name="Unavailable" type="Sprite2D" parent="." index="1"]
 visible = false
 position = Vector2(40, 40)
 texture = ExtResource("3_shade")
 
-[node name="NoMana" type="Sprite2D" parent="." index="3"]
+[node name="NoMana" type="Sprite2D" parent="." index="2"]
 visible = false
 position = Vector2(62, 62)
 scale = Vector2(0.75, 0.75)
 texture = ExtResource("5_mana")
 
-[node name="LockLabel" type="Label" parent="." index="4"]
+[node name="LockLabel" type="Label" parent="." index="3"]
 visible = false
 offset_right = 80.0
 offset_bottom = 80.0
@@ -35,7 +35,7 @@ theme_type_variation = &"NumberLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Cooldown" type="TextureProgressBar" parent="." index="5"]
+[node name="Cooldown" type="TextureProgressBar" parent="." index="4"]
 visible = false
 offset_right = 80.0
 offset_bottom = 80.0
@@ -45,7 +45,7 @@ step = 0.01
 fill_mode = 5
 texture_progress = ExtResource("3_shade")
 
-[node name="CooldownLabel" type="Label" parent="." index="6"]
+[node name="CooldownLabel" type="Label" parent="." index="5"]
 visible = false
 offset_right = 80.0
 offset_bottom = 80.0
@@ -53,7 +53,7 @@ theme_type_variation = &"NumberLabel"
 horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Selected" type="Sprite2D" parent="." index="7"]
+[node name="Selected" type="Sprite2D" parent="." index="6"]
 visible = false
 position = Vector2(40, 40)
 texture = ExtResource("4_selected")

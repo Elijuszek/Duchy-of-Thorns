@@ -22,6 +22,7 @@ public sealed class CharacterMeshes
     private const float HairAlpha = 0.5f;
     private const float SkinAlpha = 0.25f;
     private const float StringAlpha = 0.75f;
+    private const float MetalAlpha = 0.9f;
 
     private sealed record Part(Vector3[] Vertices, Vector3[] Normals, Color[] Colors, int[] Bones, float[] Weights, int[] Indices);
 
@@ -152,10 +153,10 @@ public sealed class CharacterMeshes
         return mesh;
     }
 
-    /// <summary>The final colour. Its alpha is 0 for cloth, which the shader gives the team colour, and 1 for the rest.</summary>
+    /// <summary>The final colour. Its alpha is 0 for cloth, which the shader gives the team colour, that of metal for what shines, and 1 for the rest.</summary>
     private static Color Paint(Color color, CharacterLook look)
     {
-        if (IsAlpha(color, 0))
+        if (IsAlpha(color, 0) || Mathf.Abs(color.A - MetalAlpha) < 0.05f)
         {
             return color;
         }

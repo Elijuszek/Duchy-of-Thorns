@@ -3,11 +3,14 @@ using System.Collections.Generic;
 namespace DuchyOfThorns;
 
 /// <summary>
-/// Rows of items that can be pressed. It keeps its buttons when what it shows changes.
+/// Rows of items that can be pressed and dragged. It keeps its buttons when what it shows changes.
 /// </summary>
 public partial class ItemGrid : GridContainer
 {
     public event Action<ItemInfo>? ItemPressed;
+    /// <summary>Whether something can be dropped anywhere on it.</summary>
+    public Func<ItemButton, bool>? Accepts { get; set; }
+    public event Action<ItemButton>? Dropped;
 
     [Export] private PackedScene buttonScene = null!;
     /// <summary>Filled up with empty places to this number, and to whole rows.</summary>
@@ -24,7 +27,11 @@ public partial class ItemGrid : GridContainer
         this.describe = describe;
     }
 
-    public void Fill(IReadOnlyList<(ItemInfo Item, string Text, bool Locked)> items)
+    public override bool _CanDropData(Vector2 atPosition, Variant data) => data.AsGodotObject() is ItemButton from && !IsAncestorOf(from) && Accepts?.Invoke(from) == true;
+
+    public override void _DropData(Vector2 atPosition, Variant data) => Dropped?.Invoke((ItemButton)data.AsGodotObject());
+
+    public void Fill(IReadOnlyList<ItemEntry> items)
     {
         int places = Math.Max(items.Count, leastPlaces);
         if (leastPlaces > 0)
@@ -38,14 +45,7 @@ public partial class ItemGrid : GridContainer
         for (int i = 0; i < buttons.Count; i++)
         {
             buttons[i].Visible = i < places;
-            if (i < items.Count)
-            {
-                buttons[i].ShowItem(items[i].Item, items[i].Text, items[i].Locked);
-            }
-            else
-            {
-                buttons[i].ShowItem(null);
-            }
+            buttons[i].ShowItem(i < items.Count ? items[i] : null);
         }
     }
 

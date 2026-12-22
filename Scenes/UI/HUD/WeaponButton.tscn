@@ -8,10 +8,7 @@
 [node name="Icon" parent="." index="0"]
 texture = ExtResource("2_fist")
 
-[node name="KeyHint" parent="." index="1"]
-Action = &"SWAP_WEAPON"
-
-[node name="Ammo" type="Label" parent="." index="2" unique_id=351161203]
+[node name="Ammo" type="Label" parent="." index="1" unique_id=351161203]
 offset_left = 32.0
 offset_top = 52.0
 offset_right = 84.0

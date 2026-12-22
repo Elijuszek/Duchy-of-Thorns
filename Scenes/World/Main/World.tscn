@@ -104,6 +104,9 @@ animationPlayer = NodePath("AnimationPlayer")
 [node name="AnimationPlayer" type="AnimationPlayer" parent="CanvasModulate" unique_id=600235196]
 libraries/ = SubResource("AnimationLibrary_o1hwb")
 
+[node name="DaylightTimer" type="Timer" parent="CanvasModulate"]
+autostart = true
+
 [node name="CharacterRenderer" parent="." instance=ExtResource("113_characters")]
 
 [node name="Scenery" type="Node" parent="."]
@@ -112,3 +115,5 @@ script = ExtResource("114_scenery")
 [node name="GUI" parent="." unique_id=1368925124 instance=ExtResource("8_k7brn")]
 
 [node name="SaveIndicator" parent="." instance=ExtResource("115_save")]
+
+[connection signal="timeout" from="CanvasModulate/DaylightTimer" to="CanvasModulate" method="UpdateDaylight"]

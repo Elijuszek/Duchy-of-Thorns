@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ItemInfo" format=3]
 
 [ext_resource type="Script" path="res://Scenes/Data/ItemInfo.cs" id="1_item"]
-[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Spear.svg" id="2_icon"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Items/WingedSpear.svg" id="2_icon"]
 [ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
 [ext_resource type="PackedScene" path="res://Scenes/Weapons/Spears/LevySpearNew.tscn" id="4_scene"]
 

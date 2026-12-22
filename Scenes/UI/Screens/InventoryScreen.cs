@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace DuchyOfThorns;
 
 /// <summary>
-/// What the player wears and carries, with their stats. The game is paused for as long as it is open.
+/// What the player wears and carries, with their stats. Items can be dragged between the bag and the character. The game is paused for as long as it is open.
 /// </summary>
 public partial class InventoryScreen : CanvasLayer
 {
@@ -36,9 +36,13 @@ public partial class InventoryScreen : CanvasLayer
         {
             popup.Attach(slot, () => slot.Item is ItemInfo item ? ItemText.Describe(player, item, ItemPlace.WORN) : null);
             slot.Pressed += () => AskAboutWorn(slot);
+            slot.Accepts = from => from.Item!.Fits(slot.Slot);
+            slot.Dropped += from => PutOn(from, slot.Slot);
         }
         bag.Explain(popup, item => ItemText.Describe(player, item, ItemPlace.BAG));
         bag.ItemPressed += AskAboutBag;
+        bag.Accepts = slots.Contains;
+        bag.Dropped += from => player.Inventory.TakeOff(from.Slot);
         player.Inventory.Changed += Refresh;
         Refresh();
     }
@@ -64,15 +68,27 @@ public partial class InventoryScreen : CanvasLayer
         }
     }
 
+    private void PutOn(ItemButton from, ItemSlot slot)
+    {
+        if (slots.Contains(from))
+        {
+            player.Inventory.Move(from.Slot, slot);
+        }
+        else
+        {
+            player.Inventory.Wear(from.Item!, slot);
+        }
+    }
+
     private void Refresh()
     {
         Inventory inventory = player.Inventory;
         preview.Dress(player.Picture);
         foreach (ItemButton slot in slots)
         {
-            slot.ShowItem(player.Equipped(slot.Slot));
+            slot.ShowItem(player.Equipped(slot.Slot) is ItemInfo item ? new ItemEntry(item) : null);
         }
-        bag.Fill([.. inventory.Bag.Select(entry => (entry.Item, entry.Count > 1 ? $"{entry.Count}" : "", !inventory.CanWear(entry.Item)))]);
+        bag.Fill([.. inventory.Bag.Select(entry => new ItemEntry(entry.Item, entry.Count > 1 ? $"{entry.Count}" : "", !inventory.CanWear(entry.Item)))]);
         goldLabel.Text = player.Gold.ToString(CultureInfo.InvariantCulture);
         arrowsLabel.Text = player.Quiver.Count.ToString(CultureInfo.InvariantCulture);
         ShowStats();
@@ -81,7 +97,7 @@ public partial class InventoryScreen : CanvasLayer
     private void ShowStats()
     {
         CharacterStats stats = player.Stats;
-        List<(string Name, string Value)> rows = [("Weapon damage", StatText.Number(player.WeaponsManager.CurrentWeapon.AttackDamage))];
+        List<(string Name, string Value)> rows = [("Attack damage", StatText.Number(player.WeaponsManager.CurrentWeapon.AttackDamage))];
         IEnumerable<StatType> changed = Enum.GetValues<StatType>().Where(stat => !mainStats.Contains(stat) && !Mathf.IsEqualApprox(stats[stat], stats.BaseOf(stat)));
         rows.AddRange(mainStats.Concat(changed).Select(stat => (StatText.NameOf(stat), StatText.Total(stat, stats[stat]))));
         statNames.Text = string.Join('\n', rows.Select(row => row.Name));
@@ -92,7 +108,7 @@ public partial class InventoryScreen : CanvasLayer
     {
         popup.Close();
         click.Play();
-        question.Ask(ItemText.Describe(player, slot.Item!, ItemPlace.WORN), new ItemAnswer("Take off", () => player.Inventory.TakeOff(slot.Slot)));
+        question.Ask(ItemText.Describe(player, slot.Item!, ItemPlace.WORN), new ItemAnswer("Take off", _ => player.Inventory.TakeOff(slot.Slot)));
     }
 
     private void AskAboutBag(ItemInfo item)
@@ -107,17 +123,17 @@ public partial class InventoryScreen : CanvasLayer
         Inventory inventory = player.Inventory;
         if (item.IsPotion)
         {
-            yield return new ItemAnswer("Drink", () => inventory.Drink(item), inventory.CanDrink(item));
+            yield return new ItemAnswer("Drink", _ => inventory.Drink(item), inventory.CanDrink(item));
         }
         else if (item.IsWeapon)
         {
             // Both can be weapons, so the player says which one to replace.
-            yield return new ItemAnswer("Primary", () => inventory.Wear(item, ItemSlot.PRIMARY_WEAPON), inventory.CanWear(item));
-            yield return new ItemAnswer("Secondary", () => inventory.Wear(item, ItemSlot.SECONDARY_WEAPON), inventory.CanWear(item));
+            yield return new ItemAnswer("Primary", _ => inventory.Wear(item, ItemSlot.PRIMARY_WEAPON));
+            yield return new ItemAnswer("Secondary", _ => inventory.Wear(item, ItemSlot.SECONDARY_WEAPON));
         }
         else
         {
-            yield return new ItemAnswer("Wear", () => inventory.Wear(item, item.Slot), inventory.CanWear(item));
+            yield return new ItemAnswer("Wear", _ => inventory.Wear(item, item.Slot));
         }
     }
 

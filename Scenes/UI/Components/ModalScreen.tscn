@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://baft1clbknb4q"]
 
 [ext_resource type="AudioStream" uid="uid://bn1frmqf7bj0h" path="res://Sounds/UI/Click.wav" id="1_click"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Components/BackButton.tscn" id="2_back"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 resource_name = "RESET"
@@ -90,6 +91,22 @@ layout_mode = 2
 custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 theme_override_constants/separation = 12
+
+[node name="Corner" type="Control" parent="Root/Center/Panel"]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[node name="BackButton" parent="Root/Center/Panel/Corner" instance=ExtResource("2_back")]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -48.0
+offset_top = -10.0
+offset_right = 12.0
+offset_bottom = 50.0
+grow_horizontal = 0
 
 [node name="Click" type="AudioStreamPlayer" parent="." unique_id=826151504]
 stream = ExtResource("1_click")

@@ -3,62 +3,358 @@
 [ext_resource type="PackedScene" uid="uid://baft1clbknb4q" path="res://Scenes/UI/Components/ModalScreen.tscn" id="1_modalscr"]
 [ext_resource type="Script" uid="uid://dvpxheuh8jaki" path="res://Scenes/UI/Screens/SettingsScreen.cs" id="2_settings"]
 [ext_resource type="PackedScene" uid="uid://cycraawofjbvm" path="res://Scenes/UI/Components/VolumeSlider.tscn" id="3_volumesl"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/Screens/ControlsScreen.tscn" id="4_controls"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Components/KeyButton.tscn" id="4_key"]
 
-[node name="SettingsScreen" unique_id=1500726994 node_paths=PackedStringArray("master", "music", "effects", "controlsButton") instance=ExtResource("1_modalscr")]
+[node name="SettingsScreen" node_paths=PackedStringArray("master", "music", "effects", "tabs", "controlsPage", "buttonsBox", "talkBox", "licenseLabel", "click") instance=ExtResource("1_modalscr")]
 layer = 3
 script = ExtResource("2_settings")
-master = NodePath("Root/Center/Panel/Rows/Content/Volumes/Master")
-music = NodePath("Root/Center/Panel/Rows/Content/Volumes/Music")
-effects = NodePath("Root/Center/Panel/Rows/Content/Volumes/Effects")
-controlsButton = NodePath("Root/Center/Panel/Rows/Content/ControlsButton")
+master = NodePath("Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes/Master")
+music = NodePath("Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes/Music")
+effects = NodePath("Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes/Effects")
+tabs = NodePath("Root/Center/Panel/Rows/Content/Tabs")
+controlsPage = NodePath("Root/Center/Panel/Rows/Content/Tabs/Controls")
+buttonsBox = NodePath("Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom/Boxes/ShowButtons")
+talkBox = NodePath("Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom/Boxes/ShowTalkButton")
+licenseLabel = NodePath("Root/Center/Panel/Rows/Content/Tabs/Credits/Rows/License")
+click = NodePath("Click")
 
 [node name="Heading" parent="Root/Center/Panel/Rows" index="0"]
 text = "Settings"
 
-[node name="Volumes" type="GridContainer" parent="Root/Center/Panel/Rows/Content" index="0" unique_id=1806152466]
+[node name="Tabs" type="TabContainer" parent="Root/Center/Panel/Rows/Content" index="0"]
+layout_mode = 2
+current_tab = 0
+use_hidden_tabs_for_min_size = true
+
+[node name="Sound" type="CenterContainer" parent="Root/Center/Panel/Rows/Content/Tabs"]
+layout_mode = 2
+
+[node name="Volumes" type="GridContainer" parent="Root/Center/Panel/Rows/Content/Tabs/Sound"]
 layout_mode = 2
 theme_override_constants/h_separation = 24
 theme_override_constants/v_separation = 8
 columns = 2
 
-[node name="MasterLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Volumes" index="0" unique_id=98882755]
+[node name="MasterLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes"]
 layout_mode = 2
 text = "Master"
 
-[node name="Master" parent="Root/Center/Panel/Rows/Content/Volumes" index="1" unique_id=922755134 instance=ExtResource("3_volumesl")]
+[node name="Master" parent="Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes" instance=ExtResource("3_volumesl")]
 layout_mode = 2
 busName = "Master"
 
-[node name="MusicLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Volumes" index="2" unique_id=1723708487]
+[node name="MusicLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes"]
 layout_mode = 2
 text = "Music"
 
-[node name="Music" parent="Root/Center/Panel/Rows/Content/Volumes" index="3" unique_id=213754251 instance=ExtResource("3_volumesl")]
+[node name="Music" parent="Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes" instance=ExtResource("3_volumesl")]
 layout_mode = 2
 busName = "Music"
 
-[node name="EffectsLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Volumes" index="4" unique_id=495207419]
+[node name="EffectsLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes"]
 layout_mode = 2
 text = "Effects"
 
-[node name="Effects" parent="Root/Center/Panel/Rows/Content/Volumes" index="5" unique_id=1321533322 instance=ExtResource("3_volumesl")]
+[node name="Effects" parent="Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes" instance=ExtResource("3_volumesl")]
 layout_mode = 2
 busName = "Effects"
 
-[node name="ControlsButton" type="Button" parent="Root/Center/Panel/Rows/Content" index="1"]
-layout_mode = 2
-text = "Controls"
-
-[node name="CloseButton" type="Button" parent="Root/Center/Panel/Rows/Content" index="2" unique_id=377632881]
-layout_mode = 2
-text = "Close"
-
-[node name="ControlsScreen" parent="." index="3" instance=ExtResource("4_controls")]
+[node name="Controls" type="VBoxContainer" parent="Root/Center/Panel/Rows/Content/Tabs"]
 visible = false
+layout_mode = 2
+theme_override_constants/separation = 12
 
-[connection signal="pressed" from="Root/Center/Panel/Rows/Content/ControlsButton" to="Click" method="play"]
-[connection signal="pressed" from="Root/Center/Panel/Rows/Content/ControlsButton" to="ControlsScreen" method="show"]
-[connection signal="pressed" from="Root/Center/Panel/Rows/Content/CloseButton" to="Click" method="play"]
-[connection signal="pressed" from="Root/Center/Panel/Rows/Content/CloseButton" to="." method="SaveData"]
-[connection signal="pressed" from="Root/Center/Panel/Rows/Content/CloseButton" to="." method="hide"]
+[node name="Keys" type="GridContainer" parent="Root/Center/Panel/Rows/Content/Tabs/Controls"]
+layout_mode = 2
+theme_override_constants/h_separation = 18
+theme_override_constants/v_separation = 4
+columns = 6
+
+[node name="UpLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Walk up"
+
+[node name="Up" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"UP"
+
+[node name="AttackLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Attack"
+
+[node name="Attack" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"ATTACK"
+
+[node name="Skill1Label" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Skill 1"
+
+[node name="Skill1" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"SKILL_1"
+
+[node name="DownLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Walk down"
+
+[node name="Down" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"DOWN"
+
+[node name="CancelLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Cancel attack"
+
+[node name="Cancel" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"CANCEL"
+
+[node name="Skill2Label" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Skill 2"
+
+[node name="Skill2" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"SKILL_2"
+
+[node name="LeftLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Walk left"
+
+[node name="Left" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"LEFT"
+
+[node name="BlockLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Block"
+
+[node name="Block" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"BLOCK"
+
+[node name="Skill3Label" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Skill 3"
+
+[node name="Skill3" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"SKILL_3"
+
+[node name="RightLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Walk right"
+
+[node name="Right" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"RIGHT"
+
+[node name="PotionLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Health potion"
+
+[node name="Potion" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"POTION"
+
+[node name="Skill4Label" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Skill 4"
+
+[node name="Skill4" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"SKILL_4"
+
+[node name="PreviousWeaponLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Previous weapon"
+
+[node name="PreviousWeapon" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"PREVIOUS_WEAPON"
+
+[node name="ManaPotionLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Mana potion"
+
+[node name="ManaPotion" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"MANA_POTION"
+
+[node name="SkillTreeLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Skill tree"
+
+[node name="SkillTree" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"SKILL_TREE"
+
+[node name="SwapWeaponLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Next weapon"
+
+[node name="SwapWeapon" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"SWAP_WEAPON"
+
+[node name="TalkLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Talk"
+
+[node name="Talk" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"TALK"
+
+[node name="InventoryLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Inventory"
+
+[node name="Inventory" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"INVENTORY"
+
+[node name="PauseLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Pause"
+
+[node name="Pause" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"PAUSE"
+
+[node name="Bottom" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content/Tabs/Controls"]
+layout_mode = 2
+
+[node name="Boxes" type="VBoxContainer" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2
+
+[node name="ShowButtons" type="CheckBox" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom/Boxes"]
+layout_mode = 2
+focus_mode = 0
+text = "Show buttons in the game"
+
+[node name="ShowTalkButton" type="CheckBox" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom/Boxes"]
+layout_mode = 2
+focus_mode = 0
+text = "Show the talk button near traders"
+
+[node name="ResetButton" type="Button" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom"]
+layout_mode = 2
+size_flags_vertical = 8
+focus_mode = 0
+theme_type_variation = &"SmallButton"
+text = "Reset keys"
+
+[node name="Credits" type="ScrollContainer" parent="Root/Center/Panel/Rows/Content/Tabs"]
+visible = false
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Rows" type="VBoxContainer" parent="Root/Center/Panel/Rows/Content/Tabs/Credits"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="GameTitle" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
+layout_mode = 2
+theme_type_variation = &"NoticeLabel"
+text = "Duchy of Thorns"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Game" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Made by Elijus Žekonis"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="EngineTitle" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
+layout_mode = 2
+theme_type_variation = &"NoticeLabel"
+text = "Made with"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Engine" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Godot Engine
+Blender"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="FontsTitle" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
+layout_mode = 2
+theme_type_variation = &"NoticeLabel"
+text = "Fonts"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Fonts" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "MedievalSharp © 2011 wmk69, SIL Open Font License 1.1
+Roboto Mono © 2015 The Roboto Mono Project Authors, Apache License 2.0"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="SoundsTitle" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
+layout_mode = 2
+theme_type_variation = &"NoticeLabel"
+text = "Sounds"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Sounds" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Fire: PagDev"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="LicenseTitle" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
+layout_mode = 2
+theme_type_variation = &"NoticeLabel"
+text = "Licence of the Godot Engine"
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="License" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Credits/Rows"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = ""
+horizontal_alignment = 1
+autowrap_mode = 2
+
+[node name="Corner" parent="Root/Center/Panel" index="1"]
+visible = true
+
+[connection signal="tab_clicked" from="Root/Center/Panel/Rows/Content/Tabs" to="Click" method="play" unbinds=1]
+[connection signal="toggled" from="Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom/Boxes/ShowButtons" to="." method="ShowButtonsToggled"]
+[connection signal="toggled" from="Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom/Boxes/ShowTalkButton" to="." method="ShowTalkButtonToggled"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom/ResetButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom/ResetButton" to="." method="ResetButtonPressed"]
+[connection signal="pressed" from="Root/Center/Panel/Corner/BackButton" to="." method="Close"]

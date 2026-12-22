@@ -8,10 +8,7 @@
 [node name="Icon" parent="." index="0"]
 texture = ExtResource("2_icon")
 
-[node name="KeyHint" parent="." index="1"]
-Action = &"SKILL_TREE"
-
-[node name="Points" type="Label" parent="." index="2"]
+[node name="Points" type="Label" parent="." index="1"]
 visible = false
 offset_left = 48.0
 offset_top = 50.0

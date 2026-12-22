@@ -2,7 +2,8 @@
 
     blender --background --factory-startup --python ArtSource/build_icons.py [-- Name ...]
 
-Every icon is a function in ICONS, or a line in SIMPLE. Without names all of them are made. They are written to
+Every icon is a function in ICONS. Those of weapons, shields and armour show the model from build_characters.py that the
+character wears, so run this again for an item whose model changed; they go to the folder Items. Without names all of them are made. They are written to
 Sprites/UI/Icons as SVG files with the picture inside: Godot redraws those at the real screen resolution, and the
 scenes that use them keep the size that the file gives.
 
@@ -15,9 +16,12 @@ import random
 import sys
 from contextlib import contextmanager
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import numpy as np
 from mathutils import Matrix, Vector, noise
+
+import build_characters as models
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TARGET = os.path.join(HERE, "..", "Sprites", "UI", "Icons")
@@ -579,9 +583,9 @@ def horn():
     tube(smooth([(-0.52, -0.22, 0.12), (-0.20, -0.80, 0.1), (0.30, -0.52, 0.2)]), 0.035, red())
 
 
-def gauntlet():
+def gauntlet(plates=None, trim=None):
     """A steel fist, seen from the front."""
-    plates, trim = material("Plates", (0.50, 0.56, 0.70), 0.36, 1.0, dark=0.85), gold()
+    plates, trim = plates or material("Plates", (0.50, 0.56, 0.70), 0.36, 1.0, dark=0.85), trim or gold()
     puff([(p.x, p.y) for p in smooth([(-0.40, -0.40, 0), (-0.62, -1.0, 0), (0, -1.08, 0), (0.62, -1.0, 0), (0.40, -0.40, 0), (0, -0.36, 0), (-0.40, -0.40, 0)], 6)[:-1]], 0.34, plates, (0, -0.7), power=0.5)
     tube(smooth([(-0.62, -0.98, 0.04), (0, -1.06, 0.34), (0.62, -0.98, 0.04)]), 0.06, trim)
     tube(smooth([(-0.42, -0.46, 0.06), (0, -0.50, 0.38), (0.42, -0.46, 0.06)]), 0.055, trim)
@@ -1164,23 +1168,11 @@ def wind_magic():
             puff([(0, 1), (0.42, 0.2), (0.32, -0.6), (0, -1), (-0.32, -0.6), (-0.42, 0.2)], 0.22, leaf(), (0, 0), ridge=True)
 
 
-# ---- Items. One icon for each kind of item; the frame around it shows the quality.
+# ---- Shapes of items, for the slots of the inventory and for skills.
 
 def outline(points, steps=5):
     """A closed smooth outline."""
     return [(p.x, p.y) for p in smooth([(x, y, 0) for x, y in points] + [(*points[0], 0)], steps)[:-1]]
-
-
-def heavy_head():
-    puff(outline([(0, 0.92), (0.50, 0.74), (0.68, 0.24), (0.64, -0.40), (0.40, -0.80), (0, -0.92), (-0.40, -0.80), (-0.64, -0.40), (-0.68, 0.24), (-0.50, 0.74)]), 0.46, steel(), (0, 0), power=0.5)
-    box(0, 0.10, 0.42, 0.98, 0.13, 0.14, dark(), 0.03)
-    tube(smooth([(0, 0.90, 0.10), (0, 0.45, 0.46), (0, -0.20, 0.52), (0, -0.86, 0.16)]), 0.06, gold())
-    tube(smooth([(-0.62, 0.24, 0.12), (-0.30, 0.27, 0.42), (0, 0.28, 0.50), (0.30, 0.27, 0.42), (0.62, 0.24, 0.12)]), 0.045, gold())
-    for s in (-1, 1):
-        for y in (-0.28, -0.46):
-            box(s * 0.28, y, 0.42, 0.24, 0.055, 0.08, dark(), 0.02)
-    with at(0.10, 0.92, -0.10, -38):
-        puff(outline([(0, -0.1), (0.24, 0.20), (0.20, 0.62), (0, 0.86), (-0.16, 0.50), (-0.14, 0.12)]), 0.14, red(), (0.02, 0.3))
 
 
 def pauldrons(mat, trim, stone):
@@ -1215,52 +1207,103 @@ def glove(mat, cuff, trim):
     tube(smooth([(-0.38, -0.34, 0.10), (0, -0.36, 0.36), (0.38, -0.34, 0.10)]), 0.045, trim)
 
 
-def hood(mat, trim):
-    puff(outline([(0, 0.98), (0.52, 0.66), (0.72, 0.05), (0.66, -0.52), (0.86, -0.92), (0, -1.02), (-0.86, -0.92), (-0.66, -0.52), (-0.72, 0.05), (-0.52, 0.66)]), 0.42, mat, (0, -0.1), power=0.5)
-    puff(outline([(0, 0.60), (0.36, 0.34), (0.44, -0.10), (0.30, -0.48), (0, -0.62), (-0.30, -0.48), (-0.44, -0.10), (-0.36, 0.34)]), 0.10, dark(), (0, 0), 0.36, both=False)
-    edge = smooth([(0, -0.64, 0.42), (0.32, -0.48, 0.42), (0.46, -0.10, 0.42), (0.38, 0.36, 0.42), (0, 0.64, 0.42), (-0.38, 0.36, 0.42), (-0.46, -0.10, 0.42), (-0.32, -0.48, 0.42), (0, -0.64, 0.42)])
-    tube(edge, 0.06, trim)
-    gem(0, -0.70, 0.44, 0.13, emerald())
+def band(metal):
+    with at(0, -0.22, 0, 0, 1.0, tip=-16):
+        tube([(math.cos(a) * 0.60, math.sin(a) * 0.60, 0) for a in (k * math.tau / 48 for k in range(49))], 0.115, metal, 16)
 
 
-def wizard_hat():
-    puff(outline([(-1.0, -0.62), (-0.4, -0.40), (0.4, -0.40), (1.0, -0.62), (0.5, -0.88), (0, -0.94), (-0.5, -0.88)]), 0.22, blue(), (0, -0.66), -0.02, power=0.5)
-    puff(outline([(-0.54, -0.62), (-0.34, 0.10), (-0.02, 0.62), (0.46, 0.98), (0.40, 0.55), (0.40, 0.10), (0.54, -0.62), (0, -0.74)]), 0.36, blue(), (0.04, -0.2), 0.06, power=0.5)
-    tube(smooth([(-0.53, -0.52, 0.16), (0, -0.64, 0.44), (0.53, -0.52, 0.16)]), 0.085, gold())
-    gem(0, -0.60, 0.50, 0.14, amethyst())
-    for x, y, r in ((-0.10, -0.12, 0.12), (0.18, 0.24, 0.09)):
-        star(x, y, 0.40, r)
+def bear_ring():
+    """A paw with claws."""
+    band(bronze())
+    puff(circle_outline(0, 0.42, 0.34, 0.27), 0.22, bronze(), (0, 0.42), 0.14)
+    ball(0, 0.38, 0.24, 0.20, amber())
+    for x, y in ((-0.36, 0.66), (-0.13, 0.80), (0.13, 0.80), (0.36, 0.66)):
+        ball(x, y, 0.18, 0.125, amber())
+        tube([(x, y + 0.08, 0.20), (x * 1.12, y + 0.26, 0.16)], lambda t: 0.055 * (1 - 0.9 * t), ivory(), 8)
 
 
-def robe():
-    puff(outline([(-0.20, 0.82), (-0.50, 0.70), (-0.98, -0.10), (-0.72, -0.28), (-0.44, 0.12), (-0.40, -0.20), (-0.66, -0.94), (0, -1.02), (0.66, -0.94), (0.40, -0.20), (0.44, 0.12), (0.72, -0.28), (0.98, -0.10), (0.50, 0.70), (0.20, 0.82), (0, 0.70)], 4), 0.28, blue(), (0, 0.2), power=0.5)
-    tube(smooth([(-0.20, 0.82, 0.12), (0, 0.48, 0.34), (0, -0.2, 0.36), (0, -0.98, 0.16)]), 0.05, gold())
-    tube(smooth([(0.20, 0.82, 0.12), (0, 0.48, 0.34)]), 0.05, gold())
-    tube(smooth([(-0.65, -0.92, 0.06), (0, -1.0, 0.24), (0.65, -0.92, 0.06)]), 0.05, gold())
+def blood_ring():
+    """A drop between two fangs."""
+    band(iron())
     for s in (-1, 1):
-        tube([(s * 0.97, -0.10, 0.06), (s * 0.73, -0.27, 0.14)], 0.055, gold())
-    tube(smooth([(-0.42, -0.08, 0.14), (0, -0.14, 0.36), (0.42, -0.08, 0.14)]), 0.07, leather())
-    gem(0, -0.12, 0.42, 0.12, amethyst())
+        tube(smooth([(s * 0.26, 0.24, 0.10), (s * 0.46, 0.50, 0.14), (s * 0.30, 0.94, 0.16)]), lambda t: 0.11 * (1 - 0.88 * t), iron(), 12)
+    with at(0, 0.56, 0.22):
+        drop(ruby(), 0.42)
+
+
+def hawk_ring():
+    """Wings around a green eye."""
+    band(steel())
+    for s in (-1, 1):
+        with at(s * 0.20, 0.44, 0.06, s * -14):
+            for k in range(4):
+                with at(0, 0, 0.03 * k, s * (-82 + k * 20)):
+                    puff(outline([(0, 0), (0.11, 0.30), (0, 0.80 - 0.10 * k), (-0.11, 0.30)]), 0.07, steel(), (0, 0.3))
+    ball(0, 0.46, 0.14, 0.24, gold())
+    gem(0, 0.46, 0.30, 0.17, emerald())
+
+
+def misers_ring():
+    """A coin on a thick ring."""
+    band(gold())
+    with at(0, 0.52, 0.10, tip=78):
+        lathe([(0, -0.07), (0.44, -0.07), (0.47, -0.03), (0.47, 0.05), (0.44, 0.08), (0.37, 0.08), (0.34, 0.04), (0, 0.04)], gold(), 40)
+    with at(0, 0.52, 0.12, tip=-12):
+        star(0, 0, 0.06, 0.26, gold(), 5)
+
+
+def life_ring():
+    band(gold())
+    ball(0, 0.32, 0.06, 0.20, gold())
+    with at(0, 0.60, 0.20):
+        heart(ruby(), 0.44)
+
+
+def springs_ring():
+    """Water that wells up out of silver leaves."""
+    band(steel())
+    for turn in (-62, -30, 30, 62):
+        with at(0, 0.24, 0.05, turn):
+            puff(outline([(0, 0), (0.15, 0.24), (0, 0.62), (-0.15, 0.24)]), 0.09, steel(), (0, 0.24))
+    ball(0, 0.54, 0.20, 0.29, sapphire())
+    for x, y in ((-0.40, 0.88), (0.42, 0.92), (0.02, 1.02)):
+        ball(x, y, 0.16, 0.075, sapphire())
+
+
+def thorns_ring():
+    with at(0, -0.24, 0, 0, 1.0, tip=-16):
+        thorn_ring(0.60, 5, 0.06, 11)
+    with at(0, 0.52, 0.22, 0, 0.50):
+        rose()
+
+
+def star_ring():
+    band(steel())
+    ball(0, 0.34, 0.06, 0.17, steel())
+    star(0, 0.58, 0.18, 0.46, amethyst(), 5)
+    spark(0.16, 0.78, 0.24, "white", 0.5, 2.0)
+
+
+def circle_outline(x, y, w, h): return [(x + math.cos(a) * w, y + math.sin(a) * h) for a in (k * math.tau / 40 for k in range(40))]
+
+
+def arrows(count):
+    """A bundle of arrows, tied together. count: how many of them can be seen."""
+    for k in range(count):
+        share = k - (count - 1) / 2
+        with at(share * 0.10, 0, 0.05 * (k % 2), -45 - share * 7, 1.0):
+            arrow(long=1.9)
+    with at(0, 0, 0, -45):
+        for y in (-0.07, 0.0, 0.07):
+            tube([(math.cos(a) * (0.13 + 0.05 * count), y, math.sin(a) * 0.16) for a in (k * math.tau / 24 for k in range(25))], 0.04, leather(), 8)
 
 
 def ring(stone):
-    with at(0, -0.22, 0, 0, 1.0, tip=-16):
-        tube([(math.cos(a) * 0.60, math.sin(a) * 0.60, 0) for a in (k * math.tau / 48 for k in range(49))], 0.115, gold(), 16)
+    band(gold())
     for s in (-1, 1):
         ball(s * 0.30, 0.36, 0.12, 0.12, gold())
     puff(outline([(0, 0.98), (0.34, 0.82), (0.40, 0.52), (0.20, 0.26), (-0.20, 0.26), (-0.40, 0.52), (-0.34, 0.82)], 3), 0.18, gold(), (0, 0.6), 0.08)
     gem(0, 0.60, 0.20, 0.32, stone)
-
-
-def axe():
-    with diagonal(-45, 0, 0, 1.0):
-        tube([(0, -1.15, 0), (0, 0.92, 0)], 0.07, wood())
-        for s in (-1, 1):
-            puff([(s * x, y) for x, y in outline([(0.05, 0.62), (0.40, 0.86), (0.66, 1.00), (0.74, 0.48), (0.62, -0.04), (0.38, 0.14), (0.05, 0.32)])], 0.10, steel(), (s * 0.40, 0.48), ridge=True)
-        tube([(0, 0.24, 0), (0, 0.72, 0)], 0.13, gold())
-        gem(0, 0.48, 0.13, 0.11, ruby())
-        for y in (-1.10, -0.50):
-            tube([(0, y - 0.05, 0), (0, y + 0.05, 0)], 0.10, gold())
 
 
 def backpack():
@@ -1285,14 +1328,8 @@ ICONS = {
     "Heart": scaled(heart, 1.02), "Mana": scaled(drop, 1.04), "Pause": pause, "Cancel": cancel, "SkillTree": skill_tree, "AttackArrow": attack_arrow,
     "PotionFull": lambda: potion(full=1.0), "PotionHalfFull": lambda: potion(full=0.62), "PotionBarelyFull": lambda: potion(full=0.34), "PotionEmpty": lambda: potion(full=0),
     "Scroll": scroll, "ScrollClosed": scroll_closed, "WaxSeal": wax_seal, "Quill": quill,
-    "HeavyHead": scaled(heavy_head, 0.76, -0.06, -0.24), "HeavyShoulders": lambda: pauldrons(steel(), gold(), ruby()), "HeavyChest": lambda: cuirass(), "HeavyGloves": lambda: glove(iron(), steel(), gold()),
-    "HeavyLegs": lambda: greaves(steel(), gold(), gold()), "HeavyBoots": lambda: boot(steel(), gold()),
-    "LightHead": lambda: hood(green_leather(), bronze()), "LightShoulders": lambda: pauldrons(green_leather(), bronze(), emerald()), "LightChest": lambda: cuirass(green_leather(), bronze()),
-    "LightGloves": lambda: glove(leather(), green_leather(), bronze()), "LightLegs": lambda: greaves(green_leather(), bronze(), leather()), "LightBoots": lambda: boot(),
-    "RobeHead": wizard_hat, "RobeShoulders": lambda: pauldrons(blue(), gold(), amethyst()), "RobeChest": robe, "RobeGloves": lambda: glove(blue(), blue(), gold()),
-    "RobeLegs": lambda: greaves(blue(), gold()), "RobeBoots": lambda: boot(blue(), gold()),
-    "RingRuby": lambda: ring(ruby()), "RingEmerald": lambda: ring(emerald()), "RingSapphire": lambda: ring(sapphire()), "RingAmber": lambda: ring(amber()), "RingAmethyst": lambda: ring(amethyst()),
-    "Axe": axe, "Quiver": lambda: scaled(quiver, 1.0, 0, 0.08)(), "Backpack": scaled(backpack, 0.96, 0, -0.04),
+    "RingRuby": lambda: ring(ruby()),
+    "Backpack": scaled(backpack, 0.96, 0, -0.04),
     "ManaPotion": lambda: potion(material("ManaElixir", (0.0, 0.09, 0.75), 0.3, glow=0.50), 1.0),
     "ArmourTraining": armour_training, "BattleCry": battle_cry, "BattleMage": battle_mage, "Bloodthirst": bloodthirst, "CastSpeed": cast_speed, "ClearMind": clear_mind,
     "CriticalHits": critical_hits, "CrownOfThorns": crown_of_thorns, "EnchantedArmour": enchanted_armour, "EnchantedArrows": enchanted_arrows, "EndlessQuiver": endless_quiver,
@@ -1304,6 +1341,137 @@ ICONS = {
     "Strength": strength, "StrongDraw": strong_draw, "StunSpell": stun_spell, "StunningArrow": stunning_arrow, "SwiftArrows": swift_arrows, "SwingSpeed": swing_speed,
     "Toughness": toughness, "Warding": warding, "WeakSpots": weak_spots, "WeaponMaster": weapon_master, "WindMagic": wind_magic,
 }
+
+
+# ------------------------------------------------------------------------------------------------- items from their models
+
+GLOWING = {models.FIRE: ("fire", 1.0), models.FIRE_LIGHT: ("gold", 1.4), models.FROST: ("cyan", 0.4), models.FROST_LIGHT: ("white", 0.5), models.VIOLET: ("violet", 1.0), models.VIOLET_LIGHT: ("violet", 1.8)}
+STONES = {models.GREEN_LIGHT: emerald, (0.22, 0.45, 0.95, 1): sapphire}
+TEAM = (0.13, 0.24, 0.58)
+
+
+def linear(c): return c ** 2.2
+
+
+def surface(colour):
+    """The material for a colour of a model. What its alpha means is explained in build_characters.py."""
+    if colour in GLOWING:
+        return light(*GLOWING[colour])
+    if colour in STONES:
+        return STONES[colour]()
+    r_, g, b, kind = colour
+    name = "Model " + " ".join(f"{c:.2f}" for c in colour)
+    if abs(kind - 0.9) < 0.04:
+        return material(name, tuple(min(linear(c) * 1.45 + 0.02, 1) for c in (r_, g, b)), 0.27, 1.0, dark=0.75)
+    if kind == 0:
+        return material(name, tuple(linear(c * t * 1.5) for c, t in zip((r_, g, b), TEAM)), 0.7, vary=0.22, scale=7, dark=0.6)
+    return material(name, tuple(linear(c) for c in (r_, g, b)), 0.55, vary=0.30, coat=0.15, scale=6)
+
+
+def model(build, view, keep=None, change=None, bevel=0.0025, fill=0.97):
+    """Shows a model of the game, turned by a matrix and made to fit. keep: which faces, by their middle and colour."""
+    made = models.Builder("Item")
+    made.roundness = 3
+    build(made)
+    points = [view @ (change(v) if change else v) for v in made.verts]
+    faces = []
+    for face, colour in zip(made.faces, made.colors):
+        middle = sum((made.verts[i] for i in face), Vector()) / len(face)
+        # No skin, no hair, and no arrow on a bow.
+        if colour[3] not in (0.25, 0.5, 0.75) and (keep is None or keep(middle, colour)):
+            faces.append((face, colour))
+    used = {i for face, _ in faces for i in face}
+    low = [min(points[i][k] for i in used) for k in range(3)]
+    high = [max(points[i][k] for i in used) for k in range(3)]
+    size = 2 * fill / max(high[0] - low[0], high[1] - low[1])
+    centre = Vector([(a + b) / 2 for a, b in zip(low, high)])
+    data = bpy.data.meshes.new("Item")
+    data.from_pydata([(p - centre) * size for p in points], [], [face for face, _ in faces])
+    order = list(dict.fromkeys(colour for _, colour in faces))
+    for colour in order:
+        data.materials.append(surface(colour))
+    for polygon, (_, colour) in zip(data.polygons, faces):
+        polygon.material_index = order.index(colour)
+        polygon.use_smooth = True
+    obj = bpy.data.objects.new("Item", data)
+    bpy.context.scene.collection.objects.link(obj)
+    bpy.context.view_layer.objects.active = obj
+    obj.select_set(True)
+    bpy.ops.object.mode_set(mode="EDIT")
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.delete_loose()
+    bpy.ops.mesh.select_all(action="SELECT")
+    bpy.ops.mesh.normals_make_consistent(inside=False)
+    bpy.ops.object.mode_set(mode="OBJECT")
+    if bevel:
+        # Worn edges catch the light.
+        edges = obj.modifiers.new("Bevel", "BEVEL")
+        edges.width, edges.segments, edges.limit_method, edges.angle_limit = bevel * size, 2, "ANGLE", math.radians(35)
+    data.set_sharp_from_angle(angle=math.radians(38))
+
+
+def axes(right, up, towards, turn=0.0, yaw=0.0, pitch=0.0):
+    """A view of a model by the ways that go right, up and towards the viewer in the picture."""
+    return (Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Rotation(math.radians(pitch), 4, "X") @ Matrix.Rotation(math.radians(yaw), 4, "Y")
+            @ Matrix((right, up, towards)).to_4x4())
+
+
+def shorter(low, share):
+    """A long shaft would leave no room for what is on it."""
+    return lambda v: Vector((v.x, v.y, low + (v.z - low) * share if v.z < low else v.z))
+
+
+BLADE = lambda turn=-45, yaw=24: axes((0, 1, 0), (0, 0, 1), (1, 0, 0), turn, yaw)
+BODY = lambda yaw=24, pitch=12: axes((1, 0, 0), (0, 0, 1), (0, -1, 0), 0, yaw, pitch)
+
+
+def weapon(name, view, **more):
+    return lambda: model(models.WEAPONS[name], view, **more)
+
+
+def armour(name, view, **more):
+    return lambda: model(models.PARTS[name], view, bevel=0.004, **more)
+
+
+def item_icons():
+    icons = {}
+    m = models
+    # Gloves and shoulders are too small on a character to show much, so these are drawn, in the colours of their set:
+    # the piece, its cuff or stone, and its trim.
+    looks = {
+        "Rusty": (m.RUST[m.STEEL], m.LEATHER_DARK, m.RUST[m.STEEL_DARK]), "Iron": (m.IRON, m.LEATHER, m.DULL[m.STEEL_DARK]), "Mail": (m.STEEL, m.LEATHER, m.IRON),
+        "Steel": (m.STEEL_LIGHT, m.STEEL, m.SOLDIER[m.GOLD]), "Plate": (m.STEEL_LIGHT, (0.22, 0.45, 0.95, 1), m.GOLD),
+        "Leather": (m.LEATHER_LIGHT, m.LEATHER_DARK, m.LEATHER), "Studded": ((0.29, 0.18, 0.13, 1), (0.46, 0.33, 0.23, 1), m.STEEL),
+        "Scout": (m.SCOUT[m.LEATHER], m.LEATHER, m.SCOUT[m.LEATHER_LIGHT]), "Hunter": (m.HUNTER[m.LEATHER], m.LEATHER_DARK, m.GOLD), "Shadow": (m.SHADOW[m.LEATHER], m.SHADOW[m.LEATHER_DARK], m.STEEL_LIGHT),
+        "Novice": (m.LINEN_DARK, m.LINEN_DARK, m.LEATHER), "Adept": (m.CLOTH_DARK, m.LEATHER, m.LEATHER_LIGHT), "Mystic": (m.CLOTH, m.CLOTH_DARK, m.STEEL_LIGHT),
+        "Sorcerer": ((0.20, 0.10, 0.30, 1), m.CLOTH, m.GOLD), "Archmage": ((0.80, 0.77, 0.70, 1), m.CLOTH, m.GOLD),
+    }
+    for name in ("ShortSword", "ArmingSword", "LongSword", "KnightSword", "ThornSword"):
+        icons[name] = weapon(name, BLADE())
+    for name in ("HandAxe", "BeardedAxe", "BattleAxe", "KnightAxe", "ThornAxe"):
+        icons[name] = weapon(name, BLADE(-38, 18), change=shorter(0.22, 0.55))
+    for name in ("LevySpear", "SoldierSpear", "WingedSpear", "KnightSpear", "ThornSpear"):
+        icons[name] = weapon(name, BLADE(-45, 18), change=shorter(0.68, 0.16))
+    for name in ("WoodenStaff", "EmeraldStaff", "FrostStaff", "FireStaff", "ThornStaff"):
+        icons[name] = weapon(name, BLADE(-38, 12), change=shorter(0.44, 0.24))
+    for name in ("TrainingBow", "HuntingBow", "WarBow", "LongBow", "ThornBow"):
+        icons[name] = weapon(name, axes((0, 0, 1), (0, 1, 0), (-1, 0, 0), 38, 14), change=lambda v: Vector((v.x * 1.5, v.y, v.z * 1.5)))
+    for name in ("RoundShield", "BandedShield", "KiteShield", "KnightShield", "ThornShield"):
+        icons[name] = weapon(name, axes((0, 0, -1), (0, -1, 0), (-1, 0, 0), 0, 20, 8))
+    icons |= {"BearRing": bear_ring, "BloodRing": blood_ring, "HawkRing": hawk_ring, "MisersRing": misers_ring, "RingOfLife": life_ring,
+              "RingOfSprings": springs_ring, "RingOfThorns": thorns_ring, "StarRing": star_ring, "Arrows10": lambda: arrows(3), "Arrows50": lambda: scaled(quiver, 1.0, 0, 0.08)()}
+    for line, sets in (("Heavy", ("Rusty", "Iron", "Mail", "Steel", "Plate")), ("Light", ("Leather", "Studded", "Scout", "Hunter", "Shadow")), ("Robe", ("Novice", "Adept", "Mystic", "Sorcerer", "Archmage"))):
+        for name in sets:
+            icons[name + "Head"] = armour(name + "Head", BODY(28, 8))
+            icons[name + "Shoulders"] = lambda look=looks[name]: pauldrons(surface(look[0]), surface(look[2]), surface(look[1]))
+            icons[name + "Chest"] = armour(name + "Chest", BODY(22, 8))
+            if name in ("Steel", "Plate"):
+                icons[name + "Gloves"] = lambda look=looks[name]: scaled(lambda: gauntlet(surface(look[0]), surface(look[2])), 0.94, 0, 0.12)()
+            else:
+                icons[name + "Gloves"] = lambda look=looks[name]: glove(surface(look[0]), surface(look[1]), surface(look[2]))
+            icons[name + "Legs"] = armour(name + "Legs", BODY(22, 8))
+            icons[name + "Boots"] = armour(name + "Boots", BODY(34, 16))
+    return icons
 
 
 # ------------------------------------------------------------------------------------------------------------ rendering
@@ -1427,7 +1595,7 @@ def finished(outline=2.4, glow=1.0):
     grey = data[..., :3] @ np.array((0.30, 0.59, 0.11), dtype=np.float32)
     data[..., :3] = np.clip(grey[..., None] + (data[..., :3] - grey[..., None]) * 1.12, 0, 1) ** 1.10 * 1.04
     edge = np.zeros_like(data)
-    edge[..., :3] = (0.022, 0.020, 0.055)
+    edge[..., :3] = (0.035, 0.022, 0.018)
     edge[..., 3] = np.clip(blurred(data[..., 3], outline) * 2.6, 0, 1) * 0.88
     result = over(data, edge)
     if glow:
@@ -1459,13 +1627,15 @@ def write(path, data, size, box=None):
 
 def main():
     wanted = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-    for name, draw in ICONS.items():
+    items = item_icons()
+    os.makedirs(os.path.join(TARGET, "Items"), exist_ok=True)
+    for name, draw in (ICONS | items).items():
         if wanted and name not in wanted:
             continue
         start(RESOLUTION, RESOLUTION, VIEW)
         draw()
         size = SIZES.get(name, 50)
-        write(os.path.join(TARGET, name + ".svg"), finished(), (size, size))
+        write(os.path.join(TARGET, "Items" if name in items else "", name + ".svg"), finished(), (size, size))
         print("ICON", name)
 
 

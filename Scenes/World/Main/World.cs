@@ -225,6 +225,9 @@ public partial class World : Node2D
         return player!;
     }
 
+    /// <summary>A click of the mouse on the map. True when it was on something, so the player doesn't attack.</summary>
+    public virtual bool TryClick(bool doubleClick) => false;
+
     public void Pause()
     {
         PauseScreen pauseScreen = pauseMenuScene.Instantiate<PauseScreen>();

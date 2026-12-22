@@ -21,6 +21,9 @@ public partial class Trader : Actor
         character.Look = look.Create();
     }
 
+    /// <summary>Above the head, for who comes near.</summary>
+    public void ShowName(bool shown) => nameLabel.Visible = shown;
+
     public void SetPresent(bool present)
     {
         fade?.Kill();

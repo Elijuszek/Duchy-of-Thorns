@@ -15,9 +15,12 @@ public sealed record InfoContent(string Title)
     public string NowTitle { get; init; } = "";
     public string NextTitle { get; init; } = "";
     public IReadOnlyList<InfoRow> Rows { get; init; } = [];
+    /// <summary>In something else than gold, such as a skill point.</summary>
     public string Cost { get; init; } = "";
-    /// <summary>What a trader pays for it.</summary>
-    public string Worth { get; init; } = "";
+    /// <summary>In gold: what a trader asks or pays for it. 0 for none.</summary>
+    public int Price { get; init; }
+    /// <summary>False when the player has too little gold.</summary>
+    public bool CanPay { get; init; } = true;
     /// <summary>What the player still needs before they can have it.</summary>
     public IReadOnlyList<string> Missing { get; init; } = [];
 }

@@ -10,6 +10,3 @@ emptyIcon = null
 
 [node name="Icon" parent="." index="0"]
 texture = ExtResource("3_icon")
-
-[node name="KeyHint" parent="." index="1"]
-Action = &"MANA_POTION"

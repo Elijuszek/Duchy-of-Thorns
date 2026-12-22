@@ -11,7 +11,7 @@ shader_parameter/width = 2.5
 
 [node name="CharacterPreview" type="TextureRect" node_paths=PackedStringArray("model", "viewport")]
 material = SubResource("Outline")
-custom_minimum_size = Vector2(230, 330)
+custom_minimum_size = Vector2(230, 328)
 offset_right = 230.0
 offset_bottom = 330.0
 expand_mode = 1

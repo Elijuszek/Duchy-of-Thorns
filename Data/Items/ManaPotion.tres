@@ -9,5 +9,4 @@ Price = 30
 MaxCount = 10
 Mana = 50.0
 Name = "Mana potion"
-Description = "Gives mana back at once."
 Icon = ExtResource("2_icon")

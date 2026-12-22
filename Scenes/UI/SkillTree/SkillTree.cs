@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace DuchyOfThorns;
 
 /// <summary>
-/// All skills on a round map that can be moved with one finger or the mouse, and zoomed with two fingers or the wheel.
+/// All skills on a round map that can be moved with one finger, the mouse or the walking keys, and zoomed with two fingers or the wheel.
 /// The skills are placed in the editor; the lines between them follow from <see cref="SkillInfo.Requires"/>.
 /// </summary>
 public partial class SkillTree : Control
@@ -21,6 +21,8 @@ public partial class SkillTree : Control
     [Export] private float radius = 1640;
     [Export] private float startZoom = 0.8f;
     [Export] private float maxZoom = 1.6f;
+    /// <summary>With the keys, in pixels of the screen per second.</summary>
+    [Export] private float keySpeed = 900;
 
     /// <summary>Moving less than this, in pixels, is still a tap.</summary>
     private const float DragDistance = 14;
@@ -61,6 +63,22 @@ public partial class SkillTree : Control
             }
         }
         zoom = startZoom;
+        UpdateView();
+    }
+
+    /// <summary>The walking keys, so a controller works too once its stick is one of their inputs.</summary>
+    public override void _Process(double delta)
+    {
+        Vector2 way = Input.GetVector(InputActions.Left, InputActions.Right, InputActions.Up, InputActions.Down);
+        if (way == Vector2.Zero)
+        {
+            return;
+        }
+        if (popup.Visible)
+        {
+            popup.Close();
+        }
+        center += way * (float)(keySpeed * delta) / zoom;
         UpdateView();
     }
 

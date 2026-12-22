@@ -9,6 +9,7 @@ nameLabel = NodePath("Name")
 Team = 2
 
 [node name="Name" type="Label" parent="." index="4"]
+visible = false
 texture_filter = 2
 offset_left = -80.0
 offset_top = -92.0

@@ -107,18 +107,17 @@ public partial class WeaponManager : Node2D
 
     public Weapon GetCurrentWeapon() => CurrentWeapon;
 
-    public void ChangeWeapon() // Three main weapons Fists, melee, and bow / staff
+    /// <summary>Goes round the fists, the primary and the secondary weapon.</summary>
+    /// <param name="step">1 for the next, -1 for the previous.</param>
+    public void ChangeWeapon(int step)
     {
         int index = Array.IndexOf(weapons, CurrentWeapon);
-        for (int i = index; i < weapons.Length - 1; i++)
+        do
         {
-            if (weapons[i + 1] is Weapon next)
-            {
-                SwitchWeapon(next);
-                return;
-            }
+            index = Mathf.PosMod(index + step, weapons.Length);
         }
-        SwitchWeapon(weapons[0]!);
+        while (weapons[index] is null);
+        SwitchWeapon(weapons[index]!);
     }
 
     private void SwitchWeapon(Weapon weapon)

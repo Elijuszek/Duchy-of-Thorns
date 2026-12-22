@@ -299,11 +299,12 @@ public partial class Player : Actor
         }
     }
 
-    public void ChangeWeapon()
+    /// <param name="step">1 for the next, -1 for the previous.</param>
+    public void ChangeWeapon(int step)
     {
         if (!IsDying)
         {
-            WeaponsManager.ChangeWeapon();
+            WeaponsManager.ChangeWeapon(step);
         }
     }
 

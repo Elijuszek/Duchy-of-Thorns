@@ -8,6 +8,7 @@ one mesh (CharacterMeshes.cs), so parts of a slot replace each other instead of 
 Shapes are made from rings of vertices, and colours are vertex colours, so every model has one shared
 material. Vertex alpha says what a colour is for:
     1     a fixed colour
+    0.9   metal, a fixed colour that shines
     0.75  a fixed colour, on a part of a bow that moves with the string
     0.5   hair, multiplied by the hair colour
     0.25  skin, multiplied by the skin colour
@@ -39,11 +40,11 @@ LEATHER_LIGHT = (0.50, 0.31, 0.17, 1)
 LEATHER_DARK = (0.22, 0.12, 0.08, 1)
 MAIL = (0.44, 0.47, 0.53, 1)
 MAIL_DARK = (0.29, 0.32, 0.38, 1)
-STEEL = (0.60, 0.65, 0.72, 1)
-STEEL_LIGHT = (0.78, 0.82, 0.87, 1)
-STEEL_DARK = (0.36, 0.40, 0.48, 1)
-IRON = (0.42, 0.43, 0.46, 1)
-GOLD = (0.88, 0.62, 0.20, 1)
+STEEL = (0.60, 0.65, 0.72, 0.9)
+STEEL_LIGHT = (0.78, 0.82, 0.87, 0.9)
+STEEL_DARK = (0.36, 0.40, 0.48, 0.9)
+IRON = (0.42, 0.43, 0.46, 0.9)
+GOLD = (0.88, 0.62, 0.20, 0.9)
 WOOD = (0.44, 0.28, 0.16, 1)
 WOOD_DARK = (0.29, 0.18, 0.11, 1)
 FEATHER = (0.86, 0.84, 0.78, 1)
@@ -64,6 +65,8 @@ class Builder:
         self.string = []
         # Colours to use in place of others, for another quality of the same piece.
         self.palette = {}
+        # More sides for what is round, in a picture from close by.
+        self.roundness = 1
 
     def vert(self, position, weights):
         self.verts.append(Vector(position))
@@ -77,6 +80,7 @@ class Builder:
     def tube(self, rings, sides=10, caps=(True, True), frame=None, square=1.0):
         """rings: (centre, radius x, radius y, colour up to the next ring, bone weights).
         The weights can also be a function of the place of each vertex."""
+        sides *= self.roundness if sides > 5 else 1
         across, along = frame or (Vector((1, 0, 0)), Vector((0, 1, 0)))
         rows = []
         for centre, rx, ry, _, weights in rings:
@@ -99,6 +103,7 @@ class Builder:
             self.face(rows[-1], rings[-1][3])
 
     def ball(self, centre, radii, color, weights, sides=10, rows=6, start=0.0, end=1.0):
+        rows *= self.roundness
         rings = []
         for i in range(rows + 1):
             a = math.pi * (start + (end - start) * i / rows)
@@ -689,9 +694,9 @@ HUNTER = leathers((0.34, 0.14, 0.10, 1), (0.78, 0.54, 0.22, 1), (0.20, 0.08, 0.0
 SHADOW = leathers((0.15, 0.14, 0.21, 1), (0.66, 0.70, 0.80, 1), (0.08, 0.07, 0.12, 1))
 RUST = {MAIL: (0.45, 0.33, 0.25, 1), MAIL_DARK: (0.31, 0.21, 0.15, 1), STEEL: (0.50, 0.38, 0.29, 1), STEEL_DARK: (0.34, 0.24, 0.18, 1),
         STEEL_LIGHT: (0.60, 0.48, 0.38, 1), IRON: (0.44, 0.32, 0.24, 1), GOLD: (0.36, 0.26, 0.19, 1)}
-DULL = {MAIL: (0.35, 0.36, 0.40, 1), MAIL_DARK: (0.23, 0.24, 0.28, 1), STEEL: (0.44, 0.46, 0.50, 1), STEEL_LIGHT: (0.58, 0.60, 0.64, 1),
-        STEEL_DARK: (0.28, 0.30, 0.34, 1), IRON: (0.36, 0.37, 0.41, 1), GOLD: (0.44, 0.46, 0.50, 1)}
-SOLDIER = {GOLD: (0.50, 0.31, 0.17, 1), STEEL: (0.52, 0.55, 0.60, 1), STEEL_LIGHT: (0.66, 0.69, 0.74, 1)}
+DULL = {MAIL: (0.35, 0.36, 0.40, 1), MAIL_DARK: (0.23, 0.24, 0.28, 1), STEEL: (0.44, 0.46, 0.50, 0.9), STEEL_LIGHT: (0.58, 0.60, 0.64, 0.9),
+        STEEL_DARK: (0.28, 0.30, 0.34, 0.9), IRON: (0.36, 0.37, 0.41, 0.9), GOLD: (0.44, 0.46, 0.50, 0.9)}
+SOLDIER = {GOLD: (0.50, 0.31, 0.17, 1), STEEL: (0.52, 0.55, 0.60, 0.9), STEEL_LIGHT: (0.66, 0.69, 0.74, 0.9)}
 # The five qualities of each line of armour. Leather, Mail and Plate are among them with their own colours.
 SETS = {
     **armour_set("Rusty", HEAVY_MAIL, RUST), **armour_set("Iron", HEAVY_MAIL, DULL), **armour_set("Steel", HEAVY_PLATE, SOLDIER),
@@ -732,146 +737,416 @@ def pole(b, low, high, color, radius=0.022):
     b.tube([((0, 0, low), radius, radius, color, NONE), ((0, 0, high), radius, radius, color, NONE)], sides=6)
 
 
-def sword(b, length, width, blade, hilt, guard=0.27):
-    b.tube([((0, 0, 0.10), 0.018, width, blade, NONE),
-            ((0, 0, length - 0.16), 0.016, width * 0.85, blade, NONE),
-            ((0, 0, length), 0.004, 0.006, blade, NONE)], sides=4)
-    b.box((0, 0, 0.085), (0.05, guard, 0.045), hilt, NONE)
-    pole(b, -0.10, 0.07, LEATHER_DARK)
-    b.ball((0, 0, -0.13), (0.038, 0.038, 0.038), hilt, NONE, sides=6, rows=4)
+def wrapped(b, low, high, light, dark, radius, turns):
+    """A grip with a strap around it."""
+    rings = []
+    for k in range(turns):
+        z, step_ = low + (high - low) * k / turns, (high - low) / turns
+        rings += [((0, 0, z), radius * 0.90, radius * 0.90, dark, NONE), ((0, 0, z + step_ * 0.22), radius * 1.06, radius * 1.06, light, NONE), ((0, 0, z + step_ * 0.80), radius * 1.06, radius * 1.06, dark, NONE)]
+    b.tube([*rings, ((0, 0, high), radius * 0.90, radius * 0.90, dark, NONE)], sides=8)
 
 
-def spear(b, head, collar, wings):
-    pole(b, -0.62, 0.98, WOOD)
-    b.tube([((0, 0, 0.94), 0.030, 0.030, collar, NONE), ((0, 0, 1.02), 0.026, 0.026, collar, NONE)], sides=6)
-    b.tube([((0, 0, 1.00), 0.014, 0.022, head, NONE), ((0, 0, 1.08), 0.018, 0.060, head, NONE),
-            ((0, 0, 1.28), 0.004, 0.006, head, NONE)], sides=4)
-    if wings:
-        b.box((0, 0, 0.99), (0.030, 0.20, 0.032), collar, NONE)
+def bent(b, points, size, color, sides=6):
+    """A bar through points (x, y, z). size: a number, or one for each point."""
+    way = (Vector(points[-1]) - Vector(points[0])).normalized()
+    side = way.cross(Vector((1, 0, 0))).normalized()
+    sizes = size if isinstance(size, (list, tuple)) else [size] * len(points)
+    b.tube([(point, r, r, color, NONE) for point, r in zip(points, sizes)], sides, frame=(Vector((1, 0, 0)), side))
 
 
-def axe(b, double, metal, length):
-    pole(b, -0.16, length, WOOD_DARK, 0.024)
+def thorn(b, base, tip, size, color):
+    base, tip = Vector(base), Vector(tip)
+    way = (tip - base).normalized()
+    side = way.cross(Vector((1, 0, 0))).normalized()
+    b.tube([(base, size, size, color, NONE), (tip, size * 0.08, size * 0.08, color, NONE)], sides=5, frame=(Vector((1, 0, 0)), side))
+
+
+def gem(b, centre, size, color, metal=None):
+    """A stone on both sides of a weapon, in a setting."""
+    if metal:
+        b.ball(centre, (size * 0.95, size * 1.35, size * 1.35), metal, NONE, sides=8, rows=4)
+    b.ball(centre, (size * 1.35, size, size), color, NONE, sides=6, rows=4)
+
+
+def small_rose(b, centre, size, petal, deep):
+    """A rose on both sides of a weapon."""
+    x, y, z = centre
+    for side in (-1, 1):
+        for k in range(5):
+            a = math.tau * k / 5
+            b.ball((x + side * size * 0.45, y + math.sin(a) * size * 0.62, z + math.cos(a) * size * 0.62), (size * 0.40, size * 0.50, size * 0.50), petal, NONE, sides=6, rows=4)
+        b.ball((x + side * size * 0.75, y, z), (size * 0.42, size * 0.42, size * 0.42), deep, NONE, sides=6, rows=4)
+
+
+def blade(b, sections, flat, edge, groove, groove_to):
+    """sections: (z, half the width, half the thickness), to the tip. A groove runs along the middle, up to a height."""
+    rows = []
+    for z, w, t in sections:
+        deep, narrow = (0.45, 0.24) if z <= groove_to else (1.12, 0.10)
+        half = [(0, 1.0), (t, 0.62), (t * deep, narrow), (t * deep, -narrow), (t, -0.62), (0, -1.0)]
+        points = [(x, y * w) for x, y in half] + [(-x, y * w) for x, y in half[4:0:-1]]
+        rows.append([b.vert((x, y, z), NONE) for x, y in points])
+    colors = (edge, flat, groove, flat, edge)
+    colors += colors
+    for lower, upper, section in zip(rows, rows[1:], sections):
+        for i, color in enumerate(colors):
+            j = (i + 1) % 10
+            b.face((lower[i], lower[j], upper[j], upper[i]), flat if color is groove and section[0] >= groove_to else color)
+    b.face(reversed(rows[0]), flat)
+    b.face(rows[-1], edge)
+
+
+def sword(b, length, width, colors, guard, bow_=0.0, stone=None, thorns=False, turns=5):
+    """colors: flat, edge, groove, guard, ends of the guard, light and dark side of the strap. bow_: how far the guard bends to the blade."""
+    flat, edge, groove, hilt, ends, strap, strap_dark = colors
+    tip = length - width * 2.6
+    blade(b, [(0.09, width * 0.92, 0.017), (0.16, width, 0.018), (tip * 0.72, width * 0.90, 0.017), (tip, width * 0.80, 0.015), (length - width * 0.8, width * 0.42, 0.010), (length, 0.004, 0.003)],
+          flat, edge, groove, tip * 0.72)
+    half = guard / 2
+    points = [(0, y * half, 0.085 + bow_ * abs(y) ** 1.6) for y in (-1, -0.66, -0.25, 0, 0.25, 0.66, 1)]
+    bent(b, points, [0.018, 0.021, 0.027, 0.032, 0.027, 0.021, 0.018], hilt)
+    for y in (-half, half):
+        b.ball((0, y, 0.085 + bow_), (0.028, 0.030, 0.030), ends, NONE, sides=8, rows=5)
+    wrapped(b, -0.105, 0.065, strap, strap_dark, 0.022, turns)
+    b.tube([((0, 0, -0.112), 0.026, 0.026, hilt, NONE), ((0, 0, -0.100), 0.026, 0.026, hilt, NONE)], sides=8)
+    b.ball((0, 0, -0.138), (0.032, 0.042, 0.042), ends, NONE, sides=10, rows=6)
+    if stone:
+        gem(b, (0, 0, -0.138), 0.024, stone)
+        gem(b, (0, 0, 0.090), 0.022, stone, ends)
+    if thorns:
+        for k, z in enumerate((0.24, 0.36, 0.48, 0.60)):
+            for way in (-1, 1):
+                y = way * width * (0.98 - 0.05 * k)
+                thorn(b, (0, y * 0.9, z - 0.012), (0, y + way * 0.034, z + 0.030), 0.013, edge)
+
+
+def spear(b, colors, long=0.28, width=0.058, wings=0.0, pennant=False, barbs=False, rose=None):
+    """colors: flat, edge, groove, collar, wood, strap."""
+    flat, edge, groove, collar, shaft, strap = colors
+    pole(b, -0.62, 0.98, shaft)
+    b.tube([((0, 0, -0.68), 0.006, 0.006, collar, NONE), ((0, 0, -0.60), 0.026, 0.026, collar, NONE), ((0, 0, -0.55), 0.026, 0.026, collar, NONE)], sides=6)
+    wrapped(b, -0.10, 0.12, strap, LEATHER_DARK, 0.025, 5)
+    wrapped(b, 0.78, 0.90, strap, LEATHER_DARK, 0.026, 3)
+    b.tube([((0, 0, 0.90), 0.030, 0.030, collar, NONE), ((0, 0, 0.925), 0.033, 0.033, collar, NONE), ((0, 0, 0.94), 0.026, 0.026, flat, NONE), ((0, 0, 1.02), 0.020, 0.022, flat, NONE)], sides=8)
+    low = 1.00
+    blade(b, [(low, 0.018, 0.014), (low + long * 0.20, width * 0.86, 0.018), (low + long * 0.34, width, 0.018), (low + long * 0.62, width * 0.70, 0.015), (low + long * 0.88, width * 0.26, 0.009), (low + long, 0.004, 0.003)],
+          flat, edge, groove, low - 1)
+    for way in (-1, 1):
+        if wings:
+            bent(b, [(0, way * 0.015, 0.955), (0, way * wings * 0.55, 0.962), (0, way * wings, 1.005), (0, way * wings * 0.98, 1.045)], [0.017, 0.017, 0.013, 0.003], collar)
+        if barbs:
+            for z in (low + long * 0.36, low + long * 0.60):
+                thorn(b, (0, way * width * 0.70, z), (0, way * (width + 0.030), z - 0.045), 0.013, edge)
+    if rose:
+        small_rose(b, (0, 0, 0.955), 0.042, *rose)
+    if pennant:
+        for x in (0.004, -0.004):
+            points = [b.vert((x, y, z), NONE) for y, z in ((-0.024, 0.90), (-0.024, 0.72), (-0.17, 0.70), (-0.12, 0.775), (-0.20, 0.84))]
+            b.face(points if x > 0 else reversed(points), CLOTH)
+
+
+def axe_head(b, points, inner, colors, length, way, thick=0.024):
+    """points: the cutting edge as (Y, Z) below the end of the handle, from the top; inner: where the grinding starts."""
+    flat, edge, groove = colors
+    socket = [(0.018, length - 0.045), (0.018, length - 0.165)]
+    for x in (1, -1):
+        top, bottom = [b.vert((x * thick, y * way, z), NONE) for y, z in socket]
+        cut = [b.vert((x * 0.002, y * way, length + z), NONE) for y, z in points]
+        ground = [b.vert((x * thick * 0.55, y * way, length + z), NONE) for y, z in inner]
+        turned = x * way > 0
+        b.face([top, bottom, *reversed(ground)] if turned else [*ground, bottom, top], flat)
+        for i in range(len(points) - 1):
+            quad = (ground[i], ground[i + 1], cut[i + 1], cut[i])
+            b.face(quad if turned else reversed(quad), edge)
+    # The narrow sides between the two faces.
+    for (y0, z0), (y1, z1), (y2, z2) in ((socket[0], (inner[0][0], length + inner[0][1]), (points[0][0], length + points[0][1])), (socket[1], (inner[-1][0], length + inner[-1][1]), (points[-1][0], length + points[-1][1]))):
+        a = [b.vert((x, y0 * way, z0), NONE) for x in (thick, -thick)]
+        c = [b.vert((x, y1 * way, z1), NONE) for x in (thick * 0.55, -thick * 0.55)]
+        d = [b.vert((x, y2 * way, z2), NONE) for x in (0.002, -0.002)]
+        b.face((a[0], c[0], c[1], a[1]), groove)
+        b.face((c[0], d[0], d[1], c[1]), edge)
+
+
+CRESCENT = [(0.165, 0.075), (0.215, 0.030), (0.240, -0.035), (0.243, -0.105), (0.222, -0.175), (0.180, -0.235)]
+CRESCENT_IN = [(0.140, 0.035), (0.178, 0.005), (0.198, -0.045), (0.200, -0.100), (0.184, -0.155), (0.152, -0.198)]
+
+
+def axe(b, colors, length, edge_line, inner, double=False, spike=0.0, stone=None, barbs=False, rose=None):
+    """colors: flat, edge, groove, socket, wood, strap."""
+    flat, edge, groove, socket, shaft, strap = colors
+    b.tube([((0, 0, -0.16), 0.021, 0.026, shaft, NONE), ((0, 0, 0.10), 0.020, 0.024, shaft, NONE), ((0, 0, length - 0.10), 0.021, 0.026, shaft, NONE), ((0, 0, length + 0.01), 0.020, 0.024, shaft, NONE)], sides=8)
+    wrapped(b, -0.10, 0.12, strap, LEATHER_DARK, 0.026, 6)
+    b.ball((0, 0, -0.17), (0.028, 0.032, 0.026), socket, NONE, sides=8, rows=4)
+    b.tube([((0, 0, length - 0.19), 0.030, 0.036, socket, NONE), ((0, 0, length - 0.17), 0.034, 0.042, socket, NONE), ((0, 0, length - 0.04), 0.034, 0.042, socket, NONE), ((0, 0, length - 0.02), 0.030, 0.036, socket, NONE)], sides=8)
     for way in ((1, -1) if double else (1,)):
-        points = [(0.02, length - 0.17), (0.02, length - 0.04), (0.20, length + 0.02), (0.235, length - 0.11), (0.20, length - 0.24)]
-        front = [b.vert((0.022 if y < 0.1 else 0.005, y * way, z), NONE) for y, z in points]
-        back = [b.vert((-0.022 if y < 0.1 else -0.005, y * way, z), NONE) for y, z in points]
-        b.face(front, metal)
-        b.face(reversed(back), metal)
-        for i in range(5):
-            j = (i + 1) % 5
-            b.face((front[i], back[i], back[j], front[j]), STEEL_LIGHT if i in (2, 3) else STEEL_DARK)
-    b.box((0, 0, length - 0.105), (0.055, 0.07, 0.15), STEEL_DARK, NONE)
+        axe_head(b, edge_line, inner, (flat, edge, groove), length, way)
+        if barbs:
+            for y, z, up in ((0.09, -0.005, 1), (0.10, -0.185, -1)):
+                thorn(b, (0, way * y, length + z), (0, way * (y + 0.012), length + z + up * 0.060), 0.015, edge)
     if not double:
-        b.box((0, -0.05, length - 0.105), (0.040, 0.07, 0.06), metal, NONE)
+        b.box((0, -0.060, length - 0.105), (0.044, 0.060, 0.062), flat, NONE)
+        b.box((0, -0.094, length - 0.105), (0.054, 0.018, 0.074), edge, NONE)
+    if spike:
+        b.tube([((0, 0, length - 0.02), 0.020, 0.024, flat, NONE), ((0, 0, length + spike * 0.35), 0.018, 0.022, edge, NONE), ((0, 0, length + spike), 0.002, 0.003, edge, NONE)], sides=4)
+    if stone:
+        gem(b, (0, 0, length - 0.105), 0.030, stone, socket)
+    if rose:
+        small_rose(b, (0, 0, length - 0.105), 0.050, *rose)
 
 
 def moving(color):
     return (*color[:3], 0.75)
 
 
-def bow(b, height, wood, grip):
-    """The limbs go up and down along Y. The string and the arrow move with the String bone."""
-    curve = [(0.00, 0.0), (0.30, 0.020), (0.62, -0.035), (0.88, -0.115), (1.00, -STRING + 0.015)]
+def bow(b, height, wood, light, metal, strap, curl=0.0, thorns=False, bands=0):
+    """The limbs go up and down along Y. The string and the arrow move with the String bone. curl: how far the ends bend forward."""
+    curve = [(0.00, 0.0), (0.14, 0.014), (0.30, 0.022), (0.46, 0.002), (0.62, -0.035), (0.76, -0.078), (0.88, -0.115), (0.95, -0.132 + curl * 0.3), (1.02, -STRING + 0.015 + curl)]
+    frame = (Vector((1, 0, 0)), Vector((0, 0, 1)))
     for way in (1, -1):
-        rings = [((0, way * share * height, z), 0.026 - 0.014 * share, 0.032 - 0.018 * share, wood, NONE) for share, z in curve]
-        b.tube(rings, sides=6, frame=(Vector((1, 0, 0)), Vector((0, 0, 1))))
+        rings = [((0, way * share * height, z), 0.027 - 0.015 * share, 0.031 - 0.017 * share, light if i % 2 and i > 1 else wood, NONE) for i, (share, z) in enumerate(curve)]
+        b.tube(rings, sides=6, frame=frame)
+        # The ends are of horn or metal, with the notch for the string.
+        b.ball((0, way * height * 0.98, -STRING + 0.022), (0.020, 0.030, 0.020), metal, NONE, sides=6, rows=4)
+        for k in range(bands):
+            share = (0.26, 0.52, 0.72)[k]
+            z = (0.019, -0.012, -0.066)[k]
+            b.tube([((0, way * (share * height - 0.012), z), 0.030 - 0.013 * share, 0.036 - 0.015 * share, metal, NONE), ((0, way * (share * height + 0.012), z), 0.030 - 0.013 * share, 0.036 - 0.015 * share, metal, NONE)], sides=6, frame=frame)
+        if thorns:
+            for share, z in ((0.24, 0.02), (0.38, 0.012), (0.54, -0.016), (0.70, -0.060)):
+                thorn(b, (0, way * share * height, z + 0.012), (0, way * (share * height + 0.030), z + 0.062), 0.013, metal)
         tip = (0, way * height * 0.98, -STRING + 0.02)
         for x in (-0.014, 0.014):
             middle = b.vert((x, 0, -STRING), NONE)
             a, c = b.vert((x, tip[1], tip[2]), NONE), b.vert((-x, tip[1], tip[2]), NONE)
             b.face((middle, a, c), LINEN)
             b.string += [middle]
-    b.box((0, 0, 0), (0.060, 0.14, 0.066), grip, NONE)
+    grip = []
+    for k in range(7):
+        grip.append(((0, -0.075 + k * 0.025, 0.004), 0.031 if k % 2 else 0.028, 0.036 if k % 2 else 0.032, strap if k % 2 else LEATHER_DARK, NONE))
+    b.tube(grip, sides=8, frame=frame)
+    for y in (-0.082, 0.082):
+        b.tube([((0, y - 0.008, 0.006), 0.034, 0.039, metal, NONE), ((0, y + 0.008, 0.006), 0.034, 0.039, metal, NONE)], sides=8, frame=frame)
     b.tube([((0, 0, -STRING), 0.010, 0.010, moving(WOOD), NONE), ((0, 0, 0.56), 0.010, 0.010, moving(WOOD), NONE)], sides=4)
     b.tube([((0, 0, 0.55), 0.026, 0.026, moving(STEEL), NONE), ((0, 0, 0.64), 0.002, 0.002, moving(STEEL), NONE)], sides=4)
     b.box((0, 0, -STRING + 0.06), (0.008, 0.065, 0.10), moving(FEATHER), NONE)
     b.box((0, 0, -STRING + 0.06), (0.065, 0.008, 0.10), moving(FEATHER), NONE)
 
 
-def staff(b, gem, gem_light, metal):
-    pole(b, -0.80, 0.62, WOOD_DARK, 0.025)
-    b.tube([((0, 0, 0.58), 0.034, 0.034, metal, NONE), ((0, 0, 0.66), 0.046, 0.046, metal, NONE)], sides=6)
-    if gem:
-        b.ball((0, 0, 0.76), (0.078, 0.078, 0.090), gem, NONE, sides=8, rows=5)
-        b.ball((0.02, 0.02, 0.79), (0.066, 0.066, 0.075), gem_light, NONE, sides=6, rows=4)
-        for a in range(3):
-            c, s = math.cos(a * math.tau / 3), math.sin(a * math.tau / 3)
-            b.tube([((c * 0.040, s * 0.040, 0.64), 0.013, 0.013, metal, NONE),
-                    ((c * 0.100, s * 0.100, 0.74), 0.012, 0.012, metal, NONE),
-                    ((c * 0.070, s * 0.070, 0.87), 0.004, 0.004, metal, NONE)], sides=4)
-    else:
-        # A crook grown out of the wood.
-        points = [(0.00, 0.64), (0.075, 0.71), (0.085, 0.80), (0.02, 0.86), (-0.055, 0.81), (-0.035, 0.74)]
-        b.tube([((0, y, z), 0.026 - 0.003 * i, 0.026 - 0.003 * i, WOOD_DARK, NONE) for i, (y, z) in enumerate(points)], sides=6)
+def staff(b, metal, strap, wood=WOOD_DARK, light=WOOD):
+    """The shaft of a staff, a little crooked. What is on top is made by the others."""
+    b.tube([((0.004, 0.006, -0.80), 0.020, 0.020, wood, NONE), ((0, -0.006, -0.45), 0.024, 0.024, light, NONE), ((0.004, 0.004, -0.41), 0.029, 0.029, wood, NONE), ((0, 0.004, -0.36), 0.024, 0.024, wood, NONE),
+            ((0, 0, 0.0), 0.024, 0.024, wood, NONE), ((0, 0.006, 0.34), 0.026, 0.026, light, NONE), ((0, 0, 0.38), 0.031, 0.031, wood, NONE), ((0, 0, 0.43), 0.026, 0.026, wood, NONE), ((0, 0, 0.62), 0.028, 0.028, wood, NONE)], sides=7)
+    wrapped(b, -0.12, 0.14, strap, LEATHER_DARK, 0.028, 6)
+    b.tube([((0, 0, -0.84), 0.014, 0.014, metal, NONE), ((0, 0, -0.78), 0.027, 0.027, metal, NONE), ((0, 0, -0.72), 0.027, 0.027, metal, NONE)], sides=7)
 
 
-def shield(b, outline, thickness, rim, boss):
-    """The front is on the -X side, away from the arm. outline: points around the edge as (Y, Z)."""
-    middle = b.vert((-0.075 - thickness, 0, 0), NONE)
-    behind = b.vert((-0.045, 0, 0), NONE)
-    inner = [b.vert((-0.060 - thickness * 0.6, y * 0.86, z * 0.86), NONE) for y, z in outline]
-    outer = [b.vert((-0.050, y, z), NONE) for y, z in outline]
-    back = [b.vert((-0.030, y, z), NONE) for y, z in outline]
+def socket(b, metal, trim):
+    b.tube([((0, 0, 0.55), 0.032, 0.032, metal, NONE), ((0, 0, 0.58), 0.040, 0.040, trim, NONE), ((0, 0, 0.60), 0.034, 0.034, metal, NONE), ((0, 0, 0.66), 0.050, 0.050, trim, NONE), ((0, 0, 0.68), 0.050, 0.050, trim, NONE)], sides=8)
+
+
+def claws(b, metal, count=4, reach=0.108, top=0.90):
+    for k in range(count):
+        c, s = math.cos(math.tau * (k + 0.5) / count), math.sin(math.tau * (k + 0.5) / count)
+        b.tube([((c * 0.040, s * 0.040, 0.64), 0.014, 0.014, metal, NONE), ((c * reach * 0.88, s * reach * 0.88, 0.70), 0.013, 0.013, metal, NONE),
+                ((c * reach, s * reach, 0.78), 0.012, 0.012, metal, NONE), ((c * reach * 0.62, s * reach * 0.62, top), 0.003, 0.003, metal, NONE)], sides=5)
+
+
+def crystal(b, base, tip, size, color, light):
+    base, tip = Vector(base), Vector(tip)
+    way = (tip - base).normalized()
+    side = way.cross(Vector((0.3, 1, 0))).normalized()
+    b.tube([(base, size * 0.55, size * 0.55, color, NONE), (base.lerp(tip, 0.55), size, size, light, NONE), (tip, size * 0.05, size * 0.05, light, NONE)], sides=5, frame=(side, way.cross(side)))
+
+
+def wooden_staff(b):
+    """A crook grown out of the wood, with a leaf left on it."""
+    staff(b, IRON, LEATHER)
+    points = [(0.00, 0.60), (0.055, 0.68), (0.095, 0.76), (0.085, 0.85), (0.02, 0.90), (-0.055, 0.875), (-0.075, 0.80), (-0.035, 0.75)]
+    b.tube([((0, y, z), 0.030 - 0.0026 * i, 0.030 - 0.0026 * i, WOOD if i % 2 else WOOD_DARK, NONE) for i, (y, z) in enumerate(points)], sides=7)
+    for y, z, up in ((0.10, 0.80, 0.05), (0.03, 0.66, 0.02)):
+        b.ball((0, y + 0.025, z + up), (0.008, 0.022, 0.034), GREEN, NONE, sides=6, rows=4)
+
+
+def emerald_staff(b):
+    staff(b, IRON, LEATHER)
+    socket(b, IRON, STEEL)
+    claws(b, STEEL)
+    b.tube([((0, 0, 0.67), 0.030, 0.030, GREEN, NONE), ((0, 0, 0.73), 0.074, 0.074, GREEN_LIGHT, NONE), ((0, 0, 0.80), 0.074, 0.074, GREEN, NONE), ((0, 0, 0.88), 0.010, 0.010, GREEN_LIGHT, NONE)], sides=5)
+
+
+def frost_staff(b):
+    staff(b, STEEL, LINEN_DARK, (0.36, 0.38, 0.46, 1), (0.52, 0.55, 0.64, 1))
+    socket(b, STEEL, STEEL_LIGHT)
+    crystal(b, (0, 0, 0.66), (0, 0, 1.02), 0.050, FROST, FROST_LIGHT)
+    for k in range(5):
+        c, s = math.cos(math.tau * k / 5), math.sin(math.tau * k / 5)
+        crystal(b, (c * 0.02, s * 0.02, 0.66), (c * 0.13, s * 0.13, 0.84 + 0.03 * (k % 2)), 0.030, FROST, FROST_LIGHT)
+
+
+def fire_staff(b):
+    """A small iron basket in gold with a fire in it."""
+    staff(b, GOLD, LEATHER, (0.24, 0.10, 0.08, 1), (0.36, 0.16, 0.10, 1))
+    socket(b, GOLD, GOLD)
+    b.tube([((0, 0, 0.67), 0.045, 0.045, GOLD, NONE), ((0, 0, 0.72), 0.088, 0.088, IRON, NONE), ((0, 0, 0.745), 0.094, 0.094, GOLD, NONE), ((0, 0, 0.765), 0.094, 0.094, GOLD, NONE)], sides=9)
+    for k in range(4):
+        c, s = math.cos(math.tau * k / 4), math.sin(math.tau * k / 4)
+        thorn(b, (c * 0.090, s * 0.090, 0.75), (c * 0.105, s * 0.105, 0.86), 0.013, GOLD)
+        b.tube([((c * 0.040, s * 0.040, 0.75), 0.036, 0.036, FIRE, NONE), ((c * 0.052, s * 0.052, 0.82), 0.026, 0.026, FIRE, NONE), ((c * 0.034, s * 0.034, 0.91), 0.002, 0.002, FIRE_LIGHT, NONE)], sides=6)
+    b.tube([((0, 0, 0.75), 0.055, 0.055, FIRE, NONE), ((0.008, 0, 0.84), 0.046, 0.046, FIRE_LIGHT, NONE), ((-0.006, 0.010, 0.94), 0.022, 0.022, FIRE_LIGHT, NONE), ((0.006, 0, 1.03), 0.002, 0.002, FIRE_LIGHT, NONE)], sides=7)
+
+
+def thorn_staff(b):
+    """Two stems around each other that hold a stone, with a rose."""
+    staff(b, GOLD, LEATHER_DARK, STEM, STEM_LIGHT)
+    for turn in (0, math.pi):
+        points = []
+        for k in range(26):
+            t = k / 25
+            a, size = turn + t * math.tau * 1.5, 0.034 + (0.080 * math.sin(math.pi * (t - 0.45) / 0.55) if t > 0.45 else 0)
+            points.append(Vector((math.cos(a) * size, math.sin(a) * size, 0.24 + 0.72 * t)))
+        b.tube([(p, 0.015 * (1 - 0.4 * k / 25), 0.015 * (1 - 0.4 * k / 25), STEM_LIGHT if k % 2 else STEM, NONE) for k, p in enumerate(points)], sides=5)
+        for k in range(3, 24, 4):
+            out = Vector((points[k].x, points[k].y, 0)).normalized()
+            thorn(b, points[k], points[k] + out * 0.040 + Vector((0, 0, 0.018)), 0.010, STEM_LIGHT)
+    crystal(b, (0, 0, 0.66), (0, 0, 0.93), 0.058, VIOLET, VIOLET_LIGHT)
+    small_rose(b, (0, 0, 0.60), 0.050, ROSE, ROSE_DEEP)
+
+
+def shield(b, outline, thickness, rim, field, studs=None):
+    """The front is on the -X side, away from the arm. outline: points around the edge as (Y, Z). field: a colour for each part of the front."""
+    front = lambda share: -0.050 - thickness * (1 - share ** 2) - 0.020 * (1 - share)
     count = len(outline)
+    rows = [[b.vert((front(share) - (0.014 if share == 0.90 else 0), y * share, z * share), NONE) for y, z in outline] for share in (0.45, 0.86, 0.90, 1.0)]
+    middle = b.vert((front(0), 0, 0), NONE)
+    behind, back = b.vert((-0.045, 0, 0), NONE), [b.vert((-0.030, y, z), NONE) for y, z in outline]
     for i in range(count):
         j = (i + 1) % count
-        b.face((middle, inner[i], inner[j]), CLOTH)
-        b.face((inner[i], outer[i], outer[j], inner[j]), rim)
-        b.face((outer[i], back[i], back[j], outer[j]), rim)
+        color = field(i)
+        b.face((middle, rows[0][i], rows[0][j]), color)
+        b.face((rows[0][i], rows[1][i], rows[1][j], rows[0][j]), color)
+        for inner, outer in ((rows[1], rows[2]), (rows[2], rows[3]), (rows[3], back)):
+            b.face((inner[i], outer[i], outer[j], inner[j]), rim)
         b.face((behind, back[j], back[i]), WOOD_DARK)
-    b.ball((-0.078 - thickness, 0, 0), (0.045, 0.066, 0.066), boss, NONE, sides=8, rows=5)
+        if studs and i % 2 == 0:
+            y, z = outline[i]
+            b.ball((front(0.94) - 0.012, y * 0.94, z * 0.94), (0.010, 0.012, 0.012), studs, NONE, sides=6, rows=4)
+    return front
 
 
-def round_shield(b, rim=LEATHER_LIGHT, boss=IRON):
-    shield(b, [(math.cos(a) * 0.30, math.sin(a) * 0.30) for a in (math.tau * i / 14 for i in range(14))], 0.045, rim, boss)
+def boss(b, metal, trim, size=0.075):
+    b.ball((-0.108, 0, 0), (0.020, size * 1.25, size * 1.25), trim, NONE, sides=12, rows=4)
+    b.ball((-0.112, 0, 0), (0.048, size, size), metal, NONE, sides=12, rows=6)
 
 
-def kite_shield(b, rim=STEEL, boss=GOLD):
-    # Y points down when the arm hangs, so the long point is at +Y.
-    half = [(-0.30, 0.10), (-0.26, 0.20), (-0.10, 0.245), (0.10, 0.215), (0.30, 0.12), (0.46, 0.0)]
-    shield(b, half + [(y, -z) for y, z in reversed(half[:-1])], 0.040, rim, boss)
+def strip(b, points, width, front, color, across, reach=(0.30, 0.30, 0.30)):
+    """A band over the front of a shield. across: the way of its width, as (Y, Z). reach: how far the shield goes up, down and to the sides."""
+    rows = []
+    for y, z in points:
+        share = min(math.hypot(y / reach[0 if y < 0 else 1], z / reach[2]), 0.9)
+        rows.append([b.vert((front(share) - lift, y + across[0] * side * width, z + across[1] * side * width), NONE) for side, lift in ((-1, 0.002), (-0.8, 0.017), (0.8, 0.017), (1, 0.002))])
+    for lower, upper in zip(rows, rows[1:]):
+        for k in range(3):
+            b.face((lower[k], lower[k + 1], upper[k + 1], upper[k]), color)
 
 
-# The best of each kind has the colours of the Duchy: a dark blade with roses.
-NIGHT = (0.24, 0.27, 0.46, 1)
-ROSE = (0.78, 0.16, 0.20, 1)
+CIRCLE = [(math.cos(a) * 0.30, math.sin(a) * 0.30) for a in (math.tau * i / 20 for i in range(20))]
+# Y points down when the arm hangs, so the long point is at +Y.
+KITE_HALF = [(-0.31, 0.06), (-0.30, 0.15), (-0.26, 0.215), (-0.16, 0.245), (-0.02, 0.242), (0.12, 0.208), (0.26, 0.145), (0.38, 0.070), (0.47, 0.0)]
+KITE_REACH = (0.31, 0.47, 0.245)
+KITE = KITE_HALF + [(y, -z) for y, z in reversed(KITE_HALF[:-1])]
+
+
+def round_shield(b):
+    """Painted planks with a rim of hide."""
+    front = shield(b, CIRCLE, 0.030, LEATHER_LIGHT, lambda i: CLOTH if (i // 5) % 2 else CLOTH_DARK, IRON)
+    boss(b, IRON, LEATHER_DARK)
+
+
+def banded_shield(b):
+    front = shield(b, CIRCLE, 0.034, IRON, lambda i: CLOTH, STEEL_LIGHT)
+    for way in ((1, 0), (0, 1)):
+        strip(b, [(way[0] * t, way[1] * t) for t in (-0.26, -0.16, -0.08, 0, 0.08, 0.16, 0.26)], 0.026, front, STEEL, (way[1], way[0]))
+        for t in (-0.20, -0.135, 0.135, 0.20):
+            b.ball((front(abs(t) / 0.30) - 0.014, way[0] * t, way[1] * t), (0.010, 0.012, 0.012), STEEL_LIGHT, NONE, sides=6, rows=4)
+    boss(b, STEEL_LIGHT, IRON)
+
+
+def kite_shield(b):
+    """A cross of gold on the colour of the team."""
+    front = shield(b, KITE, 0.036, STEEL, lambda i: CLOTH)
+    strip(b, [(y, 0) for y in (-0.27, -0.18, -0.08, 0, 0.10, 0.22, 0.36, 0.43)], 0.024, front, GOLD, (0, 1), KITE_REACH)
+    strip(b, [(-0.08, z) for z in (-0.21, -0.12, 0, 0.12, 0.21)], 0.024, front, GOLD, (1, 0), KITE_REACH)
+    b.ball((front(0.25) - 0.014, -0.08, 0), (0.030, 0.045, 0.045), GOLD, NONE, sides=8, rows=5)
+
+
+def knight_shield(b):
+    """Quarters of two colours in a rim of gold."""
+    front = shield(b, KITE, 0.040, GOLD, lambda i: CLOTH if (KITE[i][0] < -0.05) == (KITE[i][1] > 0) else (0.80, 0.77, 0.70, 1), STEEL_LIGHT)
+    strip(b, [(y, 0) for y in (-0.27, -0.18, -0.08, 0, 0.10, 0.22, 0.36, 0.43)], 0.014, front, GOLD, (0, 1), KITE_REACH)
+    strip(b, [(-0.05, z) for z in (-0.21, -0.12, 0, 0.12, 0.21)], 0.014, front, GOLD, (1, 0), KITE_REACH)
+    b.ball((-0.112, -0.05, 0), (0.030, 0.082, 0.082), GOLD, NONE, sides=12, rows=5)
+    b.ball((-0.128, -0.05, 0), (0.034, 0.048, 0.048), ROSE, NONE, sides=6, rows=5)
+
+
+def thorn_shield(b):
+    """A rose among thorns on a dark field."""
+    front = shield(b, KITE, 0.040, NIGHT_EDGE, lambda i: NIGHT)
+    for y, z in KITE[1::2]:
+        out = Vector((0, y - 0.03, z)).normalized()
+        base = Vector((-0.055, y, z))
+        b.tube([(base, 0.020, 0.020, NIGHT_EDGE, NONE), (base + out * 0.065 + Vector((-0.012, 0, 0)), 0.002, 0.002, NIGHT_EDGE, NONE)], sides=5, frame=(Vector((1, 0, 0)), out.cross(Vector((1, 0, 0)))))
+    centre = Vector((front(0.1) - 0.006, -0.03, 0))
+    for k in range(5):
+        a = math.tau * (k + 0.5) / 5
+        b.ball(centre + Vector((0.004, -math.cos(a) * 0.125, math.sin(a) * 0.125)), (0.012, 0.030, 0.030), GREEN, NONE, sides=6, rows=4)
+    for size, turn, lift, color in ((0.080, 0, 0, ROSE), (0.046, 0.6, 0.020, ROSE), (0.018, 0, 0.036, ROSE_DEEP)):
+        for k in range(5):
+            a = turn + math.tau * k / 5
+            b.ball(centre + Vector((-lift, -math.cos(a) * size, math.sin(a) * size)), (0.026, size * 0.62, size * 0.62), color, NONE, sides=8, rows=5)
+
+
+# The best of each kind has the colours of the Duchy: black steel with thorns and roses.
+NIGHT = (0.20, 0.19, 0.25, 0.9)
+NIGHT_EDGE = (0.52, 0.50, 0.58, 0.9)
+ROSE, ROSE_DEEP = (0.78, 0.12, 0.16, 1), (0.50, 0.05, 0.10, 1)
+STEM, STEM_LIGHT = (0.16, 0.24, 0.12, 1), (0.26, 0.36, 0.17, 1)
+IVORY = (0.86, 0.80, 0.66, 1)
 VIOLET, VIOLET_LIGHT = (0.55, 0.24, 0.85, 1), (0.82, 0.60, 1.0, 1)
 GREEN, GREEN_LIGHT = (0.20, 0.62, 0.30, 1), (0.55, 0.88, 0.50, 1)
 FROST_LIGHT = (0.80, 0.95, 1.0, 1)
 
-# Five qualities of each kind, from the simplest to the best.
+# Five qualities of each kind, from the simplest to the best. build_icons.py makes the pictures of the items from these too.
 WEAPONS = {
-    "ShortSword": lambda b: sword(b, 0.70, 0.050, IRON, LEATHER, 0.20),
-    "ArmingSword": lambda b: sword(b, 0.78, 0.050, STEEL, IRON, 0.24),
-    "LongSword": lambda b: sword(b, 0.88, 0.052, STEEL_LIGHT, GOLD),
-    "KnightSword": lambda b: sword(b, 0.92, 0.064, STEEL_LIGHT, NIGHT, 0.32),
-    "ThornSword": lambda b: sword(b, 0.95, 0.066, NIGHT, ROSE, 0.32),
-    "HandAxe": lambda b: axe(b, False, IRON, 0.56),
-    "BeardedAxe": lambda b: axe(b, False, STEEL, 0.66),
-    "BattleAxe": lambda b: axe(b, True, STEEL, 0.78),
-    "KnightAxe": lambda b: axe(b, True, GOLD, 0.80),
-    "ThornAxe": lambda b: axe(b, True, NIGHT, 0.84),
-    "LevySpear": lambda b: spear(b, IRON, LEATHER, False),
-    "SoldierSpear": lambda b: spear(b, STEEL, IRON, False),
-    "WingedSpear": lambda b: spear(b, STEEL_LIGHT, GOLD, True),
-    "KnightSpear": lambda b: spear(b, STEEL_LIGHT, NIGHT, True),
-    "ThornSpear": lambda b: spear(b, NIGHT, ROSE, True),
-    "TrainingBow": lambda b: bow(b, 0.56, WOOD, LEATHER),
-    "HuntingBow": lambda b: bow(b, 0.61, LEATHER_LIGHT, LEATHER_DARK),
-    "WarBow": lambda b: bow(b, 0.68, WOOD_DARK, GOLD),
-    "LongBow": lambda b: bow(b, 0.74, LINEN, NIGHT),
-    "ThornBow": lambda b: bow(b, 0.74, NIGHT, ROSE),
-    "WoodenStaff": lambda b: staff(b, None, None, LEATHER),
-    "EmeraldStaff": lambda b: staff(b, GREEN, GREEN_LIGHT, IRON),
-    "FrostStaff": lambda b: staff(b, FROST, FROST_LIGHT, STEEL_LIGHT),
-    "FireStaff": lambda b: staff(b, FIRE, FIRE_LIGHT, GOLD),
-    "ThornStaff": lambda b: staff(b, VIOLET, VIOLET_LIGHT, ROSE),
+    "ShortSword": lambda b: sword(b, 0.66, 0.046, (IRON, STEEL, STEEL_DARK, WOOD, WOOD_DARK, LEATHER_LIGHT, LEATHER_DARK), 0.19, turns=4),
+    "ArmingSword": lambda b: sword(b, 0.78, 0.046, (STEEL, STEEL_LIGHT, STEEL_DARK, IRON, IRON, LEATHER, LEATHER_DARK), 0.25),
+    "LongSword": lambda b: sword(b, 0.90, 0.048, (STEEL, STEEL_LIGHT, STEEL_DARK, GOLD, GOLD, LEATHER, LEATHER_DARK), 0.29, 0.045, ROSE),
+    "KnightSword": lambda b: sword(b, 0.94, 0.060, (STEEL_LIGHT, (0.92, 0.94, 0.97, 0.9), GOLD, GOLD, STEEL_LIGHT, (0.18, 0.24, 0.48, 1), (0.10, 0.13, 0.28, 1)), 0.33, -0.030, (0.22, 0.45, 0.95, 1)),
+    "ThornSword": lambda b: (sword(b, 0.97, 0.056, (NIGHT, NIGHT_EDGE, ROSE, STEM_LIGHT, NIGHT_EDGE, ROSE_DEEP, LEATHER_DARK), 0.32, 0.060, None, True), small_rose(b, (0, 0, 0.090), 0.052, ROSE, ROSE_DEEP)),
+    "HandAxe": lambda b: axe(b, (IRON, STEEL, STEEL_DARK, STEEL_DARK, WOOD, LEATHER), 0.54, [(0.150, 0.010), (0.178, -0.040), (0.186, -0.100), (0.176, -0.160), (0.150, -0.205)], [(0.125, -0.015), (0.146, -0.052), (0.152, -0.100), (0.144, -0.145), (0.125, -0.178)]),
+    "BeardedAxe": lambda b: axe(b, (STEEL, STEEL_LIGHT, STEEL_DARK, IRON, WOOD_DARK, LEATHER_LIGHT), 0.66, [(0.165, 0.045), (0.205, -0.020), (0.216, -0.100), (0.205, -0.190), (0.165, -0.290)], [(0.135, 0.010), (0.166, -0.035), (0.174, -0.100), (0.164, -0.175), (0.132, -0.245)]),
+    "BattleAxe": lambda b: axe(b, (STEEL, STEEL_LIGHT, STEEL_DARK, IRON, WOOD_DARK, LEATHER), 0.78, CRESCENT, CRESCENT_IN, True, 0.10),
+    "KnightAxe": lambda b: axe(b, (STEEL_LIGHT, GOLD, STEEL, GOLD, (0.14, 0.17, 0.34, 1), LEATHER_LIGHT), 0.80, CRESCENT, CRESCENT_IN, True, 0.14, (0.22, 0.45, 0.95, 1)),
+    "ThornAxe": lambda b: axe(b, (NIGHT, NIGHT_EDGE, NIGHT, STEM_LIGHT, STEM, ROSE_DEEP), 0.84, CRESCENT, CRESCENT_IN, True, 0.15, None, True, (ROSE, ROSE_DEEP)),
+    "LevySpear": lambda b: spear(b, (IRON, STEEL, STEEL_DARK, IRON, WOOD, LEATHER_LIGHT), 0.24, 0.046),
+    "SoldierSpear": lambda b: spear(b, (STEEL, STEEL_LIGHT, STEEL_DARK, IRON, WOOD_DARK, LEATHER), 0.32, 0.052),
+    "WingedSpear": lambda b: spear(b, (STEEL, STEEL_LIGHT, STEEL_DARK, GOLD, WOOD, LEATHER), 0.32, 0.060, 0.125),
+    "KnightSpear": lambda b: spear(b, (STEEL_LIGHT, GOLD, STEEL, GOLD, (0.14, 0.17, 0.34, 1), LEATHER_LIGHT), 0.36, 0.064, 0.095, True),
+    "ThornSpear": lambda b: spear(b, (NIGHT, NIGHT_EDGE, NIGHT, STEM_LIGHT, STEM, ROSE_DEEP), 0.38, 0.062, 0.0, False, True, (ROSE, ROSE_DEEP)),
+    "TrainingBow": lambda b: bow(b, 0.56, WOOD, WOOD, LEATHER_LIGHT, LEATHER),
+    "HuntingBow": lambda b: bow(b, 0.61, WOOD_DARK, LEATHER_LIGHT, IVORY, LEATHER_LIGHT, 0.030),
+    "WarBow": lambda b: bow(b, 0.68, (0.36, 0.13, 0.09, 1), (0.50, 0.20, 0.12, 1), GOLD, LEATHER, 0.060, bands=2),
+    "LongBow": lambda b: bow(b, 0.76, IVORY, (0.70, 0.60, 0.44, 1), STEEL_LIGHT, (0.18, 0.24, 0.48, 1), 0.040, bands=3),
+    "ThornBow": lambda b: (bow(b, 0.74, STEM, STEM_LIGHT, NIGHT_EDGE, ROSE_DEEP, 0.070, True), small_rose(b, (0, 0.13, 0.015), 0.042, ROSE, ROSE_DEEP), small_rose(b, (0, -0.13, 0.015), 0.042, ROSE, ROSE_DEEP)),
+    "WoodenStaff": wooden_staff,
+    "EmeraldStaff": emerald_staff,
+    "FrostStaff": frost_staff,
+    "FireStaff": fire_staff,
+    "ThornStaff": thorn_staff,
     "RoundShield": round_shield,
-    "BandedShield": lambda b: round_shield(b, IRON, STEEL),
+    "BandedShield": banded_shield,
     "KiteShield": kite_shield,
-    "KnightShield": lambda b: kite_shield(b, GOLD, STEEL_LIGHT),
-    "ThornShield": lambda b: kite_shield(b, NIGHT, ROSE),
+    "KnightShield": knight_shield,
+    "ThornShield": thorn_shield,
 }
 
 

@@ -19,15 +19,19 @@ public static class StatText
     public static string WithSign(StatModifier modifier, int times = 1)
     {
         float amount = modifier.Amount * times;
-        string text = modifier.IsPercentage ? Percent(amount / 100) : IsShare(modifier.Stat) ? Percent(amount) : Number(amount);
+        string text = IsMultiplier(modifier.Stat) ? Multiplier(modifier.IsPercentage ? amount / 100 : amount) : modifier.IsPercentage ? Percent(amount / 100) : IsShare(modifier.Stat) ? Percent(amount) : Number(amount);
         return amount > 0 ? $"+{text}" : text;
     }
 
-    /// <summary>The value of a stat, such as 120 health or 110% damage.</summary>
-    public static string Total(StatType stat, float value) => IsShare(stat) ? Percent(value) : Number(value);
+    /// <summary>The value of a stat, such as 120 health, 110% speed or 1.1 times the damage.</summary>
+    public static string Total(StatType stat, float value) => IsMultiplier(stat) ? Multiplier(value) : IsShare(stat) ? Percent(value) : Number(value);
 
     /// <summary>True when a player wants as little of a stat as possible.</summary>
     public static bool IsBetterLow(StatType stat) => stat is StatType.AIM_SPREAD or StatType.COOLDOWN;
+
+    /// <summary>What the damage of a weapon is multiplied with.</summary>
+    private static bool IsMultiplier(StatType stat) => stat is StatType.PHYSICAL_DAMAGE or StatType.RANGED_DAMAGE or StatType.MAGIC_DAMAGE;
+    private static string Multiplier(float value) => value.ToString("0.0#", CultureInfo.InvariantCulture);
 
     /// <summary>True for stats where 1 means all, always or normal.</summary>
     private static bool IsShare(StatType stat) => stat is not (StatType.MAX_HEALTH or StatType.ARMOUR or StatType.MAGIC_RESISTANCE
@@ -39,9 +43,9 @@ public static class StatText
         StatType.ARMOUR => "Armour",
         StatType.MAGIC_RESISTANCE => "Magic resistance",
         StatType.SPEED => "Walking speed",
-        StatType.PHYSICAL_DAMAGE => "Melee damage",
-        StatType.RANGED_DAMAGE => "Arrow damage",
-        StatType.MAGIC_DAMAGE => "Magic damage",
+        StatType.PHYSICAL_DAMAGE => "Melee multiplier",
+        StatType.RANGED_DAMAGE => "Arrow multiplier",
+        StatType.MAGIC_DAMAGE => "Magic multiplier",
         StatType.MAX_MANA => "Mana",
         StatType.MANA_REGENERATION => "Mana per second",
         StatType.SWING_SPEED => "Swing speed",

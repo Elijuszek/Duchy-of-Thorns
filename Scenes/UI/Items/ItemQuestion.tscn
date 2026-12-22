@@ -3,13 +3,18 @@
 [ext_resource type="PackedScene" uid="uid://baft1clbknb4q" path="res://Scenes/UI/Components/ModalScreen.tscn" id="1_modalscr"]
 [ext_resource type="Script" path="res://Scenes/UI/Items/ItemQuestion.cs" id="2_question"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Components/InfoView.tscn" id="3_view"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Coin.svg" id="4_coin"]
 
-[node name="ItemQuestion" node_paths=PackedStringArray("view", "buttons") instance=ExtResource("1_modalscr")]
+[node name="ItemQuestion" node_paths=PackedStringArray("view", "buttons", "amount", "slider", "countLabel", "totalLabel") instance=ExtResource("1_modalscr")]
 visible = false
 layer = 5
 script = ExtResource("2_question")
 view = NodePath("Root/Center/Panel/Rows/Content/InfoView")
 buttons = [NodePath("Root/Center/Panel/Rows/Content/Answers/Answer1"), NodePath("Root/Center/Panel/Rows/Content/Answers/Answer2")]
+amount = NodePath("Root/Center/Panel/Rows/Content/Amount")
+slider = NodePath("Root/Center/Panel/Rows/Content/Amount/Slider")
+countLabel = NodePath("Root/Center/Panel/Rows/Content/Amount/Count")
+totalLabel = NodePath("Root/Center/Panel/Rows/Content/Amount/Total")
 
 [node name="Heading" parent="Root/Center/Panel/Rows" index="0"]
 visible = false
@@ -24,7 +29,42 @@ theme_override_constants/separation = 20
 [node name="InfoView" parent="Root/Center/Panel/Rows/Content" index="0" instance=ExtResource("3_view")]
 layout_mode = 2
 
-[node name="Answers" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content" index="1"]
+[node name="Amount" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content" index="1"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Count" type="Label" parent="Root/Center/Panel/Rows/Content/Amount" index="0"]
+custom_minimum_size = Vector2(48, 0)
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "1"
+horizontal_alignment = 2
+
+[node name="Slider" type="HSlider" parent="Root/Center/Panel/Rows/Content/Amount" index="1"]
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+min_value = 1.0
+max_value = 10.0
+value = 1.0
+
+[node name="Coin" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Amount" index="2"]
+custom_minimum_size = Vector2(34, 34)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("4_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Total" type="Label" parent="Root/Center/Panel/Rows/Content/Amount" index="3"]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "10"
+
+[node name="Answers" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content" index="2"]
 layout_mode = 2
 theme_override_constants/separation = 16
 
@@ -38,14 +78,13 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Buy and wear"
 
-[node name="CancelButton" type="Button" parent="Root/Center/Panel/Rows/Content/Answers" index="2"]
-layout_mode = 2
-size_flags_horizontal = 3
-text = "Close"
+[node name="Corner" parent="Root/Center/Panel" index="1"]
+visible = true
 
+[connection signal="value_changed" from="Root/Center/Panel/Rows/Content/Amount/Slider" to="." method="SliderChanged"]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/Answer1" to="Click" method="play"]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/Answer1" to="." method="AnswerPressed" binds= [0]]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/Answer2" to="Click" method="play"]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/Answer2" to="." method="AnswerPressed" binds= [1]]
-[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/CancelButton" to="Click" method="play"]
-[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/CancelButton" to="." method="hide"]
+[connection signal="pressed" from="Root/Center/Panel/Corner/BackButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Corner/BackButton" to="." method="hide"]

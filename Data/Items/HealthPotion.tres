@@ -9,5 +9,4 @@ Price = 25
 MaxCount = 10
 Health = 50.0
 Name = "Health potion"
-Description = "Gives health back at once."
 Icon = ExtResource("2_icon")

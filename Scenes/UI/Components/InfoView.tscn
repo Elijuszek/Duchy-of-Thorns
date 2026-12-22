@@ -2,8 +2,9 @@
 
 [ext_resource type="Script" path="res://Scenes/UI/Components/InfoView.cs" id="1_view"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Heal.svg" id="2_icon"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Coin.svg" id="3_coin"]
 
-[node name="InfoView" type="VBoxContainer" node_paths=PackedStringArray("icon", "title", "subtitle", "description", "table", "names", "now", "nextColumn", "next", "nextWorse", "cost", "missing")]
+[node name="InfoView" type="VBoxContainer" node_paths=PackedStringArray("icon", "title", "subtitle", "description", "table", "names", "now", "nextColumn", "next", "nextWorse", "cost", "price", "priceLabel", "priceTooHigh", "missing")]
 custom_minimum_size = Vector2(380, 0)
 mouse_filter = 2
 theme_override_constants/separation = 10
@@ -19,6 +20,9 @@ nextColumn = NodePath("Table/Next")
 next = NodePath("Table/Next/Better")
 nextWorse = NodePath("Table/Next/Worse")
 cost = NodePath("Cost")
+price = NodePath("Price")
+priceLabel = NodePath("Price/Count")
+priceTooHigh = NodePath("Price/TooHigh")
 missing = NodePath("Missing")
 
 [node name="Top" type="HBoxContainer" parent="."]
@@ -94,6 +98,31 @@ layout_mode = 2
 theme_type_variation = &"PopupLabel"
 text = "Costs 1 point"
 autowrap_mode = 2
+
+[node name="Price" type="HBoxContainer" parent="."]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 6
+
+[node name="Coin" type="TextureRect" parent="Price"]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("3_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Price"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "120"
+
+[node name="TooHigh" type="Label" parent="Price"]
+visible = false
+layout_mode = 2
+theme_type_variation = &"InfoMissingLabel"
+text = "120"
 
 [node name="Missing" type="Label" parent="."]
 custom_minimum_size = Vector2(380, 0)

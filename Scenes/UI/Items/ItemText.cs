@@ -36,29 +36,26 @@ public static class ItemText
             NowTitle = worn is null ? "Gives" : "Worn",
             NextTitle = worn is null ? "" : "This",
             Rows = worn is null ? [.. traits.Select(trait => new InfoRow(trait.Name, trait.Text, ""))] : Compare([.. TraitsOf(worn)], traits),
-            Cost = place == ItemPlace.SHOP ? $"{item.Price} gold" : "",
-            Worth = place == ItemPlace.BAG_IN_SHOP ? $"{item.SellPrice} gold" : "",
-            Missing = [.. place switch
+            Price = place switch
             {
-                ItemPlace.SHOP => inventory.MissingToBuy(item),
-                ItemPlace.WORN => [],
-                _ => inventory.MissingFor(item),
-            }],
+                ItemPlace.SHOP => item.Price,
+                ItemPlace.BAG_IN_SHOP => item.SellPrice,
+                _ => 0,
+            },
+            CanPay = place != ItemPlace.SHOP || player.Gold >= item.Price,
+            Missing = place == ItemPlace.WORN ? [] : [.. inventory.MissingFor(item)],
         };
     }
 
+    /// <summary>The level is only told here when the player has it. Otherwise it is what they miss.</summary>
     private static string SubtitleOf(Player player, ItemInfo item)
     {
-        if (item.Arrows > 0)
+        if (item.Arrows > 0 || item.MaxCount > 0)
         {
-            return $"You have {player.Quiver.Count} of {Quiver.Capacity}";
-        }
-        if (item.MaxCount > 0)
-        {
-            return $"You have {player.Inventory.CountOf(item)} of {item.MaxCount}";
+            return "";
         }
         string quality = qualities[item.Quality - 1];
-        return item.RequiredLevel > 1 ? $"{quality}, {player.SkillBook.NameOf(item.Branch).ToLowerInvariant()} level {item.RequiredLevel}" : quality;
+        return item.RequiredLevel > 1 && player.Inventory.CanWear(item) ? $"{quality}, {player.SkillBook.NameOf(item.Branch).ToLowerInvariant()} level {item.RequiredLevel}" : quality;
     }
 
     /// <summary>What either of them gives.</summary>

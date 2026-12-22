@@ -2,9 +2,10 @@
 
     blender --background --factory-startup --python ArtSource/build_interface.py [-- Name ...]
 
-They are night-blue enamel in engraved gold, with the thorns and roses of the Duchy, like the skill tree and the loading
-bar. Everything is written to Sprites/UI. The sizes, and the borders that MainTheme.tres doesn't stretch, are the same in
-both places: what lies outside those borders must look the same everywhere along the edge.
+They are dark tooled leather and oxblood enamel in carved gold, with the thorns and roses of the Duchy. Only the skills
+themselves are night-blue, because their tree hangs in the sky. Everything is written to Sprites/UI. The sizes, and the
+borders that MainTheme.tres doesn't stretch, are the same in both places. What lies between those borders is stretched, or
+repeated for the main panel: its patterns repeat every PATTERN pixels, so they join wherever they are cut.
 
 Sizes are in pixels of a 1280 x 720 screen, from the upper left.
 """
@@ -16,13 +17,14 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import numpy as np
-from mathutils import Vector
+from mathutils import Matrix, Vector
 
 import build_icons as art
 from build_icons import at, ball, gem, gold, leaf, light, material, plate, puff, ruby, sapphire, smooth, steel, tube
 
 ROOT = os.path.join(art.HERE, "..", "Sprites", "UI")
 UNIT = 40.0  # Pixels in one unit of the world.
+PATTERN = 120  # Pixels after which the embossed pattern repeats.
 W = H = 0
 
 
@@ -76,7 +78,14 @@ def enamel(name="Night", top=(0.030, 0.034, 0.125), low=(0.008, 0.007, 0.034), c
 
 def old_gold(): return material("OldGold", (0.74, 0.38, 0.09), 0.34, 1.0, dark=0.85)
 def bright_gold(): return material("BrightGold", (1.0, 0.66, 0.22), 0.22, 1.0, dark=0.8)
+def dark_wood(): return material("DarkWood", (0.022, 0.009, 0.005), 0.6)
 def dull(): return material("Dull", (0.20, 0.19, 0.24), 0.5, 1.0, dark=0.8)
+
+
+def leather(): return material("Tooled", (0.052, 0.0175, 0.0065), 0.85)
+def tooling(): return material("Tooling", (0.080, 0.029, 0.0105), 0.62)
+def silver(): return material("Silver", (0.30, 0.31, 0.33), 0.42, 1.0, dark=0.9)
+def dark_silver(): return material("DarkSilver", (0.13, 0.135, 0.15), 0.5, 1.0, dark=0.9)
 
 
 # -------------------------------------------------------------------------------------------------------------- shapes
@@ -172,21 +181,105 @@ def rose_at(x, y, r, z=0.25):
         art.rose()
 
 
+def emboss(points, thick, metal=None, z=0.03, closed=False):
+    """A raised line, in pixels from the upper left."""
+    path = [P(x, y, z) for x, y in points]
+    tube(path + path[:1] if closed else path, px(thick), metal or tooling(), 6)
+
+
+def pressed(shape, x, y, turn, size, height=0.30):
+    """A shape that swells a little out of the leather."""
+    with at(*P(x, y, 0.008), turn, px(size)):
+        puff(shape, height, tooling(), (0, 0), both=False)
+
+
+PETAL = [(math.sin(a) * 0.62, 0.55 + math.cos(a) * 0.50) for a in (k * math.tau / 20 for k in range(20))]
+LEAF = [(0, 1.0), (0.30, 0.45), (0.34, 0.0), (0.18, -0.55), (0, -0.8), (-0.18, -0.55), (-0.34, 0.0), (-0.30, 0.45)]
+
+
+def embossed_rose(x, y, r):
+    """Five petals over five petals, as pressed into leather."""
+    for k in range(5):
+        a = 36 + 72 * k
+        pressed(LEAF, x - math.sin(math.radians(a)) * r * 1.12, y - math.cos(math.radians(a)) * r * 1.12, a, r * 0.52)
+    for size, turn, lift in ((1.0, 0, 0.0), (0.56, 36, 0.035)):
+        for k in range(5):
+            with at(*P(x, y, 0.012 + lift), turn + 72 * k, px(r * size)):
+                puff(PETAL, 0.24, tooling(), (0, 0.55), both=False)
+    ball(*P(x, y, 0.06), px(r * 0.17), tooling())
+
+
+def damask():
+    """Thorny vines in the way of old wallpaper, with a rose in every opening. It stays inside the frame."""
+    n = PATTERN
+    inside = lambda x, y: 13 < x < W - 13 and 13 < y < H - 13
+    for column in range(-1, W * 2 // n + 2):
+        sign = 1 if column % 2 == 0 else -1
+        at_ = lambda y: W / 2 + n / 4 + column * n / 2 + sign * 0.185 * n * math.cos(math.tau * (y - H / 2) / n)
+        path = [(at_(y), y) for y in range(0, H + 1, 4) if inside(at_(y), y)]
+        if len(path) > 3:
+            emboss(path, 1.5, z=0.012)
+        for k in range(-20, 21):
+            y = H / 2 + (k + 0.5) * n / 10
+            x, side = at_(y), 1 if k % 2 else -1
+            if inside(x + side * 9, y):
+                if k % 5 == 2:
+                    pressed(LEAF, x + side * 7, y - 5, -side * 52, 7)
+                else:
+                    tube([P(x, y, 0.02), P(x + side * 6.5, y - 2.5, 0.03)], lambda t: px(1.5) * (1 - 0.9 * t), tooling(), 6)
+    for row in range(-3, 4):
+        for column in range(-3, 4):
+            x, y = W / 2 + column * n / 2, H / 2 + row * n / 2
+            if (row + column) % 2 == 0 and inside(x, y):
+                embossed_rose(x, y, 15)
+                for s in (-1, 1):
+                    if inside(x, y + s * 42):
+                        for turn, far in ((0, 34), (38, 30), (-38, 30)):
+                            a = math.radians(turn)
+                            pressed(LEAF, x + math.sin(a) * far * 0.42, y + s * far, (0 if s < 0 else 180) - turn * -s, 7 if turn == 0 else 5)
+
+
+def scroll(x, y, sx, sy, size, metal, thick=1.7, z=0.08):
+    """A leaf scroll that starts at a corner and curls inwards. sx and sy: which way it goes."""
+    for flip in (False, True):
+        points = []
+        for k in range(34):
+            t = k / 33
+            a, q = -0.5 * math.pi + t * 1.72 * math.pi, size * 0.30 * (1 - 0.70 * t)
+            u, v = size * (0.70 - 0.0 * t) + math.cos(a) * q, size * 0.32 + math.sin(a) * q
+            points.append((u, v))
+        points = [(size * 0.10, size * 0.10), (size * 0.36, size * 0.05)] + points
+        path = smooth([P(x + sx * (v if flip else u), y + sy * (u if flip else v), z) for u, v in points], 3)
+        tube(path, lambda t: px(thick) * (1 - 0.55 * t), metal, 8)
+        end = points[-1]
+        ball(*P(x + sx * (end[1] if flip else end[0]), y + sy * (end[0] if flip else end[1]), z), px(thick * 1.25), metal)
+
+
 # -------------------------------------------------------------------------------------------------------------- pieces
 
-def button(metal, top, low, name, lit=None):
+def button(metal, top, low, name, lit=None, plain=False):
+    """plain: without the stones and leaves, for a low button."""
     def draw():
         puff(scalloped(4, 8), px(3.0), enamel(name, top, low), (0, 0), 0, 0.25, both=False)
         frame(scalloped, 2.5, 8, 4.0, metal(), 0.02)
-        line(scalloped, 9.5, 8, 0.55, light(lit, 2.0) if lit else metal(), px(3.2))
+        line(scalloped, 9.5, 8, 0.6, light(lit, 2.0) if lit else metal(), px(3.2))
         for x in (3.6, W - 3.6):
             for y in (3.6, H - 3.6):
                 ball(*P(x, y, 0.06), px(2.5), metal())
-        for x in (6.2, W - 6.2):
-            with at(*P(x, H / 2, 0.12)):
+        for s in () if plain else (-1, 1):
+            X = lambda d: d if s > 0 else W - d
+            with at(*P(X(6.2), H / 2, 0.12)):
                 puff([(0, px(8.5)), (px(4.6), 0), (0, -px(8.5)), (-px(4.6), 0)], px(3.4), metal(), (0, 0), ridge=True)
-            with at(*P(x, H / 2, 0.19)):
-                puff([(0, px(5)), (px(2.7), 0), (0, -px(5)), (-px(2.7), 0)], px(3.0), dull() if metal is dull else (sapphire() if not lit else light(lit, 1.6)), (0, 0), ridge=True)
+            with at(*P(X(6.2), H / 2, 0.19)):
+                puff([(0, px(5)), (px(2.7), 0), (0, -px(5)), (-px(2.7), 0)], px(3.0), dull() if metal is dull else (ruby() if not lit else light(lit, 1.6)), (0, 0), ridge=True)
+            # Engraved leaves that grow from the stone.
+            for way in (-1, 1):
+                stem_ = smooth([P(X(x), H / 2 + way * y, 0.10) for x, y in ((12, 1), (17, 6), (24, 9.5), (31, 7.5), (32, 3.6), (28.5, 3.2))], 8)
+                tube(stem_, lambda t: px(1.0) * (1 - 0.4 * t), metal(), 7)
+                for x, y, turn in ((18.5, 11.5, 30), (26, 13.5, 62)):
+                    with at(*P(X(x), H / 2 + way * y, 0.10), (turn if way > 0 else 180 - turn) * -s, px(4.0)):
+                        puff([(0, 1), (0.40, 0.1), (0, -1), (-0.40, 0.1)], 0.35, metal(), (0, 0), ridge=True)
+            ball(*P(X(38.5), H / 2, 0.10), px(1.5), metal())
     return draw
 
 
@@ -195,38 +288,56 @@ def button_focus():
 
 
 def main_panel():
-    plate(scalloped(5, 16), 0.1, enamel("Panel", (0.022, 0.020, 0.082), (0.009, 0.007, 0.034), 0.035, True), 0.01)
-    frame(scalloped, 3, 15, 5.5, old_gold(), 0.0, 6)
-    line(scalloped, 13, 15, 0.8, old_gold(), 0.06)
-    stars(44, 4, lambda x, y: 20 < min(x, W - x) < 68 and 20 < min(y, H - y) < 68 and math.hypot(min(x, W - x), min(y, H - y)) > 40, 0.09, 0.75)
+    plate(scalloped(5, 16), 0.1, leather(), 0.01)
+    damask()
+    # A carved band inside the frame: beads between two lines.
+    frame(scalloped, 3, 15, 5.5, old_gold(), 0.02, 7)
+    plate(scalloped(8, 15), 0.02, dark_wood(), 0.004, [scalloped(20, 15)[::-1]], 0.05)
+    line(scalloped, 20, 15, 1.0, old_gold(), 0.07)
+    step_ = PATTERN / 10
+    for k in range(-20, 21):
+        for way in (0, 1):
+            along = (W if way == 0 else H) / 2 + (k + 0.5) * step_
+            if 40 < along < (W if way == 0 else H) - 40:
+                for edge in (0, 1):
+                    x, y = (along, 14 if not edge else H - 14) if way == 0 else (14 if not edge else W - 14, along)
+                    with at(*P(x, y, 0.06), 90 * way, 1):
+                        if k % 2:
+                            puff([(px(3.0) * math.cos(a), px(3.0) * math.sin(a)) for a in (q * math.tau / 20 for q in range(20))], px(2.0), old_gold(), (0, 0), both=False)
+                        else:
+                            puff([(px(5), 0), (0, px(2.2)), (-px(5), 0), (0, -px(2.2))], px(2.0), old_gold(), (0, 0), ridge=True)
     for sx in (0, 1):
         for sy in (0, 1):
             X = lambda x: W - x if sx else x
             Y = lambda y: H - y if sy else y
             seed = sx * 2 + sy
+            scroll(X(21), Y(21), -1 if sx else 1, -1 if sy else 1, 48, old_gold())
             thorn_vine([(X(16), Y(17)), (X(30), Y(8.5)), (X(43), Y(13)), (X(56), Y(6)), (X(69), Y(8))], 2.1, seed, 3)
             thorn_vine([(X(17), Y(16)), (X(8.5), Y(30)), (X(13), Y(43)), (X(6), Y(56)), (X(8), Y(69))], 2.1, seed + 5, 3)
-            rose_at(X(17), Y(17), 13.5)
+            rose_at(X(18), Y(18), 15)
 
 
 def hud_panel():
-    plate(rounded(2, 9), 0.1, enamel("Hud", (0.026, 0.026, 0.095), (0.009, 0.008, 0.036), 0.10, True), 0.01)
+    plate(rounded(2, 9), 0.1, leather(), 0.01)
     frame(rounded, 1.5, 9, 2.8, old_gold(), 0.0, 3.4)
-    line(rounded, 6.3, 6, 0.35, old_gold(), 0.03)
+    line(rounded, 6.3, 6, 0.4, old_gold(), 0.03)
 
 
 def info_panel():
-    plate(scalloped(3, 7), 0.1, enamel("Info", (0.024, 0.022, 0.086), (0.010, 0.008, 0.038), 0.03, True), 0.01)
-    frame(scalloped, 2, 7, 2.8, old_gold(), 0.0, 3.6)
-    line(scalloped, 7, 7, 0.35, old_gold(), 0.03)
-    for x in (3.4, W - 3.4):
-        for y in (3.4, H - 3.4):
-            ball(*P(x, y, 0.05), px(2.0), old_gold())
+    """Its middle is stretched, so all that is carved is in the corners."""
+    plate(scalloped(3, 7), 0.1, leather(), 0.01)
+    frame(scalloped, 2, 7, 3.2, old_gold(), 0.0, 4.2)
+    line(scalloped, 8, 7, 0.5, old_gold(), 0.03)
+    for sx in (0, 1):
+        for sy in (0, 1):
+            x, y = (W - 3.6 if sx else 3.6), (H - 3.6 if sy else 3.6)
+            ball(*P(x, y, 0.05), px(2.4), old_gold())
+            scroll(W - 9 if sx else 9, H - 9 if sy else 9, -1 if sx else 1, -1 if sy else 1, 26, old_gold(), 1.0, 0.05)
 
 
 def level_panel():
     """The bar at the top of the skill tree. Only its lower edge is seen."""
-    plate([P(x, y)[:2] for x, y in ((-20, -20), (W + 20, -20), (W + 20, H - 5), (-20, H - 5))], 0.1, enamel("Level", (0.010, 0.009, 0.040), (0.026, 0.024, 0.092), 0.06, True), 0.01)
+    plate([P(x, y)[:2] for x, y in ((-20, -20), (W + 20, -20), (W + 20, H - 5), (-20, H - 5))], 0.1, enamel("Level", (0.026, 0.011, 0.0065), (0.062, 0.027, 0.014), 0.0, True), 0.01)
     tube([P(-10, H - 5, 0.02), P(W + 10, H - 5, 0.02)], px(2.2), old_gold())
     tube([P(-10, H - 10, 0.02), P(W + 10, H - 10, 0.02)], px(0.6), old_gold())
 
@@ -244,7 +355,7 @@ def divider():
 
 
 def bar_frame():
-    plate(rounded(3, 8), 0.05, enamel("Well", (0.006, 0.005, 0.020), (0.022, 0.020, 0.066), 0.06, True), 0.01)
+    plate(rounded(3, 8), 0.05, enamel("Well", (0.010, 0.0045, 0.003), (0.045, 0.021, 0.012), 0.06, True), 0.01)
     frame(rounded, 1.5, 9, 3.6, old_gold(), 0.0, 4.4)
     for x in (4, W - 4):
         with at(*P(x, H / 2, 0.11)):
@@ -272,19 +383,18 @@ def liquid(name, deep, bright):
 
 
 def capture_frame():
-    plate(rounded(1.5, 4), 0.05, enamel("Well", (0.006, 0.005, 0.020), (0.022, 0.020, 0.066), 0.06, True), 0.01)
+    plate(rounded(1.5, 4), 0.05, enamel("Well", (0.010, 0.0045, 0.003), (0.045, 0.021, 0.012), 0.06, True), 0.01)
     frame(rounded, 0.9, 4, 1.9, old_gold(), 0.0, 2.4)
 
 
 def slider_track():
-    plate(rounded(2.5, 4), 0.05, enamel("Well", (0.006, 0.005, 0.020), (0.022, 0.020, 0.066), 0.0, True), 0.01)
+    plate(rounded(2.5, 4), 0.05, enamel("Well", (0.010, 0.0045, 0.003), (0.045, 0.021, 0.012), 0.0, True), 0.01)
     frame(rounded, 1.6, 4.2, 1.9, old_gold(), 0.0, 2.4)
 
 
 def slider_fill():
+    plate(rounded(2.5, 4), 0.05, enamel("SliderRed", (0.30, 0.020, 0.012), (0.62, 0.060, 0.030), 0.0, True), 0.01)
     frame(rounded, 1.6, 4.2, 1.9, bright_gold(), 0.0, 2.4)
-    with at(0, 0, 0.02):
-        puff(rounded(3.6, 4), px(1.6), light("blue", 1.2), (0, 0), 0, 0.4, both=False)
 
 
 def slider_grabber(stone):
@@ -308,7 +418,7 @@ def hud_button(top, low, name, metal, lit=None):
             with at(px(36) * math.cos(a), px(36) * math.sin(a), 0.16, math.degrees(a) - 90):
                 puff([(0, px(3.4)), (px(6), 0), (0, -px(4.2)), (-px(6), 0)], px(3), metal(), (0, 0), ridge=True)
                 with at(0, 0, 0.05):
-                    puff([(0, px(1.8)), (px(3), 0), (0, -px(2.2)), (-px(3), 0)], px(2.6), light(lit, 1.6) if lit else sapphire(), (0, 0), ridge=True)
+                    puff([(0, px(1.8)), (px(3), 0), (0, -px(2.2)), (-px(3), 0)], px(2.6), light(lit, 1.6) if lit else ruby(), (0, 0), ridge=True)
     return draw
 
 
@@ -322,7 +432,7 @@ def hud_selected():
 
 def joystick_base(metal, lit, clear):
     def draw():
-        plate([(px(90) * math.cos(a), px(90) * math.sin(a)) for a in (k * math.tau / 96 for k in range(96))], 0.05, enamel(f"Base{clear}", (0.020, 0.022, 0.085), (0.010, 0.010, 0.045), clear, True), 0.01)
+        plate([(px(90) * math.cos(a), px(90) * math.sin(a)) for a in (k * math.tau / 96 for k in range(96))], 0.05, enamel(f"Base{clear}", (0.070, 0.032, 0.017), (0.026, 0.011, 0.007), clear, True), 0.01)
         ring(91, 2.4, metal(), 0.05)
         ring(76, 0.8, metal(), 0.05)
         ticks(77, 80, 72, 0.5, metal(), 0.05, 6, 6)
@@ -333,7 +443,7 @@ def joystick_base(metal, lit, clear):
             with at(px(91) * math.cos(a), px(91) * math.sin(a), 0.12, math.degrees(a) - 90):
                 puff([(0, px(4.6)), (px(9), 0), (0, -px(6)), (-px(9), 0)], px(3), metal(), (0, 0), ridge=True)
                 with at(0, 0, 0.06):
-                    puff([(0, px(2.6)), (px(4.6), 0), (0, -px(3.2)), (-px(4.6), 0)], px(3), light(lit, 1.8) if lit else sapphire(), (0, 0), ridge=True)
+                    puff([(0, px(2.6)), (px(4.6), 0), (0, -px(3.2)), (-px(4.6), 0)], px(3), light(lit, 1.8) if lit else ruby(), (0, 0), ridge=True)
             with at(px(53) * math.cos(a), px(53) * math.sin(a), 0.05, math.degrees(a) - 90):
                 puff([(0, px(6)), (px(6), -px(3.4)), (0, -px(0.6)), (-px(6), -px(3.4))], px(2), light(lit, 2.0) if lit else metal(), (0, 0), ridge=True)
     return draw
@@ -341,7 +451,7 @@ def joystick_base(metal, lit, clear):
 
 def joystick_tip(metal, lit):
     def draw():
-        disc(42, enamel("Tip" + (lit or ""), (0.040, 0.045, 0.17), (0.010, 0.010, 0.045)), 9, 0, 0.5)
+        disc(42, enamel("Tip" + (lit or ""), (0.135, 0.034, 0.020), (0.030, 0.008, 0.006)), 9, 0, 0.5)
         ring(42, 3.4, metal(), 0.06)
         ring(34, 0.8, light(lit, 2.4) if lit else metal(), 0.16)
         ticks(35, 38, 36, 0.5, metal(), 0.14)
@@ -374,19 +484,138 @@ def skill_halo():
             puff([(0, px(6)), (px(4), -px(3)), (0, -px(1)), (-px(4), -px(3))], px(2), light("gold", 2.8), (0, 0), ridge=True)
 
 
+# ------------------------------------------------------------------------------------------------------ slots for items
+
+QUALITIES = {
+    # name: (metal, stone, colour of the ground)
+    "Common": ((0.20, 0.19, 0.18), None, (0.040, 0.034, 0.030)),
+    "Fine": ((0.16, 0.36, 0.10), "green", (0.022, 0.050, 0.018)),
+    "Superior": ((0.10, 0.27, 0.62), "cyan", (0.014, 0.034, 0.078)),
+    "Master": ((0.38, 0.13, 0.62), "violet", (0.044, 0.016, 0.075)),
+    "Legendary": ((1.0, 0.50, 0.10), "fire", (0.110, 0.044, 0.010)),
+}
+
+
+def slot(quality=None):
+    def draw():
+        metal, stone, ground = QUALITIES[quality] if quality else ((0.055, 0.040, 0.030), None, (0.014, 0.0075, 0.005))
+        edge = material("Edge", metal, 0.36, 1.0, dark=0.8)
+        plate(rounded(3, 7), 0.05, enamel("Ground", ground, tuple(c * 0.35 for c in ground), 0, True), 0.01)
+        frame(rounded, 1.5, 8, 4.4 if quality else 3.2, edge, 0.0, 6)
+        line(rounded, 7.6, 5, 0.5, edge, 0.03)
+        for sx in (0, 1):
+            for sy in (0, 1):
+                x, y = (W - 6 if sx else 6), (H - 6 if sy else 6)
+                if stone:
+                    with at(*P(x, y, 0.08), 45 if sx == sy else -45):
+                        puff([(0, px(6.6)), (px(4.4), 0), (0, -px(6.6)), (-px(4.4), 0)], px(3), edge, (0, 0), ridge=True)
+                        with at(0, 0, 0.05):
+                            puff([(0, px(3.6)), (px(2.3), 0), (0, -px(3.6)), (-px(2.3), 0)], px(2.6), light(stone, 1.3), (0, 0), ridge=True)
+                elif quality:
+                    ball(*P(x, y, 0.07), px(2.3), edge)
+    return draw
+
+
+def slot_focus():
+    line(rounded, 2.2, 8, 1.5, light("gold", 2.6))
+
+
+def emblem(draw, size=0.62, x=0.0, y=0.0):
+    """A plate of tarnished silver with the shape of what belongs there beaten out of it."""
+    def inside():
+        plate(rounded(3, 7), 0.05, material("Plate", (0.085, 0.083, 0.082), 0.55, 1.0, dark=0.8), 0.01)
+        frame(rounded, 1.5, 8, 4.4, silver(), 0.0, 6)
+        line(rounded, 8.4, 5, 0.6, dark_silver(), 0.02)
+        for a in (0, 1):
+            for b in (0, 1):
+                ball(*P(W - 6 if a else 6, H - 6 if b else 6, 0.07), px(2.2), silver())
+        before = set(bpy.context.scene.objects)
+        with at(px(x), px(y), 0, 0, size):
+            draw()
+        # One metal for all of it, and nearly flat.
+        flat = Matrix.Translation((0, 0, 0.05)) @ Matrix.Diagonal((1, 1, 0.30, 1))
+        for obj in set(bpy.context.scene.objects) - before:
+            obj.matrix_world = flat @ obj.matrix_world
+            if obj.data.materials[0].name != "Dark":
+                obj.data.materials.clear()
+                obj.data.materials.append(silver())
+    return inside
+
+
+def return_arrow(metal, z):
+    """An arrow that turns back."""
+    path = smooth([(px(-9), px(-9), z), (px(3), px(-9.5), z), (px(11), px(-4), z), (px(9.5), px(5), z), (px(1), px(7), z), (px(-6), px(7), z)], 8)
+    tube(path, lambda t: px(1.5 + 1.2 * t), metal, 10)
+    with at(px(-9), px(7), z, 90):
+        plate([(0, px(8.5)), (px(-8), px(-4.5)), (0, px(-2)), (px(8), px(-4.5))], px(3), metal, px(0.8), z=px(1.5))
+
+
+def back_button(metal, top, low, name, lit=None):
+    """A wax seal in a golden setting with eight points."""
+    def draw():
+        puff([(px(q) * math.cos(a), px(q) * math.sin(a)) for q, a in (((27, 22.5)[k % 2], k * math.tau / 16 + math.pi / 2) for k in range(16))], px(4), metal(), (0, 0), ridge=True, both=False)
+        disc(20.5, enamel(name, top, low), 4, 0.05, 0.5)
+        ring(20.5, 1.7, metal(), 0.10)
+        ticks(17, 18.6, 32, 0.4, metal(), 0.13)
+        return_arrow(light(lit, 1.6) if lit else bright_gold(), 0.19)
+    return draw
+
+
+def tab(chosen):
+    """The lower edge is open to what is under it."""
+    def draw():
+        shape = [P(x, y)[:2] for x, y in ((3, H + 10), (3, 14), (8, 13), (13, 8), (14, 3), (W - 14, 3), (W - 13, 8), (W - 8, 13), (W - 3, 14), (W - 3, H + 10))]
+        top, low = ((0.200, 0.028, 0.020), (0.060, 0.010, 0.008)) if chosen else ((0.052, 0.023, 0.013), (0.022, 0.010, 0.006))
+        metal = bright_gold() if chosen else material("Bronze tab", (0.30, 0.15, 0.05), 0.4, 1.0, dark=0.8)
+        plate(shape[::-1], 0.1, enamel("Tab", top, low, 0, True), 0.01)
+        tube([(x, y, 0.03) for x, y in shape], px(2.0), metal)
+        if chosen:
+            tube([P(8, H - 3, 0.03), P(W - 8, H - 3, 0.03)], px(1.2), light("gold", 1.6))
+    return draw
+
+
+def check(chosen):
+    def draw():
+        plate(rounded(3, 5), 0.05, enamel("Well", (0.010, 0.0045, 0.003), (0.045, 0.021, 0.012), 0.0, True), 0.01)
+        frame(rounded, 1.6, 6, 3.4, old_gold(), 0.0, 4.6)
+        if chosen:
+            rose_at(W / 2, H / 2, 12.5, 0.12)
+    return draw
+
+
 def n(*colour): return colour
+
+
+def helmet():
+    """A helmet for a tournament, with a slit and breaths."""
+    puff(art.outline([(0, 0.96), (0.50, 0.80), (0.70, 0.34), (0.68, -0.20), (0.62, -0.55), (0.80, -0.92), (0, -1.02), (-0.80, -0.92), (-0.62, -0.55), (-0.68, -0.20), (-0.70, 0.34), (-0.50, 0.80)]), 0.5, silver(), (0, 0), power=0.5)
+    for s in (-1, 1):
+        art.box(s * 0.31, 0.22, 0.50, 0.46, 0.13, 0.3, art.dark(), 0.03)
+        for k in range(3):
+            art.box(s * 0.26, -0.16 - 0.15 * k, 0.50, 0.26, 0.055, 0.3, art.dark(), 0.02)
+    tube(smooth([(0, 0.94, 0.12), (0, 0.45, 0.52), (0, -0.30, 0.58), (0, -0.96, 0.24)]), 0.06, silver())
+    tube(smooth([(-0.68, 0.40, 0.14), (-0.34, 0.42, 0.46), (0, 0.43, 0.55), (0.34, 0.42, 0.46), (0.68, 0.40, 0.14)]), 0.05, silver())
+    tube(smooth([(-0.60, -0.62, 0.12), (0, -0.70, 0.46), (0.60, -0.62, 0.12)]), 0.055, silver())
+
+
+def cape():
+    art.pauldrons(silver(), silver(), silver())
+
 
 
 PIECES = {
     # name: (width, height, detail, outline, glow, draw)
-    "Buttons/ButtonNormal": (160, 64, 4, 1.4, 0, button(old_gold, n(0.036, 0.042, 0.17), n(0.009, 0.009, 0.042), "Blue")),
-    "Buttons/ButtonHover": (160, 64, 4, 1.4, 0.5, button(bright_gold, n(0.075, 0.095, 0.36), n(0.018, 0.020, 0.10), "BlueLit", "gold")),
-    "Buttons/ButtonPressed": (160, 64, 4, 1.4, 0.5, button(old_gold, n(0.010, 0.010, 0.040), n(0.036, 0.044, 0.19), "BlueIn", "cyan")),
-    "Buttons/ButtonDisabled": (160, 64, 4, 1.4, 0, button(dull, n(0.026, 0.026, 0.044), n(0.010, 0.010, 0.018), "Grey")),
+    "Buttons/ButtonNormal": (160, 64, 4, 1.4, 0, button(old_gold, n(0.150, 0.020, 0.016), n(0.036, 0.006, 0.006), "Oxblood")),
+    "Buttons/ButtonHover": (160, 64, 4, 1.4, 0.5, button(bright_gold, n(0.300, 0.036, 0.024), n(0.075, 0.010, 0.008), "OxbloodLit", "gold")),
+    "Buttons/ButtonPressed": (160, 64, 4, 1.4, 0.5, button(old_gold, n(0.030, 0.006, 0.005), n(0.140, 0.022, 0.014), "OxbloodIn", "fire")),
+    "Buttons/ButtonDisabled": (160, 64, 4, 1.4, 0, button(dull, n(0.034, 0.029, 0.027), n(0.013, 0.011, 0.010), "Grey")),
     "Buttons/ButtonFocus": (160, 64, 4, 0.6, 0.5, button_focus),
     "Panels/MainPanel": (264, 264, 3, 1.6, 0, main_panel),
+    "Buttons/SmallNormal": (96, 44, 4, 1.2, 0, button(old_gold, n(0.080, 0.030, 0.014), n(0.030, 0.012, 0.006), "Umber", plain=True)),
+    "Buttons/SmallHover": (96, 44, 4, 1.2, 0.5, button(bright_gold, n(0.180, 0.060, 0.024), n(0.060, 0.022, 0.010), "UmberLit", "gold", True)),
+    "Buttons/SmallPressed": (96, 44, 4, 1.2, 0.5, button(old_gold, n(0.026, 0.010, 0.005), n(0.085, 0.032, 0.014), "UmberIn", "fire", True)),
     "Panels/HudPanel": (64, 48, 4, 1.2, 0, hud_panel),
-    "Panels/InfoPanel": (64, 48, 4, 1.2, 0, info_panel),
+    "Panels/InfoPanel": (96, 96, 4, 1.2, 0, info_panel),
     "Panels/LevelPanel": (64, 48, 4, 1.2, 0, level_panel),
     "Panels/Divider": (160, 16, 4, 1.0, 0, divider),
     "Bars/BarFrame": (64, 40, 4, 1.2, 0, bar_frame),
@@ -400,17 +629,61 @@ PIECES = {
     "Bars/SliderFill": (32, 16, 5, 1.0, 0, slider_fill),
     "Bars/SliderGrabber": (28, 40, 5, 1.6, 0, slider_grabber(ruby)),
     "Bars/SliderGrabberHighlight": (28, 40, 5, 1.6, 0.4, slider_grabber(lambda: light("red", 2.0))),
-    "Controls/HudButton": (80, 80, 4, 1.6, 0, hud_button(n(0.032, 0.036, 0.14), n(0.007, 0.007, 0.032), "Hud button", old_gold)),
-    "Controls/HudButtonPressed": (80, 80, 4, 1.6, 0.6, hud_button(n(0.060, 0.085, 0.32), n(0.018, 0.024, 0.11), "Hud button lit", bright_gold, "cyan")),
+    "Controls/HudButton": (80, 80, 4, 1.6, 0, hud_button(n(0.095, 0.042, 0.022), n(0.020, 0.008, 0.005), "Hud button", old_gold)),
+    "Controls/HudButtonPressed": (80, 80, 4, 1.6, 0.6, hud_button(n(0.270, 0.050, 0.026), n(0.070, 0.012, 0.008), "Hud button lit", bright_gold, "gold")),
     "Controls/HudButtonSelected": (96, 96, 4, 1.2, 1.0, hud_selected),
     "Controls/JoystickBase": (192, 192, 3, 1.4, 0, joystick_base(old_gold, None, 0.45)),
-    "Controls/JoystickBasePressed": (192, 192, 3, 1.4, 0.7, joystick_base(bright_gold, "cyan", 0.30)),
+    "Controls/JoystickBasePressed": (192, 192, 3, 1.4, 0.7, joystick_base(bright_gold, "gold", 0.30)),
     "Controls/JoystickTip": (96, 96, 4, 1.6, 0, joystick_tip(old_gold, None)),
-    "Controls/JoystickTipPressed": (96, 96, 4, 1.6, 0.6, joystick_tip(bright_gold, "cyan")),
+    "Controls/JoystickTipPressed": (96, 96, 4, 1.6, 0.6, joystick_tip(bright_gold, "gold")),
+    "Buttons/Back": (60, 60, 5, 1.6, 0, back_button(old_gold, n(0.170, 0.022, 0.016), n(0.040, 0.006, 0.006), "Seal")),
+    "Buttons/BackHover": (60, 60, 5, 1.6, 0.6, back_button(bright_gold, n(0.340, 0.042, 0.026), n(0.090, 0.012, 0.009), "SealLit", "gold")),
+    "Buttons/BackPressed": (60, 60, 5, 1.6, 0.4, back_button(old_gold, n(0.050, 0.008, 0.006), n(0.150, 0.022, 0.014), "SealIn", "fire")),
+    "Buttons/Tab": (120, 52, 4, 1.2, 0, tab(False)),
+    "Buttons/TabChosen": (120, 52, 4, 1.2, 0.5, tab(True)),
+    "Buttons/CheckOff": (36, 36, 5, 1.2, 0, check(False)),
+    "Buttons/CheckOn": (36, 36, 5, 1.2, 0, check(True)),
+    "Slots/Empty": (76, 76, 4, 1.0, 0, slot()),
+    **{f"Slots/{name}": (76, 76, 4, 1.2, 0.35, slot(name)) for name in QUALITIES},
+    "Slots/Focus": (76, 76, 4, 0.6, 0.5, slot_focus),
+    "Slots/Head": (76, 76, 4, 1.2, 0, emblem(helmet, 0.60)),
+    "Slots/Shoulders": (76, 76, 4, 1.2, 0, emblem(cape, 0.60, 0, 1)),
+    "Slots/Chest": (76, 76, 4, 1.2, 0, emblem(art.cuirass, 0.62)),
+    "Slots/Gloves": (76, 76, 4, 1.2, 0, emblem(lambda: art.glove(silver(), silver(), silver()), 0.58, 0, 2)),
+    "Slots/Legs": (76, 76, 4, 1.2, 0, emblem(lambda: art.greaves(silver(), silver(), silver()), 0.62)),
+    "Slots/Boots": (76, 76, 4, 1.2, 0, emblem(art.boot, 0.60)),
+    "Slots/Ring": (76, 76, 4, 1.2, 0, emblem(lambda: art.ring(silver()), 0.60)),
+    "Slots/Primary": (76, 76, 4, 1.2, 0, emblem(lambda: art.long_sword(size=1.0), 0.66)),
+    "Slots/Secondary": (76, 76, 4, 1.2, 0, emblem(art.shield, 0.58)),
+    "Slots/Arrows": (76, 76, 4, 1.2, 0, emblem(art.quiver, 0.60, 0, 2)),
     "SkillTree/Node": (92, 92, 4, 1.4, 0, skill_node),
     "SkillTree/NodeHidden": (92, 92, 4, 0.8, 1.0, skill_hidden),
     "SkillTree/NodeHalo": (120, 120, 4, 0.8, 1.0, skill_halo),
 }
+
+
+def warm_light():
+    """Candles instead of the sky: no blue on the leather and the silver."""
+    for lamp in [o for o in bpy.context.scene.objects if o.type == "LIGHT"]:
+        if lamp.data.color[2] > lamp.data.color[0]:
+            lamp.data.color, lamp.data.energy = (1.0, 0.72, 0.48), 0.7
+    for element in next(n for n in bpy.context.scene.world.node_tree.nodes if n.type == "VALTORGB").color_ramp.elements:
+        grey = sum(element.color[:3]) / 3
+        element.color = (grey * 1.12, grey * 0.98, grey * 0.80, 1)
+
+
+def grain(data, detail):
+    """The skin of the leather, over everything that isn't metal. It repeats like the pattern."""
+    size = PATTERN * detail
+    noise = np.fft.fft2(np.random.default_rng(3).normal(size=(size, size)))
+    f = np.hypot(np.fft.fftfreq(size)[:, None], np.fft.fftfreq(size)[None, :]) * detail
+    soft = np.real(np.fft.ifft2(noise * np.exp(-(f / 0.22) ** 2) / (0.03 + f)))
+    soft = np.clip(soft / soft.std(), -2.5, 2.5)
+    h, w = data.shape[:2]
+    rows, columns = (np.arange(h) % size)[:, None], (np.arange(w) % size)[None, :]
+    dark = np.clip(1 - data[..., :3].max(axis=2, keepdims=True) * 2.4, 0, 1)
+    data[..., :3] *= 1 + 0.13 * soft[rows, columns][..., None] * dark
+    return data
 
 
 def main():
@@ -420,8 +693,13 @@ def main():
         if wanted and name.split("/")[1] not in wanted:
             continue
         art.start(W * detail, H * detail, W / UNIT)
+        warm_light()
         draw()
-        art.write(os.path.join(ROOT, name + ".svg"), art.finished(outline * detail * 0.5, glow), (W, H))
+        result = art.finished(outline * detail * 0.5, glow)
+        if name == "Panels/MainPanel":
+            result = grain(result, detail)
+        os.makedirs(os.path.dirname(os.path.join(ROOT, name)), exist_ok=True)
+        art.write(os.path.join(ROOT, name + ".svg"), result, (W, H))
         print("PIECE", name)
 
 

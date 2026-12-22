@@ -132,9 +132,18 @@ public partial class InfoPopup : Control
         Open(target, getContent);
     }
 
+    /// <summary>What is dragged would be behind it.</summary>
+    public override void _Notification(int what)
+    {
+        if (what == NotificationDragBegin && IsNodeReady())
+        {
+            Close();
+        }
+    }
+
     private void Open(Control control, Func<InfoContent?> content)
     {
-        if (content() is not InfoContent shown)
+        if (GetViewport().GuiIsDragging() || content() is not InfoContent shown)
         {
             return;
         }

@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/HUD/InventoryButton.tscn" id="15_bag"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/HUD/ManaPotionButton.tscn" id="16_mana"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/HUD/TalkButton.tscn" id="17_talk"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/HUD/InUse.tscn" id="18_inuse"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 resource_name = "RESET"
@@ -95,7 +96,7 @@ _data = {
 &"RESET": SubResource("Animation_resetlevel")
 }
 
-[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "flashPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "attackArrows", "cancelButton", "moveJoystick", "attackJoystick", "manaBar", "manaLabel", "classIcon", "experienceBar", "classLabel", "skillButtons", "blockButton", "healthPotionButton", "manaPotionButton", "talk", "talkLabel", "noticeLabel", "noticeDetailLabel", "pointsLabel")]
+[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "flashPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "attackArrows", "cancelButton", "moveJoystick", "attackJoystick", "manaBar", "manaLabel", "classIcon", "experienceBar", "classLabel", "skillButtons", "blockButton", "healthPotionButton", "manaPotionButton", "talk", "buttons", "inUse", "screens", "screensForTouch", "screensForKeys", "noticeLabel", "noticeDetailLabel", "pointsLabel")]
 physics_interpolation_mode = 2
 script = ExtResource("1_gui")
 animationPlayer = NodePath("AnimationPlayer")
@@ -120,7 +121,11 @@ skillButtons = [NodePath("SafeArea/Hud/RightHand/Side/Skills/Skill1/SkillButton"
 healthPotionButton = NodePath("SafeArea/Hud/Potion/PotionButton")
 manaPotionButton = NodePath("SafeArea/Hud/ManaPotion/ManaPotionButton")
 talk = NodePath("SafeArea/Hud/Talk")
-talkLabel = NodePath("SafeArea/Hud/Talk/Name")
+buttons = [NodePath("SafeArea/Hud/Pause"), NodePath("SafeArea/Hud/Status/Screens"), NodePath("SafeArea/Hud/RightHand/Side"), NodePath("SafeArea/Hud/Potion"), NodePath("SafeArea/Hud/ManaPotion"), NodePath("SafeArea/Hud/Weapon")]
+inUse = NodePath("SafeArea/Hud/InUse")
+screens = NodePath("SafeArea/Hud/Status/Screens")
+screensForTouch = NodePath("SafeArea/Hud/Status")
+screensForKeys = NodePath("SafeArea/Hud/BottomLeft")
 noticeLabel = NodePath("SafeArea/Hud/Top/Notice/Text")
 noticeDetailLabel = NodePath("SafeArea/Hud/Top/Notice/Detail")
 pointsLabel = NodePath("SafeArea/Hud/Status/Screens/SkillTree/SkillTreeButton/Points")
@@ -288,6 +293,25 @@ mouse_filter = 2
 [node name="InventoryButton" parent="SafeArea/Hud/Status/Screens/Inventory" instance=ExtResource("15_bag")]
 position = Vector2(0, 12)
 
+[node name="BottomLeft" type="HBoxContainer" parent="SafeArea/Hud"]
+layout_mode = 1
+anchors_preset = 2
+anchor_top = 1.0
+anchor_bottom = 1.0
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="InUse" parent="SafeArea/Hud" instance=ExtResource("18_inuse")]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 0
+grow_vertical = 0
+
 [node name="Top" type="VBoxContainer" parent="SafeArea/Hud"]
 layout_mode = 1
 anchors_preset = 5
@@ -398,9 +422,6 @@ mouse_filter = 2
 [node name="SkillButton" parent="SafeArea/Hud/RightHand/Side/Skills/Skill1" instance=ExtResource("10_skill")]
 slot = 0
 
-[node name="KeyHint" parent="SafeArea/Hud/RightHand/Side/Skills/Skill1/SkillButton" index="1"]
-Action = &"SKILL_1"
-
 [node name="Skill2" type="Control" parent="SafeArea/Hud/RightHand/Side/Skills"]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
@@ -408,9 +429,6 @@ mouse_filter = 2
 
 [node name="SkillButton" parent="SafeArea/Hud/RightHand/Side/Skills/Skill2" instance=ExtResource("10_skill")]
 slot = 1
-
-[node name="KeyHint" parent="SafeArea/Hud/RightHand/Side/Skills/Skill2/SkillButton" index="1"]
-Action = &"SKILL_2"
 
 [node name="Skill3" type="Control" parent="SafeArea/Hud/RightHand/Side/Skills"]
 custom_minimum_size = Vector2(80, 80)
@@ -420,9 +438,6 @@ mouse_filter = 2
 [node name="SkillButton" parent="SafeArea/Hud/RightHand/Side/Skills/Skill3" instance=ExtResource("10_skill")]
 slot = 2
 
-[node name="KeyHint" parent="SafeArea/Hud/RightHand/Side/Skills/Skill3/SkillButton" index="1"]
-Action = &"SKILL_3"
-
 [node name="Skill4" type="Control" parent="SafeArea/Hud/RightHand/Side/Skills"]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 2
@@ -430,9 +445,6 @@ mouse_filter = 2
 
 [node name="SkillButton" parent="SafeArea/Hud/RightHand/Side/Skills/Skill4" instance=ExtResource("10_skill")]
 slot = 3
-
-[node name="KeyHint" parent="SafeArea/Hud/RightHand/Side/Skills/Skill4/SkillButton" index="1"]
-Action = &"SKILL_4"
 
 [node name="AttackJoystick" type="VirtualJoystick" parent="SafeArea/Hud/RightHand"]
 custom_minimum_size = Vector2(224, 224)
@@ -504,12 +516,6 @@ size_flags_horizontal = 4
 mouse_filter = 2
 
 [node name="TalkButton" parent="SafeArea/Hud/Talk/Button" instance=ExtResource("17_talk")]
-
-[node name="Name" type="Label" parent="SafeArea/Hud/Talk"]
-layout_mode = 2
-theme_type_variation = &"NumberLabel"
-text = "Blacksmith"
-horizontal_alignment = 1
 
 [node name="Weapon" type="Control" parent="SafeArea/Hud"]
 custom_minimum_size = Vector2(80, 80)

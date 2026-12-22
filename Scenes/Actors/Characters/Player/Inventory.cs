@@ -34,22 +34,20 @@ public sealed class Inventory(Player player)
 
     public bool CanWear(ItemInfo item) => !MissingFor(item).Any();
 
-    /// <summary>What the player still needs before they can buy an item, as text.</summary>
-    public IEnumerable<string> MissingToBuy(ItemInfo item)
+    /// <summary>How many the player can buy with their level, gold and room. A bundle of arrows that only fits in part still counts.</summary>
+    public int MostToBuy(ItemInfo item)
     {
-        foreach (string missing in MissingFor(item))
+        if (!CanWear(item))
         {
-            yield return missing;
+            return 0;
         }
-        if (player.Gold < item.Price)
-        {
-            yield return $"{item.Price - player.Gold} more gold";
-        }
-        if (item.Arrows > 0 ? player.Quiver.Count >= Quiver.Capacity : item.MaxCount > 0 && CountOf(item) >= item.MaxCount)
-        {
-            yield return "room for more";
-        }
+        int room = item.Arrows > 0 ? Mathf.CeilToInt((Quiver.Capacity - player.Quiver.Count) / (float)item.Arrows)
+            : item.MaxCount > 0 ? item.MaxCount - CountOf(item)
+            : int.MaxValue;
+        return Math.Clamp(player.Gold / item.Price, 0, Math.Max(room, 0));
     }
+
+    public bool CanBuy(ItemInfo item) => MostToBuy(item) > 0;
 
     /// <summary>The slot an item goes to by itself. For a weapon: in place of one of its own class, or else an empty slot.</summary>
     public ItemSlot SlotFor(ItemInfo item)
@@ -103,6 +101,22 @@ public sealed class Inventory(Player player)
         }
     }
 
+    /// <summary>Puts what is in one slot in another, and the other way around when that fits. For weapons.</summary>
+    public void Move(ItemSlot from, ItemSlot to)
+    {
+        if (from == to || player.Equipped(from) is not ItemInfo item || !item.Fits(to))
+        {
+            return;
+        }
+        ItemInfo? other = player.Equipped(to);
+        TakeOff(from);
+        Wear(item, to);
+        if (other is not null)
+        {
+            Wear(other, from);
+        }
+    }
+
     /// <summary>False when there is none, or when it would do nothing.</summary>
     public bool CanDrink(ItemInfo potion) => CountOf(potion) > 0 && !player.IsDying
         && ((potion.Health > 0 && player.Stats.Health < player.Stats.MaxHealth) || (potion.Mana > 0 && player.Stats.Mana < player.Stats.MaxMana));
@@ -123,34 +137,34 @@ public sealed class Inventory(Player player)
         return true;
     }
 
-    public bool Buy(ItemInfo item)
+    public bool Buy(ItemInfo item, int count = 1)
     {
-        if (MissingToBuy(item).Any())
+        if (count < 1 || count > MostToBuy(item))
         {
             return false;
         }
-        player.SetGold(player.Gold - item.Price);
+        player.SetGold(player.Gold - item.Price * count);
         if (item.Arrows > 0)
         {
-            player.Quiver.Count += item.Arrows;
+            player.Quiver.Count += item.Arrows * count;
         }
         else
         {
-            Change(item, 1);
+            Change(item, count);
         }
         Changed?.Invoke();
         return true;
     }
 
-    /// <summary>Sells one from the bag. What is worn has to be taken off first.</summary>
-    public bool Sell(ItemInfo item)
+    /// <summary>Sells from the bag. What is worn has to be taken off first.</summary>
+    public bool Sell(ItemInfo item, int count = 1)
     {
-        if (CountOf(item) == 0)
+        if (count < 1 || count > CountOf(item))
         {
             return false;
         }
-        Change(item, -1);
-        player.SetGold(player.Gold + item.SellPrice);
+        Change(item, -count);
+        player.SetGold(player.Gold + item.SellPrice * count);
         Changed?.Invoke();
         return true;
     }

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[node name="DragPicture" type="Control"]
+z_index = 20
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="."]
+texture_filter = 2
+layout_mode = 0
+offset_left = -36.0
+offset_top = -36.0
+offset_right = 36.0
+offset_bottom = 36.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5

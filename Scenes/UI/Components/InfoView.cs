@@ -17,6 +17,10 @@ public partial class InfoView : VBoxContainer
     /// <summary>Lies over the other, with only the numbers that are worse.</summary>
     [Export] private Label nextWorse = null!;
     [Export] private Label cost = null!;
+    [Export] private CanvasItem price = null!;
+    [Export] private Label priceLabel = null!;
+    /// <summary>Instead of the other, when the player has too little gold.</summary>
+    [Export] private Label priceTooHigh = null!;
     [Export] private Label missing = null!;
 
     public void Fill(InfoContent content)
@@ -33,7 +37,11 @@ public partial class InfoView : VBoxContainer
         nextWorse.Text = string.Join('\n', content.Rows.Select(row => row.Worse ? row.Next : "").Prepend(""));
         now.Visible = content.NowTitle.Length > 0;
         nextColumn.Visible = content.NextTitle.Length > 0;
-        SetText(cost, content.Cost.Length > 0 ? $"Costs {content.Cost}" : content.Worth.Length > 0 ? $"Sells for {content.Worth}" : "");
+        SetText(cost, content.Cost.Length > 0 ? $"Costs {content.Cost}" : "");
+        price.Visible = content.Price > 0;
+        string gold = content.Price.ToString(CultureInfo.InvariantCulture);
+        SetText(priceLabel, content.CanPay ? gold : "");
+        SetText(priceTooHigh, content.CanPay ? "" : gold);
         SetText(missing, content.Missing.Count > 0 ? $"Needs {string.Join(", ", content.Missing)}" : "");
     }
 

@@ -1,16 +1,16 @@
-using System.Collections.Generic;
-
 namespace DuchyOfThorns;
 
 /// <summary>
-/// What a trader sells, next to what the player can sell. The game is paused for as long as it is open.
+/// What a trader sells, next to what the player can sell. Dragging something across buys or sells one of it. The game is paused for as long as it is open.
 /// </summary>
 public partial class ShopScreen : CanvasLayer
 {
     [Export] private TextureRect shopIcon = null!;
     [Export] private Label nameLabel = null!;
-    [Export] private Label descriptionLabel = null!;
     [Export] private Label goldLabel = null!;
+    /// <summary>The arrows the player has, at a trader who sells them.</summary>
+    [Export] private CanvasItem quiver = null!;
+    [Export] private Label arrowsLabel = null!;
     [Export] private ItemGrid supplies = null!;
     [Export] private ItemGrid stock = null!;
     [Export] private ItemGrid bag = null!;
@@ -29,16 +29,20 @@ public partial class ShopScreen : CanvasLayer
         GetTree().Paused = true;
         shopIcon.Texture = shop.Icon;
         nameLabel.Text = shop.Name;
-        descriptionLabel.Text = shop.Description;
+        quiver.Visible = shop.Supplies.Any(item => item.Arrows > 0);
         foreach (ItemGrid grid in new[] { supplies, stock })
         {
             grid.Explain(popup, item => ItemText.Describe(player, item, ItemPlace.SHOP));
             grid.ItemPressed += AskToBuy;
+            grid.Accepts = from => bag.IsAncestorOf(from);
+            grid.Dropped += from => Sell(from.Item!, 1);
         }
         supplies.Visible = shop.Supplies.Length > 0;
         stock.Visible = shop.Items.Length > 0;
         bag.Explain(popup, item => ItemText.Describe(player, item, ItemPlace.BAG_IN_SHOP));
         bag.ItemPressed += AskToSell;
+        bag.Accepts = from => supplies.IsAncestorOf(from) || stock.IsAncestorOf(from);
+        bag.Dropped += from => Buy(from.Item!, 1);
         player.Inventory.Changed += Refresh;
         Refresh();
     }
@@ -68,10 +72,11 @@ public partial class ShopScreen : CanvasLayer
     {
         Inventory inventory = player.Inventory;
         goldLabel.Text = player.Gold.ToString(CultureInfo.InvariantCulture);
-        (ItemInfo, string, bool)[] ForSale(ItemInfo[] items) => [.. items.Select(item => (item, $"{item.Price}", inventory.MissingToBuy(item).Any()))];
+        arrowsLabel.Text = player.Quiver.Count.ToString(CultureInfo.InvariantCulture);
+        ItemEntry[] ForSale(ItemInfo[] items) => [.. items.Select(item => new ItemEntry(item, $"{item.Price}", !inventory.CanBuy(item), true))];
         supplies.Fill(ForSale(shop.Supplies));
         stock.Fill(ForSale(shop.Items));
-        bag.Fill([.. inventory.Bag.Select(entry => (entry.Item, entry.Count > 1 ? $"{entry.Count}" : "", false))]);
+        bag.Fill([.. inventory.Bag.Select(entry => new ItemEntry(entry.Item, entry.Count > 1 ? $"{entry.Count}" : ""))]);
     }
 
     private void AskToBuy(ItemInfo item)
@@ -79,31 +84,26 @@ public partial class ShopScreen : CanvasLayer
         popup.Close();
         click.Play();
         Inventory inventory = player.Inventory;
-        bool canBuy = !inventory.MissingToBuy(item).Any();
-        List<ItemAnswer> answers = [new ItemAnswer("Buy", () => Buy(item), canBuy)];
-        if (item.Slot != ItemSlot.NONE)
-        {
-            answers.Add(new ItemAnswer("Buy and wear", () =>
-            {
-                ItemSlot slot = inventory.SlotFor(item);
-                Buy(item);
-                inventory.Wear(item, slot);
-            }, canBuy));
-        }
-        question.Ask(ItemText.Describe(player, item, ItemPlace.SHOP), [.. answers]);
-    }
-
-    private void Buy(ItemInfo item)
-    {
-        if (!player.Inventory.Buy(item))
-        {
-            return;
-        }
-        coins.Play();
-        // Nobody buys just one arrow or potion.
+        InfoContent content = ItemText.Describe(player, item, ItemPlace.SHOP);
         if (item.Slot == ItemSlot.NONE)
         {
-            AskToBuy(item);
+            question.Ask(content, inventory.MostToBuy(item), Math.Max(item.Arrows, 1), new ItemAnswer("Buy", count => Buy(item, count)));
+            return;
+        }
+        // Nobody needs two of the same sword.
+        question.Ask(content, new ItemAnswer("Buy", _ => Buy(item, 1)), new ItemAnswer("Buy and wear", _ =>
+        {
+            ItemSlot slot = inventory.SlotFor(item);
+            Buy(item, 1);
+            inventory.Wear(item, slot);
+        }));
+    }
+
+    private void Buy(ItemInfo item, int count)
+    {
+        if (player.Inventory.Buy(item, count))
+        {
+            coins.Play();
         }
     }
 
@@ -111,13 +111,15 @@ public partial class ShopScreen : CanvasLayer
     {
         popup.Close();
         click.Play();
-        question.Ask(ItemText.Describe(player, item, ItemPlace.BAG_IN_SHOP), new ItemAnswer("Sell", () =>
+        question.Ask(ItemText.Describe(player, item, ItemPlace.BAG_IN_SHOP), player.Inventory.CountOf(item), 1, new ItemAnswer("Sell", count => Sell(item, count)));
+    }
+
+    private void Sell(ItemInfo item, int count)
+    {
+        if (player.Inventory.Sell(item, count))
         {
-            if (player.Inventory.Sell(item))
-            {
-                coins.Play();
-            }
-        }));
+            coins.Play();
+        }
     }
 
     private void Close()

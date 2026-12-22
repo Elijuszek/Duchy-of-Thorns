@@ -29,9 +29,8 @@ info = ExtResource("5_class")
 layout_mode = 2
 info = ExtResource("6_class")
 
-[node name="BackButton" type="Button" parent="Root/Center/Panel/Rows/Content" index="1"]
-layout_mode = 2
-text = "Back"
+[node name="Corner" parent="Root/Center/Panel" index="1"]
+visible = true
 
 [connection signal="Chosen" from="Root/Center/Panel/Rows/Content/Cards/Warrior" to="." method="OnCardChosen"]
 [connection signal="Chosen" from="Root/Center/Panel/Rows/Content/Cards/Warrior" to="Click" method="play" unbinds=1]
@@ -39,5 +38,5 @@ text = "Back"
 [connection signal="Chosen" from="Root/Center/Panel/Rows/Content/Cards/Ranger" to="Click" method="play" unbinds=1]
 [connection signal="Chosen" from="Root/Center/Panel/Rows/Content/Cards/Mage" to="." method="OnCardChosen"]
 [connection signal="Chosen" from="Root/Center/Panel/Rows/Content/Cards/Mage" to="Click" method="play" unbinds=1]
-[connection signal="pressed" from="Root/Center/Panel/Rows/Content/BackButton" to="Click" method="play"]
-[connection signal="pressed" from="Root/Center/Panel/Rows/Content/BackButton" to="." method="hide"]
+[connection signal="pressed" from="Root/Center/Panel/Corner/BackButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Corner/BackButton" to="." method="hide"]

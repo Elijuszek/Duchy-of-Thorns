@@ -8,13 +8,16 @@
 [ext_resource type="Texture2D" uid="uid://qutxk31tl2w4" path="res://Sprites/UI/Icons/Coin.svg" id="7_coin"]
 [ext_resource type="Script" path="res://Scenes/UI/Screens/ShopScreen.cs" id="2_screen"]
 [ext_resource type="AudioStream" uid="uid://cg0lgp31r0fmq" path="res://Sounds/Coins/coins.mp3" id="8_coins"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Items/Arrows10.svg" id="21_arrows"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Components/BackButton.tscn" id="20_back"]
 
-[node name="ShopScreen" node_paths=PackedStringArray("shopIcon", "nameLabel", "descriptionLabel", "goldLabel", "supplies", "stock", "bag", "popup", "question", "click", "coins") instance=ExtResource("1_modalscr")]
+[node name="ShopScreen" node_paths=PackedStringArray("shopIcon", "nameLabel", "goldLabel", "quiver", "arrowsLabel", "supplies", "stock", "bag", "popup", "question", "click", "coins") instance=ExtResource("1_modalscr")]
 layer = 4
 script = ExtResource("2_screen")
 shopIcon = NodePath("Root/Center/Panel/Rows/Content/Header/Icon")
 nameLabel = NodePath("Root/Center/Panel/Rows/Content/Header/Name")
-descriptionLabel = NodePath("Root/Center/Panel/Rows/Content/Header/Description")
+quiver = NodePath("Root/Center/Panel/Rows/Content/Header/Quiver")
+arrowsLabel = NodePath("Root/Center/Panel/Rows/Content/Header/Quiver/Count")
 goldLabel = NodePath("Root/Center/Panel/Rows/Content/Header/Gold")
 supplies = NodePath("Root/Center/Panel/Rows/Content/Columns/Stock/Scroll/Rows/Supplies")
 stock = NodePath("Root/Center/Panel/Rows/Content/Columns/Stock/Scroll/Rows/Items")
@@ -48,14 +51,27 @@ stretch_mode = 5
 
 [node name="Name" type="Label" parent="Root/Center/Panel/Rows/Content/Header"]
 layout_mode = 2
+size_flags_horizontal = 3
 theme_type_variation = &"HeadingLabel"
 text = "Inventory"
 
-[node name="Description" type="Label" parent="Root/Center/Panel/Rows/Content/Header"]
+[node name="Quiver" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content/Header"]
 layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"PopupLabel"
-clip_text = true
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Header/Quiver"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("21_arrows")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Root/Center/Panel/Rows/Content/Header/Quiver"]
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
 
 [node name="Coin" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Header"]
 custom_minimum_size = Vector2(36, 36)
@@ -71,23 +87,17 @@ layout_mode = 2
 theme_type_variation = &"NumberLabel"
 text = "0"
 
-[node name="CloseButton" type="Button" parent="Root/Center/Panel/Rows/Content/Header"]
+[node name="BackButton" parent="Root/Center/Panel/Rows/Content/Header" instance=ExtResource("20_back")]
 layout_mode = 2
-text = "Close"
 
 [node name="Columns" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content" index="1"]
-custom_minimum_size = Vector2(0, 432)
+custom_minimum_size = Vector2(0, 412)
 layout_mode = 2
 theme_override_constants/separation = 26
 
 [node name="Stock" type="VBoxContainer" parent="Root/Center/Panel/Rows/Content/Columns"]
 layout_mode = 2
 theme_override_constants/separation = 6
-
-[node name="Title" type="Label" parent="Root/Center/Panel/Rows/Content/Columns/Stock"]
-layout_mode = 2
-theme_type_variation = &"NoticeLabel"
-text = "For sale"
 
 [node name="Scroll" type="ScrollContainer" parent="Root/Center/Panel/Rows/Content/Columns/Stock"]
 custom_minimum_size = Vector2(432, 0)
@@ -98,12 +108,13 @@ horizontal_scroll_mode = 0
 
 [node name="Rows" type="VBoxContainer" parent="Root/Center/Panel/Rows/Content/Columns/Stock/Scroll"]
 layout_mode = 2
+size_flags_vertical = 3
 mouse_filter = 2
 theme_override_constants/separation = 16
 
 [node name="Supplies" type="GridContainer" parent="Root/Center/Panel/Rows/Content/Columns/Stock/Scroll/Rows"]
 layout_mode = 2
-mouse_filter = 2
+mouse_filter = 1
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 5
@@ -113,7 +124,8 @@ leastPlaces = 0
 
 [node name="Items" type="GridContainer" parent="Root/Center/Panel/Rows/Content/Columns/Stock/Scroll/Rows"]
 layout_mode = 2
-mouse_filter = 2
+size_flags_vertical = 3
+mouse_filter = 1
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 5
@@ -125,11 +137,6 @@ leastPlaces = 0
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="Title" type="Label" parent="Root/Center/Panel/Rows/Content/Columns/Bag"]
-layout_mode = 2
-theme_type_variation = &"NoticeLabel"
-text = "Your bag"
-
 [node name="Scroll" type="ScrollContainer" parent="Root/Center/Panel/Rows/Content/Columns/Bag"]
 custom_minimum_size = Vector2(432, 0)
 layout_mode = 2
@@ -139,13 +146,14 @@ horizontal_scroll_mode = 0
 
 [node name="Items" type="GridContainer" parent="Root/Center/Panel/Rows/Content/Columns/Bag/Scroll"]
 layout_mode = 2
-mouse_filter = 2
+size_flags_vertical = 3
+mouse_filter = 1
 theme_override_constants/h_separation = 8
 theme_override_constants/v_separation = 8
 columns = 5
 script = ExtResource("4_grid")
 buttonScene = ExtResource("3_item")
-leastPlaces = 20
+leastPlaces = 25
 
 [node name="InfoPopup" parent="Root" index="2" instance=ExtResource("5_popup")]
 layout_mode = 1
@@ -157,5 +165,5 @@ stream = ExtResource("8_coins")
 volume_db = -6.0
 bus = &"Effects"
 
-[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Header/CloseButton" to="Click" method="play"]
-[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Header/CloseButton" to="." method="Close"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Header/BackButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Header/BackButton" to="." method="Close"]

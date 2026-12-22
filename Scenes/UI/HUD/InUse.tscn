@@ -1,0 +1,160 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/UI/HUD/InUse.cs" id="1_inuse"]
+[ext_resource type="Resource" path="res://Data/Items/HealthPotion.tres" id="2_health"]
+[ext_resource type="Resource" path="res://Data/Items/ManaPotion.tres" id="3_mana"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Controls/HudButtonShade.svg" id="4_shade"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Mana.svg" id="5_drop"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/PotionFull.svg" id="6_potion"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/ManaPotion.svg" id="7_potion"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Fist.svg" id="8_fist"]
+
+[node name="InUse" type="HBoxContainer" node_paths=PackedStringArray("skillIcon", "cooldown", "cooldownLabel", "noMana", "weaponIcon", "ammoLabel", "healthPotions", "manaPotions", "healthCount", "manaCount")]
+mouse_filter = 2
+theme_override_constants/separation = 18
+alignment = 2
+script = ExtResource("1_inuse")
+skillIcon = NodePath("Skill")
+cooldown = NodePath("Skill/Cooldown")
+cooldownLabel = NodePath("Skill/CooldownLabel")
+noMana = NodePath("Skill/NoMana")
+weaponIcon = NodePath("Weapon")
+ammoLabel = NodePath("Weapon/Ammo")
+healthPotion = ExtResource("2_health")
+manaPotion = ExtResource("3_mana")
+healthPotions = NodePath("HealthPotions")
+manaPotions = NodePath("ManaPotions")
+healthCount = NodePath("HealthPotions/Count")
+manaCount = NodePath("ManaPotions/Count")
+
+[node name="Skill" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8_fist")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Cooldown" type="TextureProgressBar" parent="Skill"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+max_value = 1.0
+step = 0.01
+fill_mode = 5
+nine_patch_stretch = true
+texture_progress = ExtResource("4_shade")
+
+[node name="CooldownLabel" type="Label" parent="Skill"]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"NumberLabel"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="NoMana" type="TextureRect" parent="Skill"]
+visible = false
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -28.0
+offset_top = -28.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+texture = ExtResource("5_drop")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Weapon" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("8_fist")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Ammo" type="Label" parent="Weapon"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -30.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"NumberLabel"
+text = "1"
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="HealthPotions" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("6_potion")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="HealthPotions"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -30.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"NumberLabel"
+text = "1"
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="ManaPotions" type="TextureRect" parent="."]
+custom_minimum_size = Vector2(60, 60)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("7_potion")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="ManaPotions"]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -50.0
+offset_top = -30.0
+offset_right = 4.0
+offset_bottom = 4.0
+grow_horizontal = 0
+grow_vertical = 0
+theme_type_variation = &"NumberLabel"
+text = "1"
+horizontal_alignment = 2
+vertical_alignment = 2
+

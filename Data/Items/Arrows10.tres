@@ -1,12 +1,11 @@
 [gd_resource type="Resource" script_class="ItemInfo" format=3]
 
 [ext_resource type="Script" path="res://Scenes/Data/ItemInfo.cs" id="1_item"]
-[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Quiver.svg" id="2_icon"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Items/Arrows10.svg" id="2_icon"]
 
 [resource]
 script = ExtResource("1_item")
 Price = 10
 Arrows = 10
 Name = "10 arrows"
-Description = "For any bow. A quiver holds 100."
 Icon = ExtResource("2_icon")

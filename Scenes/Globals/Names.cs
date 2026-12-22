@@ -40,7 +40,9 @@ public static class InputActions
     public static readonly StringName ManaPotion = "MANA_POTION";
     /// <summary>To whoever is next to the player.</summary>
     public static readonly StringName Talk = "TALK";
+    /// <summary>To the next weapon.</summary>
     public static readonly StringName SwapWeapon = "SWAP_WEAPON";
+    public static readonly StringName PreviousWeapon = "PREVIOUS_WEAPON";
     public static readonly StringName Pause = "PAUSE";
     public static readonly StringName SkillTree = "SKILL_TREE";
     public static readonly StringName Inventory = "INVENTORY";

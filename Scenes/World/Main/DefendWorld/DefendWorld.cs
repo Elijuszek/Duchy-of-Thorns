@@ -51,8 +51,25 @@ public partial class DefendWorld : World
         if (near != trader)
         {
             trader = near;
-            gui.OfferTalk(trader?.Shop.Name);
+            gui.OfferTalk(trader is not null);
         }
+        tradersManager.ShowNames(trader, TraderUnderMouse);
+    }
+
+    /// <summary>Null for a finger, which covers what it points at.</summary>
+    private Trader? TraderUnderMouse => Phase == GamePhase.PEACE && !Controls.UsesTouch ? tradersManager.FindAt(GetGlobalMousePosition()) : null;
+
+    public override bool TryClick(bool doubleClick)
+    {
+        if (TraderUnderMouse is not Trader clicked)
+        {
+            return false;
+        }
+        if (doubleClick)
+        {
+            OpenShop(clicked.Shop);
+        }
+        return true;
     }
 
     /// <summary>During a wave the save from its start is kept.</summary>

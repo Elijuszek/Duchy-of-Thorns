@@ -4,11 +4,12 @@ namespace DuchyOfThorns;
 
 /// <summary>
 /// Autoload that knows whether the player uses the touch screen or keyboard and mouse, which can change at any
-/// moment, and keeps the keys the player has chosen.
+/// moment, and keeps the keys the player has chosen, and which buttons they want to see.
 /// </summary>
 public partial class Controls : Node
 {
     private const string Section = "Controls";
+    private const string ButtonsSection = "Buttons";
     private const string KeyPrefix = "key:";
     private const string MousePrefix = "mouse:";
     /// <summary>As the device of an action: input from any device counts.</summary>
@@ -19,15 +20,23 @@ public partial class Controls : Node
     [
         InputActions.Up, InputActions.Down, InputActions.Left, InputActions.Right,
         InputActions.Attack, InputActions.Cancel, InputActions.Block, .. InputActions.Skills,
-        InputActions.Potion, InputActions.ManaPotion, InputActions.SwapWeapon, InputActions.Talk,
+        InputActions.Potion, InputActions.ManaPotion, InputActions.PreviousWeapon, InputActions.SwapWeapon, InputActions.Talk,
         InputActions.Inventory, InputActions.SkillTree, InputActions.Pause,
     ];
 
-    /// <summary>Raised when the player switches between touch and keyboard, and when a key is changed.</summary>
+    /// <summary>Raised when the player switches between touch and keyboard, and when a key or a choice about the buttons is changed.</summary>
     public static event Action? Changed;
 
     /// <summary>True while the player uses the touch screen; false for keyboard and mouse.</summary>
     public static bool UsesTouch { get; private set; }
+
+    /// <summary>What the player chose for keyboard and mouse. On a touch screen the buttons are always there.</summary>
+    public static bool WantsButtons { get; private set; } = true;
+    public static bool WantsTalkButton { get; private set; }
+
+    /// <summary>False when the HUD should only show what is in use.</summary>
+    public static bool ShowsButtons => UsesTouch || WantsButtons;
+    public static bool ShowsTalkButton => UsesTouch || WantsTalkButton;
 
     public override void _EnterTree()
     {
@@ -35,6 +44,29 @@ public partial class Controls : Node
         ProcessMode = ProcessModeEnum.Always;
         UsesTouch = OS.HasFeature("mobile");
         LoadKeys();
+        LoadButtons();
+    }
+
+    public static void ChooseButtons(bool buttons, bool talkButton)
+    {
+        (WantsButtons, WantsTalkButton) = (buttons, talkButton);
+        using var config = new ConfigFile();
+        // The file also has the volumes and the keys. It may not exist yet.
+        config.Load(SettingsScreen.SettingsPath);
+        config.SetValue(ButtonsSection, nameof(WantsButtons), buttons);
+        config.SetValue(ButtonsSection, nameof(WantsTalkButton), talkButton);
+        config.Save(SettingsScreen.SettingsPath);
+        Changed?.Invoke();
+    }
+
+    private static void LoadButtons()
+    {
+        using var config = new ConfigFile();
+        if (config.Load(SettingsScreen.SettingsPath) == Error.Ok)
+        {
+            WantsButtons = config.GetValue(ButtonsSection, nameof(WantsButtons), true).AsBool();
+            WantsTalkButton = config.GetValue(ButtonsSection, nameof(WantsTalkButton), false).AsBool();
+        }
     }
 
     public override void _Input(InputEvent @event)
@@ -67,6 +99,8 @@ public partial class Controls : Node
         InputEventMouseButton { ButtonIndex: MouseButton.Left } => "Left mouse",
         InputEventMouseButton { ButtonIndex: MouseButton.Right } => "Right mouse",
         InputEventMouseButton { ButtonIndex: MouseButton.Middle } => "Middle mouse",
+        InputEventMouseButton { ButtonIndex: MouseButton.WheelUp } => "Wheel up",
+        InputEventMouseButton { ButtonIndex: MouseButton.WheelDown } => "Wheel down",
         InputEventMouseButton button => $"Mouse {(int)button.ButtonIndex}",
         _ => "",
     };

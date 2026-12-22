@@ -16,10 +16,7 @@ emptyIcon = ExtResource("4_empty")
 [node name="Icon" parent="." index="0"]
 texture = ExtResource("5_full")
 
-[node name="KeyHint" parent="." index="1"]
-Action = &"POTION"
-
-[node name="Count" type="Label" parent="." index="2"]
+[node name="Count" type="Label" parent="." index="1"]
 offset_left = 32.0
 offset_top = 52.0
 offset_right = 84.0

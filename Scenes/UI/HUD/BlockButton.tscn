@@ -7,6 +7,3 @@
 
 [node name="Icon" parent="." index="0"]
 texture = ExtResource("2_shield")
-
-[node name="KeyHint" parent="." index="1"]
-Action = &"BLOCK"
