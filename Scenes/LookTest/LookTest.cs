@@ -13,7 +13,6 @@ public partial class LookTest : Node2D
     private enum Drawing { LIVE, LIVE_30, SHEET, NONE }
 
     private const int CrowdSize = 30;
-    private const int SmoothDetail = 3;
     private const double ReducedInterval = 1.0 / 30;
     private const double SettleSeconds = 1.5;
     private const double MeasureSeconds = 5;
@@ -39,7 +38,7 @@ public partial class LookTest : Node2D
     private readonly List<double> frames = [];
     private SpriteSheet? allySheet;
     private SpriteSheet? enemySheet;
-    private Drawing drawing = Drawing.LIVE;
+    private Drawing drawing = Drawing.LIVE_30;
     private double sinceDrawn;
     private double animating;
     private int hour;
@@ -48,7 +47,7 @@ public partial class LookTest : Node2D
     public override void _Ready()
     {
         int cell = atlas.Add(out HumanModel? model);
-        foreach (StringName name in new[] { LookTestCharacter.Idle, LookTestCharacter.Walk, LookTestCharacter.Swing })
+        foreach (StringName name in LookTestCharacter.Swings.Append(LookTestCharacter.Idle).Append(LookTestCharacter.Walk))
         {
             AnimationLengths[name] = model!.LengthOf(name);
         }
@@ -109,7 +108,7 @@ public partial class LookTest : Node2D
         }
         else if (drawing == Drawing.SHEET)
         {
-            character.ShowFrom((character.TeamColor == allyColor ? allySheet : enemySheet)!, atlas.Detail);
+            character.ShowFrom((character.TeamColor == allyColor ? allySheet : enemySheet)!);
         }
         else
         {
@@ -167,14 +166,7 @@ public partial class LookTest : Node2D
         characters.RemoveRange(1, characters.Count - 1);
     }
 
-    private async void SheetToggled(bool on) => await SwitchTo(on ? Drawing.SHEET : Drawing.LIVE);
-
-    private async void SmoothToggled(bool on)
-    {
-        atlas.Detail = on ? SmoothDetail : 1;
-        allySheet = enemySheet = null;
-        await SwitchTo(drawing);
-    }
+    private async void SheetToggled(bool on) => await SwitchTo(on ? Drawing.SHEET : Drawing.LIVE_30);
 
     private void UpdatePerformance() => performance.Text = string.Create(CultureInfo.InvariantCulture, $"{Engine.GetFramesPerSecond():0} FPS");
 
@@ -196,7 +188,7 @@ public partial class LookTest : Node2D
         }
         GD.Print("LOOKTEST sheet bytes ", allySheet!.Texture.GetImage().GetData().Length);
         DisplayServer.WindowSetVsyncMode(DisplayServer.VSyncMode.Enabled);
-        await SwitchTo(Drawing.LIVE);
+        await SwitchTo(Drawing.LIVE_30);
         controls.Show();
     }
 

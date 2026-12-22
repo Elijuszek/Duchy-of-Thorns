@@ -28,29 +28,12 @@ public partial class CharacterAtlas : SubViewport
     [Export] private int columns = 8;
     [Export] private int rows = 4;
 
-    private static readonly StringName outlineWidth = "width";
-
     private HumanModel?[] cells = [];
-    private int detail = 1;
 
     /// <summary>The inner viewport, to measure how long drawing the models takes.</summary>
     public Rid ModelsRid => models.GetViewportRid();
 
     public int Capacity => columns * rows;
-
-    /// <summary>Texture pixels per world pixel: 1 looks like pixel art, 2 or more is smoother.</summary>
-    public int Detail
-    {
-        get => detail;
-        set
-        {
-            detail = value;
-            Size = new Vector2I(columns, rows) * CellSize * detail;
-            models.Size = Size;
-            models.Msaa3D = detail > 1 ? Msaa.Msaa4X : Msaa.Disabled;
-            ((ShaderMaterial)outlined.Material).SetShaderParameter(outlineWidth, (float)detail);
-        }
-    }
 
     public override void _Ready()
     {
@@ -59,7 +42,7 @@ public partial class CharacterAtlas : SubViewport
         camera.Position = camera.Basis.Z * CameraDistance;
         camera.Size = rows * CellSize / PixelsPerMetre;
         outlined.Texture = models.GetTexture();
-        Detail = detail;
+        Size = models.Size = new Vector2I(columns, rows) * CellSize;
     }
 
     /// <summary>Draws the current poses once. The viewports don't draw on their own.</summary>
@@ -94,7 +77,5 @@ public partial class CharacterAtlas : SubViewport
     }
 
     /// <summary>The part of the texture that shows a cell.</summary>
-    public Rect2 Region(int cell) => new Rect2(cell % columns, cell / columns, 1, 1) * CellTransform;
-
-    private Transform2D CellTransform => Transform2D.Identity.Scaled(Vector2.One * CellSize * detail);
+    public Rect2 Region(int cell) => new(cell % columns * CellSize, cell / columns * CellSize, CellSize, CellSize);
 }

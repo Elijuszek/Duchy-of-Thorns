@@ -216,11 +216,6 @@ layout_mode = 2
 toggle_mode = true
 text = "30 characters"
 
-[node name="Smooth" type="Button" parent="UI/SafeArea/Rows/Buttons"]
-layout_mode = 2
-toggle_mode = true
-text = "Smooth"
-
 [node name="Sheet" type="Button" parent="UI/SafeArea/Rows/Buttons"]
 layout_mode = 2
 toggle_mode = true
@@ -267,7 +262,6 @@ autostart = true
 [connection signal="pressed" from="UI/SafeArea/Rows/Buttons/Armour" to="." method="ArmourPressed"]
 [connection signal="pressed" from="UI/SafeArea/Rows/Buttons/Attack" to="." method="AttackPressed"]
 [connection signal="toggled" from="UI/SafeArea/Rows/Buttons/Crowd" to="." method="CrowdToggled"]
-[connection signal="toggled" from="UI/SafeArea/Rows/Buttons/Smooth" to="." method="SmoothToggled"]
 [connection signal="toggled" from="UI/SafeArea/Rows/Buttons/Sheet" to="." method="SheetToggled"]
 [connection signal="pressed" from="UI/SafeArea/Rows/Buttons/Measure" to="." method="MeasurePressed"]
 [connection signal="timeout" from="Timer" to="." method="UpdatePerformance"]

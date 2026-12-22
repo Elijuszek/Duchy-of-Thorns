@@ -8,7 +8,7 @@ public partial class LookTestCharacter : Node2D
 {
     public static readonly StringName Idle = "Idle";
     public static readonly StringName Walk = "Walk";
-    public static readonly StringName Swing = "SwordSwing";
+    public static readonly StringName[] Swings = ["SwordSwing", "SwordChop", "SwordBackhand"];
 
     private const float Speed = 85;
     private const float TurnSpeed = 14;
@@ -20,6 +20,8 @@ public partial class LookTestCharacter : Node2D
     private SpriteSheet? sheet;
     private int cell = -1;
     private StringName animation = Idle;
+    private int lastSwing;
+    private bool attacking;
     private double animationTime;
     private double animationLength = 1;
     private double untilDecision;
@@ -56,15 +58,13 @@ public partial class LookTestCharacter : Node2D
         model.Armoured = Armoured;
         sprite.Texture = source.GetTexture();
         sprite.RegionRect = source.Region(cell);
-        SetDetail(source.Detail);
     }
 
-    public void ShowFrom(SpriteSheet source, int detail)
+    public void ShowFrom(SpriteSheet source)
     {
         Release();
         sheet = source;
         sprite.Texture = source.Texture;
-        SetDetail(detail);
     }
 
     /// <summary>Gives the cell in the atlas back.</summary>
@@ -80,18 +80,16 @@ public partial class LookTestCharacter : Node2D
         atlas = null;
     }
 
-    private void SetDetail(int detail)
-    {
-        sprite.Scale = Vector2.One / detail;
-        sprite.TextureFilter = detail > 1 ? TextureFilterEnum.Linear : TextureFilterEnum.Nearest;
-    }
-
     public void Attack()
     {
-        if (animation != Swing)
+        if (attacking)
         {
-            Play(Swing);
+            return;
         }
+        // Steps 1 or more places ahead, so the same swing never comes twice in a row.
+        lastSwing = (lastSwing + GD.RandRange(1, Swings.Length - 1)) % Swings.Length;
+        Play(Swings[lastSwing]);
+        attacking = true;
     }
 
     public override void _Process(double delta)
@@ -101,12 +99,13 @@ public partial class LookTestCharacter : Node2D
         if (animationTime >= animationLength)
         {
             animationTime %= animationLength;
-            if (animation == Swing)
+            if (attacking)
             {
+                attacking = false;
                 Play(Idle);
             }
         }
-        if (animation != Swing)
+        if (!attacking)
         {
             StringName wanted = direction == Vector2.Zero ? Idle : Walk;
             if (wanted != animation)

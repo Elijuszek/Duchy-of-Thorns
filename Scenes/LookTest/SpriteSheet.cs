@@ -15,7 +15,7 @@ public sealed class SpriteSheet
     [
         (LookTestCharacter.Idle, 6),
         (LookTestCharacter.Walk, 12),
-        (LookTestCharacter.Swing, 11),
+        .. LookTestCharacter.Swings.Select(swing => (swing, 11)),
     ];
 
     private readonly int cellSize;
@@ -47,7 +47,7 @@ public sealed class SpriteSheet
     /// <summary>Draws all poses with an empty atlas, a full atlas at a time.</summary>
     public static async Task<SpriteSheet> Bake(CharacterAtlas atlas, Color teamColor, bool armoured)
     {
-        int size = CharacterAtlas.CellSize * atlas.Detail;
+        int size = CharacterAtlas.CellSize;
         int total = animations.Sum(animation => animation.Frames) * Directions;
         Image sheet = Image.CreateEmpty(SheetColumns * size, Mathf.CeilToInt((float)total / SheetColumns) * size, false, Image.Format.Rgba8);
         HumanModel[] models = new HumanModel[atlas.Capacity];

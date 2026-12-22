@@ -366,23 +366,59 @@ def animate_walk(rig):
     return 1, 1 + length
 
 
-def animate_swing(rig):
+def animate_attack(rig, keys):
+    """keys: frame, body twist, lean, right upper arm, forearm, hand, lift. The first and last are the ready pose."""
     legs = {"Thigh_L": (-26, -4, 0), "Shin_L": (24, 0, 0), "Thigh_R": (20, 6, 0), "Shin_R": (12, 0, 0), "Foot_R": (-24, 0, 0)}
-    flat = (72, 90, 0, "YXZ")  # Blade in line with the arm, its edge leading.
-    keys = [
-        (1, 0, READY["upper"], READY["fore"], READY["hand"], 0),
-        (6, -48, (-72, 0, -78), (-62, 0, 0), (20, 90, 0, "YXZ"), -0.03),
-        (8, -40, (-80, 0, -66), (-40, 0, 0), flat, -0.04),
-        (10, 5, (-82, 0, -14), (-8, 0, 0), flat, -0.06),
-        (12, 42, (-78, 0, 36), (-10, 0, 0), flat, -0.06),
-        (15, 54, (-66, 0, 52), (-30, 0, 0), flat, -0.05),
-        (22, 0, READY["upper"], READY["fore"], READY["hand"], 0)]
-    for frame, twist, upper, fore, hand, lift in keys:
-        moving = {} if frame in (1, 22) else legs
-        pose(rig, frame, with_arms(Hips=(4, 0, twist * 0.3), Chest=(8, 0, twist * 0.7), Head=(-6, 0, -twist * 0.7),
+    last = keys[-1][0]
+    for frame, twist, lean, upper, fore, hand, lift in keys:
+        moving = {} if frame in (1, last) else legs
+        pose(rig, frame, with_arms(Hips=(lean / 3, 0, twist * 0.3), Chest=(lean * 2 / 3, 0, twist * 0.7), Head=(-lean / 2, 0, -twist * 0.7),
                                    UpperArm_R=upper, Forearm_R=fore, Hand_R=hand,
                                    UpperArm_L=(14, -28, 0), Forearm_L=(-60, 0, 0), **moving), lift=lift)
-    return 1, 22
+    return 1, last
+
+
+FLAT = (72, 90, 0, "YXZ")  # Blade in line with the arm, its edge leading a sideways cut.
+
+
+def ready(frame):
+    return (frame, 0, 12, READY["upper"], READY["fore"], READY["hand"], 0)
+
+
+def animate_swing(rig):
+    """A sideways cut from the right."""
+    return animate_attack(rig, [
+        ready(1),
+        (6, -48, 12, (-72, 0, -78), (-62, 0, 0), (20, 90, 0, "YXZ"), -0.03),
+        (8, -40, 12, (-80, 0, -66), (-40, 0, 0), FLAT, -0.04),
+        (10, 5, 12, (-82, 0, -14), (-8, 0, 0), FLAT, -0.06),
+        (12, 42, 12, (-78, 0, 36), (-10, 0, 0), FLAT, -0.06),
+        (15, 54, 12, (-66, 0, 52), (-30, 0, 0), FLAT, -0.05),
+        ready(22)])
+
+
+def animate_chop(rig):
+    """A heavy cut from above the head."""
+    return animate_attack(rig, [
+        ready(1),
+        (7, -22, -10, (-150, 0, -8), (-58, 0, 0), (24, 0, 0), 0.0),
+        (9, -18, -6, (-146, 0, -6), (-44, 0, 0), (40, 0, 0), -0.01),
+        (11, 4, 16, (-104, 0, 4), (-14, 0, 0), (68, 0, 0), -0.05),
+        (13, 16, 32, (-58, 0, 12), (-8, 0, 0), (66, 0, 0), -0.09),
+        (17, 16, 30, (-46, 0, 14), (-16, 0, 0), (56, 0, 0), -0.08),
+        ready(25)])
+
+
+def animate_backhand(rig):
+    """A quick cut from the left, back across the body."""
+    return animate_attack(rig, [
+        ready(1),
+        (5, 46, 12, (-64, 0, 58), (-72, 0, 0), (40, 90, 0, "YXZ"), -0.03),
+        (7, 40, 12, (-74, 0, 48), (-46, 0, 0), FLAT, -0.04),
+        (9, 4, 12, (-80, 0, 4), (-10, 0, 0), FLAT, -0.05),
+        (11, -34, 10, (-76, 0, -44), (-6, 0, 0), FLAT, -0.05),
+        (14, -44, 8, (-62, 0, -60), (-20, 0, 0), FLAT, -0.04),
+        ready(20)])
 
 
 def add_action(rig, name, animate):
@@ -416,7 +452,8 @@ def main():
     material = bpy.data.materials.new("Toon")
     rig = build_armature()
     parts = [build_body(material, rig), build_chest_armour(material, rig)]
-    for name, animate in (("Idle", animate_idle), ("Walk", animate_walk), ("SwordSwing", animate_swing)):
+    for name, animate in (("Idle", animate_idle), ("Walk", animate_walk), ("SwordSwing", animate_swing),
+                          ("SwordChop", animate_chop), ("SwordBackhand", animate_backhand)):
         add_action(rig, name, animate)
     sword, tent = build_sword(material), build_tent(material)
     for track in rig.animation_data.nla_tracks:
