@@ -63,13 +63,13 @@ _data = {
 &"Light": SubResource("Animation_ncx7s")
 }
 
-[node name="Fireplace" type="StaticBody2D" unique_id=1474775114 node_paths=PackedStringArray("firePlayer", "setOnFirePlayer") groups=["Obstacles"]]
-collision_layer = 8
-collision_mask = 16
+[node name="Fireplace" type="StaticBody2D" unique_id=1474775114 node_paths=PackedStringArray("setOnFirePlayer", "flames") groups=["Obstacles"]]
+collision_layer = 128
+collision_mask = 0
 z_index = 2
 script = ExtResource("1_f8biq")
-firePlayer = NodePath("FirePlayer")
 setOnFirePlayer = NodePath("SetOnFirePlayer")
+flames = NodePath("Fire")
 
 [node name="FirePlayer" type="AudioStreamPlayer2D" parent="." unique_id=1226852712]
 stream = ExtResource("3_1lhpg")

@@ -1,13 +1,32 @@
 [gd_scene format=3]
 
-[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_vws62"]
-[ext_resource type="Script" path="res://Scenes/World/Scenery/SceneryObject.cs" id="2_lorq3"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_lorq3"]
+[ext_resource type="Script" path="res://Scenes/World/Scenery/SceneryObject.cs" id="2_2jroi"]
+[ext_resource type="Material" path="res://Material/Shaders/FlagWave.tres" id="3_lb0gl"]
 
-[node name="Tent" type="Sprite2D" unique_id=680385568]
+[node name="Tent" type="Sprite2D" unique_id=1994624430]
 z_index = 2
-texture = ExtResource("1_vws62")
+texture = ExtResource("1_lorq3")
 centered = false
-offset = Vector2(-104, -213)
+offset = Vector2(-142, -257)
 region_enabled = true
-region_rect = Rect2(365, 0, 208, 217)
-script = ExtResource("2_lorq3")
+region_rect = Rect2(0, 0, 284, 270)
+script = ExtResource("2_2jroi")
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=266107358]
+show_behind_parent = true
+z_index = 1
+z_as_relative = false
+texture = ExtResource("1_lorq3")
+centered = false
+offset = Vector2(-138, -177)
+region_enabled = true
+region_rect = Rect2(0, 272, 300, 190)
+
+[node name="Flag" type="Sprite2D" parent="." unique_id=906149388]
+material = ExtResource("3_lb0gl")
+position = Vector2(0, -256)
+texture = ExtResource("1_lorq3")
+centered = false
+region_enabled = true
+region_rect = Rect2(444, 834, 57, 35)

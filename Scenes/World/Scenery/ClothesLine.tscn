@@ -5,18 +5,18 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_a7uc5"]
 size = Vector2(306, 8)
 
-[node name="ClothesLine" type="Sprite2D" unique_id=309945056]
+[node name="ClothesLine" type="Sprite2D" unique_id=905460909]
 z_index = 2
 texture = ExtResource("1_f43cp")
 centered = false
 offset = Vector2(-154, -108)
 region_enabled = true
-region_rect = Rect2(386, 263, 308, 112)
+region_rect = Rect2(699, 464, 308, 112)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=1606750082 groups=["Obstacles"]]
+[node name="Body" type="StaticBody2D" parent="." unique_id=2079055363 groups=["Obstacles"]]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=1978694412]
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=749275444]
 position = Vector2(0, -2)
 shape = SubResource("RectangleShape2D_a7uc5")

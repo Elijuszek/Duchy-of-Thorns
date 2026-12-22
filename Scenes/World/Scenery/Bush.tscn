@@ -4,18 +4,18 @@
 [ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="2_snwa2"]
 [ext_resource type="Script" path="res://Scenes/World/Scenery/SceneryObject.cs" id="3_5oeqr"]
 
-[node name="Bush" type="Sprite2D" unique_id=341955089]
+[node name="Bush" type="Sprite2D" unique_id=1248939038]
 z_index = 2
 material = ExtResource("1_qk2or")
 texture = ExtResource("2_snwa2")
 centered = false
 offset = Vector2(-22, -28)
 region_enabled = true
-region_rect = Rect2(583, 616, 44, 32)
+region_rect = Rect2(863, 834, 44, 32)
 script = ExtResource("3_5oeqr")
 Rustles = true
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=90880515]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1503467031]
 show_behind_parent = true
 z_index = 1
 z_as_relative = false
@@ -23,4 +23,4 @@ texture = ExtResource("2_snwa2")
 centered = false
 offset = Vector2(-19, -13)
 region_enabled = true
-region_rect = Rect2(434, 655, 40, 17)
+region_rect = Rect2(860, 876, 40, 17)

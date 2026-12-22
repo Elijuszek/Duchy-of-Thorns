@@ -7,17 +7,17 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_g70v4"]
 size = Vector2(34, 16)
 
-[node name="GreatOak" type="Sprite2D" unique_id=378192363]
+[node name="GreatOak" type="Sprite2D" unique_id=1320889340]
 z_index = 2
 material = ExtResource("1_syhre")
 texture = ExtResource("2_gj68e")
 centered = false
 offset = Vector2(-119, -224)
 region_enabled = true
-region_rect = Rect2(133, 0, 230, 228)
+region_rect = Rect2(419, 0, 230, 228)
 script = ExtResource("3_ne248")
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1711947598]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=536971278]
 show_behind_parent = true
 z_index = 1
 z_as_relative = false
@@ -25,12 +25,12 @@ texture = ExtResource("2_gj68e")
 centered = false
 offset = Vector2(-69, -57)
 region_enabled = true
-region_rect = Rect2(696, 263, 140, 105)
+region_rect = Rect2(0, 610, 140, 105)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=609477483 groups=["Obstacles"]]
+[node name="Body" type="StaticBody2D" parent="." unique_id=709160007 groups=["Obstacles"]]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=1710291927]
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=1098968159]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_g70v4")

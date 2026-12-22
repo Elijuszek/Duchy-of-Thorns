@@ -2,18 +2,18 @@
 
 [ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_jntuv"]
 
-[node name="RedFlowers" type="Sprite2D" unique_id=1136797612]
+[node name="RedFlowers" type="Sprite2D" unique_id=1048078064]
 texture = ExtResource("1_jntuv")
 centered = false
 offset = Vector2(-11, -26)
 region_enabled = true
-region_rect = Rect2(852, 616, 37, 30)
+region_rect = Rect2(206, 876, 37, 30)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=577553336]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=759894506]
 show_behind_parent = true
 z_as_relative = false
 texture = ExtResource("1_jntuv")
 centered = false
 offset = Vector2(-10, -22)
 region_enabled = true
-region_rect = Rect2(972, 616, 37, 27)
+region_rect = Rect2(288, 876, 37, 27)

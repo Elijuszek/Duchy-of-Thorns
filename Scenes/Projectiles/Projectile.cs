@@ -14,7 +14,7 @@ public partial class Projectile : Area2D, IPoolable
     [Export] public float Speed { get; set; } = 240;
     /// <summary>Distance in pixels before the projectile is removed.</summary>
     [Export] public float Range { get; set; } = 600;
-    /// <summary>When true, flying into a fireplace turns this projectile into a fire arrow (an arrow); otherwise it flies through.</summary>
+    /// <summary>When true, flying through the flames of a fireplace turns this projectile into a fire arrow.</summary>
     [Export] private bool catchesFire;
     /// <summary>Particles that trail the projectile while it flies, such as fire and embers.</summary>
     [Export] private GpuParticles2D[] trailParticles = [];
@@ -53,6 +53,13 @@ public partial class Projectile : Area2D, IPoolable
         {
             return;
         }
+        if (catchesFire && Fireplace.FindFire(GlobalPosition) is Fireplace fire)
+        {
+            Shot burning = shot with { Hit = shot.Hit with { Damage = shot.Hit.Damage * 2 }, Position = GroundPosition };
+            RemoveFromScene();
+            fire.SetOnFire(burning);
+            return;
+        }
         if (traveledDistance > Range * shot.Range)
         {
             RemoveFromScene();
@@ -87,21 +94,7 @@ public partial class Projectile : Area2D, IPoolable
         ResetPhysicsInterpolation();
     }
 
-    private void OnBodyEntered(Node body)
-    {
-        switch (body)
-        {
-            case Fireplace fireplace when catchesFire:
-                fireplace.SetOnFire(shot with { Hit = shot.Hit with { Damage = shot.Hit.Damage * 2 }, Position = GroundPosition });
-                RemoveFromScene();
-                break;
-            case Fireplace:
-                break;
-            default:
-                RemoveFromScene();
-                break;
-        }
-    }
+    private void OnBodyEntered(Node body) => RemoveFromScene();
 
     public void AddToScene()
     {

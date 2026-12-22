@@ -5,15 +5,15 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fqus5"]
 size = Vector2(34, 18)
 
-[node name="TallRock" type="Sprite2D" unique_id=1863656565]
+[node name="TallRock" type="Sprite2D" unique_id=294605445]
 z_index = 2
 texture = ExtResource("1_jrnvm")
 centered = false
 offset = Vector2(-21, -49)
 region_enabled = true
-region_rect = Rect2(459, 503, 43, 53)
+region_rect = Rect2(742, 717, 43, 53)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1307273201]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1965322658]
 show_behind_parent = true
 z_index = 1
 z_as_relative = false
@@ -21,12 +21,12 @@ texture = ExtResource("1_jrnvm")
 centered = false
 offset = Vector2(-21, -17)
 region_enabled = true
-region_rect = Rect2(112, 655, 48, 23)
+region_rect = Rect2(594, 876, 48, 23)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=210714600 groups=["Obstacles"]]
+[node name="Body" type="StaticBody2D" parent="." unique_id=634454825 groups=["Obstacles"]]
 collision_layer = 128
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=814335057]
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=2122077326]
 position = Vector2(0, -7)
 shape = SubResource("RectangleShape2D_fqus5")

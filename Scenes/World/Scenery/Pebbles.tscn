@@ -2,9 +2,9 @@
 
 [ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_6wfri"]
 
-[node name="Pebbles" type="Sprite2D" unique_id=834960705]
+[node name="Pebbles" type="Sprite2D" unique_id=964800247]
 texture = ExtResource("1_6wfri")
 centered = false
 offset = Vector2(-13, -23)
 region_enabled = true
-region_rect = Rect2(0, 655, 21, 27)
+region_rect = Rect2(327, 876, 21, 27)

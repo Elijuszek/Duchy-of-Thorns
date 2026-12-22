@@ -53,6 +53,7 @@ atlassian-ide-plugin.xml
 *.blend*
 # The Blender scenes that the art is made from are kept.
 !ArtSource/LoadingScenes/*.blend
+!ArtSource/Tents/*.blend
 !/ArtSource/*.blend
 *.swp*
 

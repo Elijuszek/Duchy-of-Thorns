@@ -5,15 +5,15 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_fo1mt"]
 size = Vector2(32, 16)
 
-[node name="WaterBarrel" type="Sprite2D" unique_id=743001071]
+[node name="WaterBarrel" type="Sprite2D" unique_id=943789267]
 z_index = 2
 texture = ExtResource("1_2cj0j")
 centered = false
 offset = Vector2(-19, -50)
 region_enabled = true
-region_rect = Rect2(379, 503, 38, 54)
+region_rect = Rect2(662, 717, 38, 54)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1314713277]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=290405819]
 show_behind_parent = true
 z_index = 1
 z_as_relative = false
@@ -21,12 +21,12 @@ texture = ExtResource("1_2cj0j")
 centered = false
 offset = Vector2(4, -23)
 region_enabled = true
-region_rect = Rect2(934, 616, 17, 27)
+region_rect = Rect2(1005, 834, 17, 27)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=1760847798 groups=["Obstacles"]]
+[node name="Body" type="StaticBody2D" parent="." unique_id=856957042 groups=["Obstacles"]]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=105056674]
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=1896132121]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_fo1mt")

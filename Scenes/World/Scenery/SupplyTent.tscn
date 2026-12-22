@@ -1,0 +1,43 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_dmbwl"]
+[ext_resource type="Script" path="res://Scenes/World/Scenery/SceneryObject.cs" id="2_vjckt"]
+[ext_resource type="Material" path="res://Material/Shaders/FlagWave.tres" id="3_tbpfo"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_isd8o"]
+size = Vector2(110, 60)
+
+[node name="SupplyTent" type="Sprite2D" unique_id=839716095]
+z_index = 2
+texture = ExtResource("1_dmbwl")
+centered = false
+offset = Vector2(-78, -162)
+region_enabled = true
+region_rect = Rect2(302, 272, 156, 185)
+script = ExtResource("2_vjckt")
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1585622954]
+show_behind_parent = true
+z_index = 1
+z_as_relative = false
+texture = ExtResource("1_dmbwl")
+centered = false
+offset = Vector2(-76, -114)
+region_enabled = true
+region_rect = Rect2(764, 272, 180, 136)
+
+[node name="Flag" type="Sprite2D" parent="." unique_id=388819068]
+material = ExtResource("3_tbpfo")
+position = Vector2(0, -163)
+texture = ExtResource("1_dmbwl")
+centered = false
+region_enabled = true
+region_rect = Rect2(369, 876, 36, 25)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1349462013 groups=["Obstacles"]]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=757847836]
+position = Vector2(0, -28)
+shape = SubResource("RectangleShape2D_isd8o")

@@ -4,18 +4,18 @@
 [ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="2_jvuuc"]
 [ext_resource type="Script" path="res://Scenes/World/Scenery/SceneryObject.cs" id="3_0l6rn"]
 
-[node name="BlueSpikes" type="Sprite2D" unique_id=1225972725]
+[node name="BlueSpikes" type="Sprite2D" unique_id=1835551143]
 z_index = 2
 material = ExtResource("1_yu32j")
 texture = ExtResource("2_jvuuc")
 centered = false
 offset = Vector2(-12, -34)
 region_enabled = true
-region_rect = Rect2(989, 503, 25, 38)
+region_rect = Rect2(996, 272, 25, 38)
 script = ExtResource("3_0l6rn")
 Rustles = true
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=2038875701]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=982210221]
 show_behind_parent = true
 z_index = 1
 z_as_relative = false
@@ -23,4 +23,4 @@ texture = ExtResource("2_jvuuc")
 centered = false
 offset = Vector2(-11, -12)
 region_enabled = true
-region_rect = Rect2(604, 655, 25, 16)
+region_rect = Rect2(950, 876, 25, 16)

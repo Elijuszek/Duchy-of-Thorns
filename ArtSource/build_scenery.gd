@@ -11,7 +11,7 @@ const CAMP := "Fantasy_Outside_C.png"
 const WALLS := "GreenEdition/Fantasy_Outside_B_green.png"
 const LIQUIDS := "A1 - Liquids And Misc.png"
 const FIRES := "Objects/!Decoration.png"
-const SOURCES := "res://ArtSource/"
+const TENTS := "res://ArtSource/Tents/"  # Made by build_tents.py
 const TARGET := "res://Sprites/World/Scenery/Scenery.png"
 const SCENES := "res://Scenes/World/Scenery/"
 const WIDTH := 1024
@@ -62,25 +62,34 @@ var pieces := {
 	"Signpost": [CAMP, SOLID, [Rect2i(96, 676, 50, 68)], Vector2(10, 8)],
 	"NoticeBoard": [CAMP, SOLID, [Rect2i(0, 672, 48, 66)], Vector2(44, 10)],
 	"ClothesLine": [CAMP, SOLID, [Rect2i(420, 624, 312, 94), Rect2i(420, 718, 14, 20), Rect2i(718, 718, 14, 20)], Vector2(306, 8)],
-	"CookingPot": [FIRES, LOW, [Rect2i(288, 220, 48, 72)], Vector2(42, 20)],
+	"CookingPot": [FIRES, SOLID, [Rect2i(288, 220, 48, 72)], Vector2.ZERO],
 	"FireRing": [FIRES, FLAT, [Rect2i(145, 146, 46, 48)], Vector2.ZERO],
 	"Peg": [WALLS, SOLID, [Rect2i(384, 456, 12, 24)], Vector2.ZERO],
-	"Tent": [SOURCES + "Tent.png", TREE, [Rect2i(0, 0, 320, 320)], Vector2.ZERO],
-	"SmallTent": [SOURCES + "SmallTent.png", TREE, [Rect2i(0, 0, 320, 320)], Vector2(110, 60)],
+	"Tent": [TENTS + "Tent.png", TREE, [], Vector2.ZERO],
+	"RidgeTent": [TENTS + "RidgeTent.png", TREE, [], Vector2(106, 58)],
+	"BellTent": [TENTS + "BellTent.png", TREE, [], Vector2(110, 60)],
+	"SupplyTent": [TENTS + "SupplyTent.png", TREE, [], Vector2(110, 60)],
 }
+# Painted animations: how many pictures there are next to each other in the sheet.
+const FRAMES := {"CookingPot": 3}
 
 var used: Array[Image] = []   # what goes into the texture
 var places: Array[Rect2i] = []
+var tents: Dictionary
 
 func _init() -> void:
 	var sheets := {}
 	var made := {}
+	tents = JSON.parse_string(FileAccess.get_file_as_string(TENTS + "places.json"))
 	for piece: String in pieces:
+		if pieces[piece][0].begins_with(TENTS):
+			made[piece] = tent(piece)
+			continue
 		var sheet: String = pieces[piece][0]
 		if not sheets.has(sheet):
-			sheets[sheet] = Image.load_from_file(sheet if sheet.begins_with("res:") else PACK + sheet)
+			sheets[sheet] = Image.load_from_file(PACK + sheet)
 			sheets[sheet].convert(Image.FORMAT_RGBA8)
-		made[piece] = split(sheets[sheet], pieces[piece][2])
+		made[piece] = frames_of(sheets[sheet], pieces[piece][2][0], FRAMES[piece]) if FRAMES.has(piece) else split(sheets[sheet], pieces[piece][2])
 	made["BridgeDeck"] = [bridge_deck(), null]
 	made["BridgeRail"] = split(bridge_rail(), [Rect2i(0, 0, 384, 60)])
 	var atlas := pack()
@@ -90,6 +99,30 @@ func _init() -> void:
 		var texture: Texture2D = load(TARGET)
 		for piece: String in made:
 			write_scene(piece, made[piece], texture)
+
+# The picture, the shadow and the flag of a tent. The first two have their origin at the same place.
+func tent(piece: String) -> Array:
+	var origin := Vector2i(tents["origin"][0], tents["origin"][1])
+	var images := []
+	for part: String in ["", "Shadow"]:
+		images.append(trimmed(Image.load_from_file(TENTS + piece + part + ".png"), origin))
+	if tents["flags"].has(piece):
+		# Not trimmed: it needs the empty room around it to wave in.
+		used.append(Image.load_from_file(TENTS + piece + "Flag.png"))
+		images.append([used.size() - 1, Vector2i.ZERO])
+	return images
+
+# All pictures of an animation in one strip, cut to the same size.
+func frames_of(sheet: Image, first: Rect2i, count: int) -> Array:
+	var rect := Rect2i()
+	for i in count:
+		var part := sheet.get_region(Rect2i(first.position + Vector2i(first.size.x * i, 0), first.size)).get_used_rect()
+		rect = part if i == 0 else rect.merge(part)
+	var strip := Image.create_empty(rect.size.x * count, rect.size.y, false, Image.FORMAT_RGBA8)
+	for i in count:
+		strip.blit_rect(sheet, Rect2i(first.position + Vector2i(first.size.x * i, 0) + rect.position, rect.size), Vector2i(rect.size.x * i, 0))
+	used.append(strip)
+	return [[used.size() - 1, rect.position - foot_of(sheet.get_region(first))], null]
 
 # Takes the shadow out of a picture. In the pack it is pure black that lets the ground shine through; outlines are solid.
 func split(sheet: Image, parts: Array) -> Array:
@@ -161,6 +194,7 @@ func write_scene(piece: String, images: Array, texture: Texture2D) -> void:
 	var kind: int = pieces[piece][1] if pieces.has(piece) else (FLAT if piece == "BridgeDeck" else SOLID)
 	var root := sprite_of(images[0], texture)
 	root.name = piece
+	root.hframes = FRAMES.get(piece, 1)
 	if kind == TREE or kind == PLANT:
 		root.set_script(load("res://Scenes/World/Scenery/SceneryObject.cs"))
 		root.set("Rustles", kind == PLANT)
@@ -173,6 +207,11 @@ func write_scene(piece: String, images: Array, texture: Texture2D) -> void:
 		shadow.name = "Shadow"; shadow.z_as_relative = false; shadow.z_index = 0 if kind == FLAT else 1
 		shadow.show_behind_parent = true
 		root.add_child(shadow); shadow.owner = root
+	if images.size() > 2:
+		var flag := sprite_of(images[2], texture)
+		flag.name = "Flag"; flag.material = load("res://Material/Shaders/FlagWave.tres")
+		flag.position = Vector2(tents["flags"][piece][0], tents["flags"][piece][1])
+		root.add_child(flag); flag.owner = root
 	var blocked: Vector2 = pieces[piece][3] if pieces.has(piece) else Vector2.ZERO
 	if blocked != Vector2.ZERO:
 		var body := StaticBody2D.new(); body.name = "Body"; body.collision_layer = 128 if kind == LOW else 8; body.collision_mask = 0

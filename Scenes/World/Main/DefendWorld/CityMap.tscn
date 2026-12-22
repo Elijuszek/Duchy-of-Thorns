@@ -24,14 +24,16 @@
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/FlatRock.tscn" id="22_dueou"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/Stump.tscn" id="23_ksbjr"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/SmallRock.tscn" id="24_72kmf"]
-[ext_resource type="PackedScene" path="res://Scenes/World/Scenery/SmallTent.tscn" id="25_57x58"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Scenery/RidgeTent.tscn" id="25_57x58"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Scenery/BellTent.tscn" id="25_bell"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Scenery/SupplyTent.tscn" id="25_supply"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/Crates.tscn" id="26_3uonb"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/Barrels.tscn" id="27_q4baf"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/WeaponRack.tscn" id="28_kbbuo"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/Cart.tscn" id="29_o13k5"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/Woodpile.tscn" id="30_567ik"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/ChoppingBlock.tscn" id="31_67ghj"]
-[ext_resource type="PackedScene" path="res://Scenes/World/Scenery/CookingPot.tscn" id="32_xtdr0"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/CookingFire.tscn" id="32_xtdr0"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/Log.tscn" id="33_4koe0"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/Bench.tscn" id="34_w1v0h"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/Sacks.tscn" id="35_8ba0a"]
@@ -2187,13 +2189,13 @@ position = Vector2(277, 1781)
 [node name="Camp" type="Node2D" parent="." unique_id=364188555]
 y_sort_enabled = true
 
-[node name="SmallTent" parent="Camp" unique_id=1051531415 instance=ExtResource("25_57x58")]
+[node name="RidgeTent" parent="Camp" unique_id=1051531415 instance=ExtResource("25_57x58")]
 position = Vector2(1470, 1240)
 
-[node name="SmallTent2" parent="Camp" unique_id=550338217 instance=ExtResource("25_57x58")]
+[node name="SupplyTent" parent="Camp" unique_id=550338217 instance=ExtResource("25_supply")]
 position = Vector2(1985, 1250)
 
-[node name="SmallTent3" parent="Camp" unique_id=96672980 instance=ExtResource("25_57x58")]
+[node name="BellTent" parent="Camp" unique_id=96672980 instance=ExtResource("25_bell")]
 position = Vector2(1440, 1470)
 
 [node name="Crates" parent="Camp" unique_id=642418818 instance=ExtResource("26_3uonb")]
@@ -2214,7 +2216,7 @@ position = Vector2(1350, 1330)
 [node name="ChoppingBlock" parent="Camp" unique_id=1923442116 instance=ExtResource("31_67ghj")]
 position = Vector2(1370, 1395)
 
-[node name="CookingPot" parent="Camp" unique_id=1566603176 instance=ExtResource("32_xtdr0")]
+[node name="CookingFire" parent="Camp" unique_id=1566603176 instance=ExtResource("32_xtdr0")]
 position = Vector2(1330, 1490)
 
 [node name="Log" parent="Camp" unique_id=561000151 instance=ExtResource("33_4koe0")]

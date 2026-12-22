@@ -2,18 +2,18 @@
 
 [ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_lnm0x"]
 
-[node name="FireRing" type="Sprite2D" unique_id=1437816307]
+[node name="FireRing" type="Sprite2D" unique_id=378068271]
 texture = ExtResource("1_lnm0x")
 centered = false
 offset = Vector2(-23, -36)
 region_enabled = true
-region_rect = Rect2(720, 570, 46, 40)
+region_rect = Rect2(860, 788, 46, 40)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=888119374]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1835907333]
 show_behind_parent = true
 z_as_relative = false
 texture = ExtResource("1_lnm0x")
 centered = false
 offset = Vector2(0, -29)
 region_enabled = true
-region_rect = Rect2(965, 570, 23, 34)
+region_rect = Rect2(998, 788, 23, 34)

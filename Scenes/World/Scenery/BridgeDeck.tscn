@@ -2,9 +2,9 @@
 
 [ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_uuqt6"]
 
-[node name="BridgeDeck" type="Sprite2D" unique_id=1334179157]
+[node name="BridgeDeck" type="Sprite2D" unique_id=159705417]
 texture = ExtResource("1_uuqt6")
 centered = false
 offset = Vector2(-192, -72)
 region_enabled = true
-region_rect = Rect2(0, 263, 384, 144)
+region_rect = Rect2(0, 464, 384, 144)

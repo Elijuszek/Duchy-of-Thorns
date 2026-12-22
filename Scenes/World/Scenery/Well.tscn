@@ -5,15 +5,15 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xxach"]
 size = Vector2(80, 34)
 
-[node name="Well" type="Sprite2D" unique_id=1262016322]
+[node name="Well" type="Sprite2D" unique_id=1182088936]
 z_index = 2
 texture = ExtResource("1_pxird")
 centered = false
 offset = Vector2(-41, -184)
 region_enabled = true
-region_rect = Rect2(751, 0, 83, 188)
+region_rect = Rect2(827, 0, 83, 188)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1931503299]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=435451298]
 show_behind_parent = true
 z_index = 1
 z_as_relative = false
@@ -21,12 +21,12 @@ texture = ExtResource("1_pxird")
 centered = false
 offset = Vector2(-44, -75)
 region_enabled = true
-region_rect = Rect2(518, 409, 91, 81)
+region_rect = Rect2(912, 0, 91, 81)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=472186897 groups=["Obstacles"]]
+[node name="Body" type="StaticBody2D" parent="." unique_id=684437434 groups=["Obstacles"]]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=195617476]
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=1222521183]
 position = Vector2(0, -15)
 shape = SubResource("RectangleShape2D_xxach")

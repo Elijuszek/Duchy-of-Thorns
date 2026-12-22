@@ -5,15 +5,15 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_8dv42"]
 size = Vector2(36, 16)
 
-[node name="ChoppingBlock" type="Sprite2D" unique_id=1923442116]
+[node name="ChoppingBlock" type="Sprite2D" unique_id=1678437367]
 z_index = 2
 texture = ExtResource("1_gpijr")
 centered = false
 offset = Vector2(-23, -66)
 region_enabled = true
-region_rect = Rect2(964, 0, 48, 70)
+region_rect = Rect2(946, 272, 48, 70)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=2047328892]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=2046515852]
 show_behind_parent = true
 z_index = 1
 z_as_relative = false
@@ -21,12 +21,12 @@ texture = ExtResource("1_gpijr")
 centered = false
 offset = Vector2(-6, -27)
 region_enabled = true
-region_rect = Rect2(990, 570, 31, 30)
+region_rect = Rect2(173, 876, 31, 30)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=1144957435 groups=["Obstacles"]]
+[node name="Body" type="StaticBody2D" parent="." unique_id=119897226 groups=["Obstacles"]]
 collision_layer = 128
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=100841503]
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=2046867626]
 position = Vector2(0, -6)
 shape = SubResource("RectangleShape2D_8dv42")

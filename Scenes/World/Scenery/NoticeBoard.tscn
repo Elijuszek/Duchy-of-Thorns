@@ -5,15 +5,15 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_gvlu2"]
 size = Vector2(44, 10)
 
-[node name="NoticeBoard" type="Sprite2D" unique_id=2090793138]
+[node name="NoticeBoard" type="Sprite2D" unique_id=25945413]
 z_index = 2
 texture = ExtResource("1_m4bpy")
 centered = false
 offset = Vector2(-23, -60)
 region_enabled = true
-region_rect = Rect2(100, 503, 46, 64)
+region_rect = Rect2(388, 717, 46, 64)
 
-[node name="Shadow" type="Sprite2D" parent="." unique_id=1538408220]
+[node name="Shadow" type="Sprite2D" parent="." unique_id=385652763]
 show_behind_parent = true
 z_index = 1
 z_as_relative = false
@@ -21,12 +21,12 @@ texture = ExtResource("1_m4bpy")
 centered = false
 offset = Vector2(-17, -56)
 region_enabled = true
-region_rect = Rect2(989, 409, 33, 59)
+region_rect = Rect2(580, 717, 33, 59)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=494618645 groups=["Obstacles"]]
+[node name="Body" type="StaticBody2D" parent="." unique_id=1706095287 groups=["Obstacles"]]
 collision_layer = 8
 collision_mask = 0
 
-[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=822448018]
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=449622575]
 position = Vector2(0, -3)
 shape = SubResource("RectangleShape2D_gvlu2")

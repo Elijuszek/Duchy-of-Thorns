@@ -86,7 +86,8 @@ The game saves itself. Call `World.Autosave()` after anything the player would h
 - **Entrances:** enemies come from the markers under `Entrances`. A wave's `AttackDirections` says how many of them it uses, picked at random.
 - **`Scenery`** fades what hides the player (`ICover`) and makes plants rustle. The wind is in `Sway.gdshader`.
 
-`ArtSource/build_scenery.gd` packs the objects from the texture pack into one texture and writes their scenes. To add one, give it a line in that script and run it; the command is at the top. The tents are rendered by `render_tent.gd`.
+`ArtSource/build_scenery.gd` packs the objects from the texture pack into one texture and writes their scenes. To add one, give it a line in that script and run it; the command is at the top. The tents are modelled and rendered by `build_tents.py`, with their shadows and flags; run `build_scenery.gd` afterwards. The flags wave with `FlagWave.gdshader`.
+- **Fires:** `Fireplace.tscn` is the open fire, and `CookingFire.tscn` is the same with a pot. Both light the ground, throw embers and set arrows on fire.
 
 ## Speed
 
@@ -105,7 +106,9 @@ Every person in the game is a live 3D model shown as a 2D sprite. The code is in
 - `CharacterSprite` shows one cell and plays the animations. Its origin is at the feet.
 - `CharacterChoices` lists the hair, beards, bodies and colours. Saves keep the chosen names in `PlayerProgress.Appearance`, so renaming one needs a save upgrade step.
 
-An actor never rotates. `Facing` turns the picture and the weapon's hit area. Projectiles are drawn at chest height. Trees and walls stop them at ground level, but characters are hit where the shot is seen to go through them (`Battlefield.FindHit`).
+An actor never rotates. `Facing` turns the picture and the weapon's hit area. Projectiles are drawn at chest height. Trees and walls stop them at ground level, but characters are hit where the shot is seen to go through them (`Battlefield.FindHit`). An arrow catches fire the same way (`Fireplace.FindFire`).
+
+**Attacking on the move:** the player slows down (`AttackingSpeed`), and `CharacterModel.PoseWalking` joins two clips: the legs of `Step`, turned to where somebody walks, and everything above the hips from the attack. The legs step backwards when that is behind them. The upper body never follows the hips, so a drawn bow stays on the line of the aim. `BOW_AIM` in the Blender script and `CharacterSprite.ChestHeight` must describe the same height.
 
 **Adding armour or a weapon:** model it in `ArtSource/build_characters.py`, then use its name as `Model` in the item (armour) or in the weapon scene. Run the script with `blender --background --factory-startup --python ArtSource/build_characters.py`; it writes `Skeleton.glb`, `Parts.glb` and `Weapons.glb` in `Models`. Colours are vertex colours, and their alpha says what the game may recolour: 0 team cloth, 0.25 skin, 0.5 hair, 0.75 moves with the bow string, 1 fixed. Keep `Remove Immutable Tracks` off in the import settings, or a pose from one animation leaks into the next.
 
