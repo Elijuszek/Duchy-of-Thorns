@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://cy7xil6sfq7x1"
-path="res://.godot/imported/Tent.png-d5adcd626b09562826b79e757ad8cbe7.ctex"
+uid="uid://mhv2g8ub5cd5"
+path="res://.godot/imported/Scenery.png-3404453524fb12b9e41597a057406485.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://Sprites/LookTest/Tent.png"
-dest_files=["res://.godot/imported/Tent.png-d5adcd626b09562826b79e757ad8cbe7.ctex"]
+source_file="res://Sprites/World/Scenery/Scenery.png"
+dest_files=["res://.godot/imported/Scenery.png-3404453524fb12b9e41597a057406485.ctex"]
 
 [params]
 

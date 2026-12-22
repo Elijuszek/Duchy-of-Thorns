@@ -145,7 +145,7 @@ public partial class Troop : Actor, IPoolable
 
         Vector2 enemyPosition = enemy.GlobalPosition;
         float range = CurrentState == TroopState.ATTACK ? attackRange * KeepAttackingRatio : attackRange;
-        if (GlobalPosition.DistanceTo(enemyPosition) <= range)
+        if (GlobalPosition.DistanceTo(enemyPosition) <= range && HasClearShot(enemyPosition))
         {
             if (CurrentState != TroopState.ATTACK)
             {
@@ -163,6 +163,9 @@ public partial class Troop : Actor, IPoolable
             FindPath(enemyPosition);
         }
     }
+
+    /// <summary>False when something solid stands in the way of an attack; the troop then walks closer.</summary>
+    protected virtual bool HasClearShot(Vector2 target) => true;
 
     private void SetState(TroopState newState)
     {

@@ -798,10 +798,13 @@ sources/25 = SubResource("TileSetAtlasSource_28qir")
 tile_set = SubResource("TileSet_7fyxl")
 
 [node name="Walls" type="TileMapLayer" parent="."]
+z_index = 2
 tile_set = SubResource("TileSet_7fyxl")
 
 [node name="Roof" type="TileMapLayer" parent="."]
+z_index = 2
 tile_set = SubResource("TileSet_7fyxl")
 
 [node name="Decorations" type="TileMapLayer" parent="."]
+z_index = 2
 tile_set = SubResource("TileSet_7fyxl")

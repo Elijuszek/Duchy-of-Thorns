@@ -13,6 +13,7 @@ Info = ExtResource("3_info")
 spawnPoints = [NodePath("SpawnPoints/Marker2D"), NodePath("SpawnPoints/Marker2D2"), NodePath("SpawnPoints/Marker2D3"), NodePath("SpawnPoints/Marker2D4"), NodePath("SpawnPoints/Marker2D5"), NodePath("SpawnPoints/Marker2D6"), NodePath("SpawnPoints/Marker2D7"), NodePath("SpawnPoints/Marker2D8"), NodePath("SpawnPoints/Marker2D9")]
 
 [node name="BuildingTilemap" parent="." index="0" unique_id=425641369]
+position = Vector2(0, -144)
 
 [node name="Ground" parent="BuildingTilemap"]
 tile_map_data = PackedByteArray(0, 0, 254, 255, 253, 255, 25, 0, 8, 0, 0, 0, 0, 0, 254, 255, 254, 255, 25, 0, 8, 0, 1, 0, 0, 0, 254, 255, 255, 255, 25, 0, 8, 0, 1, 0, 0, 0, 254, 255, 0, 0, 25, 0, 8, 0, 1, 0, 0, 0, 254, 255, 1, 0, 25, 0, 8, 0, 1, 0, 0, 0, 254, 255, 2, 0, 25, 0, 8, 0, 2, 0, 0, 0, 255, 255, 253, 255, 25, 0, 9, 0, 0, 0, 0, 0, 255, 255, 254, 255, 25, 0, 9, 0, 1, 0, 0, 0, 255, 255, 255, 255, 25, 0, 9, 0, 1, 0, 0, 0, 255, 255, 0, 0, 25, 0, 9, 0, 1, 0, 0, 0, 255, 255, 1, 0, 25, 0, 9, 0, 1, 0, 0, 0, 255, 255, 2, 0, 25, 0, 9, 0, 2, 0, 0, 0, 0, 0, 253, 255, 25, 0, 9, 0, 0, 0, 0, 0, 0, 0, 254, 255, 25, 0, 9, 0, 1, 0, 0, 0, 0, 0, 255, 255, 25, 0, 9, 0, 1, 0, 0, 0, 0, 0, 0, 0, 25, 0, 9, 0, 1, 0, 0, 0, 0, 0, 1, 0, 25, 0, 9, 0, 1, 0, 0, 0, 0, 0, 2, 0, 25, 0, 9, 0, 2, 0, 0, 0, 1, 0, 253, 255, 25, 0, 10, 0, 0, 0, 0, 0, 1, 0, 254, 255, 25, 0, 10, 0, 1, 0, 0, 0, 1, 0, 255, 255, 25, 0, 10, 0, 1, 0, 0, 0, 1, 0, 0, 0, 25, 0, 10, 0, 1, 0, 0, 0, 1, 0, 1, 0, 25, 0, 10, 0, 1, 0, 0, 0, 1, 0, 2, 0, 25, 0, 10, 0, 2, 0, 0, 0, 2, 0, 254, 255, 1, 0, 8, 0, 11, 0, 0, 0, 2, 0, 255, 255, 1, 0, 8, 0, 11, 0, 0, 0, 2, 0, 0, 0, 1, 0, 8, 0, 11, 0, 0, 0, 2, 0, 1, 0, 1, 0, 8, 0, 11, 0, 0, 0, 2, 0, 2, 0, 1, 0, 8, 0, 14, 0, 0, 0, 3, 0, 2, 0, 1, 0, 8, 0, 15, 0, 0, 0, 4, 0, 2, 0, 1, 0, 8, 0, 15, 0, 0, 0, 5, 0, 2, 0, 1, 0, 8, 0, 15, 0, 0, 0, 2, 0, 253, 255, 1, 0, 8, 0, 13, 0, 0, 0, 3, 0, 253, 255, 1, 0, 8, 0, 15, 0, 0, 0, 4, 0, 253, 255, 1, 0, 8, 0, 15, 0, 0, 0, 5, 0, 253, 255, 1, 0, 8, 0, 15, 0, 0, 0)
@@ -28,15 +29,16 @@ tile_map_data = PackedByteArray(0, 0, 254, 255, 253, 255, 1, 0, 7, 0, 10, 0, 0, 
 
 [node name="CollisionPolygon2D" parent="." index="1" unique_id=1664640086]
 visible = false
+position = Vector2(0, -144)
 polygon = PackedVector2Array(288, -138, 105, -138, 96, -144, -96, -144, -96, 144, -41, 144, -41, 135, -91, 135, -91, -140, 93, -140, 93, 135, 0, 135, 0, 144, 93, 144, 288, 144, 288, 102, 105, 102, 105, -96, 288, -96)
 
 [node name="CollisionShape2D" parent="InsideArea" parent_id_path=PackedInt32Array(706327784) index="0" unique_id=2092475913]
 visible = false
-position = Vector2(1, -2.5)
+position = Vector2(1, -146.5)
 shape = SubResource("RectangleShape2D_ykhgb")
 
 [node name="SpawnPoints" type="Node2D" parent="." index="4" unique_id=1051283630]
-position = Vector2(197, 1)
+position = Vector2(197, -143)
 
 [node name="Marker2D" type="Marker2D" parent="SpawnPoints" index="0" unique_id=606471800]
 position = Vector2(-54, -58)

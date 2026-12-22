@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://Material/Shaders/PlantSway.tres" id="1_mbbrq"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="2_x4vlg"]
+[ext_resource type="Script" path="res://Scenes/World/Scenery/SceneryObject.cs" id="3_fsdrx"]
+
+[node name="BigBush" type="Sprite2D" unique_id=138643127]
+z_index = 2
+material = ExtResource("1_mbbrq")
+texture = ExtResource("2_x4vlg")
+centered = false
+offset = Vector2(-25, -46)
+region_enabled = true
+region_rect = Rect2(546, 503, 47, 50)
+script = ExtResource("3_fsdrx")
+Rustles = true
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1830933324]
+show_behind_parent = true
+z_index = 1
+z_as_relative = false
+texture = ExtResource("2_x4vlg")
+centered = false
+offset = Vector2(-19, -46)
+region_enabled = true
+region_rect = Rect2(504, 503, 40, 50)

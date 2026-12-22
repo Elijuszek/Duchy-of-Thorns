@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_a6642"]
+
+[node name="BridgeRail" type="Sprite2D" unique_id=1488143533]
+z_index = 2
+texture = ExtResource("1_a6642")
+centered = false
+offset = Vector2(-192, -40)
+region_enabled = true
+region_rect = Rect2(0, 570, 384, 44)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1559152077]
+show_behind_parent = true
+z_index = 1
+z_as_relative = false
+texture = ExtResource("1_a6642")
+centered = false
+offset = Vector2(-185, -3)
+region_enabled = true
+region_rect = Rect2(86, 684, 377, 7)

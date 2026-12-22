@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_42v78"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_31kbt"]
+size = Vector2(84, 14)
+
+[node name="Sacks" type="Sprite2D" unique_id=885560593]
+z_index = 2
+texture = ExtResource("1_42v78")
+centered = false
+offset = Vector2(-49, -33)
+region_enabled = true
+region_rect = Rect2(865, 570, 98, 37)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=85662923]
+show_behind_parent = true
+z_index = 1
+z_as_relative = false
+texture = ExtResource("1_42v78")
+centered = false
+offset = Vector2(-49, -23)
+region_enabled = true
+region_rect = Rect2(162, 655, 96, 23)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=970220901 groups=["Obstacles"]]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=364227811]
+position = Vector2(0, -5)
+shape = SubResource("RectangleShape2D_31kbt")

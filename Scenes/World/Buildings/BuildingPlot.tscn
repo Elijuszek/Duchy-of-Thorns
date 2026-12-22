@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/World/Buildings/BuildingPlot.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Scenery/Peg.tscn" id="2"]
+
+[node name="BuildingPlot" type="Node2D" node_paths=PackedStringArray("pegs", "rope")]
+y_sort_enabled = true
+script = ExtResource("1")
+pegs = [NodePath("Peg1"), NodePath("Peg2"), NodePath("Peg3"), NodePath("Peg4")]
+rope = NodePath("Rope")
+
+[node name="Rope" type="Line2D" parent="."]
+closed = true
+width = 2.0
+default_color = Color(0.62, 0.52, 0.36, 0.85)
+
+[node name="Peg1" parent="." instance=ExtResource("2")]
+
+[node name="Peg2" parent="." instance=ExtResource("2")]
+
+[node name="Peg3" parent="." instance=ExtResource("2")]
+
+[node name="Peg4" parent="." instance=ExtResource("2")]

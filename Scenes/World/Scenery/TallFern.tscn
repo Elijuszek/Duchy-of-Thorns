@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://Material/Shaders/PlantSway.tres" id="1_jctq3"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="2_74lo2"]
+[ext_resource type="Script" path="res://Scenes/World/Scenery/SceneryObject.cs" id="3_xqrs6"]
+
+[node name="TallFern" type="Sprite2D" unique_id=2114841822]
+z_index = 2
+material = ExtResource("1_jctq3")
+texture = ExtResource("2_74lo2")
+centered = false
+offset = Vector2(-21, -38)
+region_enabled = true
+region_rect = Rect2(941, 503, 46, 42)
+script = ExtResource("3_xqrs6")
+Rustles = true
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1910460866]
+show_behind_parent = true
+z_index = 1
+z_as_relative = false
+texture = ExtResource("2_74lo2")
+centered = false
+offset = Vector2(-21, -13)
+region_enabled = true
+region_rect = Rect2(631, 655, 46, 16)

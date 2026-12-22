@@ -17,11 +17,18 @@ public partial class AssaultWorldAI : Node2D
 	[Export] private TroopsManager troopsManager = null!;
     [Export] private AudioStreamOggVorbis[] hornSounds = null!;
     [Export] private DayNightCycle dayNightCycle = null!;
+    /// <summary>Where enemies enter the map: the far end of each road.</summary>
+    [Export] private Marker2D[] entrances = [];
+    /// <summary>How far from an entrance they can appear.</summary>
+    [Export] private float entranceRadius = 50;
 
 	public int WaveCount => waves.Length;
 
 	/// <summary>Enemies of this wave that still have to spawn.</summary>
 	private readonly Queue<TroopInfo> reserves = new();
+	/// <summary>The entrances this wave uses, taking turns.</summary>
+	private Marker2D[] attackedFrom = [];
+	private int spawned;
 	public bool WaveRunning { get; private set; }
 	private int troopsInScene;
 
@@ -31,6 +38,10 @@ public partial class AssaultWorldAI : Node2D
         WaveInfo wave = waves[CurrentWaveIndex];
         WaveRunning = true;
         troopsInScene = 0;
+        spawned = 0;
+        attackedFrom = [.. entrances];
+        Random.Shared.Shuffle(attackedFrom);
+        attackedFrom = attackedFrom[..Math.Clamp(wave.AttackDirections, 1, entrances.Length)];
         reserves.Clear();
         foreach (UnitInfo unit in wave.Units)
         {
@@ -57,10 +68,9 @@ public partial class AssaultWorldAI : Node2D
 		}
 
 		CapturableBase cbase = capturableBaseManager.GetNextCapturableBase(Team.ENEMY, BaseCaptureOrder.FIRST);
-		// TODO: select spawn points
-		Troop spawnedTroop = troopsManager.HandleTroopSpawned(type,
-			new Vector2(Utilities.GetRandomFloat(200f, 400f), Utilities.GetRandomFloat(200f, 400f)),
-			cbase.GetDestination());
+		Vector2 entrance = attackedFrom[spawned++ % attackedFrom.Length].GlobalPosition;
+		Vector2 offset = new(Utilities.GetRandomFloat(-entranceRadius, entranceRadius), Utilities.GetRandomFloat(-entranceRadius, entranceRadius));
+		Troop spawnedTroop = troopsManager.HandleTroopSpawned(type, entrance + offset, cbase.GetDestination());
 
         spawnedTroop.LeftBattle += HandleTroopLost;
 		troopsInScene++;

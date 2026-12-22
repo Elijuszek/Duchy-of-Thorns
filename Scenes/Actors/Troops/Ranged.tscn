@@ -4,7 +4,7 @@
 [ext_resource type="Script" uid="uid://cf434fxt3qj1h" path="res://Scenes/Actors/Troops/Ranged.cs" id="2"]
 
 [node name="Ranged" unique_id=468534451 node_paths=PackedStringArray("patrolTimer") instance=ExtResource("1")]
-collision_mask = 72
+collision_mask = 200
 script = ExtResource("2")
 patrolTimer = NodePath("PatrolTimer")
 

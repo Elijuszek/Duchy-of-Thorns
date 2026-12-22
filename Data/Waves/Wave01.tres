@@ -18,3 +18,4 @@ Count = 2
 [resource]
 script = ExtResource("1_wave")
 Units = [SubResource("Unit_1"), SubResource("Unit_2")]
+AttackDirections = 4

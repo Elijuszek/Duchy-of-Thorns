@@ -17,7 +17,7 @@ namespace DuchyOfThorns;
 /// <param name="PlayTime">Seconds played, without pauses.</param>
 public sealed record SaveFile(int Version, DateTimeOffset SavedAt, double PlayTime, WorldSave World, PlayerSave Player)
 {
-    public const int CurrentVersion = 2;
+    public const int CurrentVersion = 3;
 }
 
 /// <summary>The map that was running.</summary>
@@ -73,7 +73,16 @@ public sealed partial class SaveJsonContext : JsonSerializerContext
     /// They run one after another, so each only has to know its own two versions.
     /// Version 1 has no step: those saves, from before the 20-wave demo, can't be loaded.
     /// </summary>
-    private static readonly Dictionary<int, Action<JsonObject>> Upgrades = [];
+    private static readonly Dictionary<int, Action<JsonObject>> Upgrades = new()
+    {
+        // The map was replaced by a larger one, so the old position could be inside a cliff or the river.
+        [2] = save =>
+        {
+            JsonObject player = save["Player"]!.AsObject();
+            player["PosX"] = 1728;
+            player["PosY"] = 1500;
+        },
+    };
 
     private const string VersionKey = "Version";
 

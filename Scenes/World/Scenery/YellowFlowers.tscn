@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_krfr2"]
+
+[node name="YellowFlowers" type="Sprite2D" unique_id=1831397860]
+texture = ExtResource("1_krfr2")
+centered = false
+offset = Vector2(-38, -36)
+region_enabled = true
+region_rect = Rect2(560, 570, 68, 40)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1815515914]
+show_behind_parent = true
+z_as_relative = false
+texture = ExtResource("1_krfr2")
+centered = false
+offset = Vector2(-37, -30)
+region_enabled = true
+region_rect = Rect2(177, 616, 67, 35)

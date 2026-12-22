@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_ettqp"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_xbque"]
+size = Vector2(120, 28)
+
+[node name="Barrels" type="Sprite2D" unique_id=448746499]
+z_index = 2
+texture = ExtResource("1_ettqp")
+centered = false
+offset = Vector2(-67, -74)
+region_enabled = true
+region_rect = Rect2(611, 409, 134, 78)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1748297129]
+show_behind_parent = true
+z_index = 1
+z_as_relative = false
+texture = ExtResource("1_ettqp")
+centered = false
+offset = Vector2(-44, -29)
+region_enabled = true
+region_rect = Rect2(334, 616, 116, 33)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=2077200498 groups=["Obstacles"]]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=573425863]
+position = Vector2(0, -12)
+shape = SubResource("RectangleShape2D_xbque")

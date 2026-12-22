@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_kfn0j"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_qv7nq"]
+size = Vector2(130, 20)
+
+[node name="Woodpile" type="Sprite2D" unique_id=1962099127]
+z_index = 2
+texture = ExtResource("1_kfn0j")
+centered = false
+offset = Vector2(-71, -57)
+region_enabled = true
+region_rect = Rect2(148, 503, 142, 61)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1633402402]
+show_behind_parent = true
+z_index = 1
+z_as_relative = false
+texture = ExtResource("1_kfn0j")
+centered = false
+offset = Vector2(-61, -3)
+region_enabled = true
+region_rect = Rect2(839, 655, 127, 7)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=251195606 groups=["Obstacles"]]
+collision_layer = 8
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=1128813132]
+position = Vector2(0, -8)
+shape = SubResource("RectangleShape2D_qv7nq")

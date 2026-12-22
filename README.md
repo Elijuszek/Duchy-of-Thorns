@@ -27,7 +27,23 @@ Troops decide what to do in `Troop.Think`, five times per second, each starting 
 
 `SaveData.cs` has the save format. When a record changes shape, bump `SaveFile.CurrentVersion` and add a step to `SaveJsonContext.Upgrades`. A new parameter with a default value doesn't need that.
 
+## The map
+
+`Scenes/World/Main/DefendWorld/CityMap.tscn` is the ground and everything on it, 72 x 54 tiles of 48 pixels. `DefendWorld` adds the game: the main tent, buildings, waves and enemy paths.
+
+- **Ground:** the layers under `Tiles` share `WorldTiles.tres`. Its terrains (dirt, stone road, water, tall grass and so on) pick the right edges, so paint with the Terrains tab of the TileMap editor.
+- **Objects:** drag scenes from `Scenes/World/Scenery` into one of the groups in the map. Their origin is where they stand. The world sorts everything by Y, so a parent of such objects needs `Y Sort Enabled`.
+- **Draw order (z):** ground -1, things that lie flat 0, shadows 1, characters and tall objects 2, projectiles and damage numbers 3.
+- **Shadows** are separate sprites named `Shadow`, split from the painted ones, so they can be moved or replaced.
+- **Building plots:** `BuildingPlot` marks where a building can stand. Its origin is the middle of the front, like that of a building. The strip just outside the plots is kept free for the city wall.
+- **Enemy paths:** after moving anything that blocks the way, select `NavigationRegion2D` in `DefendWorld` and press Bake. It reads the bodies in the `Obstacles` group. Collision layer 4 stops people and arrows; layer 8 (the river and low things) stops only people. Ranged troops walk closer when something on layer 4 blocks their shot.
+- **Entrances:** enemies come from the markers under `Entrances`. A wave's `AttackDirections` says how many of them it uses.
+- **`Scenery`** fades what hides the player (`ICover`) and makes plants rustle. The wind is in `Sway.gdshader`.
+
+`ArtSource/build_scenery.gd` packs the objects from the texture pack into one texture and writes their scenes. To add one, give it a line in that script and run it; the command is at the top. The tents are rendered by `render_tent.gd`.
+
 ## Speed
+
 
 - `enable_frame_pacing` is off in the project settings. When on, Android halves the frame rate as soon as a few frames are slow, and is slow to go back.
 - Every atlas in a `TileSet` is loaded, even when no tile uses it, so only add the ones a map needs. Keep `use_texture_padding` off: it makes an extra, uncompressed copy of the atlas.
@@ -309,4 +325,3 @@ ______________________
 ## Animations
 
 ## Shaders
-

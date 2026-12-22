@@ -16,6 +16,7 @@ public static class Battlefield
     private const float SwitchTargetRatio = 0.75f;
 
     private static readonly List<Actor> actors = [];
+    public static IReadOnlyList<Actor> Actors => actors;
 
     public static void Enter(Actor actor)
     {

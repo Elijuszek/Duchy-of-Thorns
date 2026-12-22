@@ -15,7 +15,7 @@ script = ExtResource("3")
 
 [node name="Player" unique_id=461107736 node_paths=PackedStringArray("WeaponsManager", "cameraTransform", "coinsSound", "deathSound") instance=ExtResource("1")]
 collision_layer = 1
-collision_mask = 31
+collision_mask = 159
 script = ExtResource("2")
 WeaponsManager = NodePath("WeaponsManager")
 cameraTransform = NodePath("CameraTransform")

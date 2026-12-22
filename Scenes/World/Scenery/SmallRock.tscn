@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_1i4mv"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_ym2ip"]
+size = Vector2(36, 16)
+
+[node name="SmallRock" type="Sprite2D" unique_id=649375670]
+z_index = 2
+texture = ExtResource("1_1i4mv")
+centered = false
+offset = Vector2(-24, -35)
+region_enabled = true
+region_rect = Rect2(815, 570, 48, 39)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1066649040 groups=["Obstacles"]]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=1787772916]
+position = Vector2(0, -6)
+shape = SubResource("RectangleShape2D_ym2ip")

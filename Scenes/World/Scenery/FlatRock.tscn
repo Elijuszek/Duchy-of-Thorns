@@ -1,0 +1,32 @@
+[gd_scene format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="1_qu20v"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_clasg"]
+size = Vector2(78, 24)
+
+[node name="FlatRock" type="Sprite2D" unique_id=1435412338]
+z_index = 2
+texture = ExtResource("1_qu20v")
+centered = false
+offset = Vector2(-49, -46)
+region_enabled = true
+region_rect = Rect2(595, 503, 92, 50)
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1864640511]
+show_behind_parent = true
+z_index = 1
+z_as_relative = false
+texture = ExtResource("1_qu20v")
+centered = false
+offset = Vector2(-40, -38)
+region_enabled = true
+region_rect = Rect2(474, 570, 84, 42)
+
+[node name="Body" type="StaticBody2D" parent="." unique_id=1758715846 groups=["Obstacles"]]
+collision_layer = 128
+collision_mask = 0
+
+[node name="Shape" type="CollisionShape2D" parent="Body" unique_id=108606658]
+position = Vector2(0, -10)
+shape = SubResource("RectangleShape2D_clasg")

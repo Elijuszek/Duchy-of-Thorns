@@ -1,0 +1,26 @@
+[gd_scene format=3]
+
+[ext_resource type="Material" path="res://Material/Shaders/PlantSway.tres" id="1_ixoup"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Scenery/Scenery.png" id="2_vm8je"]
+[ext_resource type="Script" path="res://Scenes/World/Scenery/SceneryObject.cs" id="3_0xfq6"]
+
+[node name="Fern" type="Sprite2D" unique_id=1993149642]
+z_index = 2
+material = ExtResource("1_ixoup")
+texture = ExtResource("2_vm8je")
+centered = false
+offset = Vector2(-19, -29)
+region_enabled = true
+region_rect = Rect2(294, 616, 38, 33)
+script = ExtResource("3_0xfq6")
+Rustles = true
+
+[node name="Shadow" type="Sprite2D" parent="." unique_id=1529623199]
+show_behind_parent = true
+z_index = 1
+z_as_relative = false
+texture = ExtResource("2_vm8je")
+centered = false
+offset = Vector2(-20, -12)
+region_enabled = true
+region_rect = Rect2(679, 655, 40, 15)
