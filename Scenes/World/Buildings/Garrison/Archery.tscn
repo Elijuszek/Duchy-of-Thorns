@@ -4,13 +4,21 @@
 [ext_resource type="Script" uid="uid://dsvlsw0etti5h" path="res://Scenes/World/Buildings/Garrison/Archery.cs" id="2_rgtyk"]
 [ext_resource type="Resource" path="res://Data/Buildings/Archery.tres" id="3_info"]
 
+[ext_resource type="Texture2D" uid="uid://bwhldsykrmelj" path="res://Sprites/World/Main/Objects/!Fantasy_door1.png" id="4_door"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_door"]
+size = Vector2(42, 9)
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ykhgb"]
 size = Vector2(184, 275)
 
-[node name="Archery" unique_id=832818301 node_paths=PackedStringArray("spawnPoints") instance=ExtResource("1_kpmnf")]
+[node name="Archery" unique_id=832818301 node_paths=PackedStringArray("spawnPoints", "closedDoor", "doorway", "doorstep") instance=ExtResource("1_kpmnf")]
 script = ExtResource("2_rgtyk")
 Info = ExtResource("3_info")
 spawnPoints = [NodePath("SpawnPoints/Marker2D"), NodePath("SpawnPoints/Marker2D2"), NodePath("SpawnPoints/Marker2D3"), NodePath("SpawnPoints/Marker2D4"), NodePath("SpawnPoints/Marker2D5"), NodePath("SpawnPoints/Marker2D6"), NodePath("SpawnPoints/Marker2D7"), NodePath("SpawnPoints/Marker2D8"), NodePath("SpawnPoints/Marker2D9")]
+closedDoor = NodePath("BuildingTilemap/Walls/ClosedDoor")
+doorway = NodePath("Doorway")
+doorstep = NodePath("Doorstep")
 
 [node name="BuildingTilemap" parent="." index="0" unique_id=425641369]
 position = Vector2(0, -144)
@@ -20,6 +28,13 @@ tile_map_data = PackedByteArray(0, 0, 254, 255, 253, 255, 25, 0, 8, 0, 0, 0, 0, 
 
 [node name="Walls" parent="BuildingTilemap"]
 tile_map_data = PackedByteArray(0, 0, 254, 255, 0, 0, 25, 0, 12, 0, 20, 0, 0, 0, 254, 255, 1, 0, 25, 0, 12, 0, 21, 0, 0, 0, 254, 255, 2, 0, 25, 0, 12, 0, 22, 0, 0, 0, 255, 255, 0, 0, 25, 0, 13, 0, 20, 0, 0, 0, 255, 255, 1, 0, 25, 0, 13, 0, 21, 0, 0, 0, 255, 255, 2, 0, 16, 0, 5, 0, 14, 0, 0, 0, 0, 0, 0, 0, 25, 0, 13, 0, 20, 0, 0, 0, 0, 0, 1, 0, 25, 0, 13, 0, 21, 0, 0, 0, 0, 0, 2, 0, 25, 0, 13, 0, 22, 0, 0, 0, 1, 0, 0, 0, 25, 0, 14, 0, 20, 0, 0, 0, 1, 0, 1, 0, 25, 0, 14, 0, 21, 0, 0, 0, 1, 0, 2, 0, 25, 0, 14, 0, 22, 0, 0, 0)
+
+[node name="ClosedDoor" type="Sprite2D" parent="BuildingTilemap/Walls"]
+visible = false
+position = Vector2(-24, 96)
+texture = ExtResource("4_door")
+region_enabled = true
+region_rect = Rect2(240, 384, 48, 96)
 
 [node name="Roof" parent="BuildingTilemap"]
 tile_map_data = PackedByteArray(0, 0, 253, 255, 0, 0, 23, 0, 8, 0, 4, 0, 0, 0, 254, 255, 253, 255, 25, 0, 4, 0, 12, 0, 0, 0, 254, 255, 254, 255, 25, 0, 4, 0, 13, 0, 0, 0, 254, 255, 255, 255, 25, 0, 4, 0, 14, 0, 0, 0, 255, 255, 253, 255, 25, 0, 5, 0, 12, 0, 0, 0, 255, 255, 254, 255, 25, 0, 5, 0, 13, 0, 0, 0, 255, 255, 255, 255, 25, 0, 5, 0, 14, 0, 0, 0, 0, 0, 253, 255, 25, 0, 5, 0, 12, 0, 0, 0, 0, 0, 254, 255, 22, 0, 0, 0, 0, 0, 0, 0, 0, 0, 255, 255, 25, 0, 5, 0, 14, 0, 0, 0, 0, 0, 1, 0, 1, 0, 2, 0, 0, 0, 0, 0, 1, 0, 253, 255, 25, 0, 6, 0, 12, 0, 0, 0, 1, 0, 254, 255, 25, 0, 6, 0, 13, 0, 0, 0, 1, 0, 255, 255, 25, 0, 6, 0, 14, 0, 0, 0)
@@ -66,5 +81,13 @@ position = Vector2(-3, 65)
 
 [node name="Marker2D9" type="Marker2D" parent="SpawnPoints" index="8" unique_id=995041888]
 position = Vector2(45, 64)
+
+[node name="Doorway" type="CollisionShape2D" parent="." index="5"]
+position = Vector2(-20.5, -4.5)
+shape = SubResource("RectangleShape2D_door")
+disabled = true
+
+[node name="Doorstep" type="Marker2D" parent="." index="6"]
+position = Vector2(-20, 28)
 
 [editable path="BuildingTilemap"]

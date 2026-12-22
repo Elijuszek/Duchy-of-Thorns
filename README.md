@@ -23,7 +23,25 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 
 Troops decide what to do in `Troop.Think`, five times per second, each starting at a random moment. That is where targets, paths and distances between troops are worked out. Keep new troop logic there instead of in every physics tick, and use `Battlefield` to find others instead of an `Area2D`.
 
+## The game cycle
+
+`DefendWorld` goes round in `GamePhase`: peace, wave, result, and peace again.
+
+- **Peace:** the player starts the next wave. Doors are open and the villagers walk around.
+- **Wave:** doors are closed after everyone inside is moved out, and the villagers hide. The wave is lost when the main tent falls: when more enemies than defenders stay near it for too long (`captureTime`). A player who dies can respawn at the tent, after a wait that grows with each death in the wave (`respawnWait` and the two next to it).
+- **Result:** gold is settled and saved before the result is shown. A lost wave is played again, without its reward.
+
+A `WaveInfo` is a list of `WaveGroup`s that arrive one after another and take turns on the roads the wave uses. An arrow (`AttackArrow`) warns five seconds before each one. When no enemies are left, the next group comes sooner. When the last few don't come to the tent, the allies go after them (`Battlefield.HuntingTeam`).
+
+**Doors:** an `EnterableBuilding` under `DefendWorldAI` closes when it has a closed door, a doorway shape and a doorstep. Turn off `Closes In Wave` for towers and other places to fight from.
+
+**Villagers:** the markers under `Villagers` in `DefendWorld` are the spots where they stand, looking along the marker, and the homes they run to. Keep more spots than villagers.
+
 ## Saves
+
+The game saves itself. Call `World.Autosave()` after anything the player would hate to lose, such as buying, building or spending points. It does nothing during a wave, so the save from the start of the wave is kept. It also saves when the app goes to the background or closes.
+
+`SaveSystem` writes on another thread. A `SaveFile` must not change after it is handed over, so copy anything that lives on, as `PlayerProgress.Copy` does. The new file is checked before it replaces the old one, which stays as `save.bak` and is read when `save.dat` is damaged. `SaveIndicator` shows the quill and scroll, or a message when saving failed.
 
 `SaveData.cs` has the save format. When a record changes shape, bump `SaveFile.CurrentVersion` and add a step to `SaveJsonContext.Upgrades`. A new parameter with a default value doesn't need that.
 
@@ -37,7 +55,7 @@ Troops decide what to do in `Troop.Think`, five times per second, each starting 
 - **Shadows** are separate sprites named `Shadow`, split from the painted ones, so they can be moved or replaced.
 - **Building plots:** `BuildingPlot` marks where a building can stand. Its origin is the middle of the front, like that of a building. The strip just outside the plots is kept free for the city wall.
 - **Enemy paths:** after moving anything that blocks the way, select `NavigationRegion2D` in `DefendWorld` and press Bake. It reads the bodies in the `Obstacles` group. Collision layer 4 stops people and arrows; layer 8 (the river and low things) stops only people. Ranged troops walk closer when something on layer 4 blocks their shot.
-- **Entrances:** enemies come from the markers under `Entrances`. A wave's `AttackDirections` says how many of them it uses.
+- **Entrances:** enemies come from the markers under `Entrances`. A wave's `AttackDirections` says how many of them it uses, picked at random.
 - **`Scenery`** fades what hides the player (`ICover`) and makes plants rustle. The wind is in `Sway.gdshader`.
 
 `ArtSource/build_scenery.gd` packs the objects from the texture pack into one texture and writes their scenes. To add one, give it a line in that script and run it; the command is at the top. The tents are rendered by `render_tent.gd`.
@@ -74,6 +92,7 @@ When you add nodes inside an instanced scene, turn on Editable Children for it. 
 classDiagram
     Actor <|-- Player
     Actor <|-- Troop
+    Actor <|-- Villager
     Troop <|-- Ranged
     Troop <|-- Cavalry
     IPoolable <|.. Troop
@@ -153,6 +172,12 @@ classDiagram
         + SetAppearance(string key, string choice)
         + PlayerSave Save()
         + Load(PlayerSave data)
+    }
+
+    class Villager {
+        + Settle(VillagersManager home, Marker2D firstSpot)
+        + HideAtHome()
+        + ComeOut()
     }
 
     class TroopsManager {
@@ -311,7 +336,7 @@ Everything is in `Scenes/UI`, with its textures in `Sprites/UI`. Menus inherit `
 2. **Layout uses anchors and containers**, never fixed screen coordinates.
 3. **Animations are `AnimationPlayer` nodes.** Tweens are only for values known at runtime, such as counting up gold.
 4. **Signals are connected in the editor**, straight to built-in methods (`show`, `hide`, `play`) when no logic is needed.
-5. **C# only supplies data or calls game systems.** It never sets colours, sizes or positions.
+5. **C# only supplies data or calls game systems.** It never sets colours, sizes or positions. The one exception is `AttackArrow`, which follows the camera.
 6. **Shared structure is an inherited scene**, not a copy.
 
 UI textures are SVGs drawn at their size on a 1280 x 720 screen, and imported as `DPITexture` (Import dock > Import As). Godot redraws those at the real screen resolution, so they stay sharp on every display. The project's default filter is Nearest, for the pixel art in the world, so the root of a UI scene sets its texture filter to Linear.

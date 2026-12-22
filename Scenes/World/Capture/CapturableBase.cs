@@ -21,8 +21,10 @@ public partial class CapturableBase : StaticBody2D
     private Tween? progressTween;
     private int playerCount;
     private int enemyCount;
-    /// <summary>The team the bar is filling for, or the owner when nobody is capturing.</summary>
+    /// <summary>The team with the most people here; neutral when there are as many of both.</summary>
     private Team capturingTeam = Team.NEUTRAL;
+    /// <summary>The team whose colour the bar has.</summary>
+    private Team barTeam = Team.NEUTRAL;
 
     public override void _Ready()
     {
@@ -52,6 +54,7 @@ public partial class CapturableBase : StaticBody2D
     /// <summary>A full bar in the owner's colour, or an empty one when nobody owns the base.</summary>
     private void ShowOwner()
     {
+        barTeam = Team;
         captureProgressBar.TintProgress = ColourOf(Team);
         captureProgressBar.Value = Team == Team.NEUTRAL ? 0 : 100;
     }
@@ -64,7 +67,7 @@ public partial class CapturableBase : StaticBody2D
             return;
         }
         capturingTeam = majority;
-        StopCaptureBar();
+        MoveCaptureBar();
     }
 
     private Team GetMajority()
@@ -73,40 +76,40 @@ public partial class CapturableBase : StaticBody2D
                (enemyCount > playerCount) ? Team.ENEMY : Team.PLAYER;
     }
 
-    private void StartCaptureBar()
+    /// <summary>
+    /// Fills the bar for whoever has the upper hand, or for the owner when nobody has. A bar of the other
+    /// team has to empty first.
+    /// </summary>
+    private void MoveCaptureBar()
     {
-        captureProgressBar.TintProgress = ColourOf(capturingTeam);
-        if (capturingTeam == Team.NEUTRAL)
+        progressTween?.Kill();
+        Team winning = capturingTeam == Team.NEUTRAL ? Team : capturingTeam;
+        double value = captureProgressBar.Value;
+        if (barTeam != winning && value > 0)
+        {
+            progressTween = CreateTween();
+            progressTween.TweenProperty(captureProgressBar, "value", 0, captureTime * value / 100);
+            progressTween.Finished += MoveCaptureBar;
+            return;
+        }
+        barTeam = winning;
+        captureProgressBar.TintProgress = ColourOf(barTeam);
+        if (barTeam == Team.NEUTRAL || (barTeam == Team && value >= 100))
         {
             return;
         }
         progressTween = CreateTween();
-        progressTween.TweenProperty(captureProgressBar, "value", 100, captureTime);
-        progressTween.SetTrans(Tween.TransitionType.Linear);
-        progressTween.SetEase(Tween.EaseType.In);
+        progressTween.TweenProperty(captureProgressBar, "value", 100, captureTime * (1 - value / 100));
         progressTween.Finished += CompleteCapture;
     }
 
-    private void StopCaptureBar()
-    {
-        if (captureProgressBar.Value == 100 && capturingTeam == Team.NEUTRAL)
-        {
-            return;
-        }
-        progressTween?.Kill();
-        progressTween = CreateTween();
-        progressTween.TweenProperty(captureProgressBar, "value", 0, captureTime * (captureProgressBar.Value / 100));
-        progressTween.SetTrans(Tween.TransitionType.Linear);
-        progressTween.SetEase(Tween.EaseType.In);
-        progressTween.Finished += StartCaptureBar;
-    }
-
-    /// <summary>The bar filled: the capturing team now owns the base.</summary>
+    /// <summary>The bar filled: that team owns the base, or keeps it.</summary>
     private void CompleteCapture()
     {
-        Team = capturingTeam;
-        ShowOwner();
-        EmitSignalBaseCaptured(capturingTeam);
+        if (barTeam != Team)
+        {
+            SetTeam(barTeam);
+        }
     }
 
     private void CapturableBaseBodyEntered(Node body) => CountActor(body, 1);

@@ -15,6 +15,9 @@ public static class Battlefield
     /// <summary>A new target must be this much closer than the current one, so troops don't keep switching.</summary>
     private const float SwitchTargetRatio = 0.75f;
 
+    /// <summary>The team that goes after its opponents wherever they are, when the last ones don't come to the tent.</summary>
+    public static Team? HuntingTeam { get; set; }
+
     private static readonly List<Actor> actors = [];
     public static IReadOnlyList<Actor> Actors => actors;
 

@@ -52,6 +52,15 @@ public sealed class PlayerProgress
     /// <summary>The choice for each part of the appearance, such as hair or skin.</summary>
     public Dictionary<string, string> Appearance { get; init; } = [];
 
+    /// <summary>A copy that stays the same while the player plays on, for a save.</summary>
+    public PlayerProgress Copy() => new()
+    {
+        Experience = new(Experience),
+        Skills = new(Skills),
+        Bag = new(Bag),
+        Appearance = new(Appearance),
+    };
+
     public void AddExperience(DamageType type, int amount) => Experience[type] = Experience.GetValueOrDefault(type) + amount;
 }
 

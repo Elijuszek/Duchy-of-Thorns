@@ -256,13 +256,13 @@ public partial class Player : Actor
         [.. equipment.Values.Select(item => new EquippedItemSave(
             item.Id,
             item.Slot is ItemSlot.PRIMARY_WEAPON or ItemSlot.SECONDARY_WEAPON ? WeaponsManager.GetAmmo(item.Slot) : null))],
-        Progress);
+        Progress.Copy());
 
     public void Load(PlayerSave data)
     {
         Position = new Vector2(data.PosX, data.PosY);
         ResetPhysicsInterpolation();
-        Progress = data.Progress;
+        Progress = data.Progress.Copy();
         foreach ((string id, int level) in Progress.Skills)
         {
             if (GameData.FindSkill(id) is SkillInfo skill)

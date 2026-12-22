@@ -6,6 +6,15 @@ public enum Team
     NEUTRAL
 }
 
+/// <summary>The game goes round: peace, wave, result, and peace again.</summary>
+public enum GamePhase
+{
+    PEACE,
+    WAVE,
+    /// <summary>The wave is over and its result is on the screen.</summary>
+    RESULT
+}
+
 public enum TroopState
 {
     NONE,

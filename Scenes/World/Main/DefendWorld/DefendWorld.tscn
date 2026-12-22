@@ -13,15 +13,21 @@
 [ext_resource type="PackedScene" uid="uid://cnaph2qq470to" path="res://Scenes/UI/Screens/AssaultOverScreen.tscn" id="114_assaulto"]
 [ext_resource type="Resource" path="res://Data/Waves/Wave01.tres" id="20_wave"]
 [ext_resource type="Resource" path="res://Data/Waves/Wave02.tres" id="21_wave"]
+[ext_resource type="Resource" path="res://Data/Waves/Wave03.tres" id="22_wave"]
+[ext_resource type="Resource" path="res://Data/Waves/Wave04.tres" id="23_wave"]
+[ext_resource type="Resource" path="res://Data/Waves/Wave05.tres" id="24_wave"]
+[ext_resource type="Script" path="res://Scenes/World/Managers/VillagersManager.cs" id="32_villagers"]
+[ext_resource type="PackedScene" path="res://Scenes/Actors/Villagers/Villager.tscn" id="33_villager"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Main/DefendWorld/CityMap.tscn" id="30_map"]
 [ext_resource type="NavigationPolygon" path="res://Scenes/World/Main/DefendWorld/CityNavigation.tres" id="31_paths"]
 
-[node name="World" unique_id=1461620096 node_paths=PackedStringArray("assaultWorldAI", "defendWorldAI", "capturableBaseManager", "troopsManager", "tileMap", "actors") instance=ExtResource("1_cm27o")]
+[node name="World" unique_id=1461620096 node_paths=PackedStringArray("assaultWorldAI", "defendWorldAI", "capturableBaseManager", "troopsManager", "villagersManager", "tileMap", "actors") instance=ExtResource("1_cm27o")]
 script = ExtResource("2_ptjvr")
 assaultWorldAI = NodePath("AssaultWorldAI")
 defendWorldAI = NodePath("DefendWorldAI")
 capturableBaseManager = NodePath("CapturableBasesManager")
 troopsManager = NodePath("TroopsManager")
+villagersManager = NodePath("Villagers")
 tileMap = NodePath("CityMap/Tiles")
 actors = NodePath("TroopsManager")
 assaultOverScreen = ExtResource("114_assaulto")
@@ -58,7 +64,7 @@ troopsManager = NodePath("../../TroopsManager")
 
 [node name="AssaultWorldAI" parent="." index="9" unique_id=1098548443 node_paths=PackedStringArray("capturableBaseManager", "troopsManager", "dayNightCycle", "entrances") instance=ExtResource("7_w7fo2")]
 capturableBaseManager = NodePath("../CapturableBasesManager")
-waves = [ExtResource("20_wave"), ExtResource("21_wave")]
+waves = [ExtResource("20_wave"), ExtResource("21_wave"), ExtResource("22_wave"), ExtResource("23_wave"), ExtResource("24_wave")]
 troopsManager = NodePath("../TroopsManager")
 dayNightCycle = NodePath("../CanvasModulate")
 entrances = [NodePath("../CityMap/Entrances/North"), NodePath("../CityMap/Entrances/East"), NodePath("../CityMap/Entrances/South"), NodePath("../CityMap/Entrances/West")]
@@ -77,6 +83,75 @@ capturableBases = [NodePath("CapturableBase")]
 [node name="CapturableBase" parent="CapturableBasesManager" index="0" unique_id=97195251 instance=ExtResource("6_bdpx7")]
 position = Vector2(1728, 1336)
 Team = 0
+captureTime = 25.0
 
 [node name="NavigationRegion2D" type="NavigationRegion2D" parent="." index="13" unique_id=454657078]
 navigation_polygon = ExtResource("31_paths")
+
+[node name="Villagers" type="Node2D" parent="." index="14" node_paths=PackedStringArray("spots", "homes")]
+y_sort_enabled = true
+script = ExtResource("32_villagers")
+villagerScene = ExtResource("33_villager")
+spots = NodePath("Spots")
+homes = NodePath("Homes")
+
+[node name="Spots" type="Node2D" parent="Villagers"]
+
+[node name="Spot1" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1545, 1540)
+rotation = 0
+
+[node name="Spot2" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1590, 1562)
+rotation = -1.5708
+
+[node name="Spot3" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1290, 1480)
+rotation = 0
+
+[node name="Spot4" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1372, 1420)
+rotation = -1.5708
+
+[node name="Spot5" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1590, 1078)
+rotation = -1.5708
+
+[node name="Spot6" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1985, 1398)
+rotation = -0.7
+
+[node name="Spot7" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(2090, 1448)
+rotation = -1.5708
+
+[node name="Spot8" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1970, 1678)
+rotation = -1.5708
+
+[node name="Spot9" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1490, 1666)
+rotation = -1.5708
+
+[node name="Spot10" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1905, 1422)
+rotation = -1.5708
+
+[node name="Spot11" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1440, 1160)
+rotation = -1.5708
+
+[node name="Spot12" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1700, 1600)
+rotation = 1.5708
+
+[node name="Homes" type="Node2D" parent="Villagers"]
+
+[node name="Home1" type="Marker2D" parent="Villagers/Homes"]
+position = Vector2(1470, 1262)
+
+[node name="Home2" type="Marker2D" parent="Villagers/Homes"]
+position = Vector2(1985, 1272)
+
+[node name="Home3" type="Marker2D" parent="Villagers/Homes"]
+position = Vector2(1440, 1492)

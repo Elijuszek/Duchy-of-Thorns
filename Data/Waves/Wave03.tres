@@ -1,0 +1,46 @@
+[gd_resource type="Resource" script_class="WaveInfo" format=3]
+
+[ext_resource type="Script" uid="uid://bjeo5fq235huf" path="res://Scenes/World/WorldAI/Waves/WaveInfo.cs" id="1_wave"]
+[ext_resource type="Script" uid="uid://dakv41sflkqjk" path="res://Scenes/World/WorldAI/UnitInfo.cs" id="2_unit"]
+[ext_resource type="Script" path="res://Scenes/World/WorldAI/Waves/WaveGroup.cs" id="3_group"]
+[ext_resource type="Resource" path="res://Data/Troops/EnemyFootman.tres" id="4_troop"]
+[ext_resource type="Resource" path="res://Data/Troops/EnemyArcher.tres" id="5_troop"]
+
+[sub_resource type="Resource" id="Unit_1"]
+script = ExtResource("2_unit")
+Troop = ExtResource("4_troop")
+Count = 4
+
+[sub_resource type="Resource" id="Group_1"]
+script = ExtResource("3_group")
+Units = [SubResource("Unit_1")]
+
+[sub_resource type="Resource" id="Unit_2"]
+script = ExtResource("2_unit")
+Troop = ExtResource("5_troop")
+Count = 2
+
+[sub_resource type="Resource" id="Group_2"]
+script = ExtResource("3_group")
+Units = [SubResource("Unit_2")]
+
+[sub_resource type="Resource" id="Unit_3"]
+script = ExtResource("2_unit")
+Troop = ExtResource("4_troop")
+Count = 4
+
+[sub_resource type="Resource" id="Unit_4"]
+script = ExtResource("2_unit")
+Troop = ExtResource("5_troop")
+
+[sub_resource type="Resource" id="Group_3"]
+script = ExtResource("3_group")
+Units = [SubResource("Unit_3"), SubResource("Unit_4")]
+Delay = 20.0
+
+[resource]
+script = ExtResource("1_wave")
+Groups = [SubResource("Group_1"), SubResource("Group_2"), SubResource("Group_3")]
+MaxUnits = 12
+Reward = 150
+AttackDirections = 2

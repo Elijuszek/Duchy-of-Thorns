@@ -16,8 +16,9 @@ public partial class SaveGameObject : StaticBody2D
     }
     private void SaveGameButtonPressed()
     {
-        if (GetTree().CurrentScene is World world && SaveSystem.Save(world))
+        if (GetTree().CurrentScene is World world)
         {
+            world.Autosave();
             saveLabel.Show();
         }
     }

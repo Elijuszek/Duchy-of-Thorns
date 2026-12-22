@@ -12,6 +12,16 @@ public partial class EnterableBuilding : StaticBody2D, ICover
     /// <summary>The layers in front of someone who is inside or behind it.</summary>
     [Export] private TileMapLayer[] upperLayers = [];
 
+    /// <summary>False for towers and other places to fight from, which stay open during a wave.</summary>
+    [Export] private bool closesInWave = true;
+    [Export] private Area2D insideArea = null!;
+    /// <summary>Shown while the door is closed.</summary>
+    [Export] private Node2D? closedDoor;
+    /// <summary>Blocks the doorway while the door is closed.</summary>
+    [Export] private CollisionShape2D? doorway;
+    /// <summary>Outside, in front of the door.</summary>
+    [Export] private Marker2D? doorstep;
+
     private bool playerInside;
     private bool playerBehind;
     private Tween? tween;
@@ -37,6 +47,25 @@ public partial class EnterableBuilding : StaticBody2D, ICover
     {
         playerBehind = seeThrough;
         Fade();
+    }
+
+    /// <summary>Opens the door, or moves everyone out and closes it. Not for a physics callback.</summary>
+    public void SetDoorOpen(bool open)
+    {
+        if (!closesInWave || closedDoor is null || doorway is null || doorstep is null)
+        {
+            return;
+        }
+        if (!open)
+        {
+            foreach (Actor actor in insideArea.GetOverlappingBodies().OfType<Actor>())
+            {
+                actor.GlobalPosition = doorstep.GlobalPosition;
+                actor.ResetPhysicsInterpolation();
+            }
+        }
+        closedDoor.Visible = !open;
+        doorway.SetDeferred(CollisionShape2D.PropertyName.Disabled, open);
     }
 
     private void EnteredBuilding(Node2D body)

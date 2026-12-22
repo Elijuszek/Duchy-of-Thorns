@@ -133,7 +133,7 @@ public partial class Troop : Actor, IPoolable
     {
         ticksToThink = ThinkInterval;
         separation = Battlefield.GetSeparation(this);
-        enemy = Battlefield.FindTarget(this, enemy, detectionRange);
+        enemy = Battlefield.FindTarget(this, enemy, Battlefield.HuntingTeam == Team ? float.MaxValue : detectionRange);
         if (enemy is null)
         {
             if (CurrentState is TroopState.ENGAGE or TroopState.ATTACK)

@@ -1,0 +1,28 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://d0o4kcg7hf4j" path="res://Scenes/Actors/Characters/Actor.tscn" id="1_actor"]
+[ext_resource type="Script" path="res://Scenes/Actors/Villagers/Villager.cs" id="2_villager"]
+[ext_resource type="Script" path="res://Scenes/Actors/Models/TroopLook.cs" id="3_look"]
+[ext_resource type="Script" uid="uid://bpnrup7tohklt" path="res://Scenes/Actors/Characters/Stats.cs" id="4_stats"]
+
+[sub_resource type="Resource" id="Look_plain"]
+script = ExtResource("3_look")
+
+[sub_resource type="Resource" id="Look_worker"]
+script = ExtResource("3_look")
+Gloves = "LeatherGloves"
+Boots = "LeatherBoots"
+
+[sub_resource type="Resource" id="Look_hood"]
+script = ExtResource("3_look")
+Head = "LeatherHead"
+
+[sub_resource type="Resource" id="Stats"]
+script = ExtResource("4_stats")
+Speed = 55.0
+
+[node name="Villager" instance=ExtResource("1_actor")]
+script = ExtResource("2_villager")
+looks = [SubResource("Look_plain"), SubResource("Look_worker"), SubResource("Look_hood")]
+Team = 2
+BaseStats = SubResource("Stats")

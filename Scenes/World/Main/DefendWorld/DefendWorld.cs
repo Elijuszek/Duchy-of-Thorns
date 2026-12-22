@@ -1,7 +1,8 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-/// Class of the map where player has to defend his bases from enemy attacks
+/// Class of the map where player has to defend his bases from enemy attacks.
+/// It goes round: peace, wave, result (<see cref="GamePhase"/>). The game can only be saved outside a wave.
 /// </summary>
 public partial class DefendWorld : World
 {
@@ -10,7 +11,16 @@ public partial class DefendWorld : World
     [Export] private CapturableBaseManager capturableBaseManager = null!;
     [Export] private PackedScene assaultOverScreen = null!;
     [Export] private TroopsManager troopsManager = null!;
+    [Export] private VillagersManager villagersManager = null!;
+    /// <summary>Seconds before the player can respawn: the first time in a wave, and how much longer each next time.</summary>
+    [Export] private int respawnWait = 5;
+    [Export] private int respawnWaitStep = 5;
+    [Export] private int maxRespawnWait = 30;
+
+    public GamePhase Phase { get; private set; } = GamePhase.PEACE;
     private int safeGold;
+    private int deathsInWave;
+
     public override void _Ready()
     {
         base._Ready();
@@ -18,18 +28,23 @@ public partial class DefendWorld : World
         //capturableBaseManager.PlayerCapturedAllBases += HandlePlayerVictory;
 
         assaultWorldAI.PlayerVictory += HandlePlayerVictory;
+        assaultWorldAI.AttackWarned += gui.WarnOfAttack;
         capturableBaseManager.PlayerLostAllBases += HandlePlayerDefeat;
         capturableBaseManager.SetTeam(Team.PLAYER);
         gui.NewWaveStarted += NewWave;
-        gui.ToggleNewWaveButton(true);
+        OfferNextWave();
     }
-    private void HandlePlayerVictory(int reward)
-    {
-        defendWorldAI.ClearWorld();
-        int loot = CollectedGold;
-        safeGold += loot + reward;
-        ShowAssaultOver(true, loot, reward);
-    }
+
+    /// <summary>During a wave the save from its start is kept.</summary>
+    protected override bool CanSave => Phase != GamePhase.WAVE;
+
+    protected override int TakeRespawnWait() => Phase == GamePhase.WAVE
+        ? Math.Min(respawnWait + respawnWaitStep * deathsInWave++, maxRespawnWait)
+        : 0;
+
+    // Deferred: the last enemy dies in a physics callback, where the player can't be brought back.
+    private void HandlePlayerVictory(int reward) => Callable.From(() => EndWave(true, reward)).CallDeferred();
+
     private void HandlePlayerDefeat()
     {
         if (!assaultWorldAI.WaveRunning)
@@ -38,59 +53,84 @@ public partial class DefendWorld : World
             capturableBaseManager.SetTeam(Team.PLAYER);
             return;
         }
-        defendWorldAI.ClearWorld();
         assaultWorldAI.ClearWorld();
-        int loot = CollectedGold;
-        safeGold += loot;
-        ShowAssaultOver(false, loot, 0);
+        Callable.From(() => EndWave(false, 0)).CallDeferred();
     }
-    /// <summary>What the player picked up in this wave, also when they are dead as it ends.</summary>
-    private int CollectedGold => player?.Gold ?? fallenPlayer?.Gold ?? 0;
-    private void ShowAssaultOver(bool victory, int loot, int reward)
+
+    /// <summary>Settles and saves the result before showing it, so closing the game now loses nothing.</summary>
+    private void EndWave(bool victory, int reward)
     {
-        AssaultOverScreen assaultOver = assaultOverScreen.Instantiate<AssaultOverScreen>();
-        assaultOver.Continue += UpgradePhase;
-        AddChild(assaultOver);
-        assaultOver.Initialize(victory, loot, reward, safeGold);
-    }
-    private void UpgradePhase()
-    {
-        if (player is { IsDying: true })
-        {
-            // The wave ended during the death animation.
-            player.Die();
-        }
-        if (player is null)
-        {
-            // The player died during the wave: bring them back.
-            foreach (DeathScreen screen in GetChildren().OfType<DeathScreen>())
-            {
-                screen.QueueFree();
-            }
-            RespawnPlayer();
-        }
-        player!.SetGold(0);
-        player.GetGold(safeGold);
-        capturableBaseManager.SetTeam(Team.PLAYER);
-        SaveSystem.Save(this);
-        gui.ToggleNewWaveButton(true);
-    }
-    /// <summary>Starts a wave straight away, ending the one that is running. For the debug menu.</summary>
-    public void JumpToWave(int index)
-    {
-        if (player is null)
+        if (Phase != GamePhase.WAVE)
         {
             return;
         }
-        if (assaultWorldAI.WaveRunning)
+        Phase = GamePhase.RESULT;
+        defendWorldAI.ClearWorld();
+        capturableBaseManager.SetTeam(Team.PLAYER);
+        gui.ClearWarnings();
+        SetPeaceful(true);
+
+        Player survivor = RevivePlayer();
+        int loot = survivor.Gold;
+        safeGold += loot + reward;
+        survivor.SetGold(safeGold);
+        Autosave();
+
+        AssaultOverScreen assaultOver = assaultOverScreen.Instantiate<AssaultOverScreen>();
+        assaultOver.Continue += OfferNextWave;
+        AddChild(assaultOver);
+        assaultOver.Initialize(victory, loot, reward, safeGold);
+    }
+
+    private void OfferNextWave()
+    {
+        Phase = GamePhase.PEACE;
+        gui.OfferWave(assaultWorldAI.CurrentWaveIndex + 1);
+    }
+
+    private void SetPeaceful(bool peaceful)
+    {
+        defendWorldAI.SetDoorsOpen(peaceful);
+        villagersManager.SetHiding(!peaceful);
+    }
+
+    private void NewWave()
+    {
+        if (Phase != GamePhase.PEACE || player is null or { IsDying: true })
+        {
+            return;
+        }
+        Autosave();
+        Phase = GamePhase.WAVE;
+        deathsInWave = 0;
+        capturableBaseManager.SetTeam(Team.PLAYER);
+        safeGold = player.Gold;
+        player.SetGold(0);
+        gui.HideWaveOffer();
+        SetPeaceful(false);
+
+        assaultWorldAI.SpawnNextWave();
+        defendWorldAI.SpawnAllGarrison();
+    }
+
+    /// <summary>Starts a wave straight away, ending the one that is running. For the debug menu.</summary>
+    public void JumpToWave(int index)
+    {
+        if (Phase == GamePhase.RESULT || player is null or { IsDying: true })
+        {
+            return;
+        }
+        if (Phase == GamePhase.WAVE)
         {
             // Starting a wave puts the gold in the hand away, so give back what was put away before.
             player.SetGold(safeGold + player.Gold);
+            Phase = GamePhase.PEACE;
         }
         defendWorldAI.ClearWorld();
         assaultWorldAI.ClearWorld();
+        capturableBaseManager.SetTeam(Team.PLAYER);
+        gui.ClearWarnings();
         assaultWorldAI.CurrentWaveIndex = index;
-        gui.ToggleNewWaveButton(false);
         NewWave();
     }
     public int WaveCount => assaultWorldAI.WaveCount;
@@ -119,18 +159,6 @@ public partial class DefendWorld : World
         troopsManager.RemoveTeam(Team.ENEMY);
     }
 
-    private void NewWave()
-    {
-        if (player is null)
-        {
-            return;
-        }
-        safeGold = player.Gold;
-        player.SetGold(0);
-
-        assaultWorldAI.SpawnNextWave();
-        defendWorldAI.SpawnAllGarrison();
-    }
     protected override void AddMapModifiers(Player newPlayer) => defendWorldAI.ApplyModifiers(newPlayer);
     protected override WorldSave SaveWorld() => base.SaveWorld() with { Wave = assaultWorldAI.CurrentWaveIndex, Buildings = defendWorldAI.Save() };
     protected override void Load(SaveFile save)

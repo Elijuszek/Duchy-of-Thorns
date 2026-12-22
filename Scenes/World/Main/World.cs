@@ -22,6 +22,8 @@ public partial class World : Node2D
     protected PlayerSave? fallenPlayer;
     /// <summary>Seconds played in this game, over all sessions.</summary>
     private double playTime;
+    /// <summary>False in a new game in which nothing has happened yet, so opening one doesn't replace an older save.</summary>
+    private bool worthSaving;
     [Export] protected PackedScene playerScene = null!;
     [Export] protected PackedScene pauseMenuScene = null!;
     [Export] protected PackedScene deathScreenScene = null!;
@@ -70,6 +72,62 @@ public partial class World : Node2D
         globals.HealingPotion -= HealPlayer;
     }
 
+    public override void _Notification(int what)
+    {
+        if (!IsNodeReady())
+        {
+            return;
+        }
+        if (what == NotificationApplicationPaused || what == NotificationWMCloseRequest || what == NotificationWMGoBackRequest)
+        {
+            // The app can be stopped right after this.
+            SaveProgress();
+            SaveSystem.Flush();
+            if (what == NotificationApplicationPaused)
+            {
+                // Deferred: no node can be added while the tree passes on a notification.
+                CallDeferred(MethodName.PauseBattle);
+            }
+        }
+        else if (what == NotificationApplicationFocusOut && !OS.HasFeature("mobile"))
+        {
+            SaveProgress();
+        }
+    }
+
+    /// <summary>Opens the pause screen, so the battle waits until the player is back at the controls.</summary>
+    private void PauseBattle()
+    {
+        if (player is { IsDying: false } && !GetTree().Paused && !SceneChanger.Instance.IsChanging)
+        {
+            Pause();
+        }
+    }
+
+    /// <summary>Saves when leaving the game, unless it is a new one in which nothing has happened yet.</summary>
+    public void SaveProgress()
+    {
+        if (worthSaving)
+        {
+            Autosave();
+        }
+    }
+
+    /// <summary>
+    /// Saves without holding up the game. Call it after anything the player would hate to lose, such as buying,
+    /// building or spending points. It does nothing while <see cref="CanSave"/> is false.
+    /// </summary>
+    public void Autosave()
+    {
+        if (CanSave)
+        {
+            worthSaving = true;
+            SaveSystem.Save(Save());
+        }
+    }
+
+    protected virtual bool CanSave => true;
+
     private void HealPlayer(float health) => player?.Heal(health);
 
     // Doesn't run while the game is paused.
@@ -105,24 +163,48 @@ public partial class World : Node2D
 
     public void ShowDeathScreen()
     {
-        PlayerSave fallen = player!.Save();
-        fallenPlayer = fallen with
-        {
-            // Limited to the maximum when it is loaded.
-            Health = float.MaxValue,
-            PosX = playerSpawn.Position.X,
-            PosY = playerSpawn.Position.Y,
-            // Weapons come back with their starting ammo; there is no other way to get more yet.
-            Equipment = [.. fallen.Equipment.Select(item => item with { Ammo = null })],
-        };
+        fallenPlayer = Recover(player!.Save());
         player = null;
         gui.SetPlayer(null);
         DeathScreen deathScreen = deathScreenScene.Instantiate<DeathScreen>();
+        deathScreen.Wait = TakeRespawnWait();
         deathScreen.RespawnPlayer += RespawnPlayer;
         AddChild(deathScreen);
     }
 
+    /// <summary>The player as they come back after dying: healthy, at the spawn point.</summary>
+    private PlayerSave Recover(PlayerSave fallen) => fallen with
+    {
+        // Limited to the maximum when it is loaded.
+        Health = float.MaxValue,
+        PosX = playerSpawn.Position.X,
+        PosY = playerSpawn.Position.Y,
+        // Weapons come back with their starting ammo; there is no other way to get more yet.
+        Equipment = [.. fallen.Equipment.Select(item => item with { Ammo = null })],
+    };
+
+    /// <summary>Seconds before the player who just died can respawn. Called once for each death.</summary>
+    protected virtual int TakeRespawnWait() => 0;
+
     protected void RespawnPlayer() => CreatePlayer(fallenPlayer);
+
+    /// <summary>Brings the player back at once when they are dead or dying.</summary>
+    protected Player RevivePlayer()
+    {
+        if (player is { IsDying: true })
+        {
+            player.Die();
+        }
+        if (player is null)
+        {
+            foreach (DeathScreen screen in GetChildren().OfType<DeathScreen>())
+            {
+                screen.QueueFree();
+            }
+            RespawnPlayer();
+        }
+        return player!;
+    }
 
     public void Pause()
     {
@@ -148,7 +230,12 @@ public partial class World : Node2D
         DateTimeOffset.UtcNow,
         playTime,
         SaveWorld(),
-        (player ?? throw new InvalidOperationException("Can't save while the player is dead.")).Save());
+        player switch
+        {
+            null => fallenPlayer!,
+            { IsDying: true } => Recover(player.Save()),
+            _ => player.Save(),
+        });
 
     protected virtual WorldSave SaveWorld() => new(
         ResourceUid.IdToText(ResourceLoader.GetResourceUid(SceneFilePath)),
@@ -158,6 +245,7 @@ public partial class World : Node2D
     protected virtual void Load(SaveFile save)
     {
         playTime = save.PlayTime;
+        worthSaving = true;
         CreatePlayer(save.Player);
     }
 }

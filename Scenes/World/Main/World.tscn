@@ -13,6 +13,7 @@
 [ext_resource type="PackedScene" uid="uid://bkku34awgqhpm" path="res://Scenes/UI/Screens/DeathScreen.tscn" id="109_deathscr"]
 [ext_resource type="PackedScene" path="res://Scenes/Actors/Models/CharacterRenderer.tscn" id="113_characters"]
 [ext_resource type="Script" path="res://Scenes/World/Scenery/Scenery.cs" id="114_scenery"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/HUD/SaveIndicator.tscn" id="115_save"]
 
 [sub_resource type="Animation" id="Animation_q3uva"]
 resource_name = "DayNightCycle"
@@ -101,3 +102,5 @@ libraries/ = SubResource("AnimationLibrary_o1hwb")
 script = ExtResource("114_scenery")
 
 [node name="GUI" parent="." unique_id=1368925124 instance=ExtResource("8_k7brn")]
+
+[node name="SaveIndicator" parent="." instance=ExtResource("115_save")]

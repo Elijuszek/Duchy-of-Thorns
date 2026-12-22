@@ -8,6 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://b0u7ioeiabwpt" path="res://Scenes/UI/HUD/PotionButton.tscn" id="6_potionbu"]
 [ext_resource type="PackedScene" uid="uid://dntve5xu78enk" path="res://Scenes/UI/HUD/CancelButton.tscn" id="7_cancelbu"]
 [ext_resource type="PackedScene" uid="uid://dj2xp768vu3w" path="res://Scenes/UI/HUD/WeaponButton.tscn" id="8_weaponbu"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/HUD/AttackArrow.tscn" id="9_arrow"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 resource_name = "RESET"
@@ -47,7 +48,7 @@ _data = {
 &"RESET": SubResource("Animation_reset")
 }
 
-[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "cancelButton", "moveJoystick", "attackJoystick")]
+[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "attackArrows", "cancelButton", "moveJoystick", "attackJoystick")]
 physics_interpolation_mode = 2
 script = ExtResource("1_gui")
 animationPlayer = NodePath("AnimationPlayer")
@@ -57,6 +58,7 @@ goldLabel = NodePath("SafeArea/Hud/Status/Gold/Row/GoldLabel")
 weaponIcon = NodePath("SafeArea/Hud/Actions/Row/Weapon/WeaponButton/Icon")
 ammoLabel = NodePath("SafeArea/Hud/Actions/Row/Weapon/WeaponButton/Ammo")
 newWaveButton = NodePath("SafeArea/Hud/NewWaveButton")
+attackArrows = [NodePath("SafeArea/Hud/AttackArrows/North"), NodePath("SafeArea/Hud/AttackArrows/East"), NodePath("SafeArea/Hud/AttackArrows/South"), NodePath("SafeArea/Hud/AttackArrows/West")]
 cancelButton = NodePath("SafeArea/Hud/Actions/Row/Cancel/CancelButton")
 moveJoystick = NodePath("SafeArea/Hud/MoveJoystick")
 attackJoystick = NodePath("SafeArea/Hud/Actions/AttackJoystick")
@@ -66,6 +68,27 @@ attackJoystick = NodePath("SafeArea/Hud/Actions/AttackJoystick")
 [node name="Hud" type="Control" parent="SafeArea" unique_id=2066336485]
 layout_mode = 2
 mouse_filter = 2
+
+[node name="AttackArrows" type="Control" parent="SafeArea/Hud"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="North" parent="SafeArea/Hud/AttackArrows" instance=ExtResource("9_arrow")]
+layout_mode = 1
+
+[node name="East" parent="SafeArea/Hud/AttackArrows" instance=ExtResource("9_arrow")]
+layout_mode = 1
+
+[node name="South" parent="SafeArea/Hud/AttackArrows" instance=ExtResource("9_arrow")]
+layout_mode = 1
+
+[node name="West" parent="SafeArea/Hud/AttackArrows" instance=ExtResource("9_arrow")]
+layout_mode = 1
 
 [node name="Status" type="VBoxContainer" parent="SafeArea/Hud" unique_id=1878705962]
 layout_mode = 0
@@ -227,7 +250,6 @@ action_down = &"AIM_DOWN"
 libraries/ = SubResource("AnimationLibrary_gui")
 
 [connection signal="visibility_changed" from="." to="." method="ResetControls"]
-[connection signal="pressed" from="SafeArea/Hud/NewWaveButton" to="SafeArea/Hud/NewWaveButton" method="hide"]
 [connection signal="pressed" from="SafeArea/Hud/NewWaveButton" to="." method="NewWaveButtonPressed"]
 [connection signal="pressed" from="SafeArea/Hud/Pause/PauseButton" to="." method="PauseButtonPressed"]
 [connection signal="pressed" from="SafeArea/Hud/Actions/Row/Cancel/CancelButton" to="." method="CancelButtonPressed"]

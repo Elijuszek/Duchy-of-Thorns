@@ -2,20 +2,58 @@
 
 [ext_resource type="Script" uid="uid://bjeo5fq235huf" path="res://Scenes/World/WorldAI/Waves/WaveInfo.cs" id="1_wave"]
 [ext_resource type="Script" uid="uid://dakv41sflkqjk" path="res://Scenes/World/WorldAI/UnitInfo.cs" id="2_unit"]
-[ext_resource type="Resource" path="res://Data/Troops/EnemyFootman.tres" id="3_troop"]
-[ext_resource type="Resource" path="res://Data/Troops/EnemyArcher.tres" id="4_troop"]
+[ext_resource type="Script" path="res://Scenes/World/WorldAI/Waves/WaveGroup.cs" id="3_group"]
+[ext_resource type="Resource" path="res://Data/Troops/EnemyFootman.tres" id="4_troop"]
+[ext_resource type="Resource" path="res://Data/Troops/EnemyArcher.tres" id="5_troop"]
 
 [sub_resource type="Resource" id="Unit_1"]
 script = ExtResource("2_unit")
-Troop = ExtResource("3_troop")
-Count = 10
+Troop = ExtResource("4_troop")
+Count = 3
+
+[sub_resource type="Resource" id="Group_1"]
+script = ExtResource("3_group")
+Units = [SubResource("Unit_1")]
 
 [sub_resource type="Resource" id="Unit_2"]
 script = ExtResource("2_unit")
 Troop = ExtResource("4_troop")
+Count = 3
+
+[sub_resource type="Resource" id="Group_2"]
+script = ExtResource("3_group")
+Units = [SubResource("Unit_2")]
+Delay = 12.0
+
+[sub_resource type="Resource" id="Unit_3"]
+script = ExtResource("2_unit")
+Troop = ExtResource("4_troop")
 Count = 2
+
+[sub_resource type="Resource" id="Unit_4"]
+script = ExtResource("2_unit")
+Troop = ExtResource("5_troop")
+
+[sub_resource type="Resource" id="Group_3"]
+script = ExtResource("3_group")
+Units = [SubResource("Unit_3"), SubResource("Unit_4")]
+Delay = 12.0
+
+[sub_resource type="Resource" id="Unit_5"]
+script = ExtResource("2_unit")
+Troop = ExtResource("4_troop")
+Count = 2
+
+[sub_resource type="Resource" id="Unit_6"]
+script = ExtResource("2_unit")
+Troop = ExtResource("5_troop")
+
+[sub_resource type="Resource" id="Group_4"]
+script = ExtResource("3_group")
+Units = [SubResource("Unit_5"), SubResource("Unit_6")]
+Delay = 12.0
 
 [resource]
 script = ExtResource("1_wave")
-Units = [SubResource("Unit_1"), SubResource("Unit_2")]
+Groups = [SubResource("Group_1"), SubResource("Group_2"), SubResource("Group_3"), SubResource("Group_4")]
 AttackDirections = 4

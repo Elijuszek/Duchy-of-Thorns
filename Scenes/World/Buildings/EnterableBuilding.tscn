@@ -3,11 +3,13 @@
 [ext_resource type="PackedScene" uid="uid://b2eer1yujo217" path="res://Scenes/World/Buildings/Building.tscn" id="1_sdxr6"]
 [ext_resource type="Script" uid="uid://vtnxex3ihfbe" path="res://Scenes/World/Buildings/EnterableBuilding.cs" id="2_xkiyq"]
 
-[node name="EnterableBuilding" unique_id=1794512918 node_paths=PackedStringArray("upperLayers") groups=["Obstacles"] instance=ExtResource("1_sdxr6")]
+[node name="EnterableBuilding" unique_id=1794512918 node_paths=PackedStringArray("upperLayers", "insideArea") groups=["Obstacles"] instance=ExtResource("1_sdxr6")]
 script = ExtResource("2_xkiyq")
 upperLayers = [NodePath("BuildingTilemap/Walls"), NodePath("BuildingTilemap/Roof"), NodePath("BuildingTilemap/Decorations")]
+insideArea = NodePath("InsideArea")
 
 [node name="InsideArea" type="Area2D" parent="." index="3" unique_id=706327784]
+collision_mask = 3
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="InsideArea" index="0" unique_id=2092475913]
 

@@ -6,9 +6,9 @@ namespace DuchyOfThorns;
 [GlobalClass]
 public partial class WaveInfo : Resource
 {
-    /// <summary>Spawned in this order.</summary>
-    [Export] public UnitInfo[] Units { get; set; } = [];
-    /// <summary>How many enemies are on the map at once; the next one comes when one dies.</summary>
+    /// <summary>In the order they arrive. They take turns on the roads the wave uses.</summary>
+    [Export] public WaveGroup[] Groups { get; set; } = [];
+    /// <summary>How many enemies are on the map at once; the rest of a group comes when others die.</summary>
     [Export] public int MaxUnits { get; set; } = 10;
     /// <summary>Gold for winning the wave.</summary>
     [Export] public int Reward { get; set; } = 100;

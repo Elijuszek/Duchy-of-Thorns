@@ -27,6 +27,15 @@ public partial class DefendWorldAI : Node2D
         }
     }
 
+	/// <summary>Opens the doors, or moves everyone out and closes them.</summary>
+	public void SetDoorsOpen(bool open)
+	{
+		foreach (EnterableBuilding building in GetChildren().OfType<EnterableBuilding>())
+		{
+			building.SetDoorOpen(open);
+		}
+	}
+
 	/// <summary>Gives the player what the buildings add to their stats.</summary>
 	public void ApplyModifiers(Player player)
 	{

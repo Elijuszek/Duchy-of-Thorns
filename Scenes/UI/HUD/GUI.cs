@@ -16,6 +16,8 @@ public partial class GUI : CanvasLayer
     [Export] private Sprite2D weaponIcon = null!;
     [Export] private Label ammoLabel = null!;
     [Export] private Button newWaveButton = null!;
+    /// <summary>One for each road.</summary>
+    [Export] private AttackArrow[] attackArrows = [];
     [Export] private TouchScreenButton cancelButton = null!;
     [Export] private VirtualJoystick moveJoystick = null!;
     [Export] private VirtualJoystick attackJoystick = null!;
@@ -53,7 +55,25 @@ public partial class GUI : CanvasLayer
         player.WeaponsManager.WeaponChanged += SetWeapon;
     }
 
-    public void ToggleNewWaveButton(bool enabled) => newWaveButton.Visible = enabled;
+    /// <summary>Lets the player start a wave, by its number from 1.</summary>
+    public void OfferWave(int number)
+    {
+        newWaveButton.Text = $"Start wave {number}";
+        newWaveButton.Show();
+    }
+
+    public void HideWaveOffer() => newWaveButton.Hide();
+
+    /// <summary>Shows for some seconds from where enemies are about to come.</summary>
+    public void WarnOfAttack(int road, Vector2 entrance, float seconds) => attackArrows[road].Warn(entrance, seconds);
+
+    public void ClearWarnings()
+    {
+        foreach (AttackArrow arrow in attackArrows)
+        {
+            arrow.Hide();
+        }
+    }
 
     /// <summary>
     /// Lets go of both joysticks and drops an attack being aimed. A joystick never hears that the finger

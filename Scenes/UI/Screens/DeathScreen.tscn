@@ -3,8 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://baft1clbknb4q" path="res://Scenes/UI/Components/ModalScreen.tscn" id="1_modalscr"]
 [ext_resource type="Script" uid="uid://b3vbigfvlwmyk" path="res://Scenes/UI/Screens/DeathScreen.cs" id="2_deathscr"]
 
-[node name="DeathScreen" unique_id=1621703486 node_paths=PackedStringArray("loadGameButton", "click") instance=ExtResource("1_modalscr")]
+[node name="DeathScreen" unique_id=1621703486 node_paths=PackedStringArray("respawnButton", "waitTimer", "loadGameButton", "click") instance=ExtResource("1_modalscr")]
 script = ExtResource("2_deathscr")
+respawnButton = NodePath("Root/Center/Panel/Rows/Content/RespawnButton")
+waitTimer = NodePath("WaitTimer")
 loadGameButton = NodePath("Root/Center/Panel/Rows/Content/LoadGameButton")
 click = NodePath("Click")
 
@@ -24,6 +26,10 @@ text = "Load game"
 layout_mode = 2
 text = "Main menu"
 
+[node name="WaitTimer" type="Timer" parent="." index="3"]
+autostart = true
+
+[connection signal="timeout" from="WaitTimer" to="." method="SecondPassed"]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/RespawnButton" to="Click" method="play"]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/RespawnButton" to="." method="RespawnButtonPressed"]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/LoadGameButton" to="Click" method="play"]
