@@ -1,0 +1,62 @@
+namespace DuchyOfThorns;
+
+/// <summary>How a weapon is held and used, which decides the animations of whoever holds it.</summary>
+public enum WeaponStyle
+{
+    FISTS,
+    /// <summary>Swords and axes.</summary>
+    BLADE,
+    SPEAR,
+    BOW,
+    STAFF
+}
+
+public enum Movement
+{
+    IDLE,
+    WALK,
+    RUN
+}
+
+/// <summary>The clips in Skeleton.glb, and which ones belong to a weapon.</summary>
+public static class CharacterAnimations
+{
+    public static readonly StringName Hit = "Hit";
+    public static readonly StringName Stunned = "Stunned";
+    public static readonly StringName Death = "Death";
+    public static readonly StringName Block = "Block";
+    public static readonly StringName Spin = "Spin";
+
+    /// <summary>Indexed by <see cref="Movement"/>.</summary>
+    private static readonly StringName[] oneHanded = ["Idle", "Walk", "Run"];
+    private static readonly StringName[] withPole = ["IdlePole", "WalkPole", "RunPole"];
+    private static readonly StringName[] withBow = ["IdleBow", "WalkBow", "RunBow"];
+
+    private static readonly StringName[] punches = ["PunchRight", "PunchLeft"];
+    private static readonly StringName[] swings = ["SwordSwing", "SwordChop", "SwordBackhand"];
+    private static readonly StringName[] thrusts = ["SpearThrust", "SpearHigh"];
+    private static readonly StringName[] draws = ["BowDraw"];
+    private static readonly StringName[] charges = ["StaffCharge"];
+    private static readonly StringName loose = "BowLoose";
+    private static readonly StringName cast = "StaffCast";
+
+    public static StringName Of(WeaponStyle style, Movement movement) => (style switch
+    {
+        WeaponStyle.SPEAR or WeaponStyle.STAFF => withPole,
+        WeaponStyle.BOW => withBow,
+        _ => oneHanded,
+    })[(int)movement];
+
+    /// <summary>The attacks of a weapon, picked at random. Those of bows and staffs end aiming, until the shot.</summary>
+    public static StringName[] AttacksOf(WeaponStyle style) => style switch
+    {
+        WeaponStyle.FISTS => punches,
+        WeaponStyle.SPEAR => thrusts,
+        WeaponStyle.BOW => draws,
+        WeaponStyle.STAFF => charges,
+        _ => swings,
+    };
+
+    /// <summary>What follows when the shot leaves the weapon.</summary>
+    public static StringName ShotOf(WeaponStyle style) => style == WeaponStyle.BOW ? loose : cast;
+}

@@ -1,0 +1,16 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Models/Characters/Skeleton.glb" id="1"]
+[ext_resource type="Script" path="res://Scenes/Actors/Models/CharacterModel.cs" id="2"]
+[ext_resource type="Material" path="res://Material/Shaders/Toon.tres" id="3"]
+
+[node name="CharacterModel" node_paths=PackedStringArray("animationPlayer", "body") instance=ExtResource("1")]
+script = ExtResource("2")
+animationPlayer = NodePath("AnimationPlayer")
+body = NodePath("Human/Skeleton3D/Face")
+
+[node name="Face" parent="Human/Skeleton3D" index="0"]
+material_override = ExtResource("3")
+
+[node name="AnimationPlayer" parent="." index="1"]
+callback_mode_process = 2

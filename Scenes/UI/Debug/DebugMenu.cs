@@ -59,5 +59,60 @@ public partial class DebugMenu : CanvasLayer
         world?.SpawnTestTroops(Team.ENEMY, BattleSize / 2);
     }
 
+    private static readonly string[] armourSets = ["", "Leather", "Mail", "Plate"];
+    private static readonly string[] weapons = ["LevySpear", "ShortSword", "HandAxe", "WoodenStaff"];
+    private static readonly string[] secondary = ["TrainingBow", "RoundShield", "KiteShield"];
+    private int armourSet;
+    private int weapon;
+    private int second;
+
+    private void NextArmourPressed()
+    {
+        if (world?.CurrentPlayer is not Player player)
+        {
+            return;
+        }
+        armourSet = (armourSet + 1) % armourSets.Length;
+        foreach (ItemSlot slot in new[] { ItemSlot.HEAD, ItemSlot.SHOULDERS, ItemSlot.CHEST, ItemSlot.GLOVES, ItemSlot.LEGS, ItemSlot.BOOTS })
+        {
+            // The file names end in the slot, such as LeatherHead.
+            string id = armourSets[armourSet] + slot.ToString()[0] + slot.ToString()[1..].ToLowerInvariant();
+            if (armourSet == 0)
+            {
+                player.Unequip(slot);
+            }
+            else if (GameData.FindItem(id) is ItemInfo item)
+            {
+                player.Equip(item);
+            }
+        }
+    }
+
+    private void NextWeaponPressed() => EquipNext(weapons, ref weapon);
+    private void NextSecondaryPressed() => EquipNext(secondary, ref second);
+
+    private void EquipNext(string[] items, ref int index)
+    {
+        index = (index + 1) % items.Length;
+        if (world?.CurrentPlayer is Player player && GameData.FindItem(items[index]) is ItemInfo item)
+        {
+            player.Equip(item);
+        }
+    }
+
+    private void RandomLookPressed()
+    {
+        if (world?.CurrentPlayer is not Player player)
+        {
+            return;
+        }
+        player.SetAppearance(CharacterChoices.HairKey, CharacterChoices.Hair.Random());
+        player.SetAppearance(CharacterChoices.BeardKey, CharacterChoices.Beards.Random());
+        player.SetAppearance(CharacterChoices.BodyKey, CharacterChoices.Bodies.Random());
+        player.SetAppearance(CharacterChoices.SkinColorKey, CharacterChoices.SkinColors.Random());
+        player.SetAppearance(CharacterChoices.HairColorKey, CharacterChoices.HairColors.Random());
+        player.SetAppearance(CharacterChoices.ClothColorKey, CharacterChoices.ClothColors.Random());
+    }
+
     private void ClearTroopsPressed() => world?.ClearTestTroops();
 }

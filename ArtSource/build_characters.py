@@ -1,0 +1,1212 @@
+"""Builds the characters, their armour and weapons, and exports them as GLB files.
+
+    blender --background --factory-startup --python ArtSource/build_characters.py
+
+Every part is a separate mesh on one shared skeleton. The game merges the parts a character wears into
+one mesh (CharacterMeshes.cs), so parts of a slot replace each other instead of being worn on top.
+
+Shapes are made from rings of vertices, and colours are vertex colours, so every model has one shared
+material. Vertex alpha says what a colour is for:
+    1     a fixed colour
+    0.75  a fixed colour, on a part of a bow that moves with the string
+    0.5   hair, multiplied by the hair colour
+    0.25  skin, multiplied by the skin colour
+    0     cloth, which takes the team colour
+Characters face -Y in Blender, which is +Z in Godot.
+"""
+import math
+import os
+
+import bpy
+from mathutils import Euler, Matrix, Quaternion, Vector
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MODELS = os.path.join(os.path.dirname(HERE), "Models")
+FPS = 30
+
+SKIN = (1, 1, 1, 0.25)
+SKIN_DARK = (0.80, 0.74, 0.74, 0.25)
+HAIR = (1, 1, 1, 0.5)
+HAIR_DARK = (0.72, 0.72, 0.72, 0.5)
+EYE = (0.07, 0.05, 0.06, 1)
+CLOTH = (0.78, 0.78, 0.78, 0)
+CLOTH_DARK = (0.50, 0.50, 0.50, 0)
+LINEN = (0.74, 0.67, 0.53, 1)
+LINEN_DARK = (0.55, 0.48, 0.37, 1)
+TROUSERS = (0.33, 0.27, 0.22, 1)
+LEATHER = (0.36, 0.20, 0.11, 1)
+LEATHER_LIGHT = (0.50, 0.31, 0.17, 1)
+LEATHER_DARK = (0.22, 0.12, 0.08, 1)
+MAIL = (0.44, 0.47, 0.53, 1)
+MAIL_DARK = (0.29, 0.32, 0.38, 1)
+STEEL = (0.60, 0.65, 0.72, 1)
+STEEL_LIGHT = (0.78, 0.82, 0.87, 1)
+STEEL_DARK = (0.36, 0.40, 0.48, 1)
+IRON = (0.42, 0.43, 0.46, 1)
+GOLD = (0.88, 0.62, 0.20, 1)
+WOOD = (0.44, 0.28, 0.16, 1)
+WOOD_DARK = (0.29, 0.18, 0.11, 1)
+FEATHER = (0.86, 0.84, 0.78, 1)
+FIRE = (1.0, 0.52, 0.14, 1)
+FIRE_LIGHT = (1.0, 0.84, 0.36, 1)
+FROST = (0.45, 0.80, 0.95, 1)
+
+# Where the string of a bow is, behind the hand.
+STRING = 0.15
+
+
+class Builder:
+    """Collects vertices, faces, colours and bone weights for one mesh."""
+
+    def __init__(self, name):
+        self.name, self.verts, self.faces, self.colors, self.weights = name, [], [], [], []
+        # Vertices that move with the string of a bow, whatever the colour of their face.
+        self.string = []
+
+    def vert(self, position, weights):
+        self.verts.append(Vector(position))
+        self.weights.append(weights)
+        return len(self.verts) - 1
+
+    def face(self, indices, color):
+        self.faces.append(tuple(indices))
+        self.colors.append(color)
+
+    def tube(self, rings, sides=10, caps=(True, True), frame=None, square=1.0):
+        """rings: (centre, radius x, radius y, colour up to the next ring, bone weights)."""
+        across, along = frame or (Vector((1, 0, 0)), Vector((0, 1, 0)))
+        rows = []
+        for centre, rx, ry, _, weights in rings:
+            row = []
+            for i in range(sides):
+                a = math.tau * (i + 0.5) / sides
+                c, s = math.cos(a), math.sin(a)
+                c = math.copysign(abs(c) ** square, c)
+                s = math.copysign(abs(s) ** square, s)
+                row.append(self.vert(Vector(centre) + across * (c * rx) + along * (s * ry), weights))
+            rows.append(row)
+        for lower, upper, ring in zip(rows, rows[1:], rings):
+            for i in range(sides):
+                j = (i + 1) % sides
+                self.face((lower[i], lower[j], upper[j], upper[i]), ring[3])
+        if caps[0]:
+            self.face(reversed(rows[0]), rings[0][3])
+        if caps[1]:
+            self.face(rows[-1], rings[-1][3])
+
+    def ball(self, centre, radii, color, weights, sides=10, rows=6, start=0.0, end=1.0):
+        rings = []
+        for i in range(rows + 1):
+            a = math.pi * (start + (end - start) * i / rows)
+            size = max(math.sin(a), 0.03)
+            rings.append(((centre[0], centre[1], centre[2] - math.cos(a) * radii[2]),
+                          radii[0] * size, radii[1] * size, color, weights))
+        self.tube(rings, sides)
+
+    def box(self, centre, size, color, weights, rotation=None):
+        turn = rotation or Matrix.Identity(3)
+        corners = [self.vert(Vector(centre) + turn @ Vector((x * size[0] / 2, y * size[1] / 2, z * size[2] / 2)), weights)
+                   for z in (-1, 1) for y in (-1, 1) for x in (-1, 1)]
+        for f in ((0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)):
+            self.face([corners[i] for i in f], color)
+
+    def finish(self, material, armature=None, smooth_angle=50):
+        mesh = bpy.data.meshes.new(self.name)
+        mesh.from_pydata(self.verts, [], self.faces)
+        layer = mesh.color_attributes.new("Color", "FLOAT_COLOR", "CORNER")
+        for polygon, color in zip(mesh.polygons, self.colors):
+            for loop in polygon.loop_indices:
+                pulled = mesh.loops[loop].vertex_index in self.string
+                layer.data[loop].color = (*color[:3], 0.75) if pulled else color
+        mesh.materials.append(material)
+        obj = bpy.data.objects.new(self.name, mesh)
+        bpy.context.collection.objects.link(obj)
+        bpy.context.view_layer.objects.active = obj
+        bpy.ops.object.select_all(action="DESELECT")
+        obj.select_set(True)
+        bpy.ops.object.mode_set(mode="EDIT")
+        bpy.ops.mesh.select_all(action="SELECT")
+        bpy.ops.mesh.normals_make_consistent(inside=False)
+        bpy.ops.object.mode_set(mode="OBJECT")
+        bpy.ops.object.shade_smooth_by_angle(angle=math.radians(smooth_angle))
+        if armature:
+            for index, weights in enumerate(self.weights):
+                for bone, weight in weights.items():
+                    group = obj.vertex_groups.get(bone) or obj.vertex_groups.new(name=bone)
+                    group.add([index], weight, "REPLACE")
+            obj.parent = armature
+            obj.modifiers.new("Armature", "ARMATURE").object = armature
+        return obj
+
+
+# Joint positions of the right side (-X). The left side is mirrored.
+HIP, KNEE, ANKLE = Vector((-0.115, 0, 0.90)), Vector((-0.13, -0.01, 0.50)), Vector((-0.14, 0.02, 0.10))
+SHOULDER, ELBOW, WRIST = Vector((-0.27, 0.01, 1.40)), Vector((-0.34, 0.02, 1.12)), Vector((-0.38, -0.01, 0.86))
+PALM = Vector((-0.39, -0.02, 0.78))
+
+
+def mirror(v, side):
+    return Vector((v.x * (1 if side == "R" else -1), v.y, v.z))
+
+
+def build_armature():
+    data = bpy.data.armatures.new("Human")
+    rig = bpy.data.objects.new("Human", data)
+    bpy.context.collection.objects.link(rig)
+    bpy.context.view_layer.objects.active = rig
+    bpy.ops.object.mode_set(mode="EDIT")
+
+    def bone(name, head, tail, parent=None):
+        b = data.edit_bones.new(name)
+        b.head, b.tail = head, tail
+        b.parent = data.edit_bones.get(parent) if parent else None
+        return b
+
+    bone("Hips", (0, 0, 0.92), (0, 0, 1.05))
+    bone("Chest", (0, 0, 1.05), (0, 0, 1.45), "Hips")
+    bone("Head", (0, 0, 1.47), (0, 0, 1.85), "Chest")
+    for side in "RL":
+        bone(f"UpperArm.{side}", mirror(SHOULDER, side), mirror(ELBOW, side), "Chest")
+        bone(f"Forearm.{side}", mirror(ELBOW, side), mirror(WRIST, side), f"UpperArm.{side}")
+        bone(f"Hand.{side}", mirror(WRIST, side), mirror(PALM, side), f"Forearm.{side}")
+        # Weapons hang on this bone. Its Y axis is the direction of the blade.
+        grip = bone(f"Grip.{side}", mirror(PALM, side), mirror(PALM, side) + Vector((0, -0.15, 0)), f"Hand.{side}")
+        grip.align_roll((0, 0, 1))
+        if side == "L":
+            # The string of a bow, with the arrow on it. Scaled away while no arrow is held.
+            string = bone("String", grip.head + Vector((0, STRING, 0)), grip.head + Vector((0, STRING - 0.1, 0)), "Grip.L")
+            string.align_roll((0, 0, 1))
+        bone(f"Thigh.{side}", mirror(HIP, side), mirror(KNEE, side), "Hips")
+        bone(f"Shin.{side}", mirror(KNEE, side), mirror(ANKLE, side), f"Thigh.{side}")
+        bone(f"Foot.{side}", mirror(ANKLE, side), mirror(ANKLE, side) + Vector((0, -0.16, -0.06)), f"Shin.{side}")
+    bpy.ops.object.mode_set(mode="OBJECT")
+    return rig
+
+
+def bones(side):
+    """The weights of the arm and leg of one side."""
+    return {
+        "upper": {f"UpperArm.{side}": 1}, "fore": {f"Forearm.{side}": 1}, "hand": {f"Hand.{side}": 1},
+        "elbow": {f"UpperArm.{side}": 0.5, f"Forearm.{side}": 0.5},
+        "thigh": {f"Thigh.{side}": 1}, "shin": {f"Shin.{side}": 1}, "foot": {f"Foot.{side}": 1},
+        "knee": {f"Thigh.{side}": 0.5, f"Shin.{side}": 0.5},
+        "skirt": {"Hips": 0.55, f"Thigh.{side}": 0.45}}
+
+
+CHEST, HIPS, HEAD, WAIST = {"Chest": 1}, {"Hips": 1}, {"Head": 1}, {"Chest": 0.5, "Hips": 0.5}
+
+
+# ---- The body ---------------------------------------------------------------
+
+def face(b):
+    """Neck and head, a little larger than life so the face reads at 60 pixels."""
+    b.tube([((0, 0.01, 1.42), 0.068, 0.068, SKIN_DARK, CHEST), ((0, 0.005, 1.54), 0.065, 0.065, SKIN_DARK, HEAD)], sides=8)
+    b.tube([((0, -0.045, 1.50), 0.050, 0.050, SKIN, HEAD),
+            ((0, -0.025, 1.54), 0.100, 0.105, SKIN, HEAD),
+            ((0, 0.000, 1.64), 0.128, 0.140, SKIN, HEAD),
+            ((0, 0.005, 1.74), 0.130, 0.145, SKIN, HEAD),
+            ((0, 0.010, 1.82), 0.095, 0.105, SKIN, HEAD),
+            ((0, 0.010, 1.85), 0.045, 0.050, SKIN, HEAD)], sides=12)
+    b.box((0, -0.150, 1.635), (0.034, 0.05, 0.055), SKIN, HEAD)
+    b.box((0, -0.128, 1.572), (0.060, 0.022, 0.014), SKIN_DARK, HEAD)
+    for x in (-0.05, 0.05):
+        b.box((x, -0.132, 1.672), (0.036, 0.022, 0.040), EYE, HEAD)
+        b.box((x, -0.136, 1.708), (0.060, 0.022, 0.018), HAIR_DARK, HEAD)
+    for x in (-0.132, 0.132):
+        b.box((x, 0.0, 1.665), (0.025, 0.045, 0.065), SKIN, HEAD)
+
+
+def hair_crown(b, low):
+    """A cap of hair over the crown, reaching down to a height at the back."""
+    b.tube([((0, 0.070, low), 0.120, 0.080, HAIR_DARK, HEAD),
+            ((0, 0.055, max(low + 0.05, 1.63)), 0.148, 0.112, HAIR, HEAD),
+            ((0, 0.045, 1.72), 0.154, 0.128, HAIR, HEAD),
+            ((0, 0.010, 1.745), 0.156, 0.166, HAIR, HEAD),
+            ((0, 0.005, 1.82), 0.128, 0.142, HAIR, HEAD),
+            ((0, 0.010, 1.88), 0.060, 0.070, HAIR, HEAD)], sides=12)
+
+
+def hair_short(b):
+    hair_crown(b, 1.60)
+
+
+def hair_cropped(b):
+    b.tube([((0, 0.055, 1.66), 0.136, 0.098, HAIR_DARK, HEAD),
+            ((0, 0.012, 1.755), 0.138, 0.146, HAIR, HEAD),
+            ((0, 0.010, 1.82), 0.106, 0.116, HAIR, HEAD),
+            ((0, 0.010, 1.86), 0.050, 0.055, HAIR, HEAD)], sides=12)
+
+
+def hair_long(b):
+    hair_crown(b, 1.52)
+    b.tube([((0, 0.120, 1.30), 0.095, 0.035, HAIR_DARK, {"Head": 0.4, "Chest": 0.6}),
+            ((0, 0.115, 1.42), 0.135, 0.050, HAIR, {"Head": 0.7, "Chest": 0.3}),
+            ((0, 0.085, 1.60), 0.145, 0.085, HAIR, HEAD)], sides=10)
+    for x in (-0.135, 0.135):
+        b.tube([((x * 0.95, 0.0, 1.44), 0.026, 0.050, HAIR_DARK, HEAD), ((x, 0.0, 1.72), 0.032, 0.070, HAIR, HEAD)], sides=6)
+
+
+def hair_tied(b):
+    hair_crown(b, 1.64)
+    b.ball((0, 0.195, 1.735), (0.050, 0.050, 0.050), HAIR, HEAD, sides=8, rows=5)
+    b.tube([((0, 0.215, 1.46), 0.018, 0.018, HAIR_DARK, HEAD),
+            ((0, 0.225, 1.62), 0.042, 0.036, HAIR, HEAD),
+            ((0, 0.215, 1.72), 0.032, 0.030, HAIR, HEAD)], sides=8)
+
+
+def beard_short(b):
+    b.tube([((0, -0.080, 1.475), 0.035, 0.030, HAIR_DARK, HEAD),
+            ((0, -0.065, 1.525), 0.088, 0.080, HAIR, HEAD),
+            ((0, -0.040, 1.585), 0.120, 0.106, HAIR, HEAD)], sides=10)
+
+
+def beard_full(b):
+    b.tube([((0, -0.135, 1.33), 0.022, 0.018, HAIR_DARK, HEAD),
+            ((0, -0.120, 1.42), 0.072, 0.045, HAIR, HEAD),
+            ((0, -0.070, 1.52), 0.105, 0.088, HAIR, HEAD),
+            ((0, -0.040, 1.60), 0.128, 0.112, HAIR, HEAD)], sides=10)
+    moustache(b)
+
+
+def moustache(b):
+    for x in (-1, 1):
+        b.box((0.032 * x, -0.152, 1.592), (0.066, 0.026, 0.024), HAIR, HEAD, Euler((0, 0.35 * x, 0)).to_matrix())
+
+
+# ---- Clothes and armour -----------------------------------------------------
+
+def sleeves(b, color, size=1.0, shoulder=True):
+    """Upper arms, which belong to what is worn on the chest."""
+    for side in "RL":
+        w = bones(side)
+        if shoulder:
+            b.ball(mirror(SHOULDER + Vector((0.02, 0, 0)), side), (0.092 * size, 0.092 * size, 0.085 * size), color, w["upper"], sides=8)
+        b.tube([(mirror(SHOULDER, side), 0.080 * size, 0.080 * size, color, w["upper"]),
+                (mirror(SHOULDER.lerp(ELBOW, 0.75), side), 0.074 * size, 0.074 * size, color, w["upper"]),
+                (mirror(ELBOW, side), 0.069 * size, 0.069 * size, color, w["elbow"]),
+                (mirror(ELBOW.lerp(WRIST, 0.12), side), 0.062, 0.062, color, w["fore"])], sides=8)
+
+
+def forearms(b, cuff, sleeve, palm, cuff_size=1.0):
+    for side in "RL":
+        w = bones(side)
+        b.tube([(mirror(ELBOW, side), 0.064, 0.064, sleeve, w["elbow"]),
+                (mirror(ELBOW.lerp(WRIST, 0.30), side), 0.066 * cuff_size, 0.066 * cuff_size, cuff, w["fore"]),
+                (mirror(WRIST, side), 0.057 * cuff_size, 0.057 * cuff_size, cuff, w["fore"])], sides=8)
+        b.ball(mirror(PALM + Vector((0, 0, 0.01)), side), (0.058, 0.066, 0.076), palm, w["hand"], sides=8, rows=5)
+
+
+def trousers(b, color, knee, size=1.0):
+    b.tube([((0, 0.01, 0.82), 0.19, 0.145, color, HIPS), ((0, 0.01, 0.98), 0.165, 0.122, color, HIPS)], sides=10)
+    for side in "RL":
+        w = bones(side)
+        b.tube([(mirror(HIP + Vector((0, 0, 0.02)), side), 0.108 * size, 0.115 * size, color, w["thigh"]),
+                (mirror(HIP.lerp(KNEE, 0.6), side), 0.092 * size, 0.098 * size, color, w["thigh"]),
+                (mirror(KNEE, side), 0.078 * size, 0.082 * size, knee, w["knee"]),
+                (mirror(KNEE.lerp(ANKLE, 0.35), side), 0.076, 0.080, color, w["shin"]),
+                (mirror(KNEE.lerp(ANKLE, 0.75), side), 0.062, 0.066, color, w["shin"])], sides=8)
+
+
+def boots(b, top, leather, sole, rim, size=1.0):
+    """top: how far up the shin they reach, from 0 at the knee to 1 at the ankle."""
+    for side in "RL":
+        w = bones(side)
+        b.tube([(mirror(KNEE.lerp(ANKLE, top), side), 0.092 * size, 0.094 * size, rim, w["shin"]),
+                (mirror(KNEE.lerp(ANKLE, top + 0.10), side), 0.084 * size, 0.088 * size, leather, w["shin"]),
+                (mirror(ANKLE, side), 0.068 * size, 0.074 * size, leather, w["shin"])], sides=8)
+        x = mirror(ANKLE, side).x
+        b.tube([((x, -0.045, 0.0), 0.074 * size, 0.160, sole, w["foot"]),
+                ((x, -0.045, 0.03), 0.076 * size, 0.160, leather, w["foot"]),
+                ((x, -0.010, 0.11), 0.066 * size, 0.095, leather, w["foot"])], sides=10)
+
+
+def torso(b, main, collar, belt, skirt, skirt_edge, size=1.0, low=0.72, buckle=GOLD):
+    b.tube([((0, 0.01, low), 0.235 * size, 0.185 * size, skirt_edge, HIPS),
+            ((0, 0.01, low + 0.04), 0.225 * size, 0.175 * size, skirt, HIPS),
+            ((0, 0, 0.98), 0.175 * size, 0.130 * size, belt, HIPS),
+            ((0, 0, 1.04), 0.172 * size, 0.128 * size, main, WAIST),
+            ((0, 0, 1.22), 0.215 * size, 0.145 * size, main, CHEST),
+            ((0, 0.005, 1.36), 0.235 * size, 0.140 * size, main, CHEST),
+            ((0, 0.01, 1.44), 0.150, 0.110, collar, CHEST),
+            ((0, 0.01, 1.48), 0.085, 0.085, collar, CHEST)], sides=12)
+    b.box((0, -0.135 * size, 1.01), (0.07, 0.03, 0.07), buckle, HIPS)
+
+
+def pouch(b):
+    b.box((0.15, -0.09, 0.95), (0.09, 0.08, 0.11), LEATHER_DARK, HIPS)
+
+
+def tabard(b, size, low):
+    """A strip of team cloth over armour, front and back."""
+    for y, turn in ((-1, 1), (1, -1)):
+        depth = 0.150 * size
+        rows = [((0.095, y * (depth + 0.030), low), HIPS), ((0.085, y * depth, 0.98), HIPS),
+                ((0.095, y * (depth + 0.020), 1.20), CHEST), ((0.085, y * (depth + 0.004), 1.38), CHEST)]
+        made = [(b.vert((-x, yy, z), w), b.vert((x, yy, z), w)) for (x, yy, z), w in rows]
+        for i, (p, q) in enumerate(zip(made, made[1:])):
+            quad = (p[0], p[1], q[1], q[0])
+            b.face(quad if turn > 0 else reversed(quad), CLOTH_DARK if i == 0 else CLOTH)
+
+
+def plain_chest(b):
+    torso(b, CLOTH, CLOTH_DARK, LEATHER, CLOTH, CLOTH_DARK)
+    sleeves(b, CLOTH)
+    pouch(b)
+
+
+def plain_gloves(b):
+    forearms(b, SKIN, SKIN, SKIN, 0.92)
+
+
+def plain_legs(b):
+    trousers(b, TROUSERS, TROUSERS)
+
+
+def plain_boots(b):
+    boots(b, 0.55, LEATHER_LIGHT, LEATHER_DARK, LEATHER)
+
+
+def leather_head(b):
+    """A stitched leather cap with a rim and ear flaps."""
+    b.tube([((0, 0.065, 1.55), 0.135, 0.095, LEATHER_DARK, HEAD),
+            ((0, 0.050, 1.64), 0.156, 0.118, LEATHER, HEAD),
+            ((0, 0.008, 1.740), 0.166, 0.176, LEATHER_LIGHT, HEAD),
+            ((0, 0.008, 1.765), 0.158, 0.168, LEATHER, HEAD),
+            ((0, 0.008, 1.84), 0.120, 0.132, LEATHER, HEAD),
+            ((0, 0.010, 1.90), 0.045, 0.050, LEATHER_DARK, HEAD)], sides=12)
+    for x in (-0.142, 0.142):
+        b.box((x, -0.005, 1.645), (0.030, 0.095, 0.15), LEATHER, HEAD)
+
+
+def leather_shoulders(b):
+    for side in "RL":
+        w, s = bones(side)["upper"], mirror(SHOULDER, side)
+        b.ball((s.x * 1.04, s.y, s.z + 0.012), (0.118, 0.118, 0.100), LEATHER_LIGHT, w, sides=9, rows=4, start=0.45)
+        b.tube([((s.x * 1.10, s.y, s.z - 0.09), 0.100, 0.104, LEATHER_DARK, w),
+                ((s.x * 1.08, s.y, s.z - 0.065), 0.110, 0.112, LEATHER, w),
+                ((s.x * 1.05, s.y, s.z + 0.005), 0.114, 0.114, LEATHER, w)], sides=9)
+
+
+def leather_chest(b):
+    """A laced jerkin over a shirt of the team colour."""
+    torso(b, LEATHER, LEATHER_DARK, LEATHER_DARK, CLOTH, CLOTH_DARK, 1.06)
+    b.tube([((0, 0.01, 0.84), 0.226, 0.178, LEATHER_DARK, HIPS), ((0, 0.01, 0.87), 0.222, 0.172, LEATHER, HIPS),
+            ((0, 0, 0.985), 0.188, 0.140, LEATHER, HIPS)], sides=12, caps=(False, False))
+    sleeves(b, CLOTH)
+    for z in (1.12, 1.20, 1.28):
+        b.box((0, -0.158, z), (0.075, 0.022, 0.018), LINEN, CHEST)
+    pouch(b)
+
+
+def leather_gloves(b):
+    forearms(b, LEATHER, CLOTH, LEATHER_LIGHT, 1.10)
+
+
+def leather_legs(b):
+    trousers(b, TROUSERS, LEATHER, 1.03)
+
+
+def leather_boots(b):
+    boots(b, 0.20, LEATHER, LEATHER_DARK, LEATHER_LIGHT)
+
+
+def mail_head(b):
+    """A mail coif under an iron cap with a nose guard."""
+    b.tube([((0, 0.020, 1.40), 0.150, 0.135, MAIL_DARK, CHEST),
+            ((0, 0.035, 1.47), 0.118, 0.112, MAIL, HEAD),
+            ((0, 0.040, 1.56), 0.142, 0.118, MAIL, HEAD),
+            ((0, 0.045, 1.74), 0.156, 0.130, MAIL, HEAD)], sides=12)
+    b.tube([((0, 0.006, 1.725), 0.166, 0.176, STEEL_DARK, HEAD),
+            ((0, 0.006, 1.760), 0.162, 0.172, STEEL, HEAD),
+            ((0, 0.006, 1.85), 0.118, 0.130, STEEL, HEAD),
+            ((0, 0.008, 1.94), 0.022, 0.024, STEEL_LIGHT, HEAD)], sides=12)
+    b.box((0, -0.176, 1.680), (0.028, 0.022, 0.12), STEEL_DARK, HEAD)
+
+
+def mail_shoulders(b):
+    """A mail mantle with small iron caps."""
+    b.tube([((0, 0.01, 1.30), 0.285, 0.185, MAIL_DARK, CHEST),
+            ((0, 0.01, 1.33), 0.278, 0.180, MAIL, CHEST),
+            ((0, 0.01, 1.43), 0.205, 0.140, MAIL, CHEST),
+            ((0, 0.01, 1.48), 0.105, 0.100, MAIL_DARK, CHEST)], sides=14, caps=(False, True))
+    for side in "RL":
+        s = mirror(SHOULDER, side)
+        b.ball((s.x * 1.06, s.y, s.z + 0.01), (0.120, 0.118, 0.100), IRON, bones(side)["upper"], sides=9, rows=4, start=0.45)
+
+
+def mail_chest(b):
+    """A long mail shirt with a tabard."""
+    torso(b, MAIL, MAIL_DARK, LEATHER, MAIL, MAIL_DARK, 1.08, low=0.66)
+    sleeves(b, MAIL, 1.06)
+    tabard(b, 1.08, 0.62)
+
+
+def mail_gloves(b):
+    forearms(b, LEATHER, MAIL, MAIL_DARK, 1.12)
+
+
+def mail_legs(b):
+    trousers(b, MAIL, MAIL_DARK, 1.02)
+
+
+def mail_boots(b):
+    boots(b, 0.25, LEATHER_DARK, LEATHER_DARK, LEATHER)
+    for side in "RL":
+        w, x = bones(side), mirror(ANKLE, side).x
+        b.box((mirror(KNEE.lerp(ANKLE, 0.55), side) + Vector((0, -0.080, 0))), (0.075, 0.028, 0.20), IRON, w["shin"])
+        b.ball((x, -0.150, 0.03), (0.076, 0.070, 0.055), IRON, w["foot"], sides=8, rows=4, start=0.4)
+
+
+def plate_head(b):
+    """A closed helmet with a slit, breaths and a plume of the team colour."""
+    b.tube([((0, 0.000, 1.45), 0.120, 0.120, GOLD, HEAD),
+            ((0, 0.000, 1.48), 0.128, 0.132, STEEL_DARK, HEAD),
+            ((0, 0.000, 1.56), 0.158, 0.168, STEEL, HEAD),
+            ((0, 0.000, 1.74), 0.168, 0.178, STEEL, HEAD),
+            ((0, 0.005, 1.85), 0.128, 0.138, STEEL_LIGHT, HEAD),
+            ((0, 0.010, 1.92), 0.040, 0.050, STEEL_LIGHT, HEAD)], sides=12)
+    b.box((0, -0.172, 1.682), (0.200, 0.030, 0.026), EYE, HEAD)
+    b.box((0, -0.182, 1.62), (0.024, 0.030, 0.20), GOLD, HEAD)
+    for x in (-0.062, 0.062):
+        for z in (1.56, 1.60):
+            b.box((x, -0.166, z), (0.045, 0.026, 0.012), STEEL_DARK, HEAD)
+    b.tube([((0, 0.020, 1.89), 0.020, 0.030, CLOTH_DARK, HEAD),
+            ((0, 0.040, 1.98), 0.034, 0.066, CLOTH, HEAD),
+            ((0, 0.115, 2.00), 0.036, 0.060, CLOTH, HEAD),
+            ((0, 0.200, 1.90), 0.026, 0.040, CLOTH, HEAD),
+            ((0, 0.235, 1.76), 0.008, 0.012, CLOTH_DARK, HEAD)], sides=8)
+
+
+def plate_shoulders(b):
+    for side in "RL":
+        w, s = bones(side)["upper"], mirror(SHOULDER, side)
+        b.ball((s.x * 1.05, s.y, s.z + 0.010), (0.140, 0.138, 0.125), STEEL, w, sides=10, rows=4, start=0.42)
+        b.tube([((s.x * 1.13, s.y, s.z - 0.13), 0.104, 0.108, GOLD, w),
+                ((s.x * 1.12, s.y, s.z - 0.105), 0.112, 0.114, STEEL_DARK, w),
+                ((s.x * 1.10, s.y, s.z - 0.06), 0.126, 0.126, STEEL, w),
+                ((s.x * 1.07, s.y, s.z + 0.00), 0.132, 0.132, STEEL, w)], sides=10)
+
+
+def plate_chest(b):
+    """A breastplate with a ridge, over mail sleeves and a skirt of plates and cloth."""
+    torso(b, MAIL_DARK, MAIL_DARK, LEATHER, CLOTH, CLOTH_DARK, 1.0, low=0.66)
+    b.tube([((0, 0.01, 0.80), 0.236, 0.186, STEEL_DARK, HIPS),
+            ((0, 0.01, 0.86), 0.226, 0.176, STEEL, HIPS),
+            ((0, 0.01, 0.94), 0.202, 0.157, STEEL_DARK, HIPS),
+            ((0, 0, 1.00), 0.190, 0.145, LEATHER, HIPS),
+            ((0, 0, 1.055), 0.188, 0.144, STEEL, WAIST),
+            ((0, -0.01, 1.22), 0.238, 0.176, STEEL, CHEST),
+            ((0, 0.000, 1.35), 0.250, 0.160, STEEL, CHEST),
+            ((0, 0.01, 1.44), 0.165, 0.125, GOLD, CHEST),
+            ((0, 0.01, 1.47), 0.125, 0.115, GOLD, CHEST)], sides=12)
+    sleeves(b, MAIL_DARK)
+    b.box((0, -0.178, 1.24), (0.030, 0.03, 0.26), GOLD, CHEST)
+    b.box((0, -0.150, 1.03), (0.08, 0.03, 0.08), GOLD, HIPS)
+
+
+def plate_gloves(b):
+    forearms(b, STEEL, MAIL_DARK, STEEL_DARK, 1.18)
+    for side in "RL":
+        w = bones(side)
+        b.ball(mirror(ELBOW, side), (0.084, 0.088, 0.078), STEEL, w["elbow"], sides=8, rows=5)
+        b.tube([(mirror(ELBOW.lerp(WRIST, 0.88), side), 0.072, 0.076, STEEL, w["fore"]),
+                (mirror(ELBOW.lerp(WRIST, 1.02), side), 0.086, 0.090, GOLD, w["fore"])], sides=8)
+
+
+def plate_legs(b):
+    trousers(b, MAIL_DARK, MAIL_DARK)
+    for side in "RL":
+        w = bones(side)
+        b.tube([(mirror(HIP.lerp(KNEE, 0.15), side), 0.122, 0.128, STEEL, w["thigh"]),
+                (mirror(HIP.lerp(KNEE, 0.80), side), 0.098, 0.104, STEEL_DARK, w["thigh"])], sides=8)
+        b.ball(mirror(KNEE + Vector((0, -0.020, 0)), side), (0.094, 0.098, 0.082), STEEL_LIGHT, w["knee"], sides=8, rows=5)
+
+
+def plate_boots(b):
+    boots(b, 0.16, STEEL, STEEL_DARK, GOLD, 1.10)
+
+
+def robe_head(b):
+    """A deep hood. The face stays in its shadow."""
+    b.tube([((0, 0.020, 1.38), 0.190, 0.155, CLOTH_DARK, CHEST),
+            ((0, 0.040, 1.47), 0.142, 0.128, CLOTH, HEAD),
+            ((0, 0.055, 1.60), 0.168, 0.128, CLOTH, HEAD),
+            ((0, 0.040, 1.74), 0.174, 0.158, CLOTH, HEAD),
+            ((0, 0.010, 1.765), 0.170, 0.194, CLOTH_DARK, HEAD),
+            ((0, 0.010, 1.86), 0.120, 0.150, CLOTH, HEAD),
+            ((0, 0.060, 1.95), 0.030, 0.045, CLOTH, HEAD)], sides=12)
+    for x in (-1, 1):
+        b.tube([((0.105 * x, -0.095, 1.46), 0.030, 0.045, CLOTH_DARK, HEAD),
+                ((0.150 * x, -0.075, 1.62), 0.028, 0.070, CLOTH, HEAD),
+                ((0.135 * x, -0.090, 1.78), 0.040, 0.080, CLOTH, HEAD)], sides=6)
+
+
+def robe_chest(b):
+    """A robe to the ankles with wide sleeves."""
+    torso(b, CLOTH, CLOTH_DARK, GOLD, CLOTH, CLOTH, 1.03, low=0.80, buckle=LEATHER_DARK)
+    # The front and back of the hem swing with both legs, the sides with their own.
+    rings, sides = [(0.12, 0.300, 0.290, 0.80), (0.18, 0.290, 0.280, 0.80), (0.46, 0.250, 0.225, 0.70), (0.88, 0.205, 0.155, 0.0)], 14
+    rows = []
+    for z, rx, ry, swing in rings:
+        row = []
+        for i in range(sides):
+            a = math.tau * (i + 0.5) / sides
+            right = 0.5 - 0.5 * math.cos(a)
+            # The back of the hem is pushed out by the heel that comes up behind.
+            shin = 0.6 if z < 0.4 and math.sin(a) > -0.3 else 0
+            weights = {"Hips": 1 - swing}
+            for leg, share in (("R", right), ("L", 1 - right)):
+                weights[f"Thigh.{leg}"] = swing * share * (1 - shin)
+                weights[f"Shin.{leg}"] = swing * share * shin
+            row.append(b.vert((math.cos(a) * rx, 0.01 + math.sin(a) * ry, z), {k: v for k, v in weights.items() if v > 0.01}))
+        rows.append(row)
+    for index, (low, high) in enumerate(zip(rows, rows[1:])):
+        for i in range(sides):
+            j = (i + 1) % sides
+            b.face((low[i], low[j], high[j], high[i]), GOLD if index == 0 else CLOTH)
+    sleeves(b, CLOTH, 1.05)
+    for side in "RL":
+        w = bones(side)
+        b.tube([(mirror(ELBOW, side), 0.078, 0.078, CLOTH, w["elbow"]),
+                (mirror(ELBOW.lerp(WRIST, 0.80), side), 0.108, 0.112, CLOTH_DARK, w["fore"]),
+                (mirror(ELBOW.lerp(WRIST, 0.90), side), 0.112, 0.116, CLOTH_DARK, w["fore"])], sides=8)
+
+
+PARTS = {
+    "Face": face,
+    "HairShort": hair_short, "HairCropped": hair_cropped, "HairLong": hair_long, "HairTied": hair_tied,
+    "BeardShort": beard_short, "BeardFull": beard_full, "BeardMoustache": moustache,
+    "PlainChest": plain_chest, "PlainGloves": plain_gloves, "PlainLegs": plain_legs, "PlainBoots": plain_boots,
+    "LeatherHead": leather_head, "LeatherShoulders": leather_shoulders, "LeatherChest": leather_chest,
+    "LeatherGloves": leather_gloves, "LeatherLegs": leather_legs, "LeatherBoots": leather_boots,
+    "MailHead": mail_head, "MailShoulders": mail_shoulders, "MailChest": mail_chest,
+    "MailGloves": mail_gloves, "MailLegs": mail_legs, "MailBoots": mail_boots,
+    "PlateHead": plate_head, "PlateShoulders": plate_shoulders, "PlateChest": plate_chest,
+    "PlateGloves": plate_gloves, "PlateLegs": plate_legs, "PlateBoots": plate_boots,
+    "RobeHead": robe_head, "RobeChest": robe_chest,
+}
+
+
+# ---- Weapons ----------------------------------------------------------------
+# Built in the space of the grip bone, with the origin in the hand: Z is the direction of the blade,
+# the shaft or a flying arrow, and Y is the way its edge points. All are thicker than real ones, so they stay visible.
+
+NONE = {}
+
+
+def pole(b, low, high, color, radius=0.022):
+    b.tube([((0, 0, low), radius, radius, color, NONE), ((0, 0, high), radius, radius, color, NONE)], sides=6)
+
+
+def sword(b, length, width, blade, hilt, guard=0.27):
+    b.tube([((0, 0, 0.10), 0.018, width, blade, NONE),
+            ((0, 0, length - 0.16), 0.016, width * 0.85, blade, NONE),
+            ((0, 0, length), 0.004, 0.006, blade, NONE)], sides=4)
+    b.box((0, 0, 0.085), (0.05, guard, 0.045), hilt, NONE)
+    pole(b, -0.10, 0.07, LEATHER_DARK)
+    b.ball((0, 0, -0.13), (0.038, 0.038, 0.038), hilt, NONE, sides=6, rows=4)
+
+
+def spear(b, head, collar, wings):
+    pole(b, -0.62, 0.98, WOOD)
+    b.tube([((0, 0, 0.94), 0.030, 0.030, collar, NONE), ((0, 0, 1.02), 0.026, 0.026, collar, NONE)], sides=6)
+    b.tube([((0, 0, 1.00), 0.014, 0.022, head, NONE), ((0, 0, 1.08), 0.018, 0.060, head, NONE),
+            ((0, 0, 1.28), 0.004, 0.006, head, NONE)], sides=4)
+    if wings:
+        b.box((0, 0, 0.99), (0.030, 0.20, 0.032), collar, NONE)
+
+
+def axe(b, double, metal, length):
+    pole(b, -0.16, length, WOOD_DARK, 0.024)
+    for way in ((1, -1) if double else (1,)):
+        points = [(0.02, length - 0.17), (0.02, length - 0.04), (0.20, length + 0.02), (0.235, length - 0.11), (0.20, length - 0.24)]
+        front = [b.vert((0.022 if y < 0.1 else 0.005, y * way, z), NONE) for y, z in points]
+        back = [b.vert((-0.022 if y < 0.1 else -0.005, y * way, z), NONE) for y, z in points]
+        b.face(front, metal)
+        b.face(reversed(back), metal)
+        for i in range(5):
+            j = (i + 1) % 5
+            b.face((front[i], back[i], back[j], front[j]), STEEL_LIGHT if i in (2, 3) else STEEL_DARK)
+    b.box((0, 0, length - 0.105), (0.055, 0.07, 0.15), STEEL_DARK, NONE)
+    if not double:
+        b.box((0, -0.05, length - 0.105), (0.040, 0.07, 0.06), metal, NONE)
+
+
+def moving(color):
+    return (*color[:3], 0.75)
+
+
+def bow(b, height, wood, grip):
+    """The limbs go up and down along Y. The string and the arrow move with the String bone."""
+    curve = [(0.00, 0.0), (0.30, 0.020), (0.62, -0.035), (0.88, -0.115), (1.00, -STRING + 0.015)]
+    for way in (1, -1):
+        rings = [((0, way * share * height, z), 0.026 - 0.014 * share, 0.032 - 0.018 * share, wood, NONE) for share, z in curve]
+        b.tube(rings, sides=6, frame=(Vector((1, 0, 0)), Vector((0, 0, 1))))
+        tip = (0, way * height * 0.98, -STRING + 0.02)
+        for x in (-0.014, 0.014):
+            middle = b.vert((x, 0, -STRING), NONE)
+            a, c = b.vert((x, tip[1], tip[2]), NONE), b.vert((-x, tip[1], tip[2]), NONE)
+            b.face((middle, a, c), LINEN)
+            b.string += [middle]
+    b.box((0, 0, 0), (0.060, 0.14, 0.066), grip, NONE)
+    b.tube([((0, 0, -STRING), 0.010, 0.010, moving(WOOD), NONE), ((0, 0, 0.56), 0.010, 0.010, moving(WOOD), NONE)], sides=4)
+    b.tube([((0, 0, 0.55), 0.026, 0.026, moving(STEEL), NONE), ((0, 0, 0.64), 0.002, 0.002, moving(STEEL), NONE)], sides=4)
+    b.box((0, 0, -STRING + 0.06), (0.008, 0.065, 0.10), moving(FEATHER), NONE)
+    b.box((0, 0, -STRING + 0.06), (0.065, 0.008, 0.10), moving(FEATHER), NONE)
+
+
+def staff(b, gem, gem_light, metal):
+    pole(b, -0.80, 0.62, WOOD_DARK, 0.025)
+    b.tube([((0, 0, 0.58), 0.034, 0.034, metal, NONE), ((0, 0, 0.66), 0.046, 0.046, metal, NONE)], sides=6)
+    if gem:
+        b.ball((0, 0, 0.76), (0.078, 0.078, 0.090), gem, NONE, sides=8, rows=5)
+        b.ball((0.02, 0.02, 0.79), (0.066, 0.066, 0.075), gem_light, NONE, sides=6, rows=4)
+        for a in range(3):
+            c, s = math.cos(a * math.tau / 3), math.sin(a * math.tau / 3)
+            b.tube([((c * 0.040, s * 0.040, 0.64), 0.013, 0.013, metal, NONE),
+                    ((c * 0.100, s * 0.100, 0.74), 0.012, 0.012, metal, NONE),
+                    ((c * 0.070, s * 0.070, 0.87), 0.004, 0.004, metal, NONE)], sides=4)
+    else:
+        # A crook grown out of the wood.
+        points = [(0.00, 0.64), (0.075, 0.71), (0.085, 0.80), (0.02, 0.86), (-0.055, 0.81), (-0.035, 0.74)]
+        b.tube([((0, y, z), 0.026 - 0.003 * i, 0.026 - 0.003 * i, WOOD_DARK, NONE) for i, (y, z) in enumerate(points)], sides=6)
+
+
+def shield(b, outline, thickness, rim, boss):
+    """The front is on the -X side, away from the arm. outline: points around the edge as (Y, Z)."""
+    middle = b.vert((-0.075 - thickness, 0, 0), NONE)
+    behind = b.vert((-0.045, 0, 0), NONE)
+    inner = [b.vert((-0.060 - thickness * 0.6, y * 0.86, z * 0.86), NONE) for y, z in outline]
+    outer = [b.vert((-0.050, y, z), NONE) for y, z in outline]
+    back = [b.vert((-0.030, y, z), NONE) for y, z in outline]
+    count = len(outline)
+    for i in range(count):
+        j = (i + 1) % count
+        b.face((middle, inner[i], inner[j]), CLOTH)
+        b.face((inner[i], outer[i], outer[j], inner[j]), rim)
+        b.face((outer[i], back[i], back[j], outer[j]), rim)
+        b.face((behind, back[j], back[i]), WOOD_DARK)
+    b.ball((-0.078 - thickness, 0, 0), (0.045, 0.066, 0.066), boss, NONE, sides=8, rows=5)
+
+
+def round_shield(b):
+    shield(b, [(math.cos(a) * 0.30, math.sin(a) * 0.30) for a in (math.tau * i / 14 for i in range(14))], 0.045, LEATHER_LIGHT, IRON)
+
+
+def kite_shield(b):
+    # Y points down when the arm hangs, so the long point is at +Y.
+    half = [(-0.30, 0.10), (-0.26, 0.20), (-0.10, 0.245), (0.10, 0.215), (0.30, 0.12), (0.46, 0.0)]
+    shield(b, half + [(y, -z) for y, z in reversed(half[:-1])], 0.040, STEEL, GOLD)
+
+
+WEAPONS = {
+    "ShortSword": lambda b: sword(b, 0.70, 0.050, IRON, LEATHER, 0.20),
+    "LongSword": lambda b: sword(b, 0.88, 0.052, STEEL_LIGHT, GOLD),
+    "LevySpear": lambda b: spear(b, IRON, LEATHER, False),
+    "WingedSpear": lambda b: spear(b, STEEL_LIGHT, GOLD, True),
+    "HandAxe": lambda b: axe(b, False, IRON, 0.56),
+    "BattleAxe": lambda b: axe(b, True, STEEL, 0.78),
+    "TrainingBow": lambda b: bow(b, 0.56, WOOD, LEATHER),
+    "WarBow": lambda b: bow(b, 0.68, WOOD_DARK, GOLD),
+    "WoodenStaff": lambda b: staff(b, None, None, LEATHER),
+    "FireStaff": lambda b: staff(b, FIRE, FIRE_LIGHT, GOLD),
+    "RoundShield": round_shield,
+    "KiteShield": kite_shield,
+}
+
+
+# ---- Animation -------------------------------------------------------------
+
+# The size of the arrow and string bone while no arrow is held. Not 0, which has no direction.
+HIDDEN = 0.001
+
+
+def pose(rig, frame, turns, lift=0.0):
+    """turns: bone -> degrees around the character's X, Y and Z axes, in that order.
+
+    -X swings a limb forward, +X bends a knee. +Z turns to the character's left.
+    """
+    for bone in rig.pose.bones:
+        value = turns.get(bone.name, (0, 0, 0))
+        order = value[3] if len(value) > 3 else "XYZ"
+        turn = Euler([math.radians(v) for v in value[:3]], order).to_matrix()
+        rest = bone.bone.matrix_local.to_3x3()
+        bone.rotation_mode = "QUATERNION"
+        previous = bone.rotation_quaternion.copy()
+        bone.rotation_quaternion = (rest.inverted() @ turn @ rest).to_quaternion()
+        bone.rotation_quaternion.make_compatible(previous)
+        bone.keyframe_insert("rotation_quaternion", frame=frame)
+    hips = rig.pose.bones["Hips"]
+    hips.location = hips.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, lift))
+    hips.keyframe_insert("location", frame=frame)
+    string = rig.pose.bones["String"]
+    string.location, string.scale = (0, 0, 0), (HIDDEN, HIDDEN, HIDDEN)
+    string.keyframe_insert("location", frame=frame)
+    string.keyframe_insert("scale", frame=frame)
+
+
+# Sword held low and out to the side, so it shows from every direction. Left arm relaxed.
+READY = {"upper": (6, 4, 0), "fore": (-34, 0, 0), "hand": (12, 0, -48)}
+ARMS = {"UpperArm.R": READY["upper"], "Forearm.R": READY["fore"], "Hand.R": READY["hand"],
+        "UpperArm.L": (5, -3, 0), "Forearm.L": (-26, 0, 0)}
+
+
+def with_arms(**changes):
+    result = dict(ARMS)
+    result.update({name.replace("_", "."): value for name, value in changes.items()})
+    return result
+
+
+def animate_attack(rig, keys):
+    """keys: frame, body twist, lean, right upper arm, forearm, hand, lift. The first and last are the ready pose."""
+    legs = {"Thigh_L": (-26, -4, 0), "Shin_L": (24, 0, 0), "Thigh_R": (20, 6, 0), "Shin_R": (12, 0, 0), "Foot_R": (-24, 0, 0)}
+    last = keys[-1][0]
+    for frame, twist, lean, upper, fore, hand, lift in keys:
+        moving = {} if frame in (1, last) else legs
+        pose(rig, frame, with_arms(Hips=(lean / 3, 0, twist * 0.3), Chest=(lean * 2 / 3, 0, twist * 0.7), Head=(-lean / 2, 0, -twist * 0.7),
+                                   UpperArm_R=upper, Forearm_R=fore, Hand_R=hand,
+                                   UpperArm_L=(14, -28, 0), Forearm_L=(-60, 0, 0), **moving), lift=lift)
+    return 1, last
+
+
+FLAT = (72, 90, 0, "YXZ")  # Blade in line with the arm, its edge leading a sideways cut.
+
+
+def ready(frame):
+    return (frame, 0, 12, READY["upper"], READY["fore"], READY["hand"], 0)
+
+
+def animate_swing(rig):
+    """A sideways cut from the right."""
+    return animate_attack(rig, [
+        ready(1),
+        (6, -48, 12, (-72, 0, -78), (-62, 0, 0), (20, 90, 0, "YXZ"), -0.03),
+        (8, -40, 12, (-80, 0, -66), (-40, 0, 0), FLAT, -0.04),
+        (10, 5, 12, (-82, 0, -14), (-8, 0, 0), FLAT, -0.06),
+        (12, 42, 12, (-78, 0, 36), (-10, 0, 0), FLAT, -0.06),
+        (15, 54, 12, (-66, 0, 52), (-30, 0, 0), FLAT, -0.05),
+        ready(22)])
+
+
+def animate_chop(rig):
+    """A heavy cut from above the head."""
+    return animate_attack(rig, [
+        ready(1),
+        (7, -22, -10, (-150, 0, -8), (-58, 0, 0), (24, 0, 0), 0.0),
+        (9, -18, -6, (-146, 0, -6), (-44, 0, 0), (40, 0, 0), -0.01),
+        (11, 4, 16, (-104, 0, 4), (-14, 0, 0), (68, 0, 0), -0.05),
+        (13, 16, 32, (-58, 0, 12), (-8, 0, 0), (66, 0, 0), -0.09),
+        (17, 16, 30, (-46, 0, 14), (-16, 0, 0), (56, 0, 0), -0.08),
+        ready(25)])
+
+
+def animate_backhand(rig):
+    """A quick cut from the left, back across the body."""
+    return animate_attack(rig, [
+        ready(1),
+        (5, 46, 12, (-64, 0, 58), (-72, 0, 0), (40, 90, 0, "YXZ"), -0.03),
+        (7, 40, 12, (-74, 0, 48), (-46, 0, 0), FLAT, -0.04),
+        (9, 4, 12, (-80, 0, 4), (-10, 0, 0), FLAT, -0.05),
+        (11, -34, 10, (-76, 0, -44), (-6, 0, 0), FLAT, -0.05),
+        (14, -44, 8, (-62, 0, -60), (-20, 0, 0), FLAT, -0.04),
+        ready(20)])
+
+
+# The clips below are described by where the hands and the weapon are, and the arms follow.
+
+class Pose:
+    """fk: turns like in pose(). right, left: (hand position, direction of the grip, which way its Z axis points).
+    pull: how far the string is behind the bow hand; the right hand then holds it. arrow: 1 when one is on the string."""
+
+    def __init__(self, fk=None, lift=0.0, right=None, left=None, pull=None, arrow=0):
+        self.fk = dict(ARMS)
+        self.fk.update({name.replace("_", "."): value for name, value in (fk or {}).items()})
+        self.lift, self.right, self.left, self.pull, self.arrow = lift, right, left, pull, arrow
+
+
+def turn_of(value):
+    return Euler([math.radians(v) for v in value[:3]], value[3] if len(value) > 3 else "XYZ").to_quaternion()
+
+
+def blend(a, b, t):
+    def hand(p, q):
+        return p and q and tuple(Vector(u).lerp(Vector(v), t) for u, v in zip(p, q))
+    result = Pose(lift=a.lift + (b.lift - a.lift) * t, right=hand(a.right, b.right), left=hand(a.left, b.left),
+                  pull=a.pull if b.pull is None else b.pull if a.pull is None else a.pull + (b.pull - a.pull) * t, arrow=a.arrow)
+    # The string is only held between two poses that both hold it.
+    if a.pull is None or b.pull is None:
+        result.pull = None
+    result.fk = {name: turn_of(a.fk.get(name, (0, 0, 0))).slerp(turn_of(b.fk.get(name, (0, 0, 0))), t) for name in {**a.fk, **b.fk}}
+    return result
+
+
+def reach(rig, side, target):
+    """Bends the arm so that the hand holds something at a place, in a direction."""
+    palm, aim, up = Vector(target[0]), Vector(target[1]).normalized(), Vector(target[2])
+    bones_of = [rig.pose.bones[f"{name}.{side}"] for name in ("UpperArm", "Forearm", "Hand")]
+    upper, fore, hand = bones_of
+    up = (up - aim * up.dot(aim)).normalized()
+    grip = Matrix((aim.cross(up), aim, up)).transposed()
+    rest = hand.bone.matrix_local.to_3x3().inverted() @ rig.data.bones[f"Grip.{side}"].matrix_local.to_3x3()
+    hand_turn = grip @ rest.inverted()
+    wrist = palm - hand_turn @ Vector((0, hand.bone.length, 0))
+
+    shoulder, a, b = upper.head.copy(), upper.bone.length, fore.bone.length
+    way = wrist - shoulder
+    far = min(max(way.length, abs(a - b) + 0.01), a + b - 0.002)
+    way.normalize()
+    out = Vector((-0.55 if side == "R" else 0.55, 0.35, -0.75))
+    out = (out - way * out.dot(way)).normalized()
+    along = (a * a - b * b + far * far) / (2 * far)
+    elbow = shoulder + way * along + out * math.sqrt(max(a * a - along * along, 0))
+    end = shoulder + way * far
+    for bone, start, stop in ((upper, shoulder, elbow), (fore, elbow, end)):
+        now = bone.matrix.to_quaternion()
+        swing = (now @ Vector((0, 1, 0))).rotation_difference(stop - start)
+        bone.matrix = Matrix.LocRotScale(start, swing @ now, None)
+        bpy.context.view_layer.update()
+    hand.matrix = Matrix.LocRotScale(end, hand_turn, None)
+    bpy.context.view_layer.update()
+
+
+def apply(rig, p, frame=None):
+    before = {bone.name: bone.rotation_quaternion.copy() for bone in rig.pose.bones}
+    for bone in rig.pose.bones:
+        value = p.fk.get(bone.name, (0, 0, 0))
+        turn = (value if isinstance(value, Quaternion) else turn_of(value)).to_matrix()
+        rest = bone.bone.matrix_local.to_3x3()
+        bone.rotation_mode = "QUATERNION"
+        bone.location = (0, 0, 0)
+        bone.scale = (1, 1, 1)
+        bone.rotation_quaternion = (rest.inverted() @ turn @ rest).to_quaternion()
+    hips, string = rig.pose.bones["Hips"], rig.pose.bones["String"]
+    hips.location = hips.bone.matrix_local.to_3x3().inverted() @ Vector((0, 0, p.lift))
+    string.scale = (1, 1, 1) if p.arrow else (HIDDEN, HIDDEN, HIDDEN)
+    bpy.context.view_layer.update()
+    if p.left:
+        reach(rig, "L", p.left)
+    right = p.right
+    if p.pull is not None:
+        string.location = (0, STRING - p.pull, 0)
+        bow_hand = rig.pose.bones["Grip.L"]
+        aim = bow_hand.matrix.to_3x3() @ Vector((0, 1, 0))
+        right = (bow_hand.head - aim * p.pull, aim, (0, 0, 1))
+    if right:
+        reach(rig, "R", right)
+    if frame is None:
+        return
+    for bone in rig.pose.bones:
+        # The upper arms may be set as a matrix, which moves them by a rounding error.
+        if bone.name not in ("Hips", "String"):
+            bone.location = (0, 0, 0)
+        bone.rotation_quaternion.make_compatible(before[bone.name])
+        bone.keyframe_insert("rotation_quaternion", frame=frame)
+    hips.keyframe_insert("location", frame=frame)
+    string.keyframe_insert("location", frame=frame)
+    string.keyframe_insert("scale", frame=frame)
+
+
+def hands(rig, p):
+    """Where the hands are in a pose, to start another clip from it."""
+    apply(rig, p)
+    result = []
+    for side in "RL":
+        grip = rig.pose.bones[f"Grip.{side}"]
+        turn = grip.matrix.to_3x3()
+        result.append((grip.head.copy(), turn @ Vector((0, 1, 0)), turn @ Vector((0, 0, 1))))
+    return result
+
+
+def play(rig, keys, every_frame=False):
+    """keys: (frame, pose). every_frame keeps the hands on their path between the keys."""
+    if not every_frame:
+        for frame, p in keys:
+            apply(rig, p, frame)
+        return keys[0][0], keys[-1][0]
+    for (start, a), (end, b) in zip(keys, keys[1:]):
+        for frame in range(start, end):
+            t = (frame - start) / (end - start)
+            apply(rig, blend(a, b, t * t * (3 - 2 * t)), frame)
+    apply(rig, keys[-1][1], keys[-1][0])
+    return keys[0][0], keys[-1][0]
+
+
+STANCE = {"Thigh_L": (-8, -5, 0), "Shin_L": (10, 0, 0), "Thigh_R": (6, 5, 0), "Shin_R": (8, 0, 0), "Foot_L": (-2, 0, 0), "Foot_R": (-12, 0, 0)}
+LUNGE = {"Thigh_L": (-26, -4, 0), "Shin_L": (24, 0, 0), "Thigh_R": (20, 6, 0), "Shin_R": (12, 0, 0), "Foot_R": (-24, 0, 0)}
+RELAXED_R = {"UpperArm_R": (5, 3, 0), "Forearm_R": (-26, 0, 0), "Hand_R": (0, 0, 0)}
+
+# How a spear or staff, and a bow, are carried. Added to the hands by the sway of each step.
+POLE = (Vector((-0.42, -0.16, 1.02)), Vector((-0.04, -0.12, 1)), Vector((0, 1, 0)))
+BOW = (Vector((0.42, -0.15, 0.86)), Vector((0.10, -1, -0.30)), Vector((0, -0.3, 1)))
+
+
+def carried(hold, x=0.0, y=0.0, z=0.0):
+    return (hold[0] + Vector((x, y, z)), hold[1], hold[2])
+
+
+def idle(hold=None):
+    """Standing. hold is None for a one-handed weapon, else POLE or BOW."""
+    def animate(rig):
+        keys = []
+        for frame, breath in ((1, 0), (24, 1), (48, 0)):
+            fk = dict(STANCE, Chest=(2 + 2 * breath, 0, 0), Head=(-2 * breath, 0, 0), UpperArm_L=(5 - 3 * breath, -3 - 2 * breath, 0))
+            if hold is BOW:
+                fk.update(RELAXED_R)
+            keys.append((frame, Pose(fk, -0.012 - 0.012 * breath, right=carried(POLE, z=0.008 * breath) if hold is POLE else None,
+                                     left=carried(BOW, z=0.008 * breath) if hold is BOW else None)))
+        return play(rig, keys)
+    return animate
+
+
+WALK = ([(-32, 6, -8, 26, 18, 10, -0.045), (-24, 22, 2, 14, 52, 14, -0.060), (-4, 8, -2, -14, 62, 6, -0.010), (14, 6, -4, -34, 34, -6, 0.000)], 24, 5, 14)
+RUN = ([(-46, 16, -6, 34, 42, 14, -0.040), (-32, 42, 2, 8, 88, 16, -0.085), (-4, 16, -4, -30, 96, 8, -0.030), (20, 12, 4, -50, 64, -4, 0.030)], 20, 15, 20)
+
+
+def move(gait, hold=None):
+    """One step in four key poses: contact, down, passing, up. The other step mirrors it."""
+    steps, length, lean, twist = gait
+    running = gait is RUN
+
+    def animate(rig):
+        keys = []
+        for i in range(9):
+            ft, fs, ff, bt, bs, bf, lift = steps[i % 4]
+            front, back = ("L", "R") if (i // 4) % 2 == 0 else ("R", "L")
+            swing = math.cos(math.pi * i / 4)  # 1 when the left leg is in front
+            arm = 44 if running else 34
+            bend = -78 if running else -38
+            fk = {f"Thigh_{front}": (ft, 0, 0), f"Shin_{front}": (fs, 0, 0), f"Foot_{front}": (ff, 0, 0),
+                  f"Thigh_{back}": (bt, 0, 0), f"Shin_{back}": (bs, 0, 0), f"Foot_{back}": (bf, 0, 0),
+                  "Hips": (lean * 0.45, 0, -6 * swing), "Chest": (lean * 0.55, 0, twist * swing), "Head": (-lean * 0.8, 0, -8 * swing),
+                  "UpperArm_R": (-arm * 0.65 * swing, 4, 0), "Forearm_R": (-36 - 8 * swing - (16 if running else 0), 0, 0),
+                  "UpperArm_L": (arm * swing, -4, 0), "Forearm_L": (bend + 12 * swing, 0, 0)}
+            if hold is BOW:
+                fk.update(UpperArm_R=(-arm * swing, 4, 0), Forearm_R=(bend - 12 * swing, 0, 0), Hand_R=(0, 0, 0))
+            forward = -0.02 * lean * 0.6
+            keys.append((1 + i * length // 8, Pose(
+                fk, lift,
+                right=carried(POLE, y=forward - 0.05 * swing, z=lift) if hold is POLE else None,
+                left=carried(BOW, y=forward + 0.06 * swing, z=lift) if hold is BOW else None)))
+        return play(rig, keys)
+    return animate
+
+
+def animate_hit(rig):
+    start = Pose(STANCE, -0.012)
+    back = Pose({"Hips": (-6, 0, 8), "Chest": (-16, 0, 14), "Head": (14, 0, -6), "UpperArm_R": (20, 24, 0), "Forearm_R": (-50, 0, 0),
+                 "UpperArm_L": (12, -34, 0), "Forearm_L": (-58, 0, 0), "Thigh_L": (-16, -5, 0), "Shin_L": (30, 0, 0),
+                 "Thigh_R": (18, 5, 0), "Shin_R": (26, 0, 0), "Foot_R": (-24, 0, 0)}, -0.06)
+    return play(rig, [(1, start), (4, back), (6, back), (12, start)])
+
+
+def animate_stunned(rig):
+    keys = []
+    for i in range(9):
+        s, c = math.sin(math.tau * i / 8), math.cos(math.tau * i / 8)
+        keys.append((1 + i * 6, Pose(dict(
+            STANCE, Hips=(3 * c, 3 * s, 0), Chest=(14 + 5 * c, 7 * s, 0), Head=(18 + 8 * c, 14 * s, 0),
+            UpperArm_R=(-14 - 4 * c, 8 + 3 * s, 0), Forearm_R=(-10, 0, 0), Hand_R=(66, 0, -20),
+            UpperArm_L=(-14 - 4 * c, -8 + 3 * s, 0), Forearm_L=(-10, 0, 0),
+            Thigh_L=(-14, -7, 0), Shin_L=(26, 0, 0), Thigh_R=(-2, 7, 0), Shin_R=(24, 0, 0), Foot_L=(-10, 0, 0), Foot_R=(-20, 0, 0)), -0.05)))
+    return play(rig, keys)
+
+
+def animate_death(rig):
+    def fall(tip, lift, thigh, shin, arm, chest=0, head=0):
+        return Pose({"Hips": (tip, 0, 6), "Chest": (chest, 0, 8), "Head": (head, 0, 14), "UpperArm_R": (-20, arm, 0), "Forearm_R": (-24, 0, 0),
+                     "UpperArm_L": (-14, -arm * 0.8, 0), "Forearm_L": (-30, 0, 0), "Hand_R": (30, 0, -40),
+                     "Thigh_L": (thigh, -8, 0), "Shin_L": (shin, 0, 0), "Thigh_R": (thigh * 0.5, 10, 0), "Shin_R": (shin * 0.6, 0, 0)}, lift)
+    return play(rig, [
+        (1, Pose(STANCE, -0.012)),
+        (6, fall(-8, -0.06, -14, 30, 24, chest=-16, head=16)),
+        (13, fall(-38, -0.36, -44, 72, 50, chest=-6, head=10)),
+        (20, fall(-84, -0.76, -26, 44, 72)),
+        (23, fall(-80, -0.72, -34, 48, 66, head=-8)),
+        (27, fall(-88, -0.775, -10, 22, 74)),
+        (30, fall(-88, -0.775, -10, 22, 74))])
+
+
+def spear_keys(rig, high):
+    _, rest_left = hands(rig, Pose(STANCE, -0.012))
+    ready_pose = Pose(STANCE, -0.012, right=POLE, left=rest_left)
+
+    def hold(place, aim, twist, lean, lift, legs=LUNGE):
+        aim = Vector(aim).normalized()
+        place = Vector(place)
+        # Over the shoulder, the other hand is held out for balance.
+        left = (Vector((0.30, -0.36, 1.18)), Vector((0, -1, 0.3)), Vector((0, 0, 1))) if high else (place + aim * 0.44, aim, Vector((0, 0, 1)))
+        return Pose(dict(legs, Hips=(lean / 3, 0, twist * 0.35), Chest=(lean * 2 / 3, 0, twist * 0.65), Head=(-lean / 2, 0, -twist)), lift,
+                    right=(place, aim, Vector((0, 0, 1))), left=left)
+    if high:
+        return [(1, ready_pose), (7, hold((-0.36, 0.10, 1.62), (0.10, -1, -0.10), -34, -4, -0.01)),
+                (10, hold((-0.36, 0.20, 1.64), (0.10, -1, -0.12), -42, -6, -0.01)),
+                (13, hold((-0.14, -0.46, 1.46), (0.04, -1, -0.26), 24, 18, -0.07)),
+                (16, hold((-0.14, -0.44, 1.44), (0.04, -1, -0.28), 24, 18, -0.07)), (25, ready_pose)]
+    return [(1, ready_pose), (6, hold((-0.30, 0.10, 1.08), (0.16, -1, 0.02), -40, 4, -0.03)),
+            (10, hold((-0.30, 0.24, 1.08), (0.18, -1, 0.02), -54, 2, -0.05)),
+            (13, hold((-0.10, -0.42, 1.16), (0.04, -1, 0.02), 18, 16, -0.08)),
+            (16, hold((-0.10, -0.40, 1.16), (0.04, -1, 0.02), 18, 16, -0.08)), (25, ready_pose)]
+
+
+def punch(side):
+    """A straight punch, with the other fist at the chin."""
+    def animate(rig):
+        right, left = hands(rig, Pose(STANCE, -0.012))
+        start = Pose(STANCE, -0.012, right=right, left=left)
+        s, up = (-1 if side == "R" else 1), Vector((0, 0, 1))
+        guard = (Vector((-0.15 * s, -0.27, 1.40)), Vector((0, -0.8, 0.5)), up)
+
+        def strike(place, twist, lean):
+            fist = (Vector(place), Vector((0, -1, 0)), up)
+            return Pose(dict(LUNGE, Hips=(lean / 3, 0, twist * s * 0.4), Chest=(lean * 2 / 3, 0, twist * s * 0.6), Head=(-lean / 2, 0, -twist * s)), -0.04,
+                        right=fist if side == "R" else guard, left=guard if side == "R" else fist)
+        return play(rig, [(1, start), (4, strike((0.24 * s, -0.08, 1.26), 30, 4)), (7, strike((0.02 * s, -0.68, 1.42), -34, 12)),
+                          (9, strike((0.02 * s, -0.66, 1.42), -34, 12)), (15, start)], every_frame=True)
+    return animate
+
+
+BOW_TWIST = {"Hips": (0, 0, -26), "Chest": (0, 0, -40), "Head": (0, 0, 62)}
+BOW_LEGS = {"Thigh_L": (-18, -10, 14), "Shin_L": (14, 0, 0), "Thigh_R": (10, 12, 0), "Shin_R": (8, 0, 0), "Foot_R": (-14, 0, 0)}
+BOW_AIM = (Vector((-0.05, -0.60, 1.40)), Vector((0, -1, 0)), Vector((0.12, 0, 1)))
+
+
+def bow_idle(rig):
+    right, _ = hands(rig, Pose(dict(STANCE, **RELAXED_R), -0.012))
+    return Pose(dict(STANCE, **RELAXED_R), -0.012, right=right, left=BOW)
+
+
+def animate_draw(rig):
+    """Takes an arrow, puts it on the string and pulls. The last pose is held while aiming."""
+    fk, up = dict(BOW_TWIST, **BOW_LEGS), Vector((0, 0, 1))
+    low = (Vector((0.10, -0.52, 1.16)), Vector((0.05, -1, -0.20)), up)
+    quiver = (Vector((-0.24, 0.10, 1.56)), Vector((0, 0.4, 1)), Vector((0, 1, 0)))
+    return play(rig, [
+        (1, bow_idle(rig)),
+        (6, Pose(fk, -0.02, left=low, right=quiver)),
+        (10, Pose(fk, -0.03, left=BOW_AIM, pull=0.17, arrow=1)),
+        (12, Pose(fk, -0.03, left=BOW_AIM, pull=0.20, arrow=1)),
+        (21, Pose(fk, -0.03, left=BOW_AIM, pull=0.58, arrow=1))], every_frame=True)
+
+
+def animate_loose(rig):
+    fk, up = dict(BOW_TWIST, **BOW_LEGS), Vector((0, 0, 1))
+    open_hand = (Vector((-0.16, 0.12, 1.42)), Vector((0, -1, 0.2)), up)
+    after = (Vector((-0.30, 0.16, 1.36)), Vector((0, -1, 0.3)), up)
+    return play(rig, [(1, Pose(fk, -0.03, left=BOW_AIM, right=open_hand)), (4, Pose(fk, -0.03, left=BOW_AIM, right=after)),
+                      (6, Pose(fk, -0.03, left=BOW_AIM, right=after)), (13, bow_idle(rig))], every_frame=True)
+
+
+def cast_pose(rig, right=None, left=None, twist=0, lean=0, legs=STANCE, lift=-0.012):
+    _, rest_left = hands(rig, Pose(STANCE, -0.012))
+    return Pose(dict(legs, Hips=(lean / 3, 0, twist * 0.4), Chest=(lean * 2 / 3, 0, twist * 0.6), Head=(-lean / 2, 0, -twist * 0.8)), lift,
+                right=right or POLE, left=left or rest_left)
+
+
+def staff_up(rig):
+    return cast_pose(rig, (Vector((-0.30, -0.26, 1.34)), Vector((0.04, -0.22, 1)), Vector((0, 1, 0.2))),
+                     (Vector((0.24, -0.44, 1.34)), Vector((0, -0.7, 0.8)), Vector((0, 0.8, 0.7))), -18, -6, LUNGE, -0.03)
+
+
+def animate_charge(rig):
+    """Raises the staff. The last pose is held while aiming."""
+    return play(rig, [(1, cast_pose(rig)), (12, staff_up(rig)), (18, staff_up(rig))], every_frame=True)
+
+
+def animate_cast(rig):
+    push = cast_pose(rig, (Vector((-0.16, -0.54, 1.22)), Vector((0.02, -0.75, 0.75)), Vector((0, 0.75, 0.75))),
+                     (Vector((0.36, 0.02, 1.10)), Vector((0.3, -0.8, 0.2)), Vector((0, 0, 1))), 26, 16, LUNGE, -0.07)
+    return play(rig, [(1, staff_up(rig)), (4, push), (7, push), (14, cast_pose(rig))], every_frame=True)
+
+
+def animate_block(rig):
+    """Raises the shield. The last pose is held."""
+    _, rest_left = hands(rig, Pose(STANCE, -0.012))
+    crouch = {"Thigh_L": (-34, -6, 0), "Shin_L": (44, 0, 0), "Foot_L": (-10, 0, 0), "Thigh_R": (8, 8, 0), "Shin_R": (36, 0, 0), "Foot_R": (-34, 0, 0),
+              "Hips": (6, 0, -8), "Chest": (10, 0, -12), "Head": (-10, 0, 16), "UpperArm_R": (26, 14, 0), "Forearm_R": (-62, 0, 0)}
+    raised = (Vector((0.10, -0.40, 1.24)), Vector((-1, -0.10, 0.05)), Vector((0, 0, 1)))
+    return play(rig, [(1, Pose(STANCE, -0.012, left=rest_left)), (7, Pose(crouch, -0.09, left=raised)), (12, Pose(crouch, -0.09, left=raised))], every_frame=True)
+
+
+def animate_spin(rig):
+    """A full turn with the weapon held out."""
+    def turned(angle, out=1.0, lift=-0.07):
+        fk = dict(LUNGE, Hips=(4, 0, angle), Chest=(8, 0, 10), UpperArm_L=(-20, -64, 0), Forearm_L=(-30, 0, 0))
+        fk.update(UpperArm_R=(-80, 0, -58 * out), Forearm_R=(-12, 0, 0), Hand_R=FLAT)
+        return Pose(fk, lift)
+    keys = [(1, Pose(STANCE, -0.012)), (5, turned(-40))] + [(5 + 3 * i, turned(-40 + 66.6667 * i)) for i in range(1, 7)] + [(29, Pose(dict(STANCE, Hips=(0, 0, 360)), -0.012))]
+    # Eased only at the ends, so the turn itself keeps its speed.
+    for (start, a), (end, b) in zip(keys, keys[1:]):
+        for frame in range(start, end):
+            apply(rig, blend(a, b, (frame - start) / (end - start)), frame)
+    apply(rig, keys[-1][1], keys[-1][0])
+    return 1, 29
+
+
+ANIMATIONS = {
+    "Idle": idle(), "IdlePole": idle(POLE), "IdleBow": idle(BOW),
+    "Walk": move(WALK), "WalkPole": move(WALK, POLE), "WalkBow": move(WALK, BOW),
+    "Run": move(RUN), "RunPole": move(RUN, POLE), "RunBow": move(RUN, BOW),
+    "Hit": animate_hit, "Stunned": animate_stunned, "Death": animate_death,
+    "SwordSwing": animate_swing, "SwordChop": animate_chop, "SwordBackhand": animate_backhand,
+    "SpearThrust": lambda rig: play(rig, spear_keys(rig, False), every_frame=True),
+    "SpearHigh": lambda rig: play(rig, spear_keys(rig, True), every_frame=True),
+    "PunchRight": punch("R"), "PunchLeft": punch("L"),
+    "BowDraw": animate_draw, "BowLoose": animate_loose,
+    "StaffCharge": animate_charge, "StaffCast": animate_cast,
+    "Block": animate_block, "Spin": animate_spin,
+}
+
+
+def add_action(rig, name, animate):
+    rig.animation_data_create()
+    rig.animation_data.action = bpy.data.actions.new(name)
+    start, end = animate(rig)
+    action = rig.animation_data.action
+    action.use_fake_user = True
+    action.use_frame_range = True
+    action.frame_start, action.frame_end = start, end
+    track = rig.animation_data.nla_tracks.new()
+    track.name = name
+    track.strips.new(name, start, action)
+    track.mute = True
+    rig.animation_data.action = None
+
+
+def export(objects, path, **options):
+    bpy.ops.object.select_all(action="DESELECT")
+    for obj in objects:
+        obj.select_set(True)
+    bpy.ops.export_scene.gltf(filepath=path, export_format="GLB", use_selection=True, export_yup=True,
+                              export_vertex_color="ACTIVE", export_all_vertex_colors=False, **options)
+    print("EXPORTED", os.path.basename(path), os.path.getsize(path) // 1024, "KB",
+          sum(len(o.data.loop_triangles) or len(o.data.polygons) for o in objects if o.type == "MESH"), "faces")
+
+
+def main():
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    bpy.context.scene.render.fps = FPS
+    material = bpy.data.materials.new("Toon")
+    rig = build_armature()
+    parts = []
+    for name, build in PARTS.items():
+        builder = Builder(name)
+        build(builder)
+        parts.append(builder.finish(material, rig))
+    for name, animate in ANIMATIONS.items():
+        add_action(rig, name, animate)
+    for track in rig.animation_data.nla_tracks:
+        track.mute = False
+    # The skeleton has one mesh, so that the importer makes a skin for it. The game swaps that mesh.
+    export([rig, parts[0]], os.path.join(MODELS, "Characters", "Skeleton.glb"), export_animations=True,
+           export_animation_mode="NLA_TRACKS", export_force_sampling=True, export_optimize_animation_size=True)
+    export([rig] + parts, os.path.join(MODELS, "Characters", "Parts.glb"), export_animations=False)
+    weapons = []
+    for name, build in WEAPONS.items():
+        builder = Builder(name)
+        build(builder)
+        weapons.append(builder.finish(material, smooth_angle=30))
+    export(weapons, os.path.join(MODELS, "Weapons", "Weapons.glb"), export_animations=False)
+    bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "Characters.blend"), compress=True)
+
+
+main()

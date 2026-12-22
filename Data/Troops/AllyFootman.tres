@@ -3,6 +3,17 @@
 [ext_resource type="Script" path="res://Scenes/Data/TroopInfo.cs" id="1_troop"]
 [ext_resource type="Script" uid="uid://bpnrup7tohklt" path="res://Scenes/Actors/Characters/Stats.cs" id="2_stats"]
 [ext_resource type="PackedScene" path="res://Scenes/Actors/Troops/Melee/FootmanAlly.tscn" id="3_scene"]
+[ext_resource type="Script" path="res://Scenes/Actors/Models/TroopLook.cs" id="4_look"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("4_look")
+TeamColor = Color(0.16, 0.27, 0.55, 1)
+Head = "MailHead"
+Chest = "MailChest"
+Gloves = "LeatherGloves"
+Legs = "LeatherLegs"
+Boots = "LeatherBoots"
+Shield = "RoundShield"
 
 [sub_resource type="Resource" id="Stats"]
 script = ExtResource("2_stats")
@@ -11,5 +22,6 @@ Speed = 75.0
 [resource]
 script = ExtResource("1_troop")
 Scene = ExtResource("3_scene")
+Look = SubResource("Look")
 Stats = SubResource("Stats")
 Name = "Footman"

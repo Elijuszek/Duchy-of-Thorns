@@ -91,6 +91,22 @@ text = "Battle of 30"
 layout_mode = 2
 text = "Remove troops"
 
+[node name="NextArmour" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "Next armour"
+
+[node name="NextWeapon" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "Next weapon"
+
+[node name="NextSecondary" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "Next bow or shield"
+
+[node name="RandomLook" type="Button" parent="SafeArea/Rows/Panel/Actions"]
+layout_mode = 2
+text = "Random look"
+
 [node name="Experience" type="Label" parent="SafeArea/Rows/Panel/Actions"]
 layout_mode = 2
 
@@ -108,4 +124,8 @@ autostart = true
 [connection signal="pressed" from="SafeArea/Rows/Panel/Actions/SpawnEnemies" to="." method="SpawnEnemiesPressed"]
 [connection signal="pressed" from="SafeArea/Rows/Panel/Actions/SpawnBattle" to="." method="SpawnBattlePressed"]
 [connection signal="pressed" from="SafeArea/Rows/Panel/Actions/ClearTroops" to="." method="ClearTroopsPressed"]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/NextArmour" to="." method="NextArmourPressed"]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/NextWeapon" to="." method="NextWeaponPressed"]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/NextSecondary" to="." method="NextSecondaryPressed"]
+[connection signal="pressed" from="SafeArea/Rows/Panel/Actions/RandomLook" to="." method="RandomLookPressed"]
 [connection signal="timeout" from="PerformanceTimer" to="." method="UpdatePerformance"]

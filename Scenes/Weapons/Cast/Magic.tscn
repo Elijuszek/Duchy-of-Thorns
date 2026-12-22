@@ -5,6 +5,8 @@
 
 [node name="Magic" unique_id=750556838 instance=ExtResource("1_bibv2")]
 Icon = ExtResource("icon_magic")
+Model = "WoodenStaff"
+Style = 4
 MaxAmmo = 1000
 CurrentAmmo = 1000
 projectileType = 2

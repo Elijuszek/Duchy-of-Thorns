@@ -13,6 +13,8 @@ public partial class ItemInfo : GameInfo
     [Export] public int RequiredLevel { get; set; }
     /// <summary>Applied while the item is equipped.</summary>
     [Export] public StatModifier[] Modifiers { get; set; } = [];
+    /// <summary>The mesh in Parts.glb (armour) or Weapons.glb (a shield) that is shown while it is worn. A weapon has it in its scene.</summary>
+    [Export] public string Model { get; set; } = "";
     [ExportGroup("Weapon")]
     [Export] public PackedScene? WeaponScene { get; set; }
     [Export] public float Damage { get; set; }

@@ -6,19 +6,21 @@ namespace DuchyOfThorns;
 /// if so the unit should move to a position where it can attack the target.
 /// 2. Unit should cancel the attack if the target is out of range or dead.
 ///
-/// Ranged troop: its attack animation releases a projectile.
+/// Ranged troop: shoots as soon as its weapon is drawn.
 /// </summary>
 public partial class Ranged : Troop
 {
-    /// <summary>Called by the Attack animation when the projectile leaves the weapon.</summary>
-    private void Deliver()
+    private const float ShotSeconds = 0.35f;
+
+    public override void _PhysicsProcess(double delta)
     {
-        weapon.Deliver();
-        if (weapon is Projective projective)
+        base._PhysicsProcess(delta);
+        if (weapon is Projective { IsReady: true } projective)
         {
+            projective.Shoot();
             // Troops never run out of ammo.
             projective.SetCurrentAmmo(projective.MaxAmmo);
+            character.Play(CharacterAnimations.ShotOf(projective.Style), ShotSeconds);
         }
-        PlayMovementAnimation(AnimationNames.Idle);
     }
 }

@@ -6,7 +6,7 @@
 [node name="Infantry" unique_id=1292451877 node_paths=PackedStringArray("patrolTimer") instance=ExtResource("1")]
 collision_mask = 72
 script = ExtResource("2")
-attackRange = 26.0
+attackRange = 42.0
 patrolTimer = NodePath("PatrolTimer")
 
 [node name="PatrolTimer" type="Timer" parent="." index="2" unique_id=237714546]

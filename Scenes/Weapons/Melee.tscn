@@ -4,11 +4,12 @@
 [ext_resource type="PackedScene" uid="uid://buxokbp1yi6dd" path="res://Scenes/Weapons/Weapon.tscn" id="2"]
 
 [sub_resource type="RectangleShape2D" id="1"]
-size = Vector2(3.32768, 19.8735)
+size = Vector2(44, 36)
 
 [node name="Melee" unique_id=2072936377 node_paths=PackedStringArray("collisionShape") instance=ExtResource("2")]
 script = ExtResource("1")
 collisionShape = NodePath("Area2D/CollisionShape2D")
+Style = 1
 
 [node name="Area2D" type="Area2D" parent="." index="0" unique_id=489006317]
 collision_layer = 0
@@ -16,7 +17,7 @@ collision_mask = 7
 monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" index="0" unique_id=1078162920]
-position = Vector2(27.6875, 0.25)
+position = Vector2(30, 0)
 shape = SubResource("1")
 disabled = true
 

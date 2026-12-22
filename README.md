@@ -33,15 +33,21 @@ Troops decide what to do in `Troop.Think`, five times per second, each starting 
 - Every atlas in a `TileSet` is loaded, even when no tile uses it, so only add the ones a map needs. Keep `use_texture_padding` off: it makes an extra, uncompressed copy of the atlas.
 - Debug builds have a **Debug** button in the game: FPS, waves, gold, XP, and a battle of 30 troops to measure with. Measure speed in a release build.
 
-## 3D characters (look test)
+## 3D characters
 
-The game itself still uses the old sprites. `Scenes/LookTest` tries out their replacement:
+Every person in the game is a live 3D model shown as a 2D sprite. The code is in `Scenes/Actors/Models`:
 
-- `CharacterAtlas` draws all 3D characters into one texture, each in its own cell, and adds the outline. A `Sprite2D` shows one cell, so Y-sorting works as usual. Nothing draws until `Redraw` is called.
-- `HumanModel` is one character. The weapon hangs on the `Grip.R` bone.
-- `SpriteSheet` is the pre-rendered alternative, only there to compare.
+- `CharacterLook` says what somebody looks like: body, colours, armour parts and what is in each hand. Set `CharacterSprite.Look` and the change shows at the next draw.
+- `CharacterMeshes` joins those parts into one mesh, so a character is one draw call. Equal looks share a mesh.
+- `CharacterRenderer` is a node in `World.tscn`. It draws everybody on the screen into one texture, 30 times per second, each in its own cell. At most one new outfit is made per draw, so arriving troops don't cause a stutter.
+- `CharacterSprite` shows one cell and plays the animations. Its origin is at the feet.
+- `CharacterChoices` lists the hair, beards, bodies and colours. Saves keep the chosen names in `PlayerProgress.Appearance`, so renaming one needs a save upgrade step.
 
-Models come from `ArtSource/build_look_test.py`, which Godot ignores. Run it with `blender --background --factory-startup --python ArtSource/build_look_test.py`; it writes the GLB files in `Models`. Colours are vertex colours, and alpha 0 marks cloth that takes the team colour.
+An actor never rotates. `Facing` turns the picture and the weapon's hit area. Projectiles are drawn at chest height, but hit at ground level.
+
+**Adding armour or a weapon:** model it in `ArtSource/build_characters.py`, then use its name as `Model` in the item (armour) or in the weapon scene. Run the script with `blender --background --factory-startup --python ArtSource/build_characters.py`; it writes `Skeleton.glb`, `Parts.glb` and `Weapons.glb` in `Models`. Colours are vertex colours, and their alpha says what the game may recolour: 0 team cloth, 0.25 skin, 0.5 hair, 0.75 moves with the bow string, 1 fixed. Keep `Remove Immutable Tracks` off in the import settings, or a pose from one animation leaks into the next.
+
+The debug menu has buttons for the next armour, weapon and shield, and a random look. `Scenes/LookTest` is the older test from before this; the game doesn't use it.
 
 When you add nodes inside an instanced scene, turn on Editable Children for it. Without that they work in the editor but are missing from exported builds.
 
@@ -62,7 +68,8 @@ classDiagram
         + CharacterStats Stats
         + bool InBattle
         + Direction
-        # bloodScene
+        + Facing
+        # CharacterSprite character
         # knockback
         + HandleHit() Must be overridden
         + Die() Must be overridden
@@ -70,11 +77,12 @@ classDiagram
         + GetTeam() Team
         + HasReachedPosition() bool
         + VelocityToward(Vector2) Vector2
-        + RotateToward(float)
+        # TurnToward(Vector2)
     }
 
     class Troop {
         + event RemovedFromSceneEventHandler
+        + event LeftBattle
         - float detectionRange
         - float attackRange
         # Weapon weapon
@@ -107,7 +115,6 @@ classDiagram
         + delegate void DiedEH()
 
         + WeaponManager WeaponsManager
-        + AnimationPlayer animationPlayer
         + AudioStreamPlayer coinsSound
         + Vector2 attackDirection
         + PackedScene damagePopup
@@ -122,13 +129,12 @@ classDiagram
         + ReleaseAttack()
         + CancelAttack()
         + ChangeWeapon()
-        + PlayIdle()
-        + PlayWalking()
-        + PlayAttackAnimation()
         + SetCameraTransform()
         + int Gold
         + PlayerProgress Progress
         + Equip(ItemInfo item, int? ammo)
+        + Unequip(ItemSlot slot)
+        + SetAppearance(string key, string choice)
         + PlayerSave Save()
         + Load(PlayerSave data)
     }
@@ -243,57 +249,43 @@ classDiagram
 ```mermaid
 classDiagram
     Weapon <|-- Melee
-    Weapon <|-- Projectile
-    Melee <|-- Sword
-    Melee <|-- Spear
-    Melee <|-- Fists
-    Projectile <|-- Bow
-    Projectile <|-- Magic
+    Weapon <|-- Projective
 
     class Weapon {
+        + string Model
+        + WeaponStyle Style
         + float AttackDuration
         + float Damage
         + bool IsAttacking
         # DamageType damageType
         # float AttackDamage
         # Team team
-        # Timer attackCooldown
-        # AudioStreamPlayer2D deliverSound
-        # AudioStreamPlayer2D attackSound
         + Initialize(Actor wielder)
+        + CanAttack() bool
+        + Attack()
+        + Cancel()
         + StartCooldown()
     }
 
     class Melee {
-        # CollisionShape2D
-        + Idle()
-        + Attack()
-        + Deliver()
-        + Walking()
-        + Area2DBodyEntered(Node body)
+        - CollisionShape2D collisionShape
+        - float hitStart
+        - float hitEnd
+        - float knockBack
     }
 
-    class Projectile {
-        + delegate void WeaponAmmoChangedEH
-        + delegate void PlayerReloadedEH
+    class Projective {
         + int MaxAmmo
         + int CurrentAmmo
-        + Marker2D WeaponDirection
-        + Marker2D EndOfWeapon
+        + bool IsReady
         # ProjectileType projectileType
-        # Globals globals
-        + Attack()
-        + Deliver()
-        + Idle()
-        + Walking()
-        + bool CanAttack()
-        + bool SetCurrentAmmo(int newAmmo)
-    }
-
-    class Magic {
-        // NOT IMPLEMENTED
+        + Shoot(float deviation)
+        + SetCurrentAmmo(int newAmmo)
     }
 ```
+
+A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it needs no script. `Style` chooses its animations. A melee attack always finishes once started, and hits between `hitStart` and `hitEnd`, given as parts of `AttackDuration`. Bows and staffs shoot on release.
+
 # UI
 ______________________
 

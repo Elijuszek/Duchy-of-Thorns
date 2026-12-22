@@ -13,7 +13,9 @@ public enum TroopState
     PATROL,
     ENGAGE,
     ADVANCE,
-    ATTACK
+    ATTACK,
+    /// <summary>Out of the battle, while it falls and lies on the ground.</summary>
+    DYING
 }
 
 public enum BaseCaptureOrder

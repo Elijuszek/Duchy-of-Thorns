@@ -9,6 +9,8 @@ namespace DuchyOfThorns;
 public partial class Troop : Actor, IPoolable
 {
     public event RemovedFromSceneEventHandler? RemovedFromScene;
+    /// <summary>Raised once when it leaves the battle: when it dies, before it falls, or when it is removed alive.</summary>
+    public event Action<Troop>? LeftBattle;
 
     private const float PatrolRange = 50;
     /// <summary>Physics ticks between two decisions; 12 is five times per second.</summary>
@@ -21,10 +23,13 @@ public partial class Troop : Actor, IPoolable
     private const float RepathDistance = 16;
     /// <summary>An attacking troop keeps attacking until the enemy is this much further than its attack range.</summary>
     private const float KeepAttackingRatio = 1.25f;
+    private const float FallSeconds = 0.9f;
+    /// <summary>How long a dead troop stays, including the fall.</summary>
+    private const float DeathSeconds = 2.5f;
+    private const float FadeSeconds = 0.6f;
 
     [Export] private float detectionRange = 278;
     [Export] private float attackRange = 278;
-    [Export] protected AnimationPlayer animationPlayer = null!;
     [Export] protected Weapon weapon = null!;
     [Export] protected Timer patrolTimer = null!;
 
@@ -41,17 +46,30 @@ public partial class Troop : Actor, IPoolable
     private int pathIndex;
     private Vector2 pathTarget;
     private Rid navigationMap;
-    /// <summary>The idle or walk animation this troop last started; it is only restarted when it changes.</summary>
-    private StringName? movementAnimation;
-    private bool attackAnimationPlaying;
+    private uint collisionLayer;
+    private Tween? deathTween;
 
     public override void _Ready()
     {
         base._Ready();
         // The world's default navigation map, which the map's NavigationRegion2D is part of.
         navigationMap = GetWorld2D().NavigationMap;
-        animationPlayer.AnimationFinished += name => attackAnimationPlaying &= name != AnimationNames.Attack;
+        collisionLayer = CollisionLayer;
         weapon.Initialize(this);
+    }
+
+    protected override void TurnWeapon(float angle) => weapon.Rotation = angle;
+
+    /// <summary>Makes its outfit ahead of time.</summary>
+    public void PrepareLook() => CharacterRenderer.Current?.Meshes.Get(character.Look);
+
+    /// <summary>Called once for every troop in a pool.</summary>
+    public void Dress(TroopLook look)
+    {
+        CharacterLook dressed = look.Create();
+        character.Style = weapon.Style;
+        character.TeamColor = look.TeamColor;
+        character.Look = weapon.IsLeftHanded ? dressed with { LeftHand = weapon.Model } : dressed with { RightHand = weapon.Model };
     }
 
     /// <summary>Places a troop taken from the pool and sends it to <paramref name="origin"/>.</summary>
@@ -63,6 +81,8 @@ public partial class Troop : Actor, IPoolable
         ResetPhysicsInterpolation();
         Origin = origin;
         Destination = origin;
+        Facing = position.DirectionTo(origin) is var direction && direction != Vector2.Zero ? direction : Vector2.Down;
+        CollisionLayer = collisionLayer;
         ticksToThink = Utilities.GetRandomInt(1, ThinkInterval + 1);
         Battlefield.Enter(this);
         SetState(TroopState.ADVANCE);
@@ -70,7 +90,7 @@ public partial class Troop : Actor, IPoolable
 
     public override void _PhysicsProcess(double delta)
     {
-        if (CurrentState == TroopState.NONE)
+        if (CurrentState is TroopState.NONE or TroopState.DYING)
         {
             return;
         }
@@ -81,6 +101,7 @@ public partial class Troop : Actor, IPoolable
         }
 
         Vector2 velocity = knockback;
+        float walkingSpeed = 0;
         switch (CurrentState)
         {
             case TroopState.ADVANCE when HasArrived():
@@ -89,15 +110,17 @@ public partial class Troop : Actor, IPoolable
 
             case TroopState.ADVANCE or TroopState.ENGAGE:
                 velocity += GetWalkingVelocity();
+                walkingSpeed = Stats.Speed;
                 break;
 
             case TroopState.ATTACK:
-                RotateToward(enemy!.GlobalPosition);
+                TurnToward(GlobalPosition.DirectionTo(enemy!.GlobalPosition));
                 Attack();
                 velocity += separation * Stats.Speed;
                 break;
         }
 
+        character.Move(walkingSpeed);
         Velocity = velocity;
         if (velocity != Vector2.Zero)
         {
@@ -144,10 +167,14 @@ public partial class Troop : Actor, IPoolable
     private void SetState(TroopState newState)
     {
         CurrentState = newState;
+        if (newState != TroopState.ATTACK && weapon.IsAttacking)
+        {
+            weapon.Cancel();
+            character.StopAction();
+        }
         if (newState == TroopState.PATROL)
         {
             patrolTimer.Start();
-            PlayMovementAnimation(AnimationNames.Idle);
             return;
         }
         patrolTimer.Stop();
@@ -185,42 +212,18 @@ public partial class Troop : Actor, IPoolable
         // At the end of the path to a chased enemy: walk straight at it until the next decision.
         Vector2 next = pathIndex < path.Length ? path[pathIndex] : pathTarget;
         Direction = GlobalPosition.DirectionTo(next);
-        RotateToward(Direction.Angle());
-        PlayMovementAnimation(AnimationNames.Walk);
+        TurnToward(Direction);
         return (Direction + separation).LimitLength(1) * Stats.Speed;
-    }
-
-    /// <summary>Plays the idle or walk animation (with the weapon's) unless it is already playing.</summary>
-    protected void PlayMovementAnimation(StringName animation)
-    {
-        if (animation == movementAnimation)
-        {
-            return;
-        }
-        movementAnimation = animation;
-        attackAnimationPlaying = false;
-        if (animation == AnimationNames.Walk)
-        {
-            weapon.Walking();
-        }
-        else
-        {
-            weapon.Idle();
-        }
-        animationPlayer.Play(animation);
     }
 
     private void Attack()
     {
-        if (attackAnimationPlaying || !weapon.CanAttack())
+        if (!weapon.CanAttack())
         {
             return;
         }
         weapon.Attack();
-        movementAnimation = null;
-        attackAnimationPlaying = true;
-        float customSpeed = (float)(animationPlayer.GetAnimation(AnimationNames.Attack).Length / weapon.AttackDuration);
-        animationPlayer.Play(AnimationNames.Attack, -1, customSpeed);
+        character.PlayAttack(weapon.AttackDuration);
     }
 
     private void PatrolTimerTimeout()
@@ -232,24 +235,18 @@ public partial class Troop : Actor, IPoolable
 
     public override void HandleHit(float baseDamage, DamageType type, Vector2 impactPosition)
     {
-        // Two hits can land in the same tick; the second one finds the troop already back in its pool.
-        if (CurrentState == TroopState.NONE)
+        // Two hits can land in the same tick; the second one finds the troop already dead.
+        if (CurrentState is TroopState.NONE or TroopState.DYING)
         {
             return;
         }
         float damage = Stats.TakeDamage(baseDamage, type);
         if (Stats.Health <= 0)
         {
-            // TODO: animation doesn't play (FootmanEnemy)
-            // animationPlayer.Play("Death");
             Die();
             return;
         }
-        if (damage > 9)
-        {
-            Globals.Instance.SpillBlood(GlobalPosition, impactPosition.DirectionTo(GlobalPosition).Angle());
-        }
-        Globals.Instance.ShowDamage(ShownDamage(damage), DamagePopupType.Damage, this);
+        ShowHit(damage, bleeds: damage > 9, impactPosition);
     }
 
     public override void Die()
@@ -258,7 +255,24 @@ public partial class Troop : Actor, IPoolable
         {
             Globals.Instance.DropCoins(gold, GlobalPosition, true);
         }
-        RemoveFromScene();
+        SetState(TroopState.DYING);
+        Battlefield.Leave(this);
+        StopKnockback();
+        // Deferred: a hit comes from a physics callback, where the physics world can't change.
+        SetDeferred(CollisionObject2D.PropertyName.CollisionLayer, 0);
+        character.Play(CharacterAnimations.Death, FallSeconds, held: true);
+        deathTween = CreateTween();
+        deathTween.TweenProperty(this, "modulate:a", 0, FadeSeconds).SetDelay(DeathSeconds - FadeSeconds);
+        deathTween.TweenCallback(Callable.From(RemoveFromScene));
+        LeaveBattle();
+    }
+
+    private void LeaveBattle()
+    {
+        // Cleared first: a listener can spawn the next troop, or end the wave.
+        Action<Troop>? listeners = LeftBattle;
+        LeftBattle = null;
+        listeners?.Invoke(this);
     }
 
     public void AddToScene() => Show();
@@ -271,10 +285,12 @@ public partial class Troop : Actor, IPoolable
         enemy = null;
         separation = Vector2.Zero;
         StopKnockback();
-        movementAnimation = null;
-        attackAnimationPlaying = false;
+        deathTween?.Kill();
+        Modulate = Colors.White;
+        character.StopAction();
         Velocity = Vector2.Zero;
         GlobalPosition = Vector2.Zero;
         RemovedFromScene?.Invoke(this);
+        LeaveBattle();
     }
 }

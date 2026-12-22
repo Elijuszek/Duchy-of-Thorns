@@ -12,6 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://b6qiuybjj7b2b" path="res://Scenes/Actors/Characters/Player/Player.tscn" id="107_playerts"]
 [ext_resource type="PackedScene" uid="uid://ivn6mc7scy1" path="res://Scenes/UI/Screens/PauseScreen.tscn" id="108_pausescr"]
 [ext_resource type="PackedScene" uid="uid://bkku34awgqhpm" path="res://Scenes/UI/Screens/DeathScreen.tscn" id="109_deathscr"]
+[ext_resource type="PackedScene" path="res://Scenes/Actors/Models/CharacterRenderer.tscn" id="113_characters"]
 
 [sub_resource type="Animation" id="Animation_q3uva"]
 resource_name = "DayNightCycle"
@@ -94,5 +95,7 @@ animationPlayer = NodePath("AnimationPlayer")
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="CanvasModulate" unique_id=600235196]
 libraries/ = SubResource("AnimationLibrary_o1hwb")
+
+[node name="CharacterRenderer" parent="." instance=ExtResource("113_characters")]
 
 [node name="GUI" parent="." unique_id=1368925124 instance=ExtResource("8_k7brn")]

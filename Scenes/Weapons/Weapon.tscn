@@ -20,5 +20,3 @@ attenuation = 7.0
 volume_db = 5.0
 max_distance = 1000.0
 attenuation = 7.0
-
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1313518033]

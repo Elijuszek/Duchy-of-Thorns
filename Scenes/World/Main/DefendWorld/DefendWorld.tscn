@@ -22,13 +22,14 @@ source_geometry_mode = 2
 source_geometry_group_name = &"Obstacles"
 agent_radius = 16.0
 
-[node name="World" unique_id=1461620096 node_paths=PackedStringArray("assaultWorldAI", "defendWorldAI", "capturableBaseManager", "troopsManager", "tileMap") instance=ExtResource("1_cm27o")]
+[node name="World" unique_id=1461620096 node_paths=PackedStringArray("assaultWorldAI", "defendWorldAI", "capturableBaseManager", "troopsManager", "tileMap", "actors") instance=ExtResource("1_cm27o")]
 script = ExtResource("2_ptjvr")
 assaultWorldAI = NodePath("AssaultWorldAI")
 defendWorldAI = NodePath("DefendWorldAI")
 capturableBaseManager = NodePath("CapturableBasesManager")
 troopsManager = NodePath("TroopsManager")
 tileMap = NodePath("WorldTilemap")
+actors = NodePath("TroopsManager")
 assaultOverScreen = ExtResource("114_assaulto")
 
 [node name="WorldTilemap" parent="." index="0" unique_id=1597564967]

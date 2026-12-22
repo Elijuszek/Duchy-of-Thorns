@@ -19,19 +19,24 @@ namespace DuchyOfThorns;
 /// <typeparam name="T">Any Node2D with IPoolable interface</typeparam>
 public class ObjectPool<T> where T : Node2D, IPoolable
 {
+    private const int GrowthDivider = 5;
     private readonly Stack<T> pool = new();
     private readonly HashSet<T> available = [];
     private readonly Node root;
     private readonly PackedScene nodeScene;
     private readonly int growBy;
+    private readonly Action<T>? prepare;
 
     // Not a primary constructor: the pool is filled here, and each item subscribes
     // to Release, which a primary constructor can't do without a body.
-    public ObjectPool(Node parent, PackedScene packedScene, int startingSize)
+    /// <param name="prepare">Called once for each object after it is made.</param>
+    public ObjectPool(Node parent, PackedScene packedScene, int startingSize, Action<T>? prepare = null)
     {
+        this.prepare = prepare;
         root = parent;
         nodeScene = packedScene;
-        growBy = Math.Max(startingSize, 1);
+        // In small steps, because a large one is a stutter in the middle of a battle.
+        growBy = Math.Max(startingSize / GrowthDivider, 1);
         Expand(startingSize);
     }
 
@@ -69,6 +74,7 @@ public class ObjectPool<T> where T : Node2D, IPoolable
             item.ProcessMode = Node.ProcessModeEnum.Disabled;
             item.RemovedFromScene += Release;
             root.AddChild(item);
+            prepare?.Invoke(item);
             item.RemoveFromScene();
         }
     }

@@ -38,17 +38,10 @@ public partial class GarrisonBuilding : EnterableBuilding
     private void SpawnUnit(TroopInfo troop)
     {
         Troop spawnedTroop = troopsManager.HandleTroopSpawned(troop, spawnPoints[Utilities.GetRandomInt(0, spawnPoints.Count)].GlobalPosition, guardPosition);
-
-        RemovedFromSceneEventHandler? handler = null;
-        handler = (source) =>
-        {
-            source.RemovedFromScene -= handler;
-            HandleTroopRemoved(troop);
-        };
-        spawnedTroop.RemovedFromScene += handler;
+        spawnedTroop.LeftBattle += _ => HandleTroopLost(troop);
     }
 
-    private void HandleTroopRemoved(TroopInfo troop)
+    private void HandleTroopLost(TroopInfo troop)
     {
         if (CanSpawn)
         {

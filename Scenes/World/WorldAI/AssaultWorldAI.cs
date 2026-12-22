@@ -62,13 +62,12 @@ public partial class AssaultWorldAI : Node2D
 			new Vector2(Utilities.GetRandomFloat(200f, 400f), Utilities.GetRandomFloat(200f, 400f)),
 			cbase.GetDestination());
 
-        spawnedTroop.RemovedFromScene += HandleTroopRemoved;
+        spawnedTroop.LeftBattle += HandleTroopLost;
 		troopsInScene++;
 	}
 
-	private void HandleTroopRemoved(IPoolable source)
+	private void HandleTroopLost(Troop troop)
 	{
-        source.RemovedFromScene -= HandleTroopRemoved;
 		if (!WaveRunning)
 		{
 			return;

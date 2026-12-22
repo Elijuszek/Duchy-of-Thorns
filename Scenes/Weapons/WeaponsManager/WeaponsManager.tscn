@@ -2,11 +2,22 @@
 
 [ext_resource type="Script" uid="uid://xbm3ceh4tvn4" path="res://Scenes/Weapons/WeaponsManager/WeaponManager.cs" id="1"]
 [ext_resource type="PackedScene" uid="uid://cqo8xjktb8nk4" path="res://Scenes/Weapons/WeaponsManager/Aiming.tscn" id="2"]
+[ext_resource type="PackedScene" uid="uid://bgxqyp0lf8c6a" path="res://Scenes/Weapons/Fists.tscn" id="3"]
 
-[node name="WeaponsManager" type="Node2D" unique_id=49485104 node_paths=PackedStringArray("aiming")]
+[node name="WeaponsManager" type="Node2D" unique_id=49485104 node_paths=PackedStringArray("CurrentWeapon", "aiming", "hands", "aimPivot")]
 script = ExtResource("1")
-aiming = NodePath("Aiming")
+CurrentWeapon = NodePath("Hands/Fists")
+aiming = NodePath("AimPivot/Aiming")
+hands = NodePath("Hands")
+aimPivot = NodePath("AimPivot")
 
-[node name="Aiming" parent="." unique_id=2096958277 instance=ExtResource("2")]
+[node name="Hands" type="Node2D" parent="."]
+
+[node name="Fists" parent="Hands" instance=ExtResource("3")]
+Damage = 105.0
+
+[node name="AimPivot" type="Node2D" parent="."]
+position = Vector2(0, -44)
+
+[node name="Aiming" parent="AimPivot" unique_id=2096958277 instance=ExtResource("2")]
 modulate = Color(1, 1, 1, 0.392157)
-position = Vector2(240, 2)

@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://bnsuxmaxj4m7v" path="res://Scenes/Weapons/Melee.tscn" id="1"]
+[ext_resource type="AudioStream" uid="uid://c8busxf3sypkc" path="res://Sounds/Melee/Sword/quick-saber-cut.mp3" id="2"]
+[ext_resource type="AudioStream" uid="uid://c77ja6q2d7xr" path="res://Sounds/Melee/Sword/bamboo-swing.wav" id="3"]
+[ext_resource type="Texture2D" uid="uid://co5o5k3dg4bo2" path="res://Sprites/UI/Icons/Sword.svg" id="4"]
+
+[node name="ShortSword" instance=ExtResource("1")]
+Icon = ExtResource("4")
+Model = "ShortSword"
+Style = 1
+AttackDuration = 0.55
+
+[node name="DeliverSound" parent="." index="2"]
+stream = ExtResource("2")
+bus = &"Effects"
+
+[node name="AttackSound" parent="." index="3"]
+stream = ExtResource("3")
+bus = &"Effects"

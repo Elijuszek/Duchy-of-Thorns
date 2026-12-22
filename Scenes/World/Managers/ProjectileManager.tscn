@@ -6,6 +6,7 @@
 [ext_resource type="PackedScene" uid="uid://lexqmvx7n1ks" path="res://Scenes/Projectiles/Spells/FireSpell.tscn" id="103_firespel"]
 
 [node name="ProjectileManager" type="Node2D" unique_id=117045525]
+z_index = 3
 position = Vector2(0, -100)
 script = ExtResource("1_grkui")
 arrowScene = ExtResource("101_arrowtsc")

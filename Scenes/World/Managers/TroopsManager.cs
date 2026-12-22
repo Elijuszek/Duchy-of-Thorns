@@ -19,6 +19,11 @@ public partial class TroopsManager : Node2D
         {
             GetPool(troop);
         }
+        // Their outfits are made while the map loads too, instead of when they first appear.
+        foreach (Troop troop in GetChildren().OfType<Troop>())
+        {
+            troop.PrepareLook();
+        }
     }
 
     public Troop HandleTroopSpawned(TroopInfo info, Vector2 spawnPosition, Vector2 origin)
@@ -32,12 +37,12 @@ public partial class TroopsManager : Node2D
     public TroopInfo[] GetTroopsOf(Team team) =>
         [.. Troops.Where(troop => troop.Team == team)];
 
-    /// <summary>Removes every troop of a team without loot.</summary>
+    /// <summary>Removes every troop of a team without loot. Those already dead finish falling.</summary>
     public void RemoveTeam(Team team)
     {
         foreach (Troop troop in GetChildren().OfType<Troop>())
         {
-            if (troop.Team == team && troop.CurrentState != TroopState.NONE)
+            if (troop.Team == team && troop.CurrentState is not (TroopState.NONE or TroopState.DYING))
             {
                 troop.RemoveFromScene();
             }
@@ -48,7 +53,7 @@ public partial class TroopsManager : Node2D
     {
         if (!pools.TryGetValue(info, out ObjectPool<Troop>? pool))
         {
-            pool = new ObjectPool<Troop>(this, info.Scene, startingCount);
+            pool = new ObjectPool<Troop>(this, info.Scene, startingCount, troop => troop.Dress(info.Look));
             pools.Add(info, pool);
         }
         return pool;

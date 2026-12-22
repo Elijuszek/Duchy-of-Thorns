@@ -8,5 +8,6 @@
 [ext_resource type="Resource" path="res://Data/Troops/EnemyMage.tres" id="6_troop"]
 
 [node name="TroopsManager" type="Node2D" unique_id=1330133572]
+y_sort_enabled = true
 script = ExtResource("1_r5n7i")
 Troops = [ExtResource("2_troop"), ExtResource("3_troop"), ExtResource("4_troop"), ExtResource("5_troop"), ExtResource("6_troop")]

@@ -12,9 +12,9 @@ public partial class Player : Actor
     [Signal] public delegate void DiedEventHandler();
 
     [Export] public WeaponManager WeaponsManager { get; set; } = null!;
-    [Export] private AnimationPlayer animationPlayer = null!;
     [Export] private RemoteTransform2D cameraTransform = null!;
     [Export] private AudioStreamPlayer coinsSound = null!;
+    [Export] private AudioStreamPlayer deathSound = null!;
     /// <summary>What a new player starts with.</summary>
     [Export] private ItemInfo[] startingItems = [];
     [Export] public int Gold { get; private set; } = 100;
@@ -27,6 +27,9 @@ public partial class Player : Actor
     /// for keys; it would ignore the inner half of a joystick.
     /// </summary>
     private const float JoystickDeadzone = 0.05f;
+    private const float DeathSeconds = 1.2f;
+    /// <summary>How long the player still aims after a shot.</summary>
+    private const float ShotSeconds = 0.35f;
 
     /// <summary>True from the start of an attack until it is released or cancelled.</summary>
     private bool attackHeld;
@@ -39,6 +42,7 @@ public partial class Player : Actor
         // The health bar also shows the maximum, which skills and items change.
         Stats.Changed += () => EmitSignalPlayerHealthChanged(Stats.Health);
         WeaponsManager.Initialize(this);
+        WeaponsManager.WeaponChanged += _ => UpdateLook();
         Battlefield.Enter(this);
     }
 
@@ -57,33 +61,26 @@ public partial class Player : Actor
             Vector2 aim = Input.GetVector(InputActions.AimLeft, InputActions.AimRight, InputActions.AimUp, InputActions.AimDown, JoystickDeadzone);
             if (aim != Vector2.Zero)
             {
-                LookAt(aim + GlobalPosition);
+                Facing = aim.Normalized();
             }
             TryAttack();
         }
-        if (WeaponsManager.CurrentWeapon.IsAttacking)
+        else if (WeaponsManager.CurrentWeapon is Projective { IsAttacking: true } shooter)
         {
-            if (!attackHeld)
-            {
-                WeaponsManager.Deliver();
-                PlayIdle();
-            }
-            return;
+            // A shot leaves when the player lets go. A swing always finishes by itself.
+            WeaponsManager.Shoot();
+            character.Play(CharacterAnimations.ShotOf(shooter.Style), ShotSeconds);
         }
 
-        // Walking
-        if (Direction != Vector2.Zero)
+        character.Move(Direction == Vector2.Zero ? 0 : Stats.Speed);
+        if (Direction != Vector2.Zero && !attackHeld && !character.IsActing)
         {
-            LookAt(Direction + GlobalPosition);
-            PlayWalking();
-            WeaponsManager.Walking();
-            return;
+            Facing = Direction;
         }
-
-        // Idle
-        PlayIdle();
-        WeaponsManager.Idle();
     }
+
+    protected override void TurnWeapon(float angle) => WeaponsManager.Turn(angle);
+
     public override void HandleHit(float baseDamage, DamageType type, Vector2 impactPosition)
     {
         float damage = Stats.TakeDamage(baseDamage, type);
@@ -93,15 +90,16 @@ public partial class Player : Actor
             IsDying = true;
             Battlefield.Leave(this);
             SetPhysicsProcess(false);
-            animationPlayer.Play(AnimationNames.Death);
+            WeaponsManager.CancelAttack();
+            character.Play(CharacterAnimations.Death, DeathSeconds * 0.8f, held: true);
+            deathSound.Play();
+            CreateTween().TweenCallback(Callable.From(Die)).SetDelay(DeathSeconds);
         }
         else
         {
-            Globals.Instance.SpillBlood(GlobalPosition, impactPosition.DirectionTo(GlobalPosition).Angle());
-            Globals.Instance.ShowDamage(ShownDamage(damage), DamagePopupType.Damage, this);
+            ShowHit(damage, bleeds: true, impactPosition);
         }
     }
-    /// <summary>Called by the Death animation.</summary>
     public override void Die()
     {
         EmitSignalDied();
@@ -138,10 +136,10 @@ public partial class Player : Actor
         TryAttack();
     }
 
-    /// <summary>Delivers the attack on the next physics tick.</summary>
+    /// <summary>Lets go: a shot leaves on the next physics tick.</summary>
     public void ReleaseAttack() => attackHeld = false;
 
-    /// <summary>Stops an attack that is still held, without delivering it.</summary>
+    /// <summary>Stops an attack that is still held, without a shot.</summary>
     public void CancelAttack()
     {
         if (!attackHeld)
@@ -150,38 +148,61 @@ public partial class Player : Actor
         }
         attackHeld = false;
         WeaponsManager.CancelAttack();
+        character.StopAction();
     }
 
-    public void ChangeWeapon() => WeaponsManager.ChangeWeapon();
-    // AnimationPlayer.Play does nothing when the animation is already playing, so these are cheap every frame.
-    public void PlayIdle() => animationPlayer.Play(AnimationNames.Idle);
-    public void PlayWalking() => animationPlayer.Play(AnimationNames.Walking);
+    public void ChangeWeapon()
+    {
+        if (!IsDying)
+        {
+            WeaponsManager.ChangeWeapon();
+        }
+    }
 
     private void TryAttack()
     {
         if (WeaponsManager.Attack())
         {
-            PlayAttackAnimation();
+            character.PlayAttack(WeaponsManager.CurrentWeapon.AttackDuration);
         }
     }
 
-    private void PlayAttackAnimation()
+    /// <summary>Shows what the player wears and holds.</summary>
+    private void UpdateLook()
     {
-        StringName? animation = WeaponsManager.CurrentWeapon switch
+        Weapon weapon = WeaponsManager.CurrentWeapon;
+        string ModelOf(ItemSlot slot, string bare = "") => equipment.TryGetValue(slot, out ItemInfo? item) ? item.Model : bare;
+        CharacterLook plain = new();
+        character.Style = weapon.Style;
+        character.TeamColor = CharacterChoices.ClothColors.Pick(Progress, CharacterChoices.ClothColorKey);
+        character.Look = plain with
         {
-            Fists => AnimationNames.Punch,
-            Bow => AnimationNames.ShootingBow,
-            Sword => AnimationNames.SwordSwing,
-            Spear => AnimationNames.SpearAttack,
-            _ => null,
+            Hair = CharacterChoices.Hair.Pick(Progress, CharacterChoices.HairKey),
+            Beard = CharacterChoices.Beards.Pick(Progress, CharacterChoices.BeardKey),
+            Width = CharacterChoices.Bodies.Pick(Progress, CharacterChoices.BodyKey),
+            SkinColor = CharacterChoices.SkinColors.Pick(Progress, CharacterChoices.SkinColorKey),
+            HairColor = CharacterChoices.HairColors.Pick(Progress, CharacterChoices.HairColorKey),
+            Head = ModelOf(ItemSlot.HEAD),
+            Shoulders = ModelOf(ItemSlot.SHOULDERS),
+            Chest = ModelOf(ItemSlot.CHEST, plain.Chest),
+            Gloves = ModelOf(ItemSlot.GLOVES, plain.Gloves),
+            Legs = ModelOf(ItemSlot.LEGS, plain.Legs),
+            Boots = ModelOf(ItemSlot.BOOTS, plain.Boots),
+            RightHand = weapon.IsLeftHanded ? "" : weapon.Model,
+            // A secondary weapon has no model as an item, only a shield does.
+            LeftHand = weapon.IsLeftHanded ? weapon.Model : ModelOf(ItemSlot.SECONDARY_WEAPON),
         };
-        if (animation == null)
-        {
-            return;
-        }
-        animationPlayer.Play(animation);
-        animationPlayer.SpeedScale = (float)(animationPlayer.CurrentAnimationLength / WeaponsManager.CurrentWeapon.AttackDuration);
     }
+
+    /// <summary>Changes one part of the appearance, such as <see cref="CharacterChoices.HairKey"/>.</summary>
+    public void SetAppearance(string key, string choice)
+    {
+        Progress.Appearance[key] = choice;
+        UpdateLook();
+    }
+
+    /// <summary>What is worn in a slot, or null.</summary>
+    public ItemInfo? Equipped(ItemSlot slot) => equipment.GetValueOrDefault(slot);
 
     public void SetCameraTransform(NodePath cameraPath) => cameraTransform.RemotePath = cameraPath;
 
@@ -190,10 +211,31 @@ public partial class Player : Actor
     {
         equipment[item.Slot] = item;
         Stats.SetModifiers(item.Slot, item.Modifiers);
-        if (item.Slot is ItemSlot.PRIMARY_WEAPON or ItemSlot.SECONDARY_WEAPON)
+        if (item.WeaponScene is not null)
         {
             WeaponsManager.Equip(item, ammo);
         }
+        else if (item.Slot == ItemSlot.SECONDARY_WEAPON)
+        {
+            // A shield takes the place of the second weapon.
+            WeaponsManager.Unequip(item.Slot);
+        }
+        UpdateLook();
+    }
+
+    /// <summary>Takes off what is in a slot.</summary>
+    public void Unequip(ItemSlot slot)
+    {
+        if (!equipment.Remove(slot))
+        {
+            return;
+        }
+        Stats.SetModifiers(slot, []);
+        if (slot is ItemSlot.PRIMARY_WEAPON or ItemSlot.SECONDARY_WEAPON)
+        {
+            WeaponsManager.Unequip(slot);
+        }
+        UpdateLook();
     }
 
     /// <summary>Gives a new player its starting items.</summary>
@@ -203,6 +245,7 @@ public partial class Player : Actor
         {
             Equip(item);
         }
+        UpdateLook();
     }
 
     public PlayerSave Save() => new(
@@ -237,6 +280,7 @@ public partial class Player : Actor
         // After the skills and items, which can raise the maximum.
         Stats.SetHealth(data.Health);
         SetGold(data.Gold);
+        UpdateLook();
         EmitSignalPlayerHealthChanged(Stats.Health);
     }
 }

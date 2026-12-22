@@ -9,6 +9,13 @@ public partial class WeaponManager : Node2D
 
     [Export] public Weapon CurrentWeapon { get; set; } = null!;
     [Export] private Aiming aiming = null!;
+    /// <summary>Holds the weapons and turns with the player.</summary>
+    [Export] private Node2D hands = null!;
+    /// <summary>Turns the aim, at the height the shot will have.</summary>
+    [Export] private Node2D aimPivot = null!;
+
+    /// <summary>The distance at which <see cref="Aiming.GetDirection"/> is measured, in pixels.</summary>
+    private const float AimDistance = 431;
 
     /// <summary>The fists, the primary weapon and the secondary weapon; null when a slot is empty.</summary>
     private readonly Weapon?[] weapons = new Weapon?[3];
@@ -25,20 +32,14 @@ public partial class WeaponManager : Node2D
     /// <summary>Puts a weapon in its slot, replacing the one that was there. <paramref name="ammo"/> is null for a full quiver.</summary>
     public void Equip(ItemInfo item, int? ammo)
     {
-        if (item.WeaponScene is null)
-        {
-            GD.PushError($"{item.ResourcePath} is in a weapon slot but has no weapon scene.");
-            return;
-        }
         int index = GetIndex(item.Slot);
-        Weapon weapon = item.WeaponScene.Instantiate<Weapon>();
+        Weapon weapon = item.WeaponScene!.Instantiate<Weapon>();
         weapon.Damage = item.Damage;
         if (weapon is Projective projective && ammo is int left)
         {
             projective.CurrentAmmo = left;
         }
-        weapon.Hide();
-        AddChild(weapon);
+        hands.AddChild(weapon);
         weapon.Initialize(wielder);
 
         Weapon? replaced = weapons[index];
@@ -51,6 +52,28 @@ public partial class WeaponManager : Node2D
             }
             replaced.QueueFree();
         }
+    }
+
+    /// <summary>Empties a slot. The player falls back to the fists when that weapon was in use.</summary>
+    public void Unequip(ItemSlot slot)
+    {
+        int index = GetIndex(slot);
+        if (weapons[index] is not Weapon removed)
+        {
+            return;
+        }
+        weapons[index] = null;
+        if (removed == CurrentWeapon)
+        {
+            SwitchWeapon(weapons[0]!);
+        }
+        removed.QueueFree();
+    }
+
+    public void Turn(float angle)
+    {
+        hands.Rotation = angle;
+        aimPivot.Rotation = angle;
     }
 
     /// <summary>The ammo left for the weapon in a slot; null when it doesn't use any.</summary>
@@ -83,15 +106,9 @@ public partial class WeaponManager : Node2D
     {
         if (CurrentWeapon == weapon) return;
         CancelAttack();
-        CurrentWeapon.Hide();
-        weapon.Show();
         CurrentWeapon = weapon;
         EmitSignalWeaponChanged(CurrentWeapon);
     }
-
-    public void Idle() => CurrentWeapon.Idle();
-
-    public void Walking() => CurrentWeapon.Walking();
 
     public bool Attack()
     {
@@ -109,17 +126,17 @@ public partial class WeaponManager : Node2D
 
     public void CancelAttack()
     {
-        Idle();
+        CurrentWeapon.Cancel();
         aiming.Cancel();
         CurrentWeapon.StartCooldown();
     }
 
-    public void Deliver()
+    /// <summary>Lets the shot go that is being aimed.</summary>
+    public void Shoot()
     {
         if (CurrentWeapon is Projective projective)
         {
-            projective.WeaponDirection.Position = new Vector2(projective.WeaponDirection.Position.X, aiming.GetDirection());
+            projective.Shoot(Mathf.Atan(aiming.GetDirection() / AimDistance));
         }
-        CurrentWeapon.Deliver();
     }
 }

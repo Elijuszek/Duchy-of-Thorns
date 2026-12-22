@@ -35,8 +35,8 @@ public partial class DamagePopup : Marker2D, IPoolable
     public void Display(int amount, DamagePopupType type, Node2D target)
     {
         this.target = target;
-        offset = Vector2.Zero;
-        GlobalPosition = target.GlobalPosition;
+        offset = Vector2.Up * CharacterSprite.FullHeight;
+        GlobalPosition = target.GlobalPosition + offset;
         ResetPhysicsInterpolation();
         label.Text = amount.ToString(CultureInfo.InvariantCulture);
         label.AddThemeColorOverride(FontColor, label.GetThemeColor(type == DamagePopupType.Heal ? HealColor : DamageColor));

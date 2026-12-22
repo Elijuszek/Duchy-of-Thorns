@@ -14,6 +14,8 @@ public partial class World : Node2D
     [Export] protected EffectsManager effectsManager = null!;
     [Export] protected AudioStreamPlayer backgroundMusic = null!;
     [Export] protected GUI gui = null!;
+    /// <summary>Holds everyone, sorted from back to front.</summary>
+    [Export] protected Node2D actors = null!;
 
     protected Player? player;
     /// <summary>The player who just died, with full health and back at the spawn point; used to respawn.</summary>
@@ -81,7 +83,7 @@ public partial class World : Node2D
     {
         Player newPlayer = playerScene.Instantiate<Player>();
         newPlayer.Position = playerSpawn.Position;
-        AddChild(newPlayer);
+        actors.AddChild(newPlayer);
         AddMapModifiers(newPlayer);
         if (state is null)
         {

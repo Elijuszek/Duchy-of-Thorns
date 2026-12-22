@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ItemInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/ItemInfo.cs" id="1_item"]
+[ext_resource type="PackedScene" path="res://Scenes/Weapons/Cast/Magic.tscn" id="2_scene"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Magic.svg" id="3_icon"]
+
+[resource]
+script = ExtResource("1_item")
+Slot = 8
+WeaponScene = ExtResource("2_scene")
+Damage = 40.0
+Name = "Wooden staff"
+Icon = ExtResource("3_icon")

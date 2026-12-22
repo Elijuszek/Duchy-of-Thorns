@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/Actors/Models/CharacterRenderer.cs" id="1"]
+[ext_resource type="PackedScene" path="res://Scenes/Actors/Models/CharacterModel.tscn" id="2"]
+[ext_resource type="PackedScene" path="res://Models/Characters/Parts.glb" id="3"]
+[ext_resource type="PackedScene" path="res://Models/Weapons/Weapons.glb" id="4"]
+[ext_resource type="Material" path="res://Material/Shaders/Outline.tres" id="5"]
+
+[node name="CharacterRenderer" type="SubViewport" node_paths=PackedStringArray("figures", "camera", "outlined")]
+process_priority = 100
+physics_interpolation_mode = 2
+disable_3d = true
+transparent_bg = true
+gui_disable_input = true
+render_target_update_mode = 0
+script = ExtResource("1")
+modelScene = ExtResource("2")
+partsScene = ExtResource("3")
+weaponsScene = ExtResource("4")
+figures = NodePath("Figures")
+camera = NodePath("Figures/Camera")
+outlined = NodePath("Outlined")
+
+[node name="Figures" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = true
+gui_disable_input = true
+positional_shadow_atlas_size = 0
+render_target_update_mode = 0
+
+[node name="Camera" type="Camera3D" parent="Figures"]
+projection = 1
+far = 120.0
+current = true
+
+[node name="Outlined" type="Sprite2D" parent="."]
+material = ExtResource("5")
+centered = false
