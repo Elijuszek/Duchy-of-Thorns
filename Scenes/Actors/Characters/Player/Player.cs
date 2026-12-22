@@ -381,7 +381,8 @@ public partial class Player : Actor
 
     private void TryAttack()
     {
-        if (performing > 0 || IsStunned || IsBlocking)
+        // Only the skill keeps the player from attacking; a potion works at once.
+        if (performing > 0 || IsStunned || IsBlocking || Skills.IsHealing)
         {
             return;
         }

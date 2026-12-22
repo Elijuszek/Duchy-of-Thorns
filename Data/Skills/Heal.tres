@@ -15,5 +15,5 @@ UnlockLevel = 2
 IsUniversal = true
 EffectColor = Color(0.5, 1, 0.45, 0.9)
 Name = "Heal"
-Description = "Gives back health over some seconds, in which you walk slowly. Faster with each level, and from level 4 also for allies nearby."
+Description = "Gives back health over some seconds, in which you walk slowly and can't attack. Faster with each level, and from level 4 also for allies nearby."
 Icon = ExtResource("2_icon")

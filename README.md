@@ -25,7 +25,7 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 
 - A `ClassInfo` in `Data/Classes` has the starting stats and items of a class, and its skills. The class chosen at the start gives the stats. The weapon in hand decides which class is active, so which skills can be used and which XP grows. Bare hands count as warrior.
 - Each class has its own XP, in `PlayerProgress`. The curve is in `Levels`. There is no level for the whole player. An enemy is worth `TroopInfo.Experience`, split by the share of its health the player took.
-- Skills are resources in `Data/Skills`. `StrikeSkill` hits around the player, `HealSkill` heals bit by bit while the player walks slowly, `BuffSkill` gives stats or a shield for a while, and `ShotSkill` changes a shot, and is paid for when that leaves. For a new kind of skill, inherit `ActiveSkill`.
+- Skills are resources in `Data/Skills`. `StrikeSkill` hits around the player, `HealSkill` heals bit by bit while the player walks slowly and can't attack, `BuffSkill` gives stats or a shield for a while, and `ShotSkill` changes a shot, and is paid for when that leaves. For a new kind of skill, inherit `ActiveSkill`.
 - The player selects a skill in the panel at the bottom left, and attacks then use it. While it can't be used, they are normal attacks. It stays selected, for each class apart.
 - A skill with `IsUniversal`, such as the heal, belongs to every class. Its level follows the class with the highest level.
 - `PlayerSkills` keeps the selection, the running heal, cooldowns and buffs. Until the skill tree exists, skill levels come from the class level.
