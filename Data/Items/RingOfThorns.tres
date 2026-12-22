@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/ItemInfo.cs" id="1_item"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/RingEmerald.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 33
+Amount = 0.15
+
+[sub_resource type="Resource" id="Modifier_2"]
+script = ExtResource("3_modifier")
+Stat = 1
+Amount = 10.0
+
+[resource]
+script = ExtResource("1_item")
+Slot = 7
+Quality = 4
+Price = 1800
+RequiredLevel = 6
+Modifiers = [SubResource("Modifier_1"), SubResource("Modifier_2")]
+Name = "Ring of thorns"
+Description = "Hurts whoever hurts its owner. No trader sells it."
+Icon = ExtResource("2_icon")

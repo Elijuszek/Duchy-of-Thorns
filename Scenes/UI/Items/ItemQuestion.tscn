@@ -1,0 +1,51 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://baft1clbknb4q" path="res://Scenes/UI/Components/ModalScreen.tscn" id="1_modalscr"]
+[ext_resource type="Script" path="res://Scenes/UI/Items/ItemQuestion.cs" id="2_question"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Components/InfoView.tscn" id="3_view"]
+
+[node name="ItemQuestion" node_paths=PackedStringArray("view", "buttons") instance=ExtResource("1_modalscr")]
+visible = false
+layer = 5
+script = ExtResource("2_question")
+view = NodePath("Root/Center/Panel/Rows/Content/InfoView")
+buttons = [NodePath("Root/Center/Panel/Rows/Content/Answers/Answer1"), NodePath("Root/Center/Panel/Rows/Content/Answers/Answer2")]
+
+[node name="Heading" parent="Root/Center/Panel/Rows" index="0"]
+visible = false
+
+[node name="Divider" parent="Root/Center/Panel/Rows" index="1"]
+visible = false
+
+[node name="Content" parent="Root/Center/Panel/Rows" index="2"]
+custom_minimum_size = Vector2(520, 0)
+theme_override_constants/separation = 20
+
+[node name="InfoView" parent="Root/Center/Panel/Rows/Content" index="0" instance=ExtResource("3_view")]
+layout_mode = 2
+
+[node name="Answers" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content" index="1"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Answer1" type="Button" parent="Root/Center/Panel/Rows/Content/Answers" index="0"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Buy"
+
+[node name="Answer2" type="Button" parent="Root/Center/Panel/Rows/Content/Answers" index="1"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Buy and wear"
+
+[node name="CancelButton" type="Button" parent="Root/Center/Panel/Rows/Content/Answers" index="2"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Close"
+
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/Answer1" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/Answer1" to="." method="AnswerPressed" binds= [0]]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/Answer2" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/Answer2" to="." method="AnswerPressed" binds= [1]]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/CancelButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/CancelButton" to="." method="hide"]

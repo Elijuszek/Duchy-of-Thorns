@@ -20,14 +20,54 @@
 [ext_resource type="PackedScene" path="res://Scenes/Actors/Villagers/Villager.tscn" id="33_villager"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Main/DefendWorld/CityMap.tscn" id="30_map"]
 [ext_resource type="NavigationPolygon" path="res://Scenes/World/Main/DefendWorld/CityNavigation.tres" id="31_paths"]
+[ext_resource type="Script" path="res://Scenes/World/Managers/TradersManager.cs" id="40_traders"]
+[ext_resource type="PackedScene" path="res://Scenes/Actors/Traders/Trader.tscn" id="41_trader"]
+[ext_resource type="Script" path="res://Scenes/Actors/Models/TroopLook.cs" id="42_look"]
+[ext_resource type="Resource" path="res://Data/Shops/Blacksmith.tres" id="43_Blacksmith"]
+[ext_resource type="Resource" path="res://Data/Shops/Bowyer.tres" id="43_Bowyer"]
+[ext_resource type="Resource" path="res://Data/Shops/Alchemist.tres" id="43_Alchemist"]
+[ext_resource type="Resource" path="res://Data/Shops/Wizard.tres" id="43_Wizard"]
 
-[node name="World" unique_id=1461620096 node_paths=PackedStringArray("assaultWorldAI", "defendWorldAI", "capturableBaseManager", "troopsManager", "villagersManager", "tileMap", "actors") instance=ExtResource("1_cm27o")]
+[sub_resource type="Resource" id="Look_Blacksmith"]
+script = ExtResource("42_look")
+TeamColor = Color(0.36, 0.2, 0.14, 1)
+Chest = "LeatherChest"
+Gloves = "LeatherGloves"
+Boots = "LeatherBoots"
+
+[sub_resource type="Resource" id="Look_Bowyer"]
+script = ExtResource("42_look")
+TeamColor = Color(0.2, 0.36, 0.18, 1)
+Head = "ScoutHead"
+Chest = "ScoutChest"
+Gloves = "ScoutGloves"
+Boots = "ScoutBoots"
+
+[sub_resource type="Resource" id="Look_Alchemist"]
+script = ExtResource("42_look")
+TeamColor = Color(0.45, 0.18, 0.2, 1)
+Head = "NoviceHead"
+Chest = "NoviceChest"
+Shoulders = "NoviceShoulders"
+Boots = "NoviceBoots"
+
+[sub_resource type="Resource" id="Look_Wizard"]
+script = ExtResource("42_look")
+TeamColor = Color(0.2, 0.24, 0.58, 1)
+Head = "SorcererHead"
+Chest = "SorcererChest"
+Shoulders = "SorcererShoulders"
+Gloves = "SorcererGloves"
+Boots = "SorcererBoots"
+
+[node name="World" unique_id=1461620096 node_paths=PackedStringArray("assaultWorldAI", "defendWorldAI", "capturableBaseManager", "troopsManager", "villagersManager", "tradersManager", "tileMap", "actors") instance=ExtResource("1_cm27o")]
 script = ExtResource("2_ptjvr")
 assaultWorldAI = NodePath("AssaultWorldAI")
 defendWorldAI = NodePath("DefendWorldAI")
 capturableBaseManager = NodePath("CapturableBasesManager")
 troopsManager = NodePath("TroopsManager")
 villagersManager = NodePath("Villagers")
+tradersManager = NodePath("Traders")
 tileMap = NodePath("CityMap/Tiles")
 actors = NodePath("TroopsManager")
 assaultOverScreen = ExtResource("114_assaulto")
@@ -155,3 +195,27 @@ position = Vector2(1985, 1272)
 
 [node name="Home3" type="Marker2D" parent="Villagers/Homes"]
 position = Vector2(1440, 1492)
+
+[node name="Traders" type="Node2D" parent="." index="15"]
+y_sort_enabled = true
+script = ExtResource("40_traders")
+
+[node name="Blacksmith" parent="Traders" instance=ExtResource("41_trader")]
+position = Vector2(2040, 1395)
+Shop = ExtResource("43_Blacksmith")
+look = SubResource("Look_Blacksmith")
+
+[node name="Bowyer" parent="Traders" instance=ExtResource("41_trader")]
+position = Vector2(2085, 1225)
+Shop = ExtResource("43_Bowyer")
+look = SubResource("Look_Bowyer")
+
+[node name="Alchemist" parent="Traders" instance=ExtResource("41_trader")]
+position = Vector2(1500, 1470)
+Shop = ExtResource("43_Alchemist")
+look = SubResource("Look_Alchemist")
+
+[node name="Wizard" parent="Traders" instance=ExtResource("41_trader")]
+position = Vector2(1512, 1270)
+Shop = ExtResource("43_Wizard")
+look = SubResource("Look_Wizard")

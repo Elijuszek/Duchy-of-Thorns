@@ -75,7 +75,7 @@ action = &"LEFT"
 
 [node name="PotionLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="14"]
 layout_mode = 2
-text = "Potion"
+text = "Health potion"
 
 [node name="Potion" parent="Root/Center/Panel/Rows/Content/Keys" index="15" instance=ExtResource("3_key")]
 layout_mode = 2
@@ -136,6 +136,30 @@ text = "Pause"
 [node name="Pause" parent="Root/Center/Panel/Rows/Content/Keys" index="29" instance=ExtResource("3_key")]
 layout_mode = 2
 action = &"PAUSE"
+
+[node name="ManaPotionLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="30"]
+layout_mode = 2
+text = "Mana potion"
+
+[node name="ManaPotion" parent="Root/Center/Panel/Rows/Content/Keys" index="31" instance=ExtResource("3_key")]
+layout_mode = 2
+action = &"MANA_POTION"
+
+[node name="InventoryLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="32"]
+layout_mode = 2
+text = "Inventory"
+
+[node name="Inventory" parent="Root/Center/Panel/Rows/Content/Keys" index="33" instance=ExtResource("3_key")]
+layout_mode = 2
+action = &"INVENTORY"
+
+[node name="TalkLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Keys" index="34"]
+layout_mode = 2
+text = "Talk"
+
+[node name="Talk" parent="Root/Center/Panel/Rows/Content/Keys" index="35" instance=ExtResource("3_key")]
+layout_mode = 2
+action = &"TALK"
 
 [node name="Buttons" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content" index="1"]
 layout_mode = 2

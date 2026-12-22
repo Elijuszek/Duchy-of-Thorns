@@ -1,0 +1,37 @@
+[gd_resource type="Resource" script_class="ItemInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/ItemInfo.cs" id="1_item"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/RobeChest.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 1
+Amount = 4.0
+
+[sub_resource type="Resource" id="Modifier_2"]
+script = ExtResource("3_modifier")
+Stat = 2
+Amount = 10.0
+
+[sub_resource type="Resource" id="Modifier_3"]
+script = ExtResource("3_modifier")
+Stat = 7
+Amount = 10.0
+
+[sub_resource type="Resource" id="Modifier_4"]
+script = ExtResource("3_modifier")
+Stat = 8
+Amount = 1.5
+
+[resource]
+script = ExtResource("1_item")
+Slot = 3
+Quality = 3
+Price = 390
+Branch = 4
+RequiredLevel = 6
+Modifiers = [SubResource("Modifier_1"), SubResource("Modifier_2"), SubResource("Modifier_3"), SubResource("Modifier_4")]
+Model = "MysticChest"
+Name = "Mystic's robe"
+Icon = ExtResource("2_icon")

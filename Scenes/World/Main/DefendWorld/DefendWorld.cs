@@ -16,12 +16,13 @@ public partial class DefendWorld : World
     [Export] private int respawnWait = 5;
     [Export] private int respawnWaitStep = 5;
     [Export] private int maxRespawnWait = 30;
-    /// <summary>What a quiver is filled up to after a wave, until arrows can be bought in phase 8.</summary>
-    [Export] private int arrowsPerWave = 50;
+    [Export] private TradersManager tradersManager = null!;
 
     public GamePhase Phase { get; private set; } = GamePhase.PEACE;
     private int safeGold;
     private int deathsInWave;
+    /// <summary>The trader the player can talk to now.</summary>
+    private Trader? trader;
 
     public override void _Ready()
     {
@@ -34,7 +35,24 @@ public partial class DefendWorld : World
         capturableBaseManager.PlayerLostAllBases += HandlePlayerDefeat;
         capturableBaseManager.SetTeam(Team.PLAYER);
         gui.NewWaveStarted += NewWave;
+        gui.TalkPressed += () =>
+        {
+            if (trader is not null)
+            {
+                OpenShop(trader.Shop);
+            }
+        };
         OfferNextWave();
+    }
+
+    public override void _PhysicsProcess(double delta)
+    {
+        Trader? near = Phase == GamePhase.PEACE && player is { IsDying: false } ? tradersManager.FindNear(player.GlobalPosition) : null;
+        if (near != trader)
+        {
+            trader = near;
+            gui.OfferTalk(trader?.Shop.Name);
+        }
     }
 
     /// <summary>During a wave the save from its start is kept.</summary>
@@ -76,7 +94,7 @@ public partial class DefendWorld : World
         int loot = survivor.Gold;
         safeGold += loot + reward;
         survivor.SetGold(safeGold);
-        survivor.RestockArrows(arrowsPerWave);
+        lootManager.CollectItems(survivor);
         Autosave();
 
         AssaultOverScreen assaultOver = assaultOverScreen.Instantiate<AssaultOverScreen>();
@@ -95,6 +113,7 @@ public partial class DefendWorld : World
     {
         defendWorldAI.SetDoorsOpen(peaceful);
         villagersManager.SetHiding(!peaceful);
+        tradersManager.SetPresent(peaceful);
     }
 
     private void NewWave()

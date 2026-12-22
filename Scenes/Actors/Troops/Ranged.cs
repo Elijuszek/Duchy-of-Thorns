@@ -30,8 +30,6 @@ public partial class Ranged : Troop
         if (weapon is Projective { IsReady: true } projective)
         {
             projective.Shoot();
-            // Troops never run out of ammo.
-            projective.SetCurrentAmmo(projective.MaxAmmo);
             character.Play(CharacterAnimations.ShotOf(projective.Style), ShotSeconds);
         }
     }

@@ -59,7 +59,7 @@ public partial class DebugMenu : CanvasLayer
         world?.SpawnTestTroops(Team.ENEMY, BattleSize / 2);
     }
 
-    private static readonly string[] armourSets = ["", "Leather", "Mail", "Plate"];
+    private static readonly string[] armourSets = ["", "Rusty", "Iron", "Mail", "Steel", "Plate", "Leather", "Studded", "Scout", "Hunter", "Shadow", "Novice", "Adept", "Mystic", "Sorcerer", "Archmage"];
     private static readonly string[] weapons = ["LevySpear", "ShortSword", "HandAxe", "WoodenStaff"];
     private static readonly string[] secondary = ["TrainingBow", "RoundShield", "KiteShield"];
     private int armourSet;
@@ -88,15 +88,15 @@ public partial class DebugMenu : CanvasLayer
         }
     }
 
-    private void NextWeaponPressed() => EquipNext(weapons, ref weapon);
-    private void NextSecondaryPressed() => EquipNext(secondary, ref second);
+    private void NextWeaponPressed() => EquipNext(weapons, ref weapon, ItemSlot.PRIMARY_WEAPON);
+    private void NextSecondaryPressed() => EquipNext(secondary, ref second, ItemSlot.SECONDARY_WEAPON);
 
-    private void EquipNext(string[] items, ref int index)
+    private void EquipNext(string[] items, ref int index, ItemSlot slot)
     {
         index = (index + 1) % items.Length;
         if (world?.CurrentPlayer is Player player && GameData.FindItem(items[index]) is ItemInfo item)
         {
-            player.Equip(item);
+            player.Equip(item, slot);
         }
     }
 

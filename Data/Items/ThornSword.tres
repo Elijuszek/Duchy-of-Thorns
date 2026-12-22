@@ -1,0 +1,26 @@
+[gd_resource type="Resource" script_class="ItemInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/ItemInfo.cs" id="1_item"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Sword.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+[ext_resource type="PackedScene" path="res://Scenes/Weapons/Swords/ShortSword.tscn" id="4_scene"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 12
+Amount = 0.07
+
+[resource]
+script = ExtResource("1_item")
+Slot = 8
+Quality = 5
+Price = 4000
+Branch = 1
+RequiredLevel = 15
+Modifiers = [SubResource("Modifier_1")]
+WeaponScene = ExtResource("4_scene")
+Model = "ThornSword"
+Damage = 98.0
+Name = "Blade of thorns"
+Description = "Quick, for one hand."
+Icon = ExtResource("2_icon")

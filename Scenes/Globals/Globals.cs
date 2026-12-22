@@ -15,12 +15,13 @@ public partial class Globals : Node
 	public static Globals Instance { get; private set; } = null!;
 
 	[Signal] public delegate void CoinsDroppedEventHandler(int coins, Vector2 position, bool explosive);
-	[Signal] public delegate void HealingPotionEventHandler(float heal);
 	[Signal] public delegate void BloodSpilledEventHandler(Vector2 position, float rotation);
 	[Signal] public delegate void DamageShownEventHandler(int amount, DamagePopupType type, Node2D target);
 
 	/// <summary>C# events, because a signal can't carry these.</summary>
 	public event Action<Shot>? ProjectileFired;
+	/// <summary>An enemy leaves something: the item and the place.</summary>
+	public event Action<ItemInfo, Vector2>? ItemDropped;
 	/// <summary>A ring that spreads over the ground from a skill: the place, the reach in pixels and the colour.</summary>
 	public event Action<Vector2, float, Color>? SkillShown;
 
@@ -28,8 +29,8 @@ public partial class Globals : Node
 
 	public void FireProjectile(Shot shot) => ProjectileFired?.Invoke(shot);
 	public void ShowSkill(Vector2 position, float range, Color color) => SkillShown?.Invoke(position, range, color);
+	public void DropItem(ItemInfo item, Vector2 position) => ItemDropped?.Invoke(item, position);
 	public void DropCoins(int coins, Vector2 position, bool explosive) => EmitSignalCoinsDropped(coins, position, explosive);
-	public void DrinkHealingPotion(float heal) => EmitSignalHealingPotion(heal);
 	public void SpillBlood(Vector2 position, float rotation) => EmitSignalBloodSpilled(position, rotation);
 	public void ShowDamage(int amount, DamagePopupType type, Node2D target) => EmitSignalDamageShown(amount, type, target);
 }

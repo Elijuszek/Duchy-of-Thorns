@@ -248,6 +248,157 @@ texture_margin_bottom = 14.0
 [sub_resource type="StyleBoxFlat" id="SkillTreeBack"]
 bg_color = Color(0.0392157, 0.0352941, 0.0705882, 1)
 
+[sub_resource type="StyleBoxFlat" id="ItemEmpty"]
+bg_color = Color(0.055, 0.05, 0.08, 1)
+border_width_left = 2
+border_width_top = 2
+border_width_right = 2
+border_width_bottom = 2
+border_color = Color(0.19, 0.18, 0.23, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemFocus"]
+bg_color = Color(0, 0, 0, 0)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(1, 0.878, 0.541, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemCommon"]
+bg_color = Color(0.10, 0.095, 0.13, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.42, 0.40, 0.44, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemCommonHover"]
+bg_color = Color(0.180, 0.171, 0.234, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.525, 0.500, 0.550, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemFine"]
+bg_color = Color(0.08, 0.13, 0.09, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.36, 0.62, 0.30, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemFineHover"]
+bg_color = Color(0.144, 0.234, 0.162, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.450, 0.775, 0.375, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemSuperior"]
+bg_color = Color(0.07, 0.10, 0.19, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.26, 0.50, 0.86, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemSuperiorHover"]
+bg_color = Color(0.126, 0.180, 0.342, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.325, 0.625, 1.000, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemMaster"]
+bg_color = Color(0.13, 0.08, 0.19, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.62, 0.34, 0.86, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemMasterHover"]
+bg_color = Color(0.234, 0.144, 0.342, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.775, 0.425, 1.000, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemLegendary"]
+bg_color = Color(0.20, 0.13, 0.06, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(0.95, 0.62, 0.16, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemLegendaryHover"]
+bg_color = Color(0.360, 0.234, 0.108, 1)
+border_width_left = 3
+border_width_top = 3
+border_width_right = 3
+border_width_bottom = 3
+border_color = Color(1.000, 0.775, 0.200, 1)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
+[sub_resource type="StyleBoxFlat" id="ItemShade"]
+bg_color = Color(0.03, 0.02, 0.06, 0.62)
+corner_radius_top_left = 10
+corner_radius_top_right = 10
+corner_radius_bottom_right = 10
+corner_radius_bottom_left = 10
+
 [resource]
 default_font = ExtResource("17_medieval")
 default_font_size = 24
@@ -323,6 +474,52 @@ LevelPanel/base_type = &"PanelContainer"
 LevelPanel/styles/panel = SubResource("LevelPanel")
 SkillTreeBack/base_type = &"Panel"
 SkillTreeBack/styles/panel = SubResource("SkillTreeBack")
+ItemEmpty/base_type = &"Button"
+ItemEmpty/styles/disabled = SubResource("ItemEmpty")
+ItemEmpty/styles/focus = SubResource("ItemEmpty")
+ItemEmpty/styles/hover = SubResource("ItemEmpty")
+ItemEmpty/styles/hover_pressed = SubResource("ItemEmpty")
+ItemEmpty/styles/normal = SubResource("ItemEmpty")
+ItemEmpty/styles/pressed = SubResource("ItemEmpty")
+ItemCommon/base_type = &"Button"
+ItemCommon/styles/disabled = SubResource("ItemCommon")
+ItemCommon/styles/focus = SubResource("ItemFocus")
+ItemCommon/styles/hover = SubResource("ItemCommonHover")
+ItemCommon/styles/hover_pressed = SubResource("ItemCommon")
+ItemCommon/styles/normal = SubResource("ItemCommon")
+ItemCommon/styles/pressed = SubResource("ItemCommon")
+ItemFine/base_type = &"Button"
+ItemFine/styles/disabled = SubResource("ItemFine")
+ItemFine/styles/focus = SubResource("ItemFocus")
+ItemFine/styles/hover = SubResource("ItemFineHover")
+ItemFine/styles/hover_pressed = SubResource("ItemFine")
+ItemFine/styles/normal = SubResource("ItemFine")
+ItemFine/styles/pressed = SubResource("ItemFine")
+ItemSuperior/base_type = &"Button"
+ItemSuperior/styles/disabled = SubResource("ItemSuperior")
+ItemSuperior/styles/focus = SubResource("ItemFocus")
+ItemSuperior/styles/hover = SubResource("ItemSuperiorHover")
+ItemSuperior/styles/hover_pressed = SubResource("ItemSuperior")
+ItemSuperior/styles/normal = SubResource("ItemSuperior")
+ItemSuperior/styles/pressed = SubResource("ItemSuperior")
+ItemMaster/base_type = &"Button"
+ItemMaster/styles/disabled = SubResource("ItemMaster")
+ItemMaster/styles/focus = SubResource("ItemFocus")
+ItemMaster/styles/hover = SubResource("ItemMasterHover")
+ItemMaster/styles/hover_pressed = SubResource("ItemMaster")
+ItemMaster/styles/normal = SubResource("ItemMaster")
+ItemMaster/styles/pressed = SubResource("ItemMaster")
+ItemLegendary/base_type = &"Button"
+ItemLegendary/styles/disabled = SubResource("ItemLegendary")
+ItemLegendary/styles/focus = SubResource("ItemFocus")
+ItemLegendary/styles/hover = SubResource("ItemLegendaryHover")
+ItemLegendary/styles/hover_pressed = SubResource("ItemLegendary")
+ItemLegendary/styles/normal = SubResource("ItemLegendary")
+ItemLegendary/styles/pressed = SubResource("ItemLegendary")
+ItemShade/base_type = &"Panel"
+ItemShade/styles/panel = SubResource("ItemShade")
+QuiverPanel/base_type = &"PanelContainer"
+QuiverPanel/styles/panel = SubResource("ItemEmpty")
 PanelContainer/styles/panel = SubResource("MainPanel")
 PopupLabel/base_type = &"Label"
 PopupLabel/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
@@ -345,6 +542,10 @@ TitleLabel/colors/font_shadow_color = Color(0, 0, 0, 0.6)
 TitleLabel/constants/shadow_offset_x = 4
 TitleLabel/constants/shadow_offset_y = 6
 TitleLabel/constants/shadow_outline_size = 18
+TraderLabel/base_type = &"Label"
+TraderLabel/colors/font_color = Color(0.968627, 0.72549, 0.184314, 1)
+TraderLabel/constants/outline_size = 4
+TraderLabel/font_sizes/font_size = 14
 VictoryLabel/base_type = &"Label"
 VictoryLabel/colors/font_color = Color(0.498039, 0.690196, 0.411765, 1)
 VictoryLabel/constants/outline_size = 10

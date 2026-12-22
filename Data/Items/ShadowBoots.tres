@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ItemInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/ItemInfo.cs" id="1_item"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/LightBoots.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 1
+Amount = 6.0
+
+[sub_resource type="Resource" id="Modifier_2"]
+script = ExtResource("3_modifier")
+Stat = 2
+Amount = 2.0
+
+[sub_resource type="Resource" id="Modifier_3"]
+script = ExtResource("3_modifier")
+Stat = 3
+Amount = 9.0
+IsPercentage = true
+
+[resource]
+script = ExtResource("1_item")
+Slot = 6
+Quality = 5
+Price = 750
+Branch = 2
+RequiredLevel = 15
+Modifiers = [SubResource("Modifier_1"), SubResource("Modifier_2"), SubResource("Modifier_3")]
+Model = "ShadowBoots"
+Name = "Shadow boots"
+Icon = ExtResource("2_icon")

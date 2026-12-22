@@ -12,7 +12,10 @@ public partial class InfoView : VBoxContainer
     [Export] private Control table = null!;
     [Export] private Label names = null!;
     [Export] private Label now = null!;
+    [Export] private Control nextColumn = null!;
     [Export] private Label next = null!;
+    /// <summary>Lies over the other, with only the numbers that are worse.</summary>
+    [Export] private Label nextWorse = null!;
     [Export] private Label cost = null!;
     [Export] private Label missing = null!;
 
@@ -26,10 +29,11 @@ public partial class InfoView : VBoxContainer
         table.Visible = content.Rows.Count > 0;
         names.Text = string.Join('\n', content.Rows.Select(row => row.Name).Prepend(""));
         now.Text = string.Join('\n', content.Rows.Select(row => row.Now).Prepend(content.NowTitle));
-        next.Text = string.Join('\n', content.Rows.Select(row => row.Next).Prepend(content.NextTitle));
+        next.Text = string.Join('\n', content.Rows.Select(row => row.Worse ? "" : row.Next).Prepend(content.NextTitle));
+        nextWorse.Text = string.Join('\n', content.Rows.Select(row => row.Worse ? row.Next : "").Prepend(""));
         now.Visible = content.NowTitle.Length > 0;
-        next.Visible = content.NextTitle.Length > 0;
-        SetText(cost, content.Cost.Length > 0 ? $"Costs {content.Cost}" : "");
+        nextColumn.Visible = content.NextTitle.Length > 0;
+        SetText(cost, content.Cost.Length > 0 ? $"Costs {content.Cost}" : content.Worth.Length > 0 ? $"Sells for {content.Worth}" : "");
         SetText(missing, content.Missing.Count > 0 ? $"Needs {string.Join(", ", content.Missing)}" : "");
     }
 

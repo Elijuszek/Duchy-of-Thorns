@@ -41,6 +41,20 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 - The bar with the levels lies against the top and the sides of the screen. Only its content is in a `SafeArea`, so the notch of a phone moves the text and not the bar.
 - The sky, rune rings and stars behind it are made by `ArtSource/build_skill_tree.py`, in Blender. The ring is one quarter, turned four times. The shaders in `Material/Shaders/SkillTree` make all of it move: twinkling stars, drifting mist, light along the runes and the lines, and glowing skills. In the picture of the stars, red is not a colour but the moment each star twinkles.
 
+## Items and shops
+
+An `ItemInfo` in `Data/Items` is something to wear, a potion, or a bundle of arrows. `Slot` says where it goes, `Quality` (1 to 5) gives the colour of its frame, and `Branch` with `RequiredLevel` the class level it needs; without a branch that is the common level. A weapon has a `WeaponScene`, shared by all qualities of its kind, and `Model`, `Icon` and `Damage` in the item replace those of the scene. A weapon can go in the primary or the secondary slot.
+
+- `Player.Inventory` does everything with items: wear, take off, drink, buy, sell and pick up. Its rules (`MissingFor`, `MissingToBuy`) also give the texts of what is still needed. `Player.Equip` only puts something on, without the bag; use it for tests.
+- `Player.Quiver` holds the arrows for every bow, at most 100. Troops have no quiver and never run out.
+- A `ShopInfo` in `Data/Shops` lists what a trader sells: `Supplies` on top, and `Items` in rows of five, so put the five qualities of a kind together. Selling gives 40% of the price.
+- **Traders** are the children of `Traders` in `DefendWorld`, each with a shop and a look. They are there in peace. Close to one, a button (F) offers to talk.
+- **Drops:** a `TroopInfo` with `DropChance` and `Drops` sometimes leaves an item. The more expensive, the rarer. What is still on the ground after a wave is given to the player.
+
+The screens are `InventoryScreen` and `ShopScreen`, built from the parts in `Scenes/UI/Items`. `ItemText` turns an item into an `InfoContent`, compared with what is worn in its place.
+
+**Adding an item:** make a resource in `Data/Items`, and put it in a shop or in the drops of a troop.
+
 ## Blocking
 
 A shield is an item with `Block`: the share of a hit from the front that it stops while the player holds the block button or key. It also stops stuns. Blocking is slow, and there are no attacks meanwhile. The button is only there with a shield in hand, so not with a bow.
@@ -57,8 +71,8 @@ Troops decide what to do in `Troop.Think`, five times per second, each starting 
 
 `DefendWorld` goes round in `GamePhase`: peace, wave, result, and peace again.
 
-- **Peace:** the player starts the next wave. Doors are open and the villagers walk around.
-- **Wave:** doors are closed after everyone inside is moved out, and the villagers hide. The wave is lost when the main tent falls: when more enemies than defenders stay near it for too long (`captureTime`). A player who dies can respawn at the tent, after a wait that grows with each death in the wave (`respawnWait` and the two next to it).
+- **Peace:** the player starts the next wave. Doors are open, the villagers walk around and the traders are at their places.
+- **Wave:** doors are closed after everyone inside is moved out, and the villagers and traders hide. The wave is lost when the main tent falls: when more enemies than defenders stay near it for too long (`captureTime`). A player who dies can respawn at the tent, after a wait that grows with each death in the wave (`respawnWait` and the two next to it).
 - **Result:** gold is settled and saved before the result is shown. A lost wave is played again, without its reward.
 
 A `WaveInfo` is a list of `WaveGroup`s that arrive one after another and take turns on the roads the wave uses. An arrow (`AttackArrow`) warns five seconds before each one. When no enemies are left, the next group comes sooner. When the last few don't come to the tent, the allies go after them (`Battlefield.HuntingTeam`).
@@ -112,7 +126,7 @@ An actor never rotates. `Facing` turns the picture and the weapon's hit area. Pr
 
 **Attacking on the move:** the player slows down (`AttackingSpeed`), and `CharacterModel.PoseWalking` joins two clips: the legs of `Step`, turned to where somebody walks, and everything above the hips from the attack. The legs step backwards when that is behind them. The upper body never follows the hips, so a drawn bow stays on the line of the aim. `BOW_AIM` in the Blender script and `CharacterSprite.ChestHeight` must describe the same height.
 
-**Adding armour or a weapon:** model it in `ArtSource/build_characters.py`, then use its name as `Model` in the item (armour) or in the weapon scene. Run the script with `blender --background --factory-startup --python ArtSource/build_characters.py`; it writes `Skeleton.glb`, `Parts.glb` and `Weapons.glb` in `Models`. Colours are vertex colours, and their alpha says what the game may recolour: 0 team cloth, 0.25 skin, 0.5 hair, 0.75 moves with the bow string, 1 fixed. Keep `Remove Immutable Tracks` off in the import settings, or a pose from one animation leaks into the next.
+**Adding armour or a weapon:** model it in `ArtSource/build_characters.py`, then use its name as `Model` in the item, or in the scene of a weapon for troops. Another quality of the same piece only needs other colours: add it to `SETS` in that script. Run the script with `blender --background --factory-startup --python ArtSource/build_characters.py`; it writes `Skeleton.glb`, `Parts.glb` and `Weapons.glb` in `Models`. Colours are vertex colours, and their alpha says what the game may recolour: 0 team cloth, 0.25 skin, 0.5 hair, 0.75 moves with the bow string, 1 fixed. Keep `Remove Immutable Tracks` off in the import settings, or a pose from one animation leaks into the next.
 
 What hangs from the belt uses the `skirt` weights of that script, so it goes with the leg under it, and what lies over the shoulders uses `mantle`. Leave at least 6 mm between layers, or the lower one shows through.
 
@@ -128,6 +142,7 @@ classDiagram
     Actor <|-- Player
     Actor <|-- Troop
     Actor <|-- Villager
+    Actor <|-- Trader
     Troop <|-- Ranged
     Troop <|-- Cavalry
     IPoolable <|.. Troop
@@ -211,11 +226,18 @@ classDiagram
         + SetCameraTransform()
         + int Gold
         + PlayerProgress Progress
-        + Equip(ItemInfo item, int? ammo)
+        + Inventory Inventory
+        + Quiver Quiver
+        + Equip(ItemInfo item, ItemSlot? chosen)
         + Unequip(ItemSlot slot)
         + SetAppearance(string key, string choice)
         + PlayerSave Save()
         + Load(PlayerSave data)
+    }
+
+    class Trader {
+        + ShopInfo Shop
+        + SetPresent(bool present)
     }
 
     class Villager {
@@ -303,6 +325,7 @@ classDiagram
 ```mermaid
 classDiagram
     IPoolable <|.. Coin
+    IPoolable <|.. ItemDrop
 
     class Coin {
         + event RemovedFromSceneEH
@@ -322,10 +345,17 @@ classDiagram
         - Area2DSlideBodyExited(Node body)
     }
 
+    class ItemDrop {
+        + Place(ItemInfo dropped, Vector2 position)
+        + GiveTo(Player player)
+    }
+
     class LootManager {
         - int CoinsCount
         - Dictionary<LootType, ObjectPool<Coin>> lootPool
         + HandleCoinsSpawned(int coins, Vector2 position, bool explosive)
+        + HandleItemDropped(ItemInfo item, Vector2 position)
+        + CollectItems(Player player)
     }
 ```
 ## Weapons
@@ -360,17 +390,14 @@ classDiagram
     }
 
     class Projective {
-        + int MaxAmmo
-        + int CurrentAmmo
+        + Quiver? Quiver
         + bool IsReady
         # ProjectileType projectileType
-        + bool UsesAmmo
         + Shoot(float deviation, SpecialShot? special)
-        + SetCurrentAmmo(int newAmmo)
     }
 ```
 
-A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it needs no script. `Style` chooses its animations. A melee attack always finishes once started, and hits between `hitStart` and `hitEnd`, given as parts of `AttackDuration`. Bows and staffs shoot on release. A `Projective` with `MaxAmmo` 0, such as a staff, never runs out.
+A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it needs no script. `Style` chooses its animations. A melee attack always finishes once started, and hits between `hitStart` and `hitEnd`, given as parts of `AttackDuration`. Bows and staffs shoot on release. A `Projective` without a `Quiver`, such as a staff, never runs out.
 
 # UI
 ______________________

@@ -6,8 +6,6 @@
 [ext_resource type="Texture2D" uid="uid://d3e8bxnmse4jk" path="res://Sprites/UI/Icons/Bow.svg" id="4"]
 
 [node name="TrainingBow" unique_id=1779682212 instance=ExtResource("1")]
-MaxAmmo = 100
-CurrentAmmo = 50
 Icon = ExtResource("4")
 Model = "TrainingBow"
 Style = 3

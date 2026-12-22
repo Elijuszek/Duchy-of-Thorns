@@ -5,14 +5,11 @@ namespace DuchyOfThorns;
 /// </summary>
 public partial class Projective : Weapon
 {
-    [Signal] public delegate void WeaponAmmoChangedEventHandler(int newAmmo);
-
     /// <summary>How far in front of the wielder a projectile starts, in pixels.</summary>
     public const float MuzzleDistance = 30;
 
-    /// <summary>0 for a weapon that needs no ammo, such as a staff.</summary>
-    [Export] public int MaxAmmo { get; set; }
-    [Export] public int CurrentAmmo { get; set; }
+    /// <summary>Where the arrows come from. Null for a weapon that never runs out, such as a staff or the bow of a troop.</summary>
+    public Quiver? Quiver { get; set; }
     [Export] protected ProjectileType projectileType;
 
     /// <summary>Radians between two arrows of one shot.</summary>
@@ -20,8 +17,6 @@ public partial class Projective : Weapon
 
     /// <summary>A chance above this counts as always, because five times 20% may not be exactly 1.</summary>
     private const float AlwaysSaved = 0.999f;
-
-    public bool UsesAmmo => MaxAmmo > 0;
 
     /// <summary>True when the weapon is fully drawn.</summary>
     public bool IsReady => IsAttacking && AttackProgress >= 1;
@@ -45,7 +40,7 @@ public partial class Projective : Weapon
         float size = isArrow ? shot.Size : shot.Size * stats[StatType.SPELL_SIZE];
         // Who never loses an arrow needs only one, also for more at once.
         bool needsOne = stats[StatType.ARROW_SAVING] > AlwaysSaved;
-        int count = UsesAmmo && !needsOne ? Math.Min(shot.Count, CurrentAmmo) : shot.Count;
+        int count = Quiver is not null && !needsOne ? Math.Min(shot.Count, Quiver.Count) : shot.Count;
         int used = 0;
         Vector2 forward = Vector2.FromAngle(GlobalRotation);
         for (int i = 0; i < count; i++)
@@ -58,7 +53,10 @@ public partial class Projective : Weapon
                 used++;
             }
         }
-        SetCurrentAmmo(CurrentAmmo - used);
+        if (Quiver is not null && used > 0)
+        {
+            Quiver.Count -= used;
+        }
         Finish();
     }
 
@@ -68,15 +66,5 @@ public partial class Projective : Weapon
         attackSound.Stop();
     }
 
-    public override bool CanAttack() => base.CanAttack() && (!UsesAmmo || CurrentAmmo > 0);
-
-    public void SetCurrentAmmo(int newAmmo)
-    {
-        int actualAmmo = Mathf.Clamp(newAmmo, 0, MaxAmmo);
-        if (actualAmmo != CurrentAmmo)
-        {
-            CurrentAmmo = actualAmmo;
-            EmitSignalWeaponAmmoChanged(CurrentAmmo);
-        }
-    }
+    public override bool CanAttack() => base.CanAttack() && Quiver is not { Count: 0 };
 }

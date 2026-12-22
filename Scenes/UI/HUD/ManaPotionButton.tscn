@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://b0u7ioeiabwpt" path="res://Scenes/UI/HUD/PotionButton.tscn" id="1_potion"]
+[ext_resource type="Resource" path="res://Data/Items/ManaPotion.tres" id="2_mana"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/ManaPotion.svg" id="3_icon"]
+
+[node name="ManaPotionButton" instance=ExtResource("1_potion")]
+potion = ExtResource("2_mana")
+emptyIcon = null
+
+[node name="Icon" parent="." index="0"]
+texture = ExtResource("3_icon")
+
+[node name="KeyHint" parent="." index="1"]
+Action = &"MANA_POTION"

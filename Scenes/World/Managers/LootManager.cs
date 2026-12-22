@@ -11,8 +11,11 @@ public partial class LootManager : Node2D
     [Export] private PackedScene goldCoinScene = null!;
     [Export] private PackedScene silverCoinScene = null!;
     [Export] private PackedScene bronzeCoinScene = null!;
+    [Export] private PackedScene itemDropScene = null!;
+    [Export] private int startingItems = 2;
 
     private Dictionary<LootType, ObjectPool<Coin>> lootPool = null!;
+    private ObjectPool<ItemDrop> itemPool = null!;
     public override void _Ready()
     {
         base._Ready();
@@ -27,7 +30,20 @@ public partial class LootManager : Node2D
             { LootType.BRONZE,  new ObjectPool<Coin>(this,
                 bronzeCoinScene, coinsCount)}
         };
+        itemPool = new ObjectPool<ItemDrop>(this, itemDropScene, startingItems);
     }
+
+    public void HandleItemDropped(ItemInfo item, Vector2 position) => itemPool.Take().Place(item, position);
+
+    /// <summary>Gives the player every item that still lies somewhere, so a rare one is never lost.</summary>
+    public void CollectItems(Player player)
+    {
+        foreach (ItemDrop drop in GetChildren().OfType<ItemDrop>())
+        {
+            drop.GiveTo(player);
+        }
+    }
+
     public void HandleCoinsSpawned(int coins, Vector2 position, bool explosive)
     {
         int[] count = new int[3];

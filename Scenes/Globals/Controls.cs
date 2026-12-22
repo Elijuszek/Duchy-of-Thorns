@@ -19,7 +19,8 @@ public partial class Controls : Node
     [
         InputActions.Up, InputActions.Down, InputActions.Left, InputActions.Right,
         InputActions.Attack, InputActions.Cancel, InputActions.Block, .. InputActions.Skills,
-        InputActions.Potion, InputActions.SwapWeapon, InputActions.SkillTree, InputActions.Pause,
+        InputActions.Potion, InputActions.ManaPotion, InputActions.SwapWeapon, InputActions.Talk,
+        InputActions.Inventory, InputActions.SkillTree, InputActions.Pause,
     ];
 
     /// <summary>Raised when the player switches between touch and keyboard, and when a key is changed.</summary>

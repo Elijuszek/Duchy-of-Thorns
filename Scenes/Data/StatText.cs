@@ -9,19 +9,25 @@ public static class StatText
 {
     /// <summary>What modifiers do when they count a number of times.</summary>
     public static IEnumerable<(string Name, string Value)> Describe(StatModifier[] modifiers, int times) =>
-        modifiers.Select(modifier => (NameOf(modifier.Stat), Signed(modifier, times)));
+        modifiers.Select(modifier => (NameOf(modifier.Stat), WithSign(modifier, times)));
 
     /// <summary>Such as 35%, from 0.35.</summary>
     public static string Percent(float share) => string.Create(CultureInfo.InvariantCulture, $"{share * 100:0.#}%");
     public static string Number(float value) => value.ToString("0.#", CultureInfo.InvariantCulture);
     public static string Seconds(float value) => $"{Number(value)} s";
 
-    private static string Signed(StatModifier modifier, int times)
+    public static string WithSign(StatModifier modifier, int times = 1)
     {
         float amount = modifier.Amount * times;
         string text = modifier.IsPercentage ? Percent(amount / 100) : IsShare(modifier.Stat) ? Percent(amount) : Number(amount);
         return amount > 0 ? $"+{text}" : text;
     }
+
+    /// <summary>The value of a stat, such as 120 health or 110% damage.</summary>
+    public static string Total(StatType stat, float value) => IsShare(stat) ? Percent(value) : Number(value);
+
+    /// <summary>True when a player wants as little of a stat as possible.</summary>
+    public static bool IsBetterLow(StatType stat) => stat is StatType.AIM_SPREAD or StatType.COOLDOWN;
 
     /// <summary>True for stats where 1 means all, always or normal.</summary>
     private static bool IsShare(StatType stat) => stat is not (StatType.MAX_HEALTH or StatType.ARMOUR or StatType.MAGIC_RESISTANCE

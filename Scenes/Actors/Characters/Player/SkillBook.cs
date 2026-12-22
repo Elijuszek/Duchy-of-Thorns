@@ -131,11 +131,12 @@ public sealed class SkillBook(Player player)
         }
     }
 
-    private int LevelIn(SkillBranch branch) => branch == SkillBranch.GENERAL
+    /// <summary>The level of a class, or the common level.</summary>
+    public int LevelIn(SkillBranch branch) => branch == SkillBranch.GENERAL
         ? player.CommonLevel
         : player.LevelOf((DamageType)Array.IndexOf(classBranches, branch));
 
-    private string NameOf(SkillBranch branch) => player.ClassOf((DamageType)Array.IndexOf(classBranches, branch)).Name;
+    public string NameOf(SkillBranch branch) => branch == SkillBranch.GENERAL ? "Common" : player.ClassOf((DamageType)Array.IndexOf(classBranches, branch)).Name;
 
     private string PointOf(SkillBranch branch) =>
         branch == SkillBranch.GENERAL ? "1 common point" : $"1 {NameOf(branch).ToLowerInvariant()} point";

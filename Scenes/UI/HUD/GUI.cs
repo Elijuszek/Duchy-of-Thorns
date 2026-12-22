@@ -9,6 +9,8 @@ namespace DuchyOfThorns;
 public partial class GUI : CanvasLayer
 {
     [Signal] public delegate void NewWaveStartedEventHandler();
+    /// <summary>The player wants to talk to the trader who was offered.</summary>
+    [Signal] public delegate void TalkPressedEventHandler();
 
     [Export] private AnimationPlayer animationPlayer = null!;
     /// <summary>Apart from the other, so a hit doesn't cut off a message.</summary>
@@ -32,15 +34,20 @@ public partial class GUI : CanvasLayer
     [Export] private SkillButton[] skillButtons = [];
     /// <summary>Only there while a shield is held.</summary>
     [Export] private TouchScreenButton blockButton = null!;
-    [Export] private HealingPotion potionButton = null!;
-    [Export] private Label levelUpLabel = null!;
+    [Export] private PotionButton healthPotionButton = null!;
+    [Export] private PotionButton manaPotionButton = null!;
+    /// <summary>The button and the name of the trader who is near.</summary>
+    [Export] private CanvasItem talk = null!;
+    [Export] private Label talkLabel = null!;
+    /// <summary>What happened, such as a new level, and what that gives.</summary>
+    [Export] private Label noticeLabel = null!;
+    [Export] private Label noticeDetailLabel = null!;
     /// <summary>On the button of the skill tree, while there are points to spend.</summary>
     [Export] private Label pointsLabel = null!;
 
     private Tween? healthTween;
     private Tween? goldTween;
     private Player? player;
-    private Projective? ammoSource;
     /// <summary>Every button on the screen that the mouse can press too.</summary>
     private TouchScreenButton[] touchButtons = [];
     /// <summary>True while the attack key or mouse button is down.</summary>
@@ -123,7 +130,21 @@ public partial class GUI : CanvasLayer
         }
         else if (@event.IsActionPressed(InputActions.Potion))
         {
-            potionButton.Drink();
+            healthPotionButton.Drink();
+        }
+        else if (@event.IsActionPressed(InputActions.ManaPotion))
+        {
+            manaPotionButton.Drink();
+        }
+        else if (@event.IsActionPressed(InputActions.Talk) && talk.Visible)
+        {
+            GetViewport().SetInputAsHandled();
+            TalkButtonPressed();
+        }
+        else if (@event.IsActionPressed(InputActions.Inventory))
+        {
+            GetViewport().SetInputAsHandled();
+            InventoryButtonPressed();
         }
         else if (@event.IsActionPressed(InputActions.SwapWeapon))
         {
@@ -188,6 +209,18 @@ public partial class GUI : CanvasLayer
         player.PlayerHealthChanged += SetCurrentHealth;
         player.PlayerGoldChanged += SetCurrentGold;
         player.WeaponsManager.WeaponChanged += SetWeapon;
+        player.Quiver.Changed += ShowAmmo;
+        player.Inventory.Found += ShowFound;
+        healthPotionButton.SetPlayer(player);
+        manaPotionButton.SetPlayer(player);
+        ShowAmmo();
+    }
+
+    /// <summary>Lets the player talk to a trader, by name; null when nobody is near.</summary>
+    public void OfferTalk(string? name)
+    {
+        talk.Visible = name is not null;
+        talkLabel.Text = name ?? "";
     }
 
     /// <summary>Lets the player start a wave, by its number from 1.</summary>
@@ -231,18 +264,8 @@ public partial class GUI : CanvasLayer
 
     private void SetWeapon(Weapon weapon)
     {
-        if (IsInstanceValid(ammoSource))
-        {
-            ammoSource.WeaponAmmoChanged -= ShowAmmo;
-        }
-        ammoSource = weapon is Projective { UsesAmmo: true } bow ? bow : null;
         weaponIcon.Texture = weapon.Icon;
-        ammoLabel.Visible = ammoSource is not null;
-        if (ammoSource is not null)
-        {
-            ShowAmmo(ammoSource.CurrentAmmo);
-            ammoSource.WeaponAmmoChanged += ShowAmmo;
-        }
+        ammoLabel.Visible = weapon is Projective { Quiver: not null };
         // The weapon decides the class.
         foreach (SkillButton button in skillButtons)
         {
@@ -283,9 +306,17 @@ public partial class GUI : CanvasLayer
     private void ShowLevelUp(string name, int level)
     {
         ShowPoints();
-        levelUpLabel.Text = $"{name} level {level}";
+        Notify($"{name} level {level}", "New skill points");
+    }
+
+    private void ShowFound(ItemInfo item) => Notify(item.Name, "Found, and put in your bag");
+
+    private void Notify(string text, string detail)
+    {
+        noticeLabel.Text = text;
+        noticeDetailLabel.Text = detail;
         animationPlayer.Stop();
-        animationPlayer.Play(AnimationNames.LevelUp);
+        animationPlayer.Play(AnimationNames.Notice);
     }
 
     private void SetCurrentHealth(float newHealth)
@@ -318,10 +349,7 @@ public partial class GUI : CanvasLayer
     private void ShowHealthText(float health) =>
         healthLabel.Text = string.Create(CultureInfo.InvariantCulture, $"{Mathf.CeilToInt(Mathf.Max(health, 0))}/{healthBar.MaxValue:0}");
     private void ShowGold(int gold) => goldLabel.Text = gold.ToString(CultureInfo.InvariantCulture);
-    private void ShowAmmo(int ammo)
-    {
-        ammoLabel.Text = ammo.ToString(CultureInfo.InvariantCulture);
-    }
+    private void ShowAmmo() => ammoLabel.Text = player!.Quiver.Count.ToString(CultureInfo.InvariantCulture);
 
     private void AttackJoystickPressed() => player?.StartAttack();
     private void AttackJoystickReleased() => player?.ReleaseAttack();
@@ -332,5 +360,7 @@ public partial class GUI : CanvasLayer
     private void BlockButtonReleased() => player?.Block(false);
     private void PauseButtonPressed() => (GetParent() as World)?.Pause();
     private void SkillTreeButtonPressed() => (GetParent() as World)?.OpenSkillTree();
+    private void InventoryButtonPressed() => (GetParent() as World)?.OpenInventory();
+    private void TalkButtonPressed() => EmitSignalTalkPressed();
     private void NewWaveButtonPressed() => EmitSignalNewWaveStarted();
 }

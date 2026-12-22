@@ -1,0 +1,13 @@
+[gd_resource type="Resource" script_class="ShopInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/ShopInfo.cs" id="1_shop"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/PotionFull.svg" id="2_icon"]
+[ext_resource type="Resource" path="res://Data/Items/HealthPotion.tres" id="HealthPotion"]
+[ext_resource type="Resource" path="res://Data/Items/ManaPotion.tres" id="ManaPotion"]
+
+[resource]
+script = ExtResource("1_shop")
+Supplies = [ExtResource("HealthPotion"), ExtResource("ManaPotion")]
+Name = "Alchemist"
+Description = "Something for every wound."
+Icon = ExtResource("2_icon")

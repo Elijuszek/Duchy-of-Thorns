@@ -1,0 +1,40 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/UI/Items/CharacterPreview.cs" id="1_preview"]
+[ext_resource type="PackedScene" path="res://Scenes/Actors/Models/CharacterModel.tscn" id="2_model"]
+[ext_resource type="Shader" path="res://Material/Shaders/OutlineBlended.gdshader" id="3_outline"]
+
+[sub_resource type="ShaderMaterial" id="Outline"]
+shader = ExtResource("3_outline")
+shader_parameter/line_color = Color(0.09, 0.07, 0.11, 1)
+shader_parameter/width = 2.5
+
+[node name="CharacterPreview" type="TextureRect" node_paths=PackedStringArray("model", "viewport")]
+material = SubResource("Outline")
+custom_minimum_size = Vector2(230, 330)
+offset_right = 230.0
+offset_bottom = 330.0
+expand_mode = 1
+stretch_mode = 5
+script = ExtResource("1_preview")
+model = NodePath("Figure/CharacterModel")
+viewport = NodePath("Figure")
+
+[node name="Figure" type="SubViewport" parent="."]
+own_world_3d = true
+transparent_bg = true
+gui_disable_input = true
+msaa_3d = 1
+size = Vector2i(460, 660)
+positional_shadow_atlas_size = 0
+render_target_update_mode = 4
+
+[node name="Camera" type="Camera3D" parent="Figure"]
+transform = Transform3D(1, 0, 0, 0, 0.97815, 0.207912, 0, -0.207912, 0.97815, 0, 2.95, 9)
+projection = 1
+current = true
+size = 2.75
+far = 30.0
+
+[node name="CharacterModel" parent="Figure" instance=ExtResource("2_model")]
+transform = Transform3D(0.939693, 0, 0.34202, 0, 1, 0, -0.34202, 0, 0.939693, 0, 0, 0)

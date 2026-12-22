@@ -11,7 +11,9 @@ public partial class ClassInfo : GameInfo
     [Export] public DamageType Type { get; set; }
     /// <summary>The base stats of a player who starts as this class.</summary>
     [Export] public Stats Stats { get; set; } = null!;
+    /// <summary>Worn at once, except for potions.</summary>
     [Export] public ItemInfo[] StartingItems { get; set; } = [];
+    [Export] public int StartingArrows { get; set; }
     /// <summary>In the order of the panel. The basic attack is the weapon itself.</summary>
     [Export] public ActiveSkill[] Skills { get; set; } = [];
 }

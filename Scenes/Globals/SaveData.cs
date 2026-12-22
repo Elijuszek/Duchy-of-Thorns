@@ -17,7 +17,7 @@ namespace DuchyOfThorns;
 /// <param name="PlayTime">Seconds played, without pauses.</param>
 public sealed record SaveFile(int Version, DateTimeOffset SavedAt, double PlayTime, WorldSave World, PlayerSave Player)
 {
-    public const int CurrentVersion = 3;
+    public const int CurrentVersion = 4;
 }
 
 /// <summary>The map that was running.</summary>
@@ -37,8 +37,9 @@ public sealed record PlayerSave(
     PlayerProgress Progress,
     float? Mana = null);
 
-/// <summary>An equipped item, by <see cref="GameInfo.Id"/>. Ammo is only set for ranged weapons.</summary>
-public sealed record EquippedItemSave(string Item, int? Ammo = null);
+/// <summary>An equipped item, by <see cref="GameInfo.Id"/>.</summary>
+/// <param name="Slot">Null in older saves, for the slot of the item itself.</param>
+public sealed record EquippedItemSave(string Item, ItemSlot? Slot = null);
 
 /// <summary>
 /// What the player has earned and chosen. The living player uses this object directly, and it is saved as it is.
@@ -53,6 +54,8 @@ public sealed class PlayerProgress
     public Dictionary<string, int> Skills { get; init; } = [];
     /// <summary>How many of each item is carried but not worn, by <see cref="GameInfo.Id"/>.</summary>
     public Dictionary<string, int> Bag { get; init; } = [];
+    /// <summary>In the quiver, for any bow.</summary>
+    public int Arrows { get; set; }
     /// <summary>The choice for each part of the appearance, such as hair or skin.</summary>
     public Dictionary<string, string> Appearance { get; init; } = [];
 
@@ -63,6 +66,7 @@ public sealed class PlayerProgress
         Experience = new(Experience),
         Skills = new(Skills),
         Bag = new(Bag),
+        Arrows = Arrows,
         Appearance = new(Appearance),
     };
 
@@ -95,6 +99,24 @@ public sealed partial class SaveJsonContext : JsonSerializerContext
             JsonObject player = save["Player"]!.AsObject();
             player["PosX"] = 1728;
             player["PosY"] = 1500;
+        },
+        // Arrows belonged to a bow, and three potions came with every start of the game.
+        [3] = save =>
+        {
+            JsonObject player = save["Player"]!.AsObject();
+            JsonObject progress = player["Progress"]!.AsObject();
+            int arrows = 0;
+            foreach (JsonNode? item in player["Equipment"]!.AsArray())
+            {
+                arrows = Math.Max(arrows, item!["Ammo"]?.GetValue<int>() ?? 0);
+                item.AsObject().Remove("Ammo");
+            }
+            progress["Arrows"] = arrows;
+            if (progress["Bag"] is not JsonObject bag)
+            {
+                progress["Bag"] = bag = [];
+            }
+            bag["HealthPotion"] = 3;
         },
     };
 

@@ -1,61 +1,32 @@
 [gd_scene format=3 uid="uid://b0u7ioeiabwpt"]
 
-[ext_resource type="Texture2D" uid="uid://m711ia2perud" path="res://Sprites/UI/Icons/PotionBarelyFull.svg" id="1_barely_f"]
-[ext_resource type="Texture2D" uid="uid://mxo78exb4jbo" path="res://Sprites/UI/Icons/PotionEmpty.svg" id="2_empty"]
-[ext_resource type="Texture2D" uid="uid://b20e5yd7531d3" path="res://Sprites/UI/Icons/PotionFull.svg" id="3_full"]
-[ext_resource type="Texture2D" uid="uid://thbgtugtxs6o" path="res://Sprites/UI/Icons/PotionHalfFull.svg" id="4_half_ful"]
-[ext_resource type="PackedScene" uid="uid://bq3b7t5qmb2g7" path="res://Scenes/UI/HUD/HudButton.tscn" id="5_hudbutto"]
-[ext_resource type="Script" uid="uid://re5x325atx8w" path="res://Scenes/UI/HUD/HealingPotion.cs" id="6_healingp"]
+[ext_resource type="PackedScene" uid="uid://bq3b7t5qmb2g7" path="res://Scenes/UI/HUD/HudButton.tscn" id="1_hudbutto"]
+[ext_resource type="Script" uid="uid://re5x325atx8w" path="res://Scenes/UI/HUD/PotionButton.cs" id="2_potion"]
+[ext_resource type="Resource" path="res://Data/Items/HealthPotion.tres" id="3_health"]
+[ext_resource type="Texture2D" uid="uid://mxo78exb4jbo" path="res://Sprites/UI/Icons/PotionEmpty.svg" id="4_empty"]
+[ext_resource type="Texture2D" uid="uid://b20e5yd7531d3" path="res://Sprites/UI/Icons/PotionFull.svg" id="5_full"]
 
-[sub_resource type="SpriteFrames" id="SpriteFrames_potion"]
-animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("1_barely_f")
-}],
-"loop": 1,
-"name": &"BarelyFull",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("2_empty")
-}],
-"loop": 1,
-"name": &"Empty",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("3_full")
-}],
-"loop": 1,
-"name": &"Full",
-"speed": 5.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": ExtResource("4_half_ful")
-}],
-"loop": 1,
-"name": &"HalfFull",
-"speed": 5.0
-}]
-
-[node name="PotionButton" unique_id=1414354488 node_paths=PackedStringArray("sprite") instance=ExtResource("5_hudbutto")]
-script = ExtResource("6_healingp")
-sprite = NodePath("Potion")
+[node name="PotionButton" unique_id=1414354488 node_paths=PackedStringArray("icon", "countLabel") instance=ExtResource("1_hudbutto")]
+script = ExtResource("2_potion")
+potion = ExtResource("3_health")
+icon = NodePath("Icon")
+countLabel = NodePath("Count")
+emptyIcon = ExtResource("4_empty")
 
 [node name="Icon" parent="." index="0"]
-visible = false
+texture = ExtResource("5_full")
 
 [node name="KeyHint" parent="." index="1"]
 Action = &"POTION"
 
-[node name="Potion" type="AnimatedSprite2D" parent="." index="2" unique_id=496861620]
-position = Vector2(40, 40)
-sprite_frames = SubResource("SpriteFrames_potion")
-animation = &"Full"
-autoplay = "Full"
+[node name="Count" type="Label" parent="." index="2"]
+offset_left = 32.0
+offset_top = 52.0
+offset_right = 84.0
+offset_bottom = 84.0
+theme_type_variation = &"NumberLabel"
+text = "3"
+horizontal_alignment = 2
+vertical_alignment = 1
 
 [connection signal="pressed" from="." to="." method="Drink"]

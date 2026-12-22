@@ -5,7 +5,5 @@
 
 [node name="ProjectileWeapon" unique_id=1580656472 instance=ExtResource("1")]
 script = ExtResource("2_yk18k")
-MaxAmmo = 0
-CurrentAmmo = 0
 projectileType = 0
 DamageType = 1

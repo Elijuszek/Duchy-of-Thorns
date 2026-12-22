@@ -19,6 +19,8 @@ public sealed class CharacterStats
     private Stats? baseStats;
 
     public float this[StatType stat] => values[(int)stat];
+    /// <summary>The value before skills, items and buildings.</summary>
+    public float BaseOf(StatType stat) => baseStats!.Get(stat);
     public float MaxHealth => this[StatType.MAX_HEALTH];
     public float Speed => this[StatType.SPEED];
     public float Health { get; private set; }

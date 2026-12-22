@@ -3,6 +3,8 @@
 [ext_resource type="Script" path="res://Scenes/Data/ClassInfo.cs" id="1_class"]
 [ext_resource type="Script" uid="uid://bpnrup7tohklt" path="res://Scenes/Actors/Characters/Stats.cs" id="2_stats"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Magic.svg" id="3_icon"]
+[ext_resource type="Resource" path="res://Data/Items/HealthPotion.tres" id="HealthPotion"]
+[ext_resource type="Resource" path="res://Data/Items/ManaPotion.tres" id="ManaPotion"]
 [ext_resource type="Resource" path="res://Data/Items/WoodenStaff.tres" id="WoodenStaff"]
 [ext_resource type="Resource" path="res://Data/Skills/Heal.tres" id="Heal"]
 [ext_resource type="Resource" path="res://Data/Skills/StunSpell.tres" id="StunSpell"]
@@ -23,7 +25,7 @@ ManaRegeneration = 5.0
 script = ExtResource("1_class")
 Type = 2
 Stats = SubResource("Stats")
-StartingItems = [ExtResource("WoodenStaff")]
+StartingItems = [ExtResource("WoodenStaff"), ExtResource("HealthPotion"), ExtResource("HealthPotion"), ExtResource("HealthPotion"), ExtResource("ManaPotion"), ExtResource("ManaPotion")]
 Skills = [ExtResource("StunSpell"), ExtResource("Heal"), ExtResource("MagicShield"), ExtResource("Fireball")]
 Name = "Mage"
 Description = "Slow and fragile, with the most mana and damage.\n\nKnows Bolt and Stun."

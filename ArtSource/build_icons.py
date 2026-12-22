@@ -1164,6 +1164,114 @@ def wind_magic():
             puff([(0, 1), (0.42, 0.2), (0.32, -0.6), (0, -1), (-0.32, -0.6), (-0.42, 0.2)], 0.22, leaf(), (0, 0), ridge=True)
 
 
+# ---- Items. One icon for each kind of item; the frame around it shows the quality.
+
+def outline(points, steps=5):
+    """A closed smooth outline."""
+    return [(p.x, p.y) for p in smooth([(x, y, 0) for x, y in points] + [(*points[0], 0)], steps)[:-1]]
+
+
+def heavy_head():
+    puff(outline([(0, 0.92), (0.50, 0.74), (0.68, 0.24), (0.64, -0.40), (0.40, -0.80), (0, -0.92), (-0.40, -0.80), (-0.64, -0.40), (-0.68, 0.24), (-0.50, 0.74)]), 0.46, steel(), (0, 0), power=0.5)
+    box(0, 0.10, 0.42, 0.98, 0.13, 0.14, dark(), 0.03)
+    tube(smooth([(0, 0.90, 0.10), (0, 0.45, 0.46), (0, -0.20, 0.52), (0, -0.86, 0.16)]), 0.06, gold())
+    tube(smooth([(-0.62, 0.24, 0.12), (-0.30, 0.27, 0.42), (0, 0.28, 0.50), (0.30, 0.27, 0.42), (0.62, 0.24, 0.12)]), 0.045, gold())
+    for s in (-1, 1):
+        for y in (-0.28, -0.46):
+            box(s * 0.28, y, 0.42, 0.24, 0.055, 0.08, dark(), 0.02)
+    with at(0.10, 0.92, -0.10, -38):
+        puff(outline([(0, -0.1), (0.24, 0.20), (0.20, 0.62), (0, 0.86), (-0.16, 0.50), (-0.14, 0.12)]), 0.14, red(), (0.02, 0.3))
+
+
+def pauldrons(mat, trim, stone):
+    for k in range(3):
+        y = -0.52 + k * 0.30
+        w = 0.62 + k * 0.10
+        puff(outline([(-w, y - 0.16), (-w * 0.8, y + 0.26), (0, y + 0.44), (w * 0.8, y + 0.26), (w, y - 0.16), (0, y - 0.02)]), 0.26, mat, (0, y + 0.18), 0.10 * k, power=0.5)
+        tube(smooth([(-w, y - 0.15, 0.10 * k + 0.04), (0, y - 0.02, 0.10 * k + 0.26), (w, y - 0.15, 0.10 * k + 0.04)]), 0.045, trim)
+    ball(0, 0.38, 0.36, 0.18, trim)
+    gem(0, 0.38, 0.50, 0.12, stone)
+
+
+def greaves(mat, trim, knee=None):
+    for s in (-1, 1):
+        puff(outline([(s * 0.06, 0.80), (s * 0.72, 0.80), (s * 0.70, 0.10), (s * 0.60, -0.90), (s * 0.20, -0.90), (s * 0.14, 0.05)]), 0.28, mat, (s * 0.40, 0), power=0.5)
+        if knee:
+            ball(s * 0.42, -0.06, 0.22, 0.21, knee)
+        tube(smooth([(s * 0.20, -0.84, 0.10), (s * 0.40, -0.87, 0.28), (s * 0.60, -0.84, 0.10)]), 0.045, trim)
+    box(0, 0.82, 0.10, 1.50, 0.20, 0.42, leather(), 0.06)
+    box(0, 0.82, 0.32, 0.28, 0.27, 0.10, trim, 0.04)
+
+
+def glove(mat, cuff, trim):
+    puff(outline([(-0.42, -0.30), (-0.46, 0.20), (0.42, 0.20), (0.40, -0.30), (0, -0.40)]), 0.28, mat, (0, -0.05), power=0.5)
+    for k, long in enumerate((0.62, 0.74, 0.70, 0.54)):
+        tube([(-0.34 + k * 0.225, 0.08, 0.10), (-0.35 + k * 0.235, 0.12 + long, 0.08)], 0.115, mat, 14)
+        ball(-0.35 + k * 0.235, 0.12 + long, 0.08, 0.115, mat)
+    tube(smooth([(0.30, -0.18, 0.12), (0.58, 0.05, 0.14), (0.72, 0.34, 0.12)]), 0.125, mat, 14)
+    ball(0.72, 0.34, 0.12, 0.125, mat)
+    puff(outline([(-0.36, -0.30), (-0.60, -0.96), (0, -1.04), (0.60, -0.96), (0.36, -0.30), (0, -0.26)]), 0.30, cuff, (0, -0.65), 0.04, power=0.5)
+    tube(smooth([(-0.59, -0.94, 0.08), (0, -1.02, 0.34), (0.59, -0.94, 0.08)]), 0.05, trim)
+    tube(smooth([(-0.38, -0.34, 0.10), (0, -0.36, 0.36), (0.38, -0.34, 0.10)]), 0.045, trim)
+
+
+def hood(mat, trim):
+    puff(outline([(0, 0.98), (0.52, 0.66), (0.72, 0.05), (0.66, -0.52), (0.86, -0.92), (0, -1.02), (-0.86, -0.92), (-0.66, -0.52), (-0.72, 0.05), (-0.52, 0.66)]), 0.42, mat, (0, -0.1), power=0.5)
+    puff(outline([(0, 0.60), (0.36, 0.34), (0.44, -0.10), (0.30, -0.48), (0, -0.62), (-0.30, -0.48), (-0.44, -0.10), (-0.36, 0.34)]), 0.10, dark(), (0, 0), 0.36, both=False)
+    edge = smooth([(0, -0.64, 0.42), (0.32, -0.48, 0.42), (0.46, -0.10, 0.42), (0.38, 0.36, 0.42), (0, 0.64, 0.42), (-0.38, 0.36, 0.42), (-0.46, -0.10, 0.42), (-0.32, -0.48, 0.42), (0, -0.64, 0.42)])
+    tube(edge, 0.06, trim)
+    gem(0, -0.70, 0.44, 0.13, emerald())
+
+
+def wizard_hat():
+    puff(outline([(-1.0, -0.62), (-0.4, -0.40), (0.4, -0.40), (1.0, -0.62), (0.5, -0.88), (0, -0.94), (-0.5, -0.88)]), 0.22, blue(), (0, -0.66), -0.02, power=0.5)
+    puff(outline([(-0.54, -0.62), (-0.34, 0.10), (-0.02, 0.62), (0.46, 0.98), (0.40, 0.55), (0.40, 0.10), (0.54, -0.62), (0, -0.74)]), 0.36, blue(), (0.04, -0.2), 0.06, power=0.5)
+    tube(smooth([(-0.53, -0.52, 0.16), (0, -0.64, 0.44), (0.53, -0.52, 0.16)]), 0.085, gold())
+    gem(0, -0.60, 0.50, 0.14, amethyst())
+    for x, y, r in ((-0.10, -0.12, 0.12), (0.18, 0.24, 0.09)):
+        star(x, y, 0.40, r)
+
+
+def robe():
+    puff(outline([(-0.20, 0.82), (-0.50, 0.70), (-0.98, -0.10), (-0.72, -0.28), (-0.44, 0.12), (-0.40, -0.20), (-0.66, -0.94), (0, -1.02), (0.66, -0.94), (0.40, -0.20), (0.44, 0.12), (0.72, -0.28), (0.98, -0.10), (0.50, 0.70), (0.20, 0.82), (0, 0.70)], 4), 0.28, blue(), (0, 0.2), power=0.5)
+    tube(smooth([(-0.20, 0.82, 0.12), (0, 0.48, 0.34), (0, -0.2, 0.36), (0, -0.98, 0.16)]), 0.05, gold())
+    tube(smooth([(0.20, 0.82, 0.12), (0, 0.48, 0.34)]), 0.05, gold())
+    tube(smooth([(-0.65, -0.92, 0.06), (0, -1.0, 0.24), (0.65, -0.92, 0.06)]), 0.05, gold())
+    for s in (-1, 1):
+        tube([(s * 0.97, -0.10, 0.06), (s * 0.73, -0.27, 0.14)], 0.055, gold())
+    tube(smooth([(-0.42, -0.08, 0.14), (0, -0.14, 0.36), (0.42, -0.08, 0.14)]), 0.07, leather())
+    gem(0, -0.12, 0.42, 0.12, amethyst())
+
+
+def ring(stone):
+    with at(0, -0.22, 0, 0, 1.0, tip=-16):
+        tube([(math.cos(a) * 0.60, math.sin(a) * 0.60, 0) for a in (k * math.tau / 48 for k in range(49))], 0.115, gold(), 16)
+    for s in (-1, 1):
+        ball(s * 0.30, 0.36, 0.12, 0.12, gold())
+    puff(outline([(0, 0.98), (0.34, 0.82), (0.40, 0.52), (0.20, 0.26), (-0.20, 0.26), (-0.40, 0.52), (-0.34, 0.82)], 3), 0.18, gold(), (0, 0.6), 0.08)
+    gem(0, 0.60, 0.20, 0.32, stone)
+
+
+def axe():
+    with diagonal(-45, 0, 0, 1.0):
+        tube([(0, -1.15, 0), (0, 0.92, 0)], 0.07, wood())
+        for s in (-1, 1):
+            puff([(s * x, y) for x, y in outline([(0.05, 0.62), (0.40, 0.86), (0.66, 1.00), (0.74, 0.48), (0.62, -0.04), (0.38, 0.14), (0.05, 0.32)])], 0.10, steel(), (s * 0.40, 0.48), ridge=True)
+        tube([(0, 0.24, 0), (0, 0.72, 0)], 0.13, gold())
+        gem(0, 0.48, 0.13, 0.11, ruby())
+        for y in (-1.10, -0.50):
+            tube([(0, y - 0.05, 0), (0, y + 0.05, 0)], 0.10, gold())
+
+
+def backpack():
+    puff(outline([(-0.66, -0.80), (-0.78, -0.10), (-0.62, 0.62), (0, 0.80), (0.62, 0.62), (0.78, -0.10), (0.66, -0.80), (0, -0.92)]), 0.44, leather(), (0, -0.1), power=0.4)
+    puff(outline([(-0.64, 0.62), (-0.70, 0.08), (0, -0.16), (0.70, 0.08), (0.64, 0.62), (0, 0.84)]), 0.24, material("Flap", (0.32, 0.13, 0.05), 0.5, vary=0.35, coat=0.2), (0, 0.35), 0.30, both=False)
+    tube(smooth([(-0.70, 0.08, 0.36), (0, -0.16, 0.50), (0.70, 0.08, 0.36)]), 0.045, gold())
+    box(0, -0.18, 0.52, 0.26, 0.32, 0.12, gold(), 0.04)
+    tube(smooth([(-0.26, 0.76, 0), (-0.18, 1.02, 0), (0.18, 1.02, 0), (0.26, 0.76, 0)]), 0.06, leather())
+    gem(0, -0.18, 0.60, 0.09, ruby())
+
+
 def scaled(draw, size=1.0, x=0.0, y=0.0, turn=0.0):
     def inside():
         with at(x, y, 0, turn, size):
@@ -1177,6 +1285,15 @@ ICONS = {
     "Heart": scaled(heart, 1.02), "Mana": scaled(drop, 1.04), "Pause": pause, "Cancel": cancel, "SkillTree": skill_tree, "AttackArrow": attack_arrow,
     "PotionFull": lambda: potion(full=1.0), "PotionHalfFull": lambda: potion(full=0.62), "PotionBarelyFull": lambda: potion(full=0.34), "PotionEmpty": lambda: potion(full=0),
     "Scroll": scroll, "ScrollClosed": scroll_closed, "WaxSeal": wax_seal, "Quill": quill,
+    "HeavyHead": scaled(heavy_head, 0.76, -0.06, -0.24), "HeavyShoulders": lambda: pauldrons(steel(), gold(), ruby()), "HeavyChest": lambda: cuirass(), "HeavyGloves": lambda: glove(iron(), steel(), gold()),
+    "HeavyLegs": lambda: greaves(steel(), gold(), gold()), "HeavyBoots": lambda: boot(steel(), gold()),
+    "LightHead": lambda: hood(green_leather(), bronze()), "LightShoulders": lambda: pauldrons(green_leather(), bronze(), emerald()), "LightChest": lambda: cuirass(green_leather(), bronze()),
+    "LightGloves": lambda: glove(leather(), green_leather(), bronze()), "LightLegs": lambda: greaves(green_leather(), bronze(), leather()), "LightBoots": lambda: boot(),
+    "RobeHead": wizard_hat, "RobeShoulders": lambda: pauldrons(blue(), gold(), amethyst()), "RobeChest": robe, "RobeGloves": lambda: glove(blue(), blue(), gold()),
+    "RobeLegs": lambda: greaves(blue(), gold()), "RobeBoots": lambda: boot(blue(), gold()),
+    "RingRuby": lambda: ring(ruby()), "RingEmerald": lambda: ring(emerald()), "RingSapphire": lambda: ring(sapphire()), "RingAmber": lambda: ring(amber()), "RingAmethyst": lambda: ring(amethyst()),
+    "Axe": axe, "Quiver": lambda: scaled(quiver, 1.0, 0, 0.08)(), "Backpack": scaled(backpack, 0.96, 0, -0.04),
+    "ManaPotion": lambda: potion(material("ManaElixir", (0.0, 0.09, 0.75), 0.3, glow=0.50), 1.0),
     "ArmourTraining": armour_training, "BattleCry": battle_cry, "BattleMage": battle_mage, "Bloodthirst": bloodthirst, "CastSpeed": cast_speed, "ClearMind": clear_mind,
     "CriticalHits": critical_hits, "CrownOfThorns": crown_of_thorns, "EnchantedArmour": enchanted_armour, "EnchantedArrows": enchanted_arrows, "EndlessQuiver": endless_quiver,
     "ExperienceGain": experience_gain, "FireArrow": fire_arrow, "Fireball": fireball, "Fists": fists, "Focus": focus, "FreeCasting": free_casting, "GoldFound": gold_found,

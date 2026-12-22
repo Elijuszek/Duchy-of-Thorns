@@ -16,9 +16,12 @@ public sealed record InfoContent(string Title)
     public string NextTitle { get; init; } = "";
     public IReadOnlyList<InfoRow> Rows { get; init; } = [];
     public string Cost { get; init; } = "";
+    /// <summary>What a trader pays for it.</summary>
+    public string Worth { get; init; } = "";
     /// <summary>What the player still needs before they can have it.</summary>
     public IReadOnlyList<string> Missing { get; init; } = [];
 }
 
 /// <summary>One number: what it is now and what it becomes. Leave out the one that isn't there.</summary>
-public readonly record struct InfoRow(string Name, string Now, string Next);
+/// <param name="Worse">True when the player loses by it.</param>
+public readonly record struct InfoRow(string Name, string Now, string Next, bool Worse = false);

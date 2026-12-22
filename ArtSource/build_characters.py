@@ -62,6 +62,8 @@ class Builder:
         self.name, self.verts, self.faces, self.colors, self.weights = name, [], [], [], []
         # Vertices that move with the string of a bow, whatever the colour of their face.
         self.string = []
+        # Colours to use in place of others, for another quality of the same piece.
+        self.palette = {}
 
     def vert(self, position, weights):
         self.verts.append(Vector(position))
@@ -70,7 +72,7 @@ class Builder:
 
     def face(self, indices, color):
         self.faces.append(tuple(indices))
-        self.colors.append(color)
+        self.colors.append(self.palette.get(color, color))
 
     def tube(self, rings, sides=10, caps=(True, True), frame=None, square=1.0):
         """rings: (centre, radius x, radius y, colour up to the next ring, bone weights).
@@ -612,6 +614,97 @@ def robe_chest(b):
                 (mirror(ELBOW.lerp(WRIST, 0.90), side), 0.112, 0.116, CLOTH_DARK, w["fore"])], sides=8)
 
 
+def robe_hat(b):
+    """A pointed hat with a wide brim and a bent tip."""
+    b.tube([((0, 0.010, 1.755), 0.330, 0.335, CLOTH_DARK, HEAD),
+            ((0, 0.010, 1.785), 0.322, 0.327, CLOTH, HEAD),
+            ((0, 0.010, 1.800), 0.182, 0.192, GOLD, HEAD),
+            ((0, 0.010, 1.845), 0.172, 0.182, CLOTH, HEAD),
+            ((0, 0.030, 1.98), 0.118, 0.122, CLOTH, HEAD),
+            ((0, 0.085, 2.12), 0.062, 0.064, CLOTH, HEAD),
+            ((0.03, 0.165, 2.19), 0.014, 0.016, CLOTH_DARK, HEAD)], sides=14)
+    b.tube([((0, 0.055, 1.55), 0.142, 0.100, CLOTH_DARK, HEAD), ((0, 0.040, 1.76), 0.164, 0.150, CLOTH_DARK, HEAD)], sides=12)
+    b.box((0, -0.182, 1.825), (0.06, 0.03, 0.06), GOLD, HEAD)
+
+
+def robe_shoulders(b):
+    """A short cape around the shoulders."""
+    b.tube([((0, 0.01, 1.24), 0.318, 0.218, GOLD, mantle),
+            ((0, 0.01, 1.265), 0.314, 0.214, CLOTH_DARK, mantle),
+            ((0, 0.01, 1.35), 0.284, 0.196, CLOTH_DARK, mantle),
+            ((0, 0.01, 1.43), 0.224, 0.168, CLOTH_DARK, mantle),
+            ((0, 0.01, 1.485), 0.108, 0.104, GOLD, CHEST)], sides=14, caps=(False, True))
+    b.box((0, -0.158, 1.42), (0.055, 0.035, 0.055), GOLD, CHEST)
+
+
+def robe_gloves(b):
+    forearms(b, CLOTH_DARK, CLOTH, LEATHER_LIGHT, 1.0)
+
+
+def robe_legs(b):
+    trousers(b, CLOTH_DARK, CLOTH_DARK)
+
+
+def robe_boots(b):
+    boots(b, 0.30, CLOTH_DARK, LEATHER_DARK, GOLD)
+
+
+def studded_chest(b):
+    leather_chest(b)
+    for z, half in ((1.16, 0.115), (1.24, 0.125), (1.32, 0.130)):
+        for x in (-half, -half * 0.62, half * 0.62, half):
+            b.ball((x, -0.142 if abs(x) > 0.1 else -0.156, z), (0.014, 0.014, 0.014), STEEL_LIGHT, CHEST, sides=5, rows=3)
+
+
+def recoloured(build, palette):
+    def inside(b):
+        b.palette = palette
+        build(b)
+    return inside
+
+
+def leathers(main, light, deep):
+    # The hood of the same set is the one of the robe, in leather.
+    return {LEATHER: main, LEATHER_LIGHT: light, LEATHER_DARK: deep}
+
+
+def armour_set(name, builds, palette):
+    return {name + slot: recoloured(build, palette) for slot, build in zip(("Head", "Shoulders", "Chest", "Gloves", "Legs", "Boots"), builds)}
+
+
+HEAVY_MAIL = (mail_head, mail_shoulders, mail_chest, mail_gloves, mail_legs, mail_boots)
+HEAVY_PLATE = (plate_head, plate_shoulders, plate_chest, plate_gloves, plate_legs, plate_boots)
+LIGHT = (leather_head, leather_shoulders, studded_chest, leather_gloves, leather_legs, leather_boots)
+ROBE = (robe_head, robe_shoulders, robe_chest, robe_gloves, robe_legs, robe_boots)
+HAT = (robe_hat, *ROBE[1:])
+
+
+def hooded(palette):
+    """The head of a leather set as a hood. Its cloth is leather, while the rest keeps the team colour."""
+    return recoloured(robe_head, {CLOTH: palette[LEATHER], CLOTH_DARK: palette[LEATHER_DARK]})
+
+
+SCOUT = leathers((0.24, 0.31, 0.17, 1), (0.42, 0.47, 0.27, 1), (0.14, 0.18, 0.10, 1))
+HUNTER = leathers((0.34, 0.14, 0.10, 1), (0.78, 0.54, 0.22, 1), (0.20, 0.08, 0.07, 1))
+SHADOW = leathers((0.15, 0.14, 0.21, 1), (0.66, 0.70, 0.80, 1), (0.08, 0.07, 0.12, 1))
+RUST = {MAIL: (0.45, 0.33, 0.25, 1), MAIL_DARK: (0.31, 0.21, 0.15, 1), STEEL: (0.50, 0.38, 0.29, 1), STEEL_DARK: (0.34, 0.24, 0.18, 1),
+        STEEL_LIGHT: (0.60, 0.48, 0.38, 1), IRON: (0.44, 0.32, 0.24, 1), GOLD: (0.36, 0.26, 0.19, 1)}
+DULL = {MAIL: (0.35, 0.36, 0.40, 1), MAIL_DARK: (0.23, 0.24, 0.28, 1), STEEL: (0.44, 0.46, 0.50, 1), STEEL_LIGHT: (0.58, 0.60, 0.64, 1),
+        STEEL_DARK: (0.28, 0.30, 0.34, 1), IRON: (0.36, 0.37, 0.41, 1), GOLD: (0.44, 0.46, 0.50, 1)}
+SOLDIER = {GOLD: (0.50, 0.31, 0.17, 1), STEEL: (0.52, 0.55, 0.60, 1), STEEL_LIGHT: (0.66, 0.69, 0.74, 1)}
+# The five qualities of each line of armour. Leather, Mail and Plate are among them with their own colours.
+SETS = {
+    **armour_set("Rusty", HEAVY_MAIL, RUST), **armour_set("Iron", HEAVY_MAIL, DULL), **armour_set("Steel", HEAVY_PLATE, SOLDIER),
+    **armour_set("Studded", LIGHT, leathers((0.29, 0.18, 0.13, 1), (0.46, 0.33, 0.23, 1), (0.17, 0.10, 0.08, 1))),
+    **armour_set("Scout", LIGHT, SCOUT), **armour_set("Hunter", LIGHT, HUNTER), **armour_set("Shadow", LIGHT, SHADOW),
+    "ScoutHead": hooded(SCOUT), "HunterHead": hooded(HUNTER), "ShadowHead": hooded(SHADOW),
+    **armour_set("Novice", ROBE, {GOLD: LINEN_DARK, CLOTH_DARK: LINEN_DARK}),
+    **armour_set("Adept", ROBE, {GOLD: LEATHER_LIGHT}),
+    **armour_set("Mystic", HAT, {GOLD: STEEL_LIGHT}),
+    **armour_set("Sorcerer", HAT, {CLOTH_DARK: (0.20, 0.10, 0.30, 1)}),
+    **armour_set("Archmage", HAT, {CLOTH_DARK: (0.80, 0.77, 0.70, 1)}),
+}
+
 PARTS = {
     "Face": face,
     "HairShort": hair_short, "HairCropped": hair_cropped, "HairLong": hair_long, "HairTied": hair_tied,
@@ -624,6 +717,7 @@ PARTS = {
     "PlateHead": plate_head, "PlateShoulders": plate_shoulders, "PlateChest": plate_chest,
     "PlateGloves": plate_gloves, "PlateLegs": plate_legs, "PlateBoots": plate_boots,
     "RobeHead": robe_head, "RobeChest": robe_chest,
+    **SETS,
 }
 
 
@@ -729,29 +823,55 @@ def shield(b, outline, thickness, rim, boss):
     b.ball((-0.078 - thickness, 0, 0), (0.045, 0.066, 0.066), boss, NONE, sides=8, rows=5)
 
 
-def round_shield(b):
-    shield(b, [(math.cos(a) * 0.30, math.sin(a) * 0.30) for a in (math.tau * i / 14 for i in range(14))], 0.045, LEATHER_LIGHT, IRON)
+def round_shield(b, rim=LEATHER_LIGHT, boss=IRON):
+    shield(b, [(math.cos(a) * 0.30, math.sin(a) * 0.30) for a in (math.tau * i / 14 for i in range(14))], 0.045, rim, boss)
 
 
-def kite_shield(b):
+def kite_shield(b, rim=STEEL, boss=GOLD):
     # Y points down when the arm hangs, so the long point is at +Y.
     half = [(-0.30, 0.10), (-0.26, 0.20), (-0.10, 0.245), (0.10, 0.215), (0.30, 0.12), (0.46, 0.0)]
-    shield(b, half + [(y, -z) for y, z in reversed(half[:-1])], 0.040, STEEL, GOLD)
+    shield(b, half + [(y, -z) for y, z in reversed(half[:-1])], 0.040, rim, boss)
 
 
+# The best of each kind has the colours of the Duchy: a dark blade with roses.
+NIGHT = (0.24, 0.27, 0.46, 1)
+ROSE = (0.78, 0.16, 0.20, 1)
+VIOLET, VIOLET_LIGHT = (0.55, 0.24, 0.85, 1), (0.82, 0.60, 1.0, 1)
+GREEN, GREEN_LIGHT = (0.20, 0.62, 0.30, 1), (0.55, 0.88, 0.50, 1)
+FROST_LIGHT = (0.80, 0.95, 1.0, 1)
+
+# Five qualities of each kind, from the simplest to the best.
 WEAPONS = {
     "ShortSword": lambda b: sword(b, 0.70, 0.050, IRON, LEATHER, 0.20),
+    "ArmingSword": lambda b: sword(b, 0.78, 0.050, STEEL, IRON, 0.24),
     "LongSword": lambda b: sword(b, 0.88, 0.052, STEEL_LIGHT, GOLD),
-    "LevySpear": lambda b: spear(b, IRON, LEATHER, False),
-    "WingedSpear": lambda b: spear(b, STEEL_LIGHT, GOLD, True),
+    "KnightSword": lambda b: sword(b, 0.92, 0.064, STEEL_LIGHT, NIGHT, 0.32),
+    "ThornSword": lambda b: sword(b, 0.95, 0.066, NIGHT, ROSE, 0.32),
     "HandAxe": lambda b: axe(b, False, IRON, 0.56),
+    "BeardedAxe": lambda b: axe(b, False, STEEL, 0.66),
     "BattleAxe": lambda b: axe(b, True, STEEL, 0.78),
+    "KnightAxe": lambda b: axe(b, True, GOLD, 0.80),
+    "ThornAxe": lambda b: axe(b, True, NIGHT, 0.84),
+    "LevySpear": lambda b: spear(b, IRON, LEATHER, False),
+    "SoldierSpear": lambda b: spear(b, STEEL, IRON, False),
+    "WingedSpear": lambda b: spear(b, STEEL_LIGHT, GOLD, True),
+    "KnightSpear": lambda b: spear(b, STEEL_LIGHT, NIGHT, True),
+    "ThornSpear": lambda b: spear(b, NIGHT, ROSE, True),
     "TrainingBow": lambda b: bow(b, 0.56, WOOD, LEATHER),
+    "HuntingBow": lambda b: bow(b, 0.61, LEATHER_LIGHT, LEATHER_DARK),
     "WarBow": lambda b: bow(b, 0.68, WOOD_DARK, GOLD),
+    "LongBow": lambda b: bow(b, 0.74, LINEN, NIGHT),
+    "ThornBow": lambda b: bow(b, 0.74, NIGHT, ROSE),
     "WoodenStaff": lambda b: staff(b, None, None, LEATHER),
+    "EmeraldStaff": lambda b: staff(b, GREEN, GREEN_LIGHT, IRON),
+    "FrostStaff": lambda b: staff(b, FROST, FROST_LIGHT, STEEL_LIGHT),
     "FireStaff": lambda b: staff(b, FIRE, FIRE_LIGHT, GOLD),
+    "ThornStaff": lambda b: staff(b, VIOLET, VIOLET_LIGHT, ROSE),
     "RoundShield": round_shield,
+    "BandedShield": lambda b: round_shield(b, IRON, STEEL),
     "KiteShield": kite_shield,
+    "KnightShield": lambda b: kite_shield(b, GOLD, STEEL_LIGHT),
+    "ThornShield": lambda b: kite_shield(b, NIGHT, ROSE),
 }
 
 

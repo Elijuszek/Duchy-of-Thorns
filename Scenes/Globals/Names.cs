@@ -9,7 +9,7 @@ public static class AnimationNames
     public static readonly StringName DayNightCycle = "DayNightCycle";
     public static readonly StringName LoadingLeave = "Leave";
     public static readonly StringName HealthFlash = "HealthFlash";
-    public static readonly StringName LevelUp = "LevelUp";
+    public static readonly StringName Notice = "Notice";
     public static readonly StringName Learned = "Learned";
 }
 
@@ -37,10 +37,12 @@ public static class InputActions
     public static readonly StringName[] Skills = ["SKILL_1", "SKILL_2", "SKILL_3", "SKILL_4"];
     public static readonly StringName Block = "BLOCK";
     public static readonly StringName Potion = "POTION";
+    public static readonly StringName ManaPotion = "MANA_POTION";
+    /// <summary>To whoever is next to the player.</summary>
+    public static readonly StringName Talk = "TALK";
     public static readonly StringName SwapWeapon = "SWAP_WEAPON";
     public static readonly StringName Pause = "PAUSE";
     public static readonly StringName SkillTree = "SKILL_TREE";
-    // Phase 8 makes the screen for this.
     public static readonly StringName Inventory = "INVENTORY";
 }
 

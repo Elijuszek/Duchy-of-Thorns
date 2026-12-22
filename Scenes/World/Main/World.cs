@@ -28,7 +28,9 @@ public partial class World : Node2D
     [Export] protected PackedScene pauseMenuScene = null!;
     [Export] protected PackedScene deathScreenScene = null!;
     [Export] private PackedScene skillTreeScene = null!;
-    /// <summary>The least arrows a player has after respawning.</summary>
+    [Export] private PackedScene inventoryScene = null!;
+    [Export] private PackedScene shopScene = null!;
+    /// <summary>The least arrows a player with a bow has after respawning.</summary>
     [Export] private int respawnAmmo = 15;
     protected Globals globals = null!;
 
@@ -43,7 +45,7 @@ public partial class World : Node2D
         globals.BloodSpilled += effectsManager.HandleBloodSpilled;
         globals.DamageShown += effectsManager.HandleDamageShown;
         globals.SkillShown += effectsManager.HandleSkillShown;
-        globals.HealingPotion += HealPlayer;
+        globals.ItemDropped += lootManager.HandleItemDropped;
 
         switch (SceneChanger.Instance.TakeWorldStart())
         {
@@ -77,7 +79,7 @@ public partial class World : Node2D
         globals.BloodSpilled -= effectsManager.HandleBloodSpilled;
         globals.DamageShown -= effectsManager.HandleDamageShown;
         globals.SkillShown -= effectsManager.HandleSkillShown;
-        globals.HealingPotion -= HealPlayer;
+        globals.ItemDropped -= lootManager.HandleItemDropped;
     }
 
     public override void _Notification(int what)
@@ -136,8 +138,6 @@ public partial class World : Node2D
 
     protected virtual bool CanSave => true;
 
-    private void HealPlayer(float health) => player?.Heal(health * player.Stats[StatType.POTION_STRENGTH]);
-
     // Doesn't run while the game is paused.
     public override void _Process(double delta) => playTime += delta;
 
@@ -162,8 +162,9 @@ public partial class World : Node2D
         }
         newPlayer.SetCameraTransform(camera.GetPath());
         newPlayer.Died += ShowDeathScreen;
-        // Points that were spent are saved at once.
+        // Points and gold that were spent are saved at once.
         newPlayer.SkillBook.Changed += Autosave;
+        newPlayer.Inventory.Changed += Autosave;
         gui.SetPlayer(newPlayer);
         player = newPlayer;
         return newPlayer;
@@ -174,7 +175,7 @@ public partial class World : Node2D
 
     public void ShowDeathScreen()
     {
-        fallenPlayer = Recover(player!.Save());
+        fallenPlayer = Recover(player!);
         player = null;
         gui.SetPlayer(null);
         DeathScreen deathScreen = deathScreenScene.Instantiate<DeathScreen>();
@@ -184,16 +185,22 @@ public partial class World : Node2D
     }
 
     /// <summary>The player as they come back after dying: healthy, at the spawn point.</summary>
-    private PlayerSave Recover(PlayerSave fallen) => fallen with
+    private PlayerSave Recover(Player fallen)
     {
-        // Limited to the maximum when it is loaded.
-        Health = float.MaxValue,
-        Mana = null,
-        PosX = playerSpawn.Position.X,
-        PosY = playerSpawn.Position.Y,
         // Arrows are kept. A few are given to who ran out, or a ranger could do nothing until the wave ends.
-        Equipment = [.. fallen.Equipment.Select(item => item.Ammo is int ammo ? item with { Ammo = Math.Max(ammo, respawnAmmo) } : item)],
-    };
+        if (fallen.WeaponsManager.HasBow)
+        {
+            fallen.Quiver.FillTo(respawnAmmo);
+        }
+        return fallen.Save() with
+        {
+            // Limited to the maximum when it is loaded.
+            Health = float.MaxValue,
+            Mana = null,
+            PosX = playerSpawn.Position.X,
+            PosY = playerSpawn.Position.Y,
+        };
+    }
 
     /// <summary>Seconds before the player who just died can respawn. Called once for each death.</summary>
     protected virtual int TakeRespawnWait() => 0;
@@ -224,15 +231,40 @@ public partial class World : Node2D
         AddChild(pauseScreen);
     }
 
+    /// <summary>True when the player is there and no other screen is open.</summary>
+    private bool CanOpenScreen => player is { IsDying: false } && !GetTree().Paused;
+
+    public void OpenInventory()
+    {
+        if (!CanOpenScreen)
+        {
+            return;
+        }
+        InventoryScreen screen = inventoryScene.Instantiate<InventoryScreen>();
+        AddChild(screen);
+        screen.Initialize(player!);
+    }
+
+    public void OpenShop(ShopInfo shop)
+    {
+        if (!CanOpenScreen)
+        {
+            return;
+        }
+        ShopScreen screen = shopScene.Instantiate<ShopScreen>();
+        AddChild(screen);
+        screen.Initialize(player!, shop);
+    }
+
     public void OpenSkillTree()
     {
-        if (player is null or { IsDying: true } || GetTree().Paused)
+        if (!CanOpenScreen)
         {
             return;
         }
         SkillTreeScreen screen = skillTreeScene.Instantiate<SkillTreeScreen>();
         AddChild(screen);
-        screen.Initialize(player);
+        screen.Initialize(player!);
     }
 
     protected void SetCameraLimits()
@@ -256,7 +288,7 @@ public partial class World : Node2D
         player switch
         {
             null => fallenPlayer!,
-            { IsDying: true } => Recover(player.Save()),
+            { IsDying: true } => Recover(player),
             _ => player.Save(),
         });
 

@@ -34,15 +34,20 @@ public partial class WeaponManager : Node2D
         CurrentWeapon.Initialize(player);
     }
 
-    /// <summary>Puts a weapon in its slot, replacing the one that was there. <paramref name="ammo"/> is null for a full quiver.</summary>
-    public void Equip(ItemInfo item, int? ammo)
+    /// <summary>Puts a weapon in its slot, replacing the one that was there.</summary>
+    public void Equip(ItemInfo item, ItemSlot slot)
     {
-        int index = GetIndex(item.Slot);
+        int index = GetIndex(slot);
         Weapon weapon = item.WeaponScene!.Instantiate<Weapon>();
         weapon.Damage = item.Damage;
-        if (weapon is Projective projective && ammo is int left)
+        weapon.Icon = item.Icon;
+        if (item.Model.Length > 0)
         {
-            projective.CurrentAmmo = left;
+            weapon.Model = item.Model;
+        }
+        if (weapon is Projective { DamageType: DamageType.RANGED } bow)
+        {
+            bow.Quiver = wielder.Quiver;
         }
         hands.AddChild(weapon);
         weapon.Initialize(wielder);
@@ -57,9 +62,14 @@ public partial class WeaponManager : Node2D
             }
             replaced.QueueFree();
         }
+        else if (CurrentWeapon == weapons[0])
+        {
+            // Nobody prefers bare hands.
+            SwitchWeapon(weapon);
+        }
     }
 
-    /// <summary>Empties a slot. The player falls back to the fists when that weapon was in use.</summary>
+    /// <summary>Empties a slot. The player takes the other weapon, or the fists, when that one was in use.</summary>
     public void Unequip(ItemSlot slot)
     {
         int index = GetIndex(slot);
@@ -70,7 +80,7 @@ public partial class WeaponManager : Node2D
         weapons[index] = null;
         if (removed == CurrentWeapon)
         {
-            SwitchWeapon(weapons[0]!);
+            SwitchWeapon(FirstWeapon);
         }
         removed.QueueFree();
     }
@@ -81,11 +91,8 @@ public partial class WeaponManager : Node2D
         aimPivot.Rotation = angle;
     }
 
-    /// <summary>The ammo left for the weapon in a slot; null when it doesn't use any.</summary>
-    public int? GetAmmo(ItemSlot slot) => weapons[GetIndex(slot)] is Projective { UsesAmmo: true } weapon ? weapon.CurrentAmmo : null;
-
-    /// <summary>The bow the player carries, in hand or not.</summary>
-    public Projective? FindAmmoWeapon() => weapons.OfType<Projective>().FirstOrDefault(weapon => weapon.UsesAmmo);
+    /// <summary>True when the player carries a bow, in hand or not.</summary>
+    public bool HasBow => weapons.Any(weapon => weapon is Projective { Quiver: not null });
 
     /// <summary>The primary weapon, or the best that is there without one.</summary>
     public Weapon FirstWeapon => weapons[1] ?? weapons[2] ?? weapons[0]!;

@@ -1,0 +1,27 @@
+[gd_resource type="Resource" script_class="ItemInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/ItemInfo.cs" id="1_item"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Spear.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+[ext_resource type="PackedScene" path="res://Scenes/Weapons/Spears/LevySpearNew.tscn" id="4_scene"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 9
+Amount = 10.0
+IsPercentage = true
+
+[resource]
+script = ExtResource("1_item")
+Slot = 9
+Quality = 5
+Price = 4000
+Branch = 1
+RequiredLevel = 15
+Modifiers = [SubResource("Modifier_1")]
+WeaponScene = ExtResource("4_scene")
+Model = "ThornSpear"
+Damage = 126.0
+Name = "Spear of thorns"
+Description = "Slow. Reaches far and pushes enemies back."
+Icon = ExtResource("2_icon")

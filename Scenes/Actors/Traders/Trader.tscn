@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://d0o4kcg7hf4j" path="res://Scenes/Actors/Characters/Actor.tscn" id="1_actor"]
+[ext_resource type="Script" path="res://Scenes/Actors/Traders/Trader.cs" id="2_trader"]
+
+[node name="Trader" node_paths=PackedStringArray("nameLabel") instance=ExtResource("1_actor")]
+script = ExtResource("2_trader")
+nameLabel = NodePath("Name")
+Team = 2
+
+[node name="Name" type="Label" parent="." index="4"]
+texture_filter = 2
+offset_left = -80.0
+offset_top = -92.0
+offset_right = 80.0
+offset_bottom = -74.0
+theme_type_variation = &"TraderLabel"
+text = "Trader"
+horizontal_alignment = 1
+vertical_alignment = 2

@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://Scenes/UI/Components/InfoView.cs" id="1_view"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Heal.svg" id="2_icon"]
 
-[node name="InfoView" type="VBoxContainer" node_paths=PackedStringArray("icon", "title", "subtitle", "description", "table", "names", "now", "next", "cost", "missing")]
+[node name="InfoView" type="VBoxContainer" node_paths=PackedStringArray("icon", "title", "subtitle", "description", "table", "names", "now", "nextColumn", "next", "nextWorse", "cost", "missing")]
 custom_minimum_size = Vector2(380, 0)
 mouse_filter = 2
 theme_override_constants/separation = 10
@@ -15,7 +15,9 @@ description = NodePath("Description")
 table = NodePath("Table")
 names = NodePath("Table/Names")
 now = NodePath("Table/Now")
-next = NodePath("Table/Next")
+nextColumn = NodePath("Table/Next")
+next = NodePath("Table/Next/Better")
+nextWorse = NodePath("Table/Next/Worse")
 cost = NodePath("Cost")
 missing = NodePath("Missing")
 
@@ -72,9 +74,18 @@ layout_mode = 2
 theme_type_variation = &"PopupLabel"
 horizontal_alignment = 2
 
-[node name="Next" type="Label" parent="Table"]
+[node name="Next" type="MarginContainer" parent="Table"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Better" type="Label" parent="Table/Next"]
 layout_mode = 2
 theme_type_variation = &"InfoGoodLabel"
+horizontal_alignment = 2
+
+[node name="Worse" type="Label" parent="Table/Next"]
+layout_mode = 2
+theme_type_variation = &"InfoMissingLabel"
 horizontal_alignment = 2
 
 [node name="Cost" type="Label" parent="."]

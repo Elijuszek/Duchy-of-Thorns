@@ -38,8 +38,8 @@ public partial class Troop : Actor, IPoolable
     public Vector2 Destination { get; private set; }
 
     private Actor? enemy;
-    private int gold;
-    private int experience;
+    /// <summary>What it is now; set by <see cref="Spawn"/>.</summary>
+    private TroopInfo? kind;
     private int ticksToThink;
     /// <summary>Away from actors that are too close; updated by <see cref="Think"/>.</summary>
     private Vector2 separation;
@@ -77,8 +77,7 @@ public partial class Troop : Actor, IPoolable
     public void Spawn(TroopInfo info, Vector2 position, Vector2 origin)
     {
         Stats.Reset(info.Stats);
-        gold = info.Gold;
-        experience = info.Experience;
+        kind = info;
         GlobalPosition = position;
         ResetPhysicsInterpolation();
         Origin = origin;
@@ -258,7 +257,7 @@ public partial class Troop : Actor, IPoolable
         if (hit.Attacker is Player player && IsInstanceValid(player))
         {
             float taken = healthBefore - Stats.Health;
-            player.GainExperience(hit.Type, experience * taken / Stats.MaxHealth);
+            player.GainExperience(hit.Type, kind!.Experience * taken / Stats.MaxHealth);
             player.StealLife(hit, taken);
         }
         if (Stats.Health <= 0)
@@ -281,9 +280,13 @@ public partial class Troop : Actor, IPoolable
 
     public override void Die()
     {
-        if (gold > 0)
+        if (kind!.Gold > 0)
         {
-            Globals.Instance.DropCoins(gold, GlobalPosition, true);
+            Globals.Instance.DropCoins(kind.Gold, GlobalPosition, true);
+        }
+        if (kind.RollDrop() is ItemInfo item)
+        {
+            Globals.Instance.DropItem(item, GlobalPosition);
         }
         SetState(TroopState.DYING);
         Battlefield.Leave(this);

@@ -1,0 +1,22 @@
+[gd_resource type="Resource" script_class="ItemInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/ItemInfo.cs" id="1_item"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/RingAmber.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 31
+Amount = 15.0
+IsPercentage = true
+
+[resource]
+script = ExtResource("1_item")
+Slot = 7
+Quality = 3
+Price = 600
+RequiredLevel = 5
+Modifiers = [SubResource("Modifier_1")]
+Name = "Miser's ring"
+Description = "Coins seem to roll to it."
+Icon = ExtResource("2_icon")

@@ -3,6 +3,7 @@
 [ext_resource type="Script" path="res://Scenes/Data/ClassInfo.cs" id="1_class"]
 [ext_resource type="Script" uid="uid://bpnrup7tohklt" path="res://Scenes/Actors/Characters/Stats.cs" id="2_stats"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Sword.svg" id="3_icon"]
+[ext_resource type="Resource" path="res://Data/Items/HealthPotion.tres" id="HealthPotion"]
 [ext_resource type="Resource" path="res://Data/Items/ShortSword.tres" id="ShortSword"]
 [ext_resource type="Resource" path="res://Data/Items/RoundShield.tres" id="RoundShield"]
 [ext_resource type="Resource" path="res://Data/Skills/BattleCry.tres" id="BattleCry"]
@@ -23,7 +24,7 @@ ManaRegeneration = 2.0
 script = ExtResource("1_class")
 Type = 0
 Stats = SubResource("Stats")
-StartingItems = [ExtResource("ShortSword"), ExtResource("RoundShield")]
+StartingItems = [ExtResource("ShortSword"), ExtResource("RoundShield"), ExtResource("HealthPotion"), ExtResource("HealthPotion"), ExtResource("HealthPotion")]
 Skills = [ExtResource("BattleCry"), ExtResource("Heal"), ExtResource("ShieldBash"), ExtResource("SpinningAttack")]
 Name = "Warrior"
 Description = "Tough but slow. Fights close by with sword and shield.\n\nKnows Slash and Battle cry."

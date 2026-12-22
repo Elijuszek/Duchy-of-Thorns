@@ -1,10 +1,23 @@
 [gd_resource type="Resource" script_class="ItemInfo" format=3]
 
 [ext_resource type="Script" path="res://Scenes/Data/ItemInfo.cs" id="1_item"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Shield.svg" id="2_icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="3_modifier"]
+
+[sub_resource type="Resource" id="Modifier_1"]
+script = ExtResource("3_modifier")
+Stat = 1
+Amount = 2.0
 
 [resource]
 script = ExtResource("1_item")
 Slot = 9
+Price = 40
+Branch = 1
+RequiredLevel = 1
+Modifiers = [SubResource("Modifier_1")]
 Model = "RoundShield"
 Block = 0.6
 Name = "Round shield"
+Description = "Hold it up to stop hits from the front, and stuns. Not together with a bow."
+Icon = ExtResource("2_icon")

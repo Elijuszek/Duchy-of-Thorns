@@ -29,6 +29,10 @@ public partial class Player : Actor
     public PlayerProgress Progress { get; private set; } = new();
     public PlayerSkills Skills { get; }
     public SkillBook SkillBook { get; }
+    public Inventory Inventory { get; }
+    public Quiver Quiver { get; }
+    /// <summary>How the player looks now, for a preview.</summary>
+    public CharacterSprite Picture => character;
     /// <summary>The class of the weapon in hand.</summary>
     public ClassInfo ActiveClass => classes[(int)WeaponsManager.CurrentWeapon.DamageType];
     private readonly Dictionary<ItemSlot, ItemInfo> equipment = [];
@@ -78,6 +82,8 @@ public partial class Player : Actor
     {
         Skills = new PlayerSkills(this);
         SkillBook = new SkillBook(this);
+        Inventory = new Inventory(this);
+        Quiver = new Quiver(this);
     }
 
     public override void _Ready()
@@ -233,6 +239,8 @@ public partial class Player : Actor
         EmitSignalDied();
         QueueFree();
     }
+    public void PlayPickUpSound() => coinsSound.Play();
+
     /// <summary>Takes gold that was found. Skills can make it more.</summary>
     public void GetGold(int gold)
     {
@@ -415,15 +423,6 @@ public partial class Player : Actor
         }
     }
 
-    /// <summary>Fills the quiver up to a number of arrows, when it has fewer.</summary>
-    public void RestockArrows(int count)
-    {
-        if (WeaponsManager.FindAmmoWeapon() is Projective bow && bow.CurrentAmmo < count)
-        {
-            bow.SetCurrentAmmo(count);
-        }
-    }
-
     private void TryAttack()
     {
         // Only the skill keeps the player from attacking; a potion works at once.
@@ -474,8 +473,7 @@ public partial class Player : Actor
             Legs = ModelOf(ItemSlot.LEGS, plain.Legs),
             Boots = ModelOf(ItemSlot.BOOTS, plain.Boots),
             RightHand = weapon.IsLeftHanded ? "" : weapon.Model,
-            // A secondary weapon has no model as an item, only a shield does.
-            LeftHand = weapon.IsLeftHanded ? weapon.Model : ModelOf(ItemSlot.SECONDARY_WEAPON),
+            LeftHand = weapon.IsLeftHanded ? weapon.Model : Shield?.Model ?? "",
         };
     }
 
@@ -491,19 +489,21 @@ public partial class Player : Actor
 
     public void SetCameraTransform(NodePath cameraPath) => cameraTransform.RemotePath = cameraPath;
 
-    /// <summary>Puts on an item, replacing what is in its slot.</summary>
-    public void Equip(ItemInfo item, int? ammo = null)
+    /// <summary>Puts on an item, replacing what is in the slot. The bag is not changed; <see cref="Inventory.Wear"/> does that.</summary>
+    /// <param name="chosen">For a weapon, which can go in two slots; without it, the item decides.</param>
+    public void Equip(ItemInfo item, ItemSlot? chosen = null)
     {
-        equipment[item.Slot] = item;
-        Stats.SetModifiers(item.Slot, item.Modifiers);
-        if (item.WeaponScene is not null)
+        ItemSlot slot = chosen ?? item.Slot;
+        equipment[slot] = item;
+        Stats.SetModifiers(slot, item.Modifiers);
+        if (item.IsWeapon)
         {
-            WeaponsManager.Equip(item, ammo);
+            WeaponsManager.Equip(item, slot);
         }
-        else if (item.Slot == ItemSlot.SECONDARY_WEAPON)
+        else if (slot == ItemSlot.SECONDARY_WEAPON)
         {
             // A shield takes the place of the second weapon.
-            WeaponsManager.Unequip(item.Slot);
+            WeaponsManager.Unequip(slot);
         }
         UpdateLook();
     }
@@ -531,8 +531,16 @@ public partial class Player : Actor
         Stats.SetBase(chosen.Stats);
         foreach (ItemInfo item in chosen.StartingItems)
         {
-            Equip(item);
+            if (item.Slot == ItemSlot.NONE)
+            {
+                Inventory.Add(item);
+            }
+            else
+            {
+                Equip(item);
+            }
         }
+        Quiver.Count = chosen.StartingArrows;
         WeaponsManager.DrawFirstWeapon();
         Stats.SetHealth(Stats.MaxHealth);
         Stats.SetMana(Stats.MaxMana);
@@ -544,9 +552,7 @@ public partial class Player : Actor
         Position.Y,
         Stats.Health,
         Gold,
-        [.. equipment.Values.Select(item => new EquippedItemSave(
-            item.Id,
-            item.Slot is ItemSlot.PRIMARY_WEAPON or ItemSlot.SECONDARY_WEAPON ? WeaponsManager.GetAmmo(item.Slot) : null))],
+        [.. equipment.Select(worn => new EquippedItemSave(worn.Value.Id, worn.Key))],
         Progress.Copy(),
         Stats.Mana);
 
@@ -556,11 +562,12 @@ public partial class Player : Actor
         ResetPhysicsInterpolation();
         Progress = data.Progress.Copy();
         SkillBook.Load();
+        Inventory.Load();
         foreach (EquippedItemSave saved in data.Equipment)
         {
             if (GameData.FindItem(saved.Item) is ItemInfo item)
             {
-                Equip(item, saved.Ammo);
+                Equip(item, saved.Slot);
             }
         }
         // Saves from before there were classes don't say which one it is, so that follows from the first weapon.
