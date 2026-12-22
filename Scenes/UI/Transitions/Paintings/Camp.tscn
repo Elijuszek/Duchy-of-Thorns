@@ -5,13 +5,14 @@
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Camp.jpg" id="3_picture"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/CampDepth.png" id="4_depth"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="5_clouds"]
-[ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/Stars.png" id="6_stars"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Emblems/Flame.svg" id="6_emblem"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/Stars.png" id="7_stars"]
 
 [sub_resource type="ShaderMaterial" id="Living"]
 shader = ExtResource("2_shader")
 shader_parameter/depth = ExtResource("4_depth")
 shader_parameter/clouds = ExtResource("5_clouds")
-shader_parameter/stars = ExtResource("6_stars")
+shader_parameter/stars = ExtResource("7_stars")
 shader_parameter/star_light = 1.5
 shader_parameter/star_horizon = 0.62
 shader_parameter/mist_one = Color(0.22, 0.32, 0.62, 0.42)
@@ -22,10 +23,17 @@ shader_parameter/mist_sky = 0.12
 shader_parameter/glow_place = Vector2(0.5, 0.86)
 shader_parameter/glow_size = 0.75
 shader_parameter/glow_color = Color(1, 0.5, 0.18, 0.34)
+shader_parameter/edge_color = Color(0.03, 0.05, 0.15, 0.8)
+shader_parameter/edge_light = Color(0.16, 0.24, 0.52, 1)
 
 [node name="Camp" instance=ExtResource("1_painting")]
 material = SubResource("Living")
 texture = ExtResource("3_picture")
+BarLow = Color(0.5, 0.1, 0.03, 1)
+BarHigh = Color(1, 0.62, 0.16, 1)
+BarFlow = 1.8
+BarBolts = 0.0
+Emblem = ExtResource("6_emblem")
 
 [node name="Sparks" parent="Bottom" index="0"]
 position = Vector2(0, -110)
@@ -39,3 +47,6 @@ initial_velocity_min = 50.0
 initial_velocity_max = 130.0
 gravity = Vector2(0, -6)
 scale_amount_max = 0.42
+
+[node name="Motes" parent="Bottom" index="1"]
+color = Color(1, 0.62, 0.16, 1)

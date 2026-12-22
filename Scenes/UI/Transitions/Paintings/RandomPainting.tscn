@@ -1,0 +1,14 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/UI/Transitions/Paintings/RandomPainting.cs" id="1_random"]
+
+[node name="RandomPainting" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("1_random")
+paintings = PackedStringArray("res://Scenes/UI/Transitions/Paintings/Siege.tscn", "res://Scenes/UI/Transitions/Paintings/Archers.tscn", "res://Scenes/UI/Transitions/Paintings/Camp.tscn", "res://Scenes/UI/Transitions/Paintings/Runes.tscn", "res://Scenes/UI/Transitions/Paintings/Clash.tscn", "res://Scenes/UI/Transitions/Paintings/Thorns.tscn", "res://Scenes/UI/Transitions/Paintings/Assault.tscn", "res://Scenes/UI/Transitions/Paintings/Blast.tscn", "res://Scenes/UI/Transitions/Paintings/Cave.tscn", "res://Scenes/UI/Transitions/Paintings/Portal.tscn", "res://Scenes/UI/Transitions/Paintings/Spirits.tscn", "res://Scenes/UI/Transitions/Paintings/Rebellion.tscn")

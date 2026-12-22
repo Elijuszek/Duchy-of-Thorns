@@ -1,0 +1,54 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/Paintings/Painting.tscn" id="1_painting"]
+[ext_resource type="Shader" path="res://Material/Shaders/Loading/Painting.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Portal.jpg" id="3_picture"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/PortalDepth.png" id="4_depth"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="5_clouds"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Emblems/Swirl.svg" id="6_emblem"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/Stars.png" id="7_stars"]
+
+[sub_resource type="ShaderMaterial" id="Living"]
+shader = ExtResource("2_shader")
+shader_parameter/depth = ExtResource("4_depth")
+shader_parameter/clouds = ExtResource("5_clouds")
+shader_parameter/stars = ExtResource("7_stars")
+shader_parameter/star_light = 1.6
+shader_parameter/star_horizon = 0.75
+shader_parameter/mist_one = Color(0.24, 0.42, 0.95, 0.48)
+shader_parameter/mist_two = Color(0.46, 0.22, 0.7, 0.42)
+shader_parameter/mist_near = 0.22
+shader_parameter/mist_far = 0.6
+shader_parameter/mist_sky = 0.25
+shader_parameter/mist_speed = 1.2
+shader_parameter/glow_place = Vector2(0.5, 0.49)
+shader_parameter/glow_size = 1.1
+shader_parameter/glow_color = Color(0.4, 0.7, 1, 0.42)
+shader_parameter/glow_speed = 0.6
+shader_parameter/spin_place = Vector2(0.5, 0.49)
+shader_parameter/spin_size = 0.31
+shader_parameter/spin_speed = 1.0
+shader_parameter/edge_color = Color(0.05, 0.04, 0.16, 0.8)
+shader_parameter/edge_light = Color(0.36, 0.24, 0.66, 1)
+
+[node name="Portal" instance=ExtResource("1_painting")]
+material = SubResource("Living")
+texture = ExtResource("3_picture")
+BarLow = Color(0.1, 0.12, 0.58, 1)
+BarHigh = Color(0.45, 0.86, 1, 1)
+BarFlow = 1.4
+BarBolts = 0.25
+Emblem = ExtResource("6_emblem")
+
+[node name="Sparks" parent="Bottom" index="0"]
+position = Vector2(0, -360)
+color = Color(0.55, 0.85, 1, 1)
+amount = 130
+emission_rect_extents = Vector2(600, 300)
+spread = 180.0
+radial_accel_min = -14.0
+radial_accel_max = -4.0
+gravity = Vector2(0, 0)
+
+[node name="Motes" parent="Bottom" index="1"]
+color = Color(0.45, 0.86, 1, 1)

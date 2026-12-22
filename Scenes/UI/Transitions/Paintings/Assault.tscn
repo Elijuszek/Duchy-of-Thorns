@@ -1,0 +1,47 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/Paintings/Painting.tscn" id="1_painting"]
+[ext_resource type="Shader" path="res://Material/Shaders/Loading/Painting.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Assault.jpg" id="3_picture"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/AssaultDepth.png" id="4_depth"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="5_clouds"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Shield.svg" id="6_emblem"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/Stars.png" id="7_stars"]
+
+[sub_resource type="ShaderMaterial" id="Living"]
+shader = ExtResource("2_shader")
+shader_parameter/depth = ExtResource("4_depth")
+shader_parameter/clouds = ExtResource("5_clouds")
+shader_parameter/stars = ExtResource("7_stars")
+shader_parameter/star_light = 0.7
+shader_parameter/star_horizon = 0.5
+shader_parameter/mist_one = Color(0.55, 0.42, 0.46, 0.5)
+shader_parameter/mist_two = Color(0.75, 0.36, 0.18, 0.42)
+shader_parameter/mist_near = 0.24
+shader_parameter/mist_far = 0.6
+shader_parameter/mist_sky = 0.5
+shader_parameter/mist_speed = 1.7
+shader_parameter/glow_place = Vector2(0.5, 0.72)
+shader_parameter/glow_size = 1.0
+shader_parameter/glow_color = Color(1, 0.46, 0.16, 0.32)
+shader_parameter/edge_color = Color(0.07, 0.06, 0.12, 0.82)
+shader_parameter/edge_light = Color(0.48, 0.26, 0.2, 1)
+
+[node name="Assault" instance=ExtResource("1_painting")]
+material = SubResource("Living")
+texture = ExtResource("3_picture")
+BarLow = Color(0.55, 0.07, 0.03, 1)
+BarHigh = Color(1, 0.56, 0.14, 1)
+BarFlow = 2.0
+BarBolts = 0.0
+Emblem = ExtResource("6_emblem")
+
+[node name="Sparks" parent="Bottom" index="0"]
+color = Color(1, 0.5, 0.14, 1)
+amount = 130
+initial_velocity_min = 20.0
+initial_velocity_max = 95.0
+gravity = Vector2(8, -14)
+
+[node name="Motes" parent="Bottom" index="1"]
+color = Color(1, 0.56, 0.14, 1)

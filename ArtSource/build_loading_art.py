@@ -6,6 +6,7 @@ Run from the project folder, after build_characters.py:
 Without a name it makes all of them, in Sprites/UI/Loading. A preview is small and goes to the folder in PREVIEW_DIR.
 Each painting also gets a picture of its depth, which the game uses to put stars in the sky and mist between things;
 with --depth it only makes that one. "clouds" makes the tile of that mist.
+--blend only saves the scene as a .blend in ArtSource/LoadingScenes, to look at it or change it by hand.
 Each scene is lit and rendered in 3D, and then a filter turns it into brush strokes. The middle has the subject,
 because narrow screens cut off the sides, and the bottom has the bar.
 """
@@ -19,10 +20,15 @@ import numpy as np
 from mathutils import Euler, Matrix, Vector, noise
 
 HERE = os.path.dirname(os.path.abspath(__file__))
+sys.dont_write_bytecode = True
+sys.path.insert(0, HERE)
+import build_characters as people
+from build_characters import Pose
+
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "Sprites", "UI", "Loading")
 ARGS = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
-PREVIEW, ONLY_DEPTH = "--preview" in ARGS, "--depth" in ARGS
+PREVIEW, ONLY_DEPTH, ONLY_BLEND = "--preview" in ARGS, "--depth" in ARGS, "--blend" in ARGS
 
 BLUE, RED, CREAM, GREEN, PURPLE = (0.16, 0.27, 0.55), (0.55, 0.07, 0.06), (0.62, 0.52, 0.36), (0.12, 0.30, 0.14), (0.26, 0.12, 0.42)
 SKINS = [(0.93, 0.70, 0.55), (0.80, 0.56, 0.41), (0.60, 0.40, 0.28), (0.42, 0.27, 0.19)]
@@ -102,8 +108,9 @@ def picture_material(name, image, glow=0.0, tint=(1, 1, 1)):
     return made
 
 
-def character_material():
-    made = bpy.data.materials.new("Character")
+def character_material(corrupted=False):
+    """corrupted: with blackened armour and eyes that glow red."""
+    made = bpy.data.materials.new("Corrupted" if corrupted else "Character")
     made.use_nodes = True
     nodes, link = made.node_tree.nodes, made.node_tree.links.new
     shader = nodes["Principled BSDF"]
@@ -128,6 +135,23 @@ def character_material():
     fire.inputs[1].default_value = 5
     link(parts.outputs[2], fire.inputs[0])  # blue: glows
     link(fire.outputs[0], shader.inputs["Emission Strength"])
+    if corrupted:
+        dark, eyes, both = nodes.new("ShaderNodeMix"), nodes.new("ShaderNodeMix"), nodes.new("ShaderNodeMath")
+        dark.data_type = eyes.data_type = "RGBA"
+        dark.blend_type = "MULTIPLY"
+        dark.inputs["B"].default_value = (0.20, 0.16, 0.18, 1)
+        link(parts.outputs[1], dark.inputs["Factor"])
+        link(tinted.outputs["Result"], dark.inputs["A"])
+        link(dark.outputs["Result"], shader.inputs["Base Color"])
+        eyes.inputs["B"].default_value = (1.0, 0.03, 0.01, 1)
+        link(kind.outputs["Alpha"], eyes.inputs["Factor"])
+        link(paint.outputs["Color"], eyes.inputs["A"])
+        link(eyes.outputs["Result"], shader.inputs["Emission Color"])
+        both.operation = "MULTIPLY_ADD"
+        both.inputs[1].default_value = 14
+        link(kind.outputs["Alpha"], both.inputs[0])
+        link(fire.outputs[0], both.inputs[2])
+        link(both.outputs[0], shader.inputs["Emission Strength"])
     return made
 
 
@@ -203,6 +227,29 @@ ARMOUR = {
 }
 
 
+# Poses that the game doesn't have. Like in build_characters.py, a hand is a place, the way of the grip, and its Z axis.
+_LUNGE, _STANCE = people.LUNGE, people.STANCE
+_UP, _BACK = Vector((0, 0, 1)), Vector((0, 1, 0))
+POSES = {
+    "Torch": Pose(dict(_STANCE, Chest=(4, 0, 8), Head=(-2, 0, -6)), -0.012, left=(Vector((0.46, -0.40, 1.62)), Vector((0.10, -0.22, 1)), _BACK)),
+    "ClimbLeft": Pose({"Thigh_L": (-78, -8, 0), "Shin_L": (86, 0, 0), "Thigh_R": (-14, 6, 0), "Shin_R": (26, 0, 0), "Head": (-22, 0, 0)}, 0,
+                      right=(Vector((-0.20, -0.42, 1.52)), Vector((-1, 0, 0)), _UP), left=(Vector((0.20, -0.42, 1.88)), Vector((1, 0, 0)), _UP)),
+    "ClimbRight": Pose({"Thigh_R": (-78, 8, 0), "Shin_R": (86, 0, 0), "Thigh_L": (-14, -6, 0), "Shin_L": (26, 0, 0), "Head": (-22, 0, 0)}, 0,
+                       right=(Vector((-0.20, -0.42, 1.88)), Vector((-1, 0, 0)), _UP), left=(Vector((0.20, -0.42, 1.52)), Vector((1, 0, 0)), _UP)),
+    "Hurl": Pose(dict(_LUNGE, Hips=(6, 0, 0), Chest=(12, 0, 0), Head=(-10, 0, 0)), -0.07,
+                 right=(Vector((-0.24, -0.62, 1.52)), Vector((-0.2, -0.5, 1)), _BACK), left=(Vector((0.24, -0.64, 1.30)), Vector((0.2, -0.8, 0.8)), _BACK)),
+    "Summon": Pose(dict(_STANCE, Chest=(-8, 0, 0), Head=(-10, 0, 0)), -0.012,
+                   right=(Vector((-0.50, -0.22, 1.72)), Vector((-0.12, -0.05, 1)), _BACK), left=(Vector((0.52, -0.22, 1.76)), Vector((0.35, -0.2, 1)), _BACK)),
+    "Rally": Pose(dict(_LUNGE, Chest=(-4, 0, -6), Head=(-4, 0, 4)), -0.05, right=(Vector((-0.40, -0.24, 1.96)), Vector((0.06, -0.24, 1)), _BACK)),
+    "Cover": Pose(dict(_LUNGE, Chest=(10, 0, 0), Head=(-20, 0, 0)), -0.06, left=(Vector((0.16, -0.30, 1.82)), Vector((-1, 0.1, 0.1)), Vector((0, 1, 0.5)))),
+}
+
+
+def torch(b):
+    people.pole(b, -0.20, 0.42, people.WOOD_DARK, 0.022)
+    b.tube([((0, 0, 0.36), 0.030, 0.030, people.LINEN_DARK, {}), ((0, 0, 0.44), 0.048, 0.048, people.LEATHER_DARK, {}), ((0, 0, 0.54), 0.036, 0.036, people.LEATHER_DARK, {})], sides=8)
+
+
 class Cast:
     """Dresses, poses and copies the characters."""
 
@@ -215,7 +262,12 @@ class Cast:
         self.rig.hide_render = True
         for track in self.rig.animation_data.nla_tracks:
             track.mute = True
-        self.material, self.made = character_material(), {}
+        self.material, self.made, self.hands = character_material(), {}, {}
+        builder = people.Builder("Torch")
+        torch(builder)
+        self.parts["Torch"] = builder.finish(self.material)
+        for collection in list(self.parts["Torch"].users_collection):
+            collection.objects.unlink(self.parts["Torch"])
 
     def figure(self, armour, action, frame, right=None, left=None, look=0):
         key = (armour, action, frame, right, left, look)
@@ -262,7 +314,7 @@ class Cast:
             cloth = 1.0 if alpha < 0.05 else 0.0
             rgb = tuple(min(c * 1.35, 1) for c in rgb) if cloth else rgb
             paint.data[i].color = (*srgb(rgb), 1)
-            kind.data[i].color = (cloth, 1.0 if same(METALS) else 0.0, 1.0 if same(FIRES) else 0.0, 1)
+            kind.data[i].color = (cloth, 1.0 if same(METALS) else 0.0, 1.0 if same(FIRES) else 0.0, 1.0 if same([people.EYE]) else 0.0)
         mesh.materials.append(self.material)
         obj = add(bpy.data.objects.new("Worn", mesh))
         for index, weights in enumerate(groups):
@@ -271,16 +323,34 @@ class Cast:
         obj.modifiers.new("Armature", "ARMATURE").object = self.rig
         bevel = obj.modifiers.new("Bevel", "BEVEL")
         bevel.width, bevel.segments, bevel.limit_method, bevel.angle_limit = 0.012, 2, "ANGLE", math.radians(35)
-        self.rig.animation_data.action = bpy.data.actions[action]
-        if bpy.data.actions[action].slots:
-            self.rig.animation_data.action_slot = bpy.data.actions[action].slots[0]
-        bpy.context.scene.frame_set(frame)
+        if action in POSES:
+            self.rig.animation_data.action = None
+            people.apply(self.rig, POSES[action])
+        else:
+            self.rig.animation_data.action = bpy.data.actions[action]
+            if bpy.data.actions[action].slots:
+                self.rig.animation_data.action_slot = bpy.data.actions[action].slots[0]
+            bpy.context.scene.frame_set(frame)
         view = bpy.context.evaluated_depsgraph_get()
         posed = bpy.data.meshes.new_from_object(obj.evaluated_get(view), preserve_all_data_layers=True, depsgraph=view)
         bpy.data.objects.remove(obj)
         posed.shade_smooth()
         posed.set_sharp_from_angle(angle=math.radians(42))
+        # Where each hand is, to put a flame or a spell there.
+        self.hands[posed.name] = {side: self.rig.pose.bones[f"Grip.{side}"].matrix.copy() for side in "RL"}
         return bpy.data.objects.new("Figure", posed)
+
+    def corrupt(self, who):
+        """Gives a figure the look of the fallen kingdom."""
+        if "Corrupted" not in bpy.data.materials:
+            character_material(True)
+        slot = who.material_slots[0]
+        slot.link, slot.material = "OBJECT", bpy.data.materials["Corrupted"]
+        return who
+
+    def at_hand(self, who, side, along=0.0):
+        """A place on what a figure holds. along: how far from the hand, to its tip."""
+        return who.matrix_basis @ (self.hands[who.data.name][side] @ Vector((0, along, 0)))
 
     def put(self, x, y, turn, color, armour, action, frame, right=None, left=None, look=0, scale=1.0, z=None):
         """turn: 0 looks at the camera (-Y), 180 away from it, 90 to the right of the picture."""
@@ -753,8 +823,9 @@ def sun(direction, color, strength, angle=1.5):
     made.data.color, made.data.energy, made.data.angle = color, strength, math.radians(angle)
 
 
-def sky(low, middle, high, cloud, cloud_amount=0.5, glow=None, glow_way=(0, 1, 0.1), glow_size=30, glow_power=2.0, stars=0.0, strength=1.0, light=1.0, seed=0.0, stretch=2.6):
-    """Colours from the horizon to the top, clouds, a glow around the sun or the moon, and stars. light: how much of it lights the scene."""
+def sky(low, middle, high, cloud, cloud_amount=0.5, glow=None, glow_way=(0, 1, 0.1), glow_size=30, glow_power=2.0, stars=0.0, strength=1.0, light=1.0, seed=0.0, stretch=2.6, fallen=None):
+    """Colours from the horizon to the top, clouds, a glow around the sun or the moon, and stars. light: how much of it lights the scene.
+    fallen: a colour that the right side of the sky turns to, with a glow of (colour, way, size, power)."""
     world = bpy.data.worlds.new("Sky")
     bpy.context.scene.world = world
     world.use_nodes = True
@@ -838,6 +909,14 @@ def sky(low, middle, high, cloud, cloud_amount=0.5, glow=None, glow_way=(0, 1, 0
         scaled.inputs[0].default_value = glow
         link(halo, scaled.inputs["Scale"])
         color = mixed(color, scaled.outputs[0], 1.0, "ADD")
+    if fallen:
+        tint, red, red_way, red_size, red_power = fallen
+        color = mixed(color, tint, math_node("ADD", math_node("MULTIPLY", split.outputs[0], 2.4), 0.42, True), "MULTIPLY")
+        scaled = nodes.new("ShaderNodeVectorMath")
+        scaled.operation = "SCALE"
+        scaled.inputs[0].default_value = red
+        link(math_node("MULTIPLY", dot_power(red_way, red_size), red_power), scaled.inputs["Scale"])
+        color = mixed(color, scaled.outputs[0], 1.0, "ADD")
     seen, lights = nodes.new("ShaderNodeBackground"), nodes.new("ShaderNodeBackground")
     seen.inputs["Strength"].default_value, lights.inputs["Strength"].default_value = strength, strength * light
     link(color, seen.inputs[0])
@@ -917,6 +996,21 @@ def start():
 
 def paint(scene, name, stroke=9, exposure=0.0, warmth=(1.0, 1.0, 1.0)):
     """Renders, turns the picture into brush strokes, and adds canvas and a darker edge."""
+    if ONLY_BLEND:
+        path = os.path.join(HERE, "LoadingScenes", name + ".blend")
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        scene.view_settings.exposure = exposure
+        bpy.data.orphans_purge(do_recursive=True)
+        # Half a millimetre is exact enough, and makes the file much smaller.
+        for mesh in bpy.data.meshes:
+            spots = np.empty(len(mesh.vertices) * 3, dtype=np.float32)
+            mesh.vertices.foreach_get("co", spots)
+            mesh.vertices.foreach_set("co", np.round(spots * 2048) / 2048)
+        bpy.ops.file.pack_all()
+        bpy.context.preferences.filepaths.save_version = 0
+        bpy.ops.wm.save_as_mainfile(filepath=path, compress=True)
+        print("PAINTED", path)
+        return
     if not ONLY_DEPTH:
         paint_picture(scene, name, stroke, exposure, warmth)
     depth(scene, name)
@@ -932,7 +1026,7 @@ def depth(scene, name):
     """How far everything is: black is near, white is the sky. Half is 20 metres away."""
     for obj in list(scene.objects):
         # Light and mist have no depth of their own.
-        if obj.name.split(".")[0] in ("Cube", "Flame", "Trails", "Arrows", "Circle", "Halo"):
+        if obj.name.split(".")[0] in ("Cube", "Flame", "Trails", "Arrows", "Circle", "Halo", "Bolts"):
             bpy.data.objects.remove(obj)
     scene.cycles.samples, scene.cycles.use_denoising = 1, False
     scene.render.resolution_x, scene.render.resolution_y = 2560, 1440
@@ -1054,6 +1148,216 @@ def soil(name="Soil", color=(0.075, 0.055, 0.030), second=(0.035, 0.050, 0.015),
 
 def blades(*colors):
     return [material(f"Blade{i}", c, 0.7, two_sided_light=0.25) for i, c in enumerate(colors)]
+
+
+# --- Magic, a cave and a spider ---------------------------------------------------------------------------------
+
+def bolt(a, b, rng, wild=0.16, radius=0.022, forks=2):
+    """Lightning between two places, as parts for joined()."""
+    a, b = Vector(a), Vector(b)
+    points = [a, b]
+    size = (b - a).length * wild
+    while len(points) < 33:
+        more = [points[0]]
+        for p, q in zip(points, points[1:]):
+            more += [(p + q) / 2 + Vector([rng.gauss(0, 1) for _ in range(3)]) * size * 0.5, q]
+        points, size = more, size * 0.52
+    parts = [tube(points, [radius * (1 - 0.7 * i / 32) for i in range(33)], 5)]
+    for _ in range(forks):
+        i = rng.randrange(6, 26)
+        way = (points[i + 1] - points[i - 1]).normalized() + Vector([rng.gauss(0, 0.6) for _ in range(3)])
+        parts += bolt(points[i], points[i] + way.normalized() * (b - a).length * rng.uniform(0.15, 0.35), rng, wild, radius * 0.55, 0)
+    return parts
+
+
+def magic_material(name, inner, outer, strength, scale=2.5, swirl=False, power=1.0):
+    """Light in streams of two colours. A ball is clear at its edge. swirl: turns around the middle of a flat disc."""
+    made = bpy.data.materials.new(name)
+    made.use_nodes = True
+    nodes, link = made.node_tree.nodes, made.node_tree.links.new
+    nodes.clear()
+
+    def calc(kind, a, b=0.0):
+        node = nodes.new("ShaderNodeMath")
+        node.operation = kind
+        for i, value in enumerate((a, b)):
+            if isinstance(value, (int, float)):
+                node.inputs[i].default_value = value
+            else:
+                link(value, node.inputs[i])
+        return node.outputs[0]
+
+    place = nodes.new("ShaderNodeTexCoord").outputs["Object"]
+    texture = nodes.new("ShaderNodeTexNoise")
+    texture.inputs["Scale"].default_value, texture.inputs["Detail"].default_value, texture.inputs["Distortion"].default_value = scale, 7, 1.2
+    ramp = nodes.new("ShaderNodeValToRGB")
+    if swirl:
+        # The disc lies in X and Z with a radius of 1.
+        split, join = nodes.new("ShaderNodeSeparateXYZ"), nodes.new("ShaderNodeCombineXYZ")
+        link(place, split.inputs[0])
+        x, z = split.outputs[0], split.outputs[2]
+        r = calc("SQRT", calc("ADD", calc("MULTIPLY", x, x), calc("MULTIPLY", z, z)))
+        a = calc("ADD", calc("ARCTAN2", z, x), calc("DIVIDE", 1.5, calc("ADD", r, 0.22)))
+        link(calc("MULTIPLY", calc("COSINE", a), 0.9), join.inputs[0])
+        link(calc("MULTIPLY", calc("SINE", a), 0.9), join.inputs[1])
+        link(calc("MULTIPLY", r, 1.3), join.inputs[2])
+        link(join.outputs[0], texture.inputs["Vector"])
+        value = calc("ADD", calc("MULTIPLY", calc("SUBTRACT", texture.outputs[0], 0.5), 1.9), calc("SUBTRACT", 1.0, calc("MULTIPLY", r, 0.85)))
+    else:
+        link(place, texture.inputs["Vector"])
+        value = calc("ADD", calc("MULTIPLY", calc("SUBTRACT", texture.outputs[0], 0.5), 3.0), 0.5)
+    ramp.color_ramp.elements[0].color, ramp.color_ramp.elements[1].color = (*tuple(c * 0.12 for c in outer), 1), (*inner, 1)
+    ramp.color_ramp.elements.new(0.45).color = (*outer, 1)
+    link(value, ramp.inputs[0])
+    light, out = nodes.new("ShaderNodeEmission"), nodes.new("ShaderNodeOutputMaterial")
+    light.inputs["Strength"].default_value = strength
+    link(ramp.outputs[0], light.inputs[0])
+    if swirl:
+        link(light.outputs[0], out.inputs[0])
+        return made
+    clear, mix, edge = nodes.new("ShaderNodeBsdfTransparent"), nodes.new("ShaderNodeMixShader"), nodes.new("ShaderNodeLayerWeight")
+    edge.inputs["Blend"].default_value = 0.5
+    link(calc("MULTIPLY", calc("POWER", calc("SUBTRACT", 1.0, edge.outputs["Facing"]), power), 0.95), mix.inputs[0])
+    link(clear.outputs[0], mix.inputs[1])
+    link(light.outputs[0], mix.inputs[2])
+    link(mix.outputs[0], out.inputs[0])
+    return made
+
+
+def ghost_material(color, strength):
+    """A see-through figure of light, brighter at its edges, that fades towards its feet."""
+    made = bpy.data.materials.new("Ghost")
+    made.use_nodes = True
+    nodes, link = made.node_tree.nodes, made.node_tree.links.new
+    nodes.clear()
+    light, clear, mix, out = (nodes.new(n) for n in ("ShaderNodeEmission", "ShaderNodeBsdfTransparent", "ShaderNodeMixShader", "ShaderNodeOutputMaterial"))
+    light.inputs["Color"].default_value, light.inputs["Strength"].default_value = (*color, 1), strength
+    edge, place, split = nodes.new("ShaderNodeLayerWeight"), nodes.new("ShaderNodeTexCoord"), nodes.new("ShaderNodeSeparateXYZ")
+    edge.inputs["Blend"].default_value = 0.35
+    link(place.outputs["Object"], split.inputs[0])
+    high = nodes.new("ShaderNodeMapRange")
+    high.inputs["From Min"].default_value, high.inputs["From Max"].default_value = 0.1, 1.3
+    link(split.outputs[2], high.inputs["Value"])
+    seen = nodes.new("ShaderNodeMapRange")
+    seen.inputs["To Min"].default_value, seen.inputs["To Max"].default_value = 0.16, 0.95
+    link(edge.outputs["Facing"], seen.inputs["Value"])
+    much = nodes.new("ShaderNodeMath")
+    much.operation = "MULTIPLY"
+    link(high.outputs[0], much.inputs[0])
+    link(seen.outputs[0], much.inputs[1])
+    link(much.outputs[0], mix.inputs[0])
+    link(clear.outputs[0], mix.inputs[1])
+    link(light.outputs[0], mix.inputs[2])
+    link(mix.outputs[0], out.inputs[0])
+    return made
+
+
+def ball(name, place, size, mat, detail=5, rough=0.0):
+    bpy.ops.mesh.primitive_ico_sphere_add(subdivisions=detail, radius=1)
+    made = bpy.context.object
+    made.name, made.location, made.scale = name, place, (size,) * 3 if isinstance(size, (int, float)) else size
+    if rough:
+        for vertex in made.data.vertices:
+            vertex.co *= 1 + rough * noise.fractal(vertex.co * 1.6 + Vector(place), 1, 2, 5)
+    made.data.shade_smooth()
+    made.data.materials.append(mat)
+    return made
+
+
+def web(centre, right, up, size, mat, seed=0, spokes=15, rings=15, thread=0.012, arc=(0, 360), sag=0.10):
+    """A web around a place, in the plane of two directions. arc: only a part of the circle, for a corner."""
+    rng, centre, right, up = random.Random(seed), Vector(centre), Vector(right).normalized(), Vector(up).normalized()
+    full = arc[1] - arc[0] >= 360
+    angles = [math.radians(arc[0] + (arc[1] - arc[0]) * (i + rng.uniform(-0.22, 0.22)) / (spokes if full else spokes - 1)) for i in range(spokes)]
+    ends = [size * rng.uniform(0.85, 1.25) for _ in angles]
+    at = lambda i, r: centre + (right * math.cos(angles[i]) + up * math.sin(angles[i])) * r
+    parts = [tube([centre, at(i, ends[i] * 1.25)], [thread, thread * 1.3], 4) for i in range(spokes)]
+    for ring in range(1, rings + 1):
+        for i in range(spokes if full else spokes - 1):
+            if rng.random() < 0.09:
+                continue
+            j, share = (i + 1) % spokes, (ring + (i / spokes if full else 0)) / (rings + 1)
+            a, b = at(i, ends[i] * share), at(j, ends[j] * (share + (1 / (rings + 1) if full and j == 0 else 0)))
+            low = (a + b) / 2 + (centre - (a + b) / 2) * sag + Vector((0, 0, -0.04 * (a - b).length))
+            parts.append(tube([a, low, b], [thread * 0.7] * 3, 4))
+    return mesh_object("Web", *joined(parts), mat)
+
+
+def spider(place, size, turn, skin, hair, eye, mark, seed=2):
+    """A giant spider that looks at -Y, reared up a little."""
+    rng, parts, hairs = random.Random(seed), [], []
+    spin = Matrix.Translation(place) @ Matrix.Rotation(math.radians(turn), 4, "Z") @ Matrix.Scale(size, 4)
+
+    def blob(centre, radii, lean=0.0):
+        verts, faces, n, m = [], [], 28, 18
+        tilt = Matrix.Rotation(math.radians(lean), 3, "X")
+        for j in range(m + 1):
+            for i in range(n):
+                a, b = math.tau * i / n, math.pi * j / m
+                way = Vector((math.cos(a) * math.sin(b), math.sin(a) * math.sin(b), math.cos(b)))
+                spot = Vector(centre) + tilt @ Vector([w * r for w, r in zip(way, radii)]) * (1 + 0.05 * noise.noise(way * 3))
+                verts.append(spot)
+                if 0 < j < m:
+                    for _ in range(3):
+                        out = (tilt @ way + Vector([rng.gauss(0, 0.35) for _ in range(3)])).normalized()
+                        hairs.append(tube([spot, spot + out * rng.uniform(0.05, 0.15) + Vector((0, 0.03, -0.02))], [0.006, 0.001], 3))
+        for j in range(m):
+            for i in range(n):
+                faces.append((j * n + i, (j + 1) * n + i, (j + 1) * n + (i + 1) % n, j * n + (i + 1) % n))
+        parts.append((verts, faces))
+
+    blob((0, 0.05, 0.98), (0.42, 0.50, 0.30), 12)
+    blob((0, -0.40, 1.02), (0.30, 0.26, 0.26))
+    blob((0, 1.20, 1.45), (0.80, 1.02, 0.76), 24)
+    for side in (-1, 1):
+        for i, (angle, reach, knee) in enumerate(((-62, 1.75, 1.95), (-24, 1.75, 2.05), (18, 1.85, 2.0), (52, 2.1, 1.85))):
+            a = math.radians(angle + rng.uniform(-5, 5))
+            out = Vector((side * math.cos(a), math.sin(a), 0))
+            root = Vector((side * 0.30, -0.18 + i * 0.16, 0.98))
+            points = [root, root + out * 0.30 + Vector((0, 0, 0.12)), root + out * reach * 0.50 + Vector((0, 0, knee - 0.98)), root + out * reach * 0.92 + Vector((0, 0, knee * 0.45 - 0.75)), root + out * reach * 1.28 + Vector((0, 0, -1.0))]
+            if i == 0:
+                # The front legs are lifted, ready to strike.
+                points[3], points[4] = root + out * reach * 1.0 + Vector((0, -0.25, knee * 0.55 - 0.10)), root + out * reach * 1.12 + Vector((0, -0.55, -0.15))
+            line = curved(points, 9)
+            radii = [0.105 * (1 - 0.80 * k / (len(line) - 1)) * (1 + 0.28 * math.cos(k / 9 * math.tau) * (k > 4)) for k in range(len(line))]
+            parts.append(tube(line, radii, 9))
+            for k in range(2, len(line) - 1):
+                for _ in range(16):
+                    way = (line[k + 1] - line[k - 1]).normalized()
+                    tuft = way.cross(Vector([rng.gauss(0, 1) for _ in range(3)])).normalized()
+                    spot = line[k].lerp(line[k + 1], rng.random())
+                    hairs.append(tube([spot + tuft * radii[k] * 0.8, spot + tuft * (radii[k] + rng.uniform(0.04, 0.13)) + way * 0.06], [0.006, 0.001], 3))
+        parts.append(tube(curved([(side * 0.12, -0.56, 0.92), (side * 0.17, -0.74, 0.80), (side * 0.13, -0.80, 0.60), (side * 0.05, -0.74, 0.44)], 6), [0.085 * (1 - k / 19) + 0.004 for k in range(19)], 8))
+        parts.append(tube(curved([(side * 0.22, -0.45, 0.98), (side * 0.40, -0.80, 1.08), (side * 0.36, -1.02, 0.78)], 6), [0.055 - 0.003 * k for k in range(13)], 7))
+    made = [mesh_object("Spider", *joined(parts), skin), mesh_object("Hairs", *joined(hairs), hair, smooth=False)]
+    for obj in made:
+        obj.matrix_world = spin
+    for x, y, z, r in ((0.07, -0.655, 1.10, 0.048), (0.17, -0.60, 1.13, 0.038), (0.10, -0.60, 1.20, 0.032), (0.22, -0.50, 1.20, 0.028)):
+        for side in (-1, 1):
+            ball("Eye", spin @ Vector((side * x, y, z)), r * size, eye, 3)
+    for y, z, r in ((0.72, 2.16, 0.10), (1.02, 2.22, 0.15), (1.36, 2.16, 0.12)):
+        ball("Mark", spin @ Vector((0, y, z - 0.02)), (r * size, r * size * 1.1, 0.05 * size), mark, 3)
+    return spin
+
+
+def night(color=(0.004, 0.005, 0.010)):
+    """No sky, only a little light from everywhere."""
+    world = bpy.data.worlds.new("Dark")
+    bpy.context.scene.world = world
+    world.use_nodes = True
+    world.node_tree.nodes["Background"].inputs[0].default_value = (*color, 1)
+
+
+def ladder(base, top, mat):
+    base, top = Vector(base), Vector(top)
+    way, parts, long = (top - base).normalized(), [], (top - base).length
+    for side in (-0.27, 0.27):
+        parts.append(tube([base + Vector((side, 0, 0)), top + Vector((side, 0, 0))], [0.045, 0.038], 6))
+    for i in range(1, int(long / 0.36)):
+        p = base + way * i * 0.36
+        parts.append(tube([p - Vector((0.32, 0, 0)), p + Vector((0.32, 0, 0))], [0.026, 0.026], 5))
+    mesh_object("Ladder", *joined(parts), mat)
+    return way
 
 
 # --- The scenes -----------------------------------------------------------------------------------------------
@@ -1380,6 +1684,455 @@ def thorns():
     paint(scene, "Thorns", 15, 0.60)
 
 
-SCENES = {"clouds": clouds, "siege": siege, "archers": archers, "camp": camp, "runes": runes, "clash": clash, "thorns": thorns}
+def assault():
+    """The Duchy climbs the wall of the kingdom at night, between burning arrows and fire."""
+    scene = start()
+    height = lambda x, y: bumps(x, y, 9, 0.30) * min(1, max(0.2, (13 - y) / 8)) + bumps(x, y, 40, 1.0, 4) * min(1, max(0, -y / 10))
+    terrain(height, soil(color=(0.085, 0.065, 0.045), second=(0.035, 0.040, 0.020)))
+    grass(60000, (-13, 13, -5.5, 14), blades((0.08, 0.09, 0.035), (0.12, 0.09, 0.05), (0.04, 0.06, 0.03)), 0.20)
+    stone, roof = stone_material(color=(0.17, 0.165, 0.18), size=1.0), material("Roof", (0.10, 0.03, 0.03), 0.8)
+    window, wood = material("Lit", glow=(1, 0.42, 0.10), strength=4), material("Wood", (0.13, 0.075, 0.04), 0.85, bump=0.4, scale=5)
+    front, top = 14.0, 7.4
+    wall((-46, front + 0.9), (46, front + 0.9), 0, top, 1.8, stone)
+    for x, r, tall in ((-12.6, 2.6, 11.0), (12.4, 2.6, 10.4), (-34, 3, 13), (34, 3, 13)):
+        tower(x, front + 1.2, 0, r, tall, stone, None, window)
+    tower(4.5, 40, 0, 5.2, 24, stone, None, window)
+    tower(-6.5, 44, 0, 3.4, 33, stone, roof, window)
+    tower(13.5, 46, 0, 2.8, 29, stone, roof, window)
+    cast, banners, rng, fire = Cast(), Banners(), random.Random(31), flame_material(6)
+    # Ladders with soldiers on them.
+    for x, foot, bend in ((-7.6, 11.0, 0.3), (-2.7, 10.7, -0.2), (3.1, 10.8, 0.25), (8.3, 11.1, -0.3)):
+        base = Vector((x, foot, ground(x, foot)))
+        way = ladder(base, (x + bend, front - 0.02, top + 1.3), wood)
+        lean, out = math.atan2(way.y, way.z), Vector((0, -way.z, way.y))
+        for i, s in enumerate((0.6, 2.7, 4.8)):
+            if rng.random() < 0.12:
+                continue
+            spot = base + way * (s + rng.uniform(-0.2, 0.2)) + out * 0.42
+            who = cast.put(spot.x, spot.y, 180, BLUE, rng.choice(("mail", "leather", "plate")), "ClimbLeft" if i % 2 else "ClimbRight", 1, None, None, rng.randrange(4), z=spot.z)
+            who.rotation_euler = (Matrix.Rotation(-lean, 3, "X") @ Matrix.Rotation(math.pi, 3, "Z")).to_euler()
+    # The defenders, between the teeth of the wall.
+    for i in range(-14, 15):
+        x = i * 1.15 + rng.uniform(-0.2, 0.2)
+        armour, action, frame, right, left = rng.choice((("mail", "BowDraw", 21, None, "WarBow"), ("leather", "BowDraw", 21, None, "WarBow"), ("plate", "SpearHigh", 9, "WingedSpear", None), ("mail", "SwordChop", 5, "LongSword", "RoundShield")))
+        if abs(x) < 10.6:
+            cast.put(x, front + 0.55, rng.uniform(-35, 35), RED, armour, action, frame, right, left, rng.randrange(4), z=top + 0.35)
+    for x in (-9.9, -5.2, 0.4, 5.8, 10.0):
+        flame(x, front + 0.5, top + 1.15, 0.75, fire, int(x * 3), 6)
+        lamp((x, front - 0.3, top + 1.9), (1.0, 0.42, 0.12), 230, 0.25)
+    for x in (-10.5, 10.4):
+        banners.put(x, front + 1.0, "Red", 5.0, 1.25, turn=-x, seed=int(x) + 20, z=top + 1.0)
+    # Things that burn at the foot of the wall.
+    for x, y, s in ((-5.3, 11.8, 1.7), (0.4, 12.4, 1.3), (5.8, 12.0, 1.9), (-10.6, 10.6, 1.8), (10.9, 10.4, 1.5)):
+        mesh_object("Logs", *joined([tube([(x + rng.uniform(-1, 1) * s * 0.6, y + rng.uniform(-0.5, 0.5), ground(x, y) + 0.05), (x + rng.uniform(-1, 1) * s * 0.5, y + rng.uniform(-0.5, 0.5), ground(x, y) + 0.7)], [0.10, 0.08]) for _ in range(8)]), wood)
+        flame(x, y, ground(x, y) + 0.1, s, fire, int(x * 7), 11)
+        lamp((x, y - 0.5, ground(x, y) + s), (1.0, 0.40, 0.10), 270 * s, 0.5)
+    # The attackers: archers in front, and a crowd at the ladders.
+    aim = (Matrix.Rotation(math.radians(-14), 3, "X"))
+    for x, y, armour, look in ((-3.5, 0.5, "leather", 5), (-1.9, -0.5, "scout", 4), (2.2, -0.3, "leather", 9), (3.9, 0.8, "scout", 7), (-5.4, 1.5, "mail", 2), (5.8, 1.6, "mail", 3)):
+        turn = 180 + x * 2.5
+        who = cast.put(x, y, turn, BLUE, armour, "BowDraw", 21, None, "WarBow", look)
+        who.rotation_euler = (aim.inverted() @ Matrix.Rotation(math.radians(turn), 3, "Z")).to_euler()
+        if look != 2:
+            tip = cast.at_hand(who, "L", 0.10)
+            flame(tip.x, tip.y, tip.z - 0.02, 0.17, fire, look, 4)
+            lamp(tip + Vector((0, 0, 0.12)), (1, 0.42, 0.12), 24, 0.08)
+    cast.put(0.25, 1.6, 176, BLUE, "knight", "SwordChop", 4, "LongSword", "KiteShield", 1)
+    for _ in range(95):
+        x, y = rng.uniform(-14, 14), rng.uniform(3.6, 12.2)
+        armour, action, frame, right, left = rng.choice((("mail", "Cover", 1, "LongSword", "RoundShield"), ("plate", "Cover", 1, "HandAxe", "KiteShield"), ("leather", "Run", 5, "ShortSword", "RoundShield"), ("mail", "Run", 12, "LongSword", "KiteShield"), ("plate", "RunPole", 6, "LevySpear", None)))
+        cast.put(x, y, 180 + rng.uniform(-18, 18), BLUE, armour, action, frame, right, left, rng.randrange(4))
+    banners.put(-6.9, 4.2, "Blue", 5.0, 1.0, turn=-14, seed=1)
+    banners.put(6.9, 4.6, "Blue", 5.0, 1.0, turn=14, seed=2)
+    # Burning arrows go up, and some come down.
+    shafts, tails = [], []
+    for i in range(44):
+        up = i % 4 != 0
+        a = Vector((rng.uniform(-14, 14), rng.uniform(5, 13), 0))
+        t, far = rng.uniform(0.18, 0.62), rng.uniform(18, 28)
+        path = lambda k: Vector((a.x * (1 - 0.25 * k), a.y + far * k * (1 if up else -0.5), (2 + 34 * k * (1.25 - k)) if up else 13 - 12 * k * k))
+        p, q = path(t), path(t + 0.02)
+        way = (q - p).normalized()
+        shafts.append(tube([p, p + way * 1.0], [0.018, 0.018], 4))
+        tails.append(tube([p + way * 1.1, p + way * 0.8, path(t - 0.03), path(t - 0.075)], [0.02, 0.085, 0.04, 0.003], 6))
+    mesh_object("Arrows", *joined(shafts), material("Shafts", (0.05, 0.03, 0.02)))
+    mesh_object("Trails", *joined(tails), material("Trail", glow=(1.0, 0.36, 0.07), strength=6))
+    way = Vector((0.36, 1.0, 0.62)).normalized()
+    sky((0.30, 0.12, 0.08), (0.045, 0.060, 0.16), (0.010, 0.020, 0.075), (0.34, 0.20, 0.22), 0.62, (0.55, 0.68, 1.0), way, 1600, 14.0, stars=5, strength=0.24, light=2.6, seed=21)
+    sun((0.45, 1.0, -0.75), (0.40, 0.56, 1.0), 2.4)
+    lamp((-4, -7, 6), (0.50, 0.62, 1.0), 520, 3)
+    haze(0.0045, (0.86, 0.84, 1.0), fall=8, glow=0.35)
+    camera((0.2, -6.4, ground(0, -6.4) + 1.35), (0.2, 10, 4.7), 27)
+    paint(scene, "Assault", 13, 0.70)
+
+
+def blast():
+    """A mage holds back a storm in a ball of blue light. The rest of the world is dark."""
+    scene = start()
+    height = lambda x, y: bumps(x, y, 9, 0.30) * min(1, math.hypot(x, y - 3) / 5) + 0.04 * max(0, y - 10)
+    terrain(height, soil(color=(0.050, 0.050, 0.055), second=(0.022, 0.034, 0.030)))
+    grass(90000, (-12, 12, -5.5, 20), blades((0.03, 0.07, 0.07), (0.05, 0.09, 0.09), (0.02, 0.05, 0.05)), 0.28, keep=lambda x, y: math.hypot(x - 0.7, y - 2.6) > 1.7)
+    cast, rng = Cast(), random.Random(44)
+    who = cast.put(-1.75, 2.4, 78, PURPLE, "mage", "Hurl", 1, None, None, 6, 1.18)
+    bpy.context.view_layer.update()
+    hand = (cast.at_hand(who, "R") + cast.at_hand(who, "L")) / 2
+    centre = hand + Vector((1.42, -0.10, 0.42))
+    ball("Orb", centre, 0.62, magic_material("Core", (1.0, 1.0, 1.0), (0.80, 0.93, 1.0), 14, 1.2, power=1.6), 6)
+    ball("Orb", centre, 1.05, magic_material("Plasma", (0.55, 0.86, 1.0), (0.02, 0.16, 1.0), 3.2, 2.4, power=1.5), 6)
+    ball("Halo", centre, 1.55, magic_material("Shell", (0.10, 0.45, 1.0), (0.01, 0.07, 0.7), 0.9, 1.3, power=2.6), 6)
+    light, bolts = material("Bolt", glow=(0.32, 0.64, 1.0), strength=26), []
+    for side in "RL":
+        for _ in range(3):
+            bolts += bolt(cast.at_hand(who, side), centre + Vector([rng.gauss(0, 0.28) for _ in range(3)]), rng, 0.14, 0.012, 1)
+    for i in range(13):
+        a, b = rng.uniform(0, math.tau), rng.uniform(-0.9, 1.2)
+        way = Vector((math.cos(a) * math.cos(b), math.sin(a) * math.cos(b) * 0.6, math.sin(b)))
+        if way.x < -0.35:
+            continue
+        bolts += bolt(centre + way * 0.75, centre + way * rng.uniform(1.6, 2.9), rng, 0.17, 0.018, 2)
+    for x, y in ((1.7, 1.2), (3.3, 3.4), (0.3, 4.6), (2.4, 5.4)):
+        bolts += bolt(centre + Vector((0.2, 0, -0.7)), (x, y, ground(x, y)), rng, 0.15, 0.020, 3)
+        lamp((x, y, ground(x, y) + 0.25), (0.25, 0.55, 1.0), 40, 0.1)
+    mesh_object("Bolts", *joined(bolts), light)
+    # Rings of light that turn around the ball.
+    ring_mat, rings = material("Ring", glow=(0.12, 0.42, 1.0), strength=10), []
+    for tilt, size in ((22, 1.42), (-38, 1.58), (74, 1.50)):
+        turn = Matrix.Rotation(math.radians(tilt), 3, "Y") @ Matrix.Rotation(math.radians(72), 3, "X")
+        begin = rng.uniform(0, 6)
+        rings.append(tube([centre + turn @ Vector((math.cos(begin + a) * size, math.sin(begin + a) * size, 0)) for a in np.linspace(0, 5.0, 60)], [0.013 * math.sin(math.pi * k / 59) + 0.001 for k in range(60)], 6))
+    mesh_object("Bolts", *joined(rings), ring_mat)
+    # Stones that the spell tears out of the ground.
+    stone = material("Old", (0.13, 0.135, 0.15), 0.9, bump=0.8, scale=2.4, vary=0.9, second=(0.04, 0.05, 0.05))
+    for _ in range(70):
+        a, far = rng.uniform(0, math.tau), rng.uniform(1.5, 4.6)
+        spot = Vector((centre.x + math.cos(a) * far, centre.y + math.sin(a) * far * 0.8 + 0.6, rng.uniform(0.2, 3.9) * (1.1 - far / 9)))
+        if spot.y > 0.2:
+            if (spot - centre).length < 1.5 and spot.y < centre.y:
+                continue
+            piece = ball("Shard", spot, rng.uniform(0.03, 0.12), stone, 2, 0.35)
+            piece.scale.z *= rng.uniform(0.5, 1.2)
+            piece.rotation_euler = [rng.uniform(0, 6) for _ in range(3)]
+    rocks(stone, [(-4.3, 3.8, 0.7), (5.0, 3.6, 0.9), (4.2, 1.2, 0.5), (-3.9, 0.9, 0.45), (-6.4, 5.5, 1.1), (6.8, 6, 1.2)])
+    # Broken pillars and a dead forest.
+    old = stone_material(color=(0.22, 0.22, 0.25), size=0.7)
+    for x, y, tall in ((-5.2, 7.5, 4.6), (-2.0, 9.5, 2.6), (2.6, 10, 5.4), (6.0, 8.2, 3.4), (9.3, 7.0, 5.2), (-8.8, 6.6, 3.2)):
+        points = [(x, y, -0.3), (x, y, 0.35), (x, y, 0.36), (x + 0.05, y, tall * 0.8), (x + 0.2, y, tall)]
+        mesh_object("Pillar", *tube(points, [0.72, 0.72, 0.50, 0.44, 0.30], 12), old, smooth=False)
+    bark, leaf = material("Bark", (0.055, 0.050, 0.060), 0.95, bump=0.8, scale=5, vary=0.8), material("Leaf", (0.02, 0.05, 0.05), 0.7)
+    trees = [leafy_tree(s, bark, leaf, 12, 500) for s in (3, 8, 14)]
+    for _ in range(120):
+        x, y = rng.uniform(-42, 42), rng.uniform(13, 60)
+        plant(rng.choice(trees), x, y, rng.uniform(0.9, 1.4), rng.uniform(0, 360))
+    for x, y in ((-8.0, 4.0), (9.4, 4.6)):
+        plant(trees[1], x, y, 1.0, x * 40)
+    lamp(centre, (0.22, 0.52, 1.0), 1500, 0.8)
+    lamp((-4.5, -4.5, 3.5), (0.50, 0.45, 0.90), 260, 2)
+    lamp((-3.2, 4.6, 3.2), (0.65, 0.30, 1.0), 200, 0.5)
+    way = Vector((0.2, 1.0, 0.5)).normalized()
+    sky((0.050, 0.085, 0.19), (0.018, 0.034, 0.10), (0.006, 0.010, 0.040), (0.09, 0.13, 0.27), 0.85, (0.3, 0.45, 0.9), way, 12, 0.05, strength=0.42, light=0.8, seed=30)
+    haze(0.012, (0.70, 0.82, 1.0), ((-60, 60), (-9, 80), (-4, 22)), fall=5, glow=0.2)
+    camera((0.15, -3.9, 1.25), (0.15, 6, 2.55), 29)
+    paint(scene, "Blast", 11, 0.55)
+
+
+def cave():
+    """A knight with a torch finds a giant spider in its webs."""
+    scene = start()
+    floor = lambda x, y: bumps(x, y, 5, 0.30) * min(1, abs(x) / 2 + 0.3) + 0.05 * max(0, abs(x) - 2.5) ** 2
+    LAND[0] = floor
+    rock = material("CaveRock", (0.17, 0.135, 0.115), 0.75, bump=1.0, scale=1.3, vary=0.9, second=(0.060, 0.058, 0.066))
+    # A tunnel that opens into a hall, and goes on behind it.
+    n, m, verts = 150, 200, []
+    for j in range(m + 1):
+        y = -8 + 40 * j / m
+        hall = math.exp(-((y - 11) / 6.5) ** 2)
+        wide, tall = 3.9 + 3.6 * hall - 1.6 * min(1, max(0, (y - 18) / 6)), 3.7 + 2.9 * hall - 1.0 * min(1, max(0, (y - 18) / 6))
+        for i in range(n):
+            a = math.tau * i / n
+            way = Vector((math.cos(a), 0, math.sin(a)))
+            r = 1 + 0.30 * noise.fractal(Vector((way.x * 1.5, y * 0.24, way.z * 1.5)), 1, 2, 6) + 0.13 * noise.ridged_multi_fractal(Vector((way.x * 2.5, y * 0.5, way.z * 2.5 + 7)), 1, 2, 4, 1, 2)
+            x, z = way.x * wide * r, way.z * tall * r + 0.8
+            verts.append((x, y, max(z, floor(x, y)) if way.z < 0.25 else z))
+    faces = [(j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i) for j in range(m) for i in range(n)]
+    walls = mesh_object("Cave", verts, faces, rock)
+    bpy.context.view_layer.update()
+    rng, spikes = random.Random(17), []
+
+    def hit(x, y, z, way):
+        found, place, _, _ = walls.ray_cast(Vector((x, y, z)), Vector(way).normalized())
+        return place if found else None
+
+    for _ in range(120):
+        x, y = rng.uniform(-6.5, 6.5), rng.uniform(0.5, 24)
+        up = rng.random() < 0.68
+        spot = hit(x, y, 1.6, (0, 0, 1 if up else -1))
+        if not spot or (not up and abs(x) < 3.0) or (up and abs(x - 1.2) < 2.0 and 6 < y < 12):
+            continue
+        long, s = rng.uniform(0.4, 1.9) * (1 if up else 0.7), -1 if up else 1
+        line = [spot + Vector((rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), s * (long * k / 6 - 0.2))) for k in range(7)]
+        spikes.append(tube(line, [long * 0.17 * (1 - k / 6) ** 1.25 * rng.uniform(0.85, 1.15) + 0.004 for k in range(7)], 9))
+    mesh_object("Spikes", *joined(spikes), rock)
+    rocks(rock, [(-3.6, 3.4, 0.6), (3.9, 2.6, 0.7), (-4.8, 7.5, 0.9), (5.4, 6.4, 0.8), (-2.6, 6.2, 0.35), (4.6, 1.0, 0.4), (-3.3, 0.6, 0.35)])
+    cast = Cast()
+    who = cast.put(-1.55, 1.3, 154, BLUE, "knight", "Torch", 1, "LongSword", "Torch", 1, 1.05)
+    bpy.context.view_layer.update()
+    tip = cast.at_hand(who, "L", 0.46)
+    flame(tip.x, tip.y, tip.z, 0.36, flame_material(7), 3, 7)
+    lamp(tip + Vector((0.05, 0.05, 0.30)), (1.0, 0.46, 0.15), 330, 0.12)
+    chitin = material("Chitin", (0.045, 0.030, 0.030), 0.35, bump=0.5, scale=7, vary=0.7, second=(0.10, 0.045, 0.025))
+    spider(Vector((1.55, 8.6, floor(1.55, 8.6))), 1.42, -10, chitin, material("Hair", (0.13, 0.075, 0.045), 0.6), material("SpiderEye", (0.02, 0, 0), 0.1, glow=(1.0, 0.07, 0.02), strength=24), material("Mark", (0.60, 0.03, 0.01), 0.4))
+    silk = material("Silk", (0.75, 0.75, 0.78), 0.6, glow=(0.55, 0.65, 0.85), strength=0.35)
+    web((1.2, 12.2, 3.6), (1, 0, 0), (0, 0.15, 1), 4.6, silk, 1, 19, 17, 0.018)
+    web((-4.2, 6.2, 4.6), (1, 0.5, 0), (0, 0, 1), 3.0, silk, 2, 9, 11, 0.012, (-95, 20))
+    web((4.6, 4.8, 4.4), (-1, 0.4, 0), (0, 0, 1), 3.0, silk, 3, 9, 11, 0.012, (-95, 20))
+    web((3.5, 0.6, 3.2), (-1, 0.1, 0), (0, 0, 1), 1.7, silk, 4, 8, 9, 0.006, (-100, 10))
+    web((-3.4, 9.6, 1.6), (1, 0.6, 0), (0, 0.3, 1), 2.0, silk, 5, 13, 10, 0.012)
+    threads = []
+    for _ in range(26):
+        x, y = rng.uniform(-5, 5), rng.uniform(5.0, 15)
+        a, b = hit(x, y, 1.6, (rng.uniform(-0.6, 0.6), rng.uniform(-0.3, 0.3), 1)), hit(x, y, 1.6, (rng.choice((-1, 1)), rng.uniform(-0.5, 0.5), rng.uniform(-0.6, 0.3)))
+        if a and b:
+            threads.append(tube([a, (a + b) / 2 + Vector((0, 0, -0.10 * (a - b).length)), b], [0.010, 0.007, 0.010], 4))
+    # What it caught before, hanging in silk.
+    wrap = material("Wrap", (0.52, 0.50, 0.47), 0.8, bump=0.7, scale=9, vary=0.5, second=(0.26, 0.24, 0.22), two_sided_light=0.2)
+    for x, y, z, s in ((-2.9, 7.6, 2.7, 0.95), (4.4, 9.2, 2.9, 0.85), (-1.5, 11.0, 3.7, 0.75), (3.5, 6.0, 3.7, 0.55)):
+        ball("Cocoon", (x, y, z), (0.36 * s, 0.33 * s, 0.98 * s), wrap, 5, 0.20)
+        roof_at = hit(x, y, z, (0, 0, 1))
+        if roof_at:
+            threads.append(tube([(x, y, z + 0.8 * s), roof_at], [0.03, 0.02], 5))
+        spiral = [Vector((x + math.cos(k * 0.55) * 0.39 * s * math.sqrt(max(0, 1 - (k / 60 * 2 - 1) ** 2)), y + math.sin(k * 0.55) * 0.36 * s * math.sqrt(max(0, 1 - (k / 60 * 2 - 1) ** 2)), z + (k / 60 * 2 - 1) * 0.98 * s)) for k in range(61)]
+        threads.append(tube(spiral, [0.012] * 61, 4))
+    mesh_object("Threads", *joined(threads), silk)
+    for i in range(26):
+        x, y = -3.3 + rng.gauss(0, 0.55), 5.7 + rng.gauss(0, 0.45)
+        ball("Egg", (x, y, floor(x, y) + 0.10 + rng.uniform(0, 0.18)), rng.uniform(0.12, 0.21), wrap, 4, 0.10)
+    bones = material("Bones", (0.55, 0.48, 0.36), 0.7)
+    mesh_object("Bones", *joined([tube([(x, y, floor(x, y) + 0.05), (x + math.cos(a) * 0.4, y + math.sin(a) * 0.4, floor(x, y) + 0.09)], [0.035, 0.028], 6) for x, y, a in [(rng.uniform(-2.6, 3.4), rng.uniform(2.2, 6.0), rng.uniform(0, 6)) for _ in range(22)]]), bones)
+    night()
+    # Cold light from a crack far behind shows the shape of the spider and of its web.
+    lamp((1.6, 16.5, 4.6), (0.20, 0.46, 0.75), 900, 1.0)
+    lamp((-2.6, 13.5, 1.0), (0.12, 0.55, 0.45), 170, 0.6)
+    lamp((3.0, 5.4, 4.2), (1.0, 0.50, 0.22), 110, 0.8)
+    lamp((-3.0, -4.5, 3.0), (0.35, 0.45, 0.80), 60, 1.5)
+    haze(0.016, (0.85, 0.90, 1.0), ((-12, 12), (-7.5, 32), (-2, 12)), fall=20, glow=0.3)
+    camera((-0.15, -3.9, 1.55), (0.25, 6, 2.25), 27)
+    paint(scene, "Cave", 9, 1.15)
+
+
+def portal():
+    """Three friends stand before a gate to another world, under the stars."""
+    scene = start()
+    height = lambda x, y: bumps(x, y, 11, 0.35) * min(1, math.hypot(x, y - 8) / 7) + 60 * max(0, min(1, (y - 70) / 150)) * (0.55 + 0.9 * noise.noise(Vector((x / 42, 3, 0)))) - 3.5 * min(1, max(0, y - 13) / 20)
+    terrain(height, soil(color=(0.060, 0.055, 0.065), second=(0.025, 0.045, 0.040)))
+    grass(100000, (-13, 13, -5.5, 20), blades((0.04, 0.10, 0.08), (0.07, 0.12, 0.10), (0.03, 0.07, 0.07)), 0.27, keep=lambda x, y: abs(x) > 0.9 + 0.3 * noise.noise(Vector((x, y, 0))) and not (abs(x) < 3.6 and 5.6 < y < 11))
+    stone = material("Old", (0.17, 0.17, 0.19), 0.9, bump=0.8, scale=2.0, vary=0.9, second=(0.045, 0.075, 0.05))
+    sign, rng = material("Sign", glow=(0.25, 0.85, 1.0), strength=20), random.Random(9)
+    centre, size = Vector((0, 8.6, 3.55)), 2.75
+    cube = [Vector((sx, sy, sz)) for sz in (-1, 1) for sy in (-1, 1) for sx in (-1, 1)]
+    box = [(0, 2, 3, 1), (4, 5, 7, 6), (0, 1, 5, 4), (2, 6, 7, 3), (0, 4, 6, 2), (1, 3, 7, 5)]
+
+    def block(place, half, turn, name="Block"):
+        made = mesh_object(name, [Vector([a * b for a, b in zip(v, half)]) for v in cube], box, stone, smooth=False)
+        made.location, made.rotation_euler = place, turn
+        edge = made.modifiers.new("Bevel", "BEVEL")
+        edge.width, edge.segments = 0.06, 3
+        return made
+
+    # The ring of stones: some of them came loose and float.
+    count = 19
+    for i in range(count):
+        a = math.tau * (i + 0.5) / count - math.pi / 2
+        loose = i in (7, 8, 12)
+        far = size + 0.42 + (rng.uniform(0.4, 0.9) if loose else 0)
+        place = centre + Vector((math.cos(a) * far, rng.uniform(-0.06, 0.06), math.sin(a) * far))
+        block(place, (0.44, 0.42 + rng.uniform(0, 0.08), 0.47), (0, -a + (rng.uniform(-0.5, 0.5) if loose else rng.uniform(-0.04, 0.04)), 0))
+        if not loose:
+            out, side = Vector((math.cos(a), 0, math.sin(a))), Vector((-math.sin(a), 0, math.cos(a)))
+            for line in SIGNS[i % len(SIGNS)]:
+                mesh_object("Rune", *tube([place + Vector((0, -0.53, 0)) - side * px * 0.17 + out * pz * 0.20 for px, pz in line], [0.020] * len(line), 5), sign)
+    for i in range(4):
+        block((0, 8.4 - i * 0.12, 0.62 - i * 0.24), (2.5 + i * 0.42, 1.3 + i * 0.42, 0.13), (0, 0, 0), "Step")
+    disc = [(0, 0, 0)] + [(math.cos(a), 0, math.sin(a)) for a in np.linspace(0, math.tau, 97)[:-1]]
+    made = mesh_object("Portal", disc, [(0, 1 + i, 1 + (i + 1) % 96) for i in range(96)], magic_material("Swirl", (0.60, 0.95, 1.0), (0.03, 0.20, 0.90), 1.5, 2.6, True))
+    made.location, made.scale = centre, (size,) * 3
+    # Streams of light that are pulled into it.
+    streams = []
+    for i in range(15):
+        begin, turns, out = rng.uniform(0, math.tau), rng.uniform(0.6, 1.5), rng.uniform(3.4, 5.6)
+        line = [centre + Vector((math.cos(begin + turns * k / 30 * 2.4) * (out - (out - 0.8) * k / 30), -0.25 - 1.7 * math.sin(math.pi * k / 30) * rng.uniform(0.95, 1.05), math.sin(begin + turns * k / 30 * 2.4) * (out - (out - 0.8) * k / 30))) for k in range(31)]
+        streams.append(tube([p for p in line], [0.014 * math.sin(math.pi * k / 30) + 0.001 for k in range(31)], 5))
+    mesh_object("Bolts", *joined(streams), material("Stream", glow=(0.22, 0.42, 1.0), strength=7))
+    for _ in range(46):
+        a, far = rng.uniform(0, math.tau), rng.uniform(3.6, 7.5)
+        spot = centre + Vector((math.cos(a) * far, rng.uniform(-1.5, 2.5), math.sin(a) * far * 0.8))
+        if spot.z > 1.0:
+            ball("Shard", spot, rng.uniform(0.05, 0.24), stone, 2, 0.35)
+    cast = Cast()
+    cast.put(0.0, 1.5, 180, BLUE, "knight", "Idle", 1, "LongSword", "KiteShield", 1, 1.04)
+    cast.put(-1.55, 2.1, 190, GREEN, "scout", "IdleBow", 8, None, "WarBow", 4)
+    cast.put(1.55, 2.0, 170, PURPLE, "mage", "IdlePole", 1, "FireStaff", None, 6)
+    lamp((1.85, 1.75, 1.95), (1.0, 0.5, 0.15), 16, 0.08)
+    # What is left of the temple.
+    old = stone_material(color=(0.26, 0.26, 0.30), size=0.7)
+    for x, y, tall in ((-5.6, 6.0, 4.4), (5.7, 6.2, 3.0), (-6.8, 9.6, 6.2), (6.9, 9.8, 6.6), (-8.6, 13.5, 4.0), (9.0, 13.6, 5.2)):
+        mesh_object("Pillar", *tube([(x, y, -0.6), (x, y, 0.4), (x, y, 0.41), (x, y, tall * 0.85), (x + 0.12, y, tall)], [0.78, 0.78, 0.54, 0.48, 0.34], 12), old, smooth=False)
+    rocks(stone, [(-3.6, 3.6, 0.5), (3.8, 3.4, 0.6), (-5.0, 1.6, 0.7), (5.2, 1.2, 0.6), (-4.2, 6.6, 0.6), (4.4, 7.4, 0.5)])
+    bark, green = material("Bark", (0.04, 0.03, 0.03)), material("Needles", (0.018, 0.045, 0.042), 0.8)
+    pine = pine_tree(1, bark, green, 12)
+    for _ in range(330):
+        x, y = rng.uniform(-80, 80), rng.uniform(16, 100)
+        if abs(x) > 9 + y * 0.12:
+            plant(pine, x, y, rng.uniform(0.6, 1.2), rng.uniform(0, 360))
+    lamp(centre + Vector((0, -1.8, 0)), (0.20, 0.55, 1.0), 620, 1.2)
+    lamp(centre + Vector((0, 1.6, 0)), (0.30, 0.45, 1.0), 500, 1.5)
+    lamp((-3.5, -6, 4.5), (0.78, 0.55, 0.90), 420, 3)
+    way = Vector((-0.5, 1.0, 0.30)).normalized()
+    sky((0.34, 0.16, 0.36), (0.075, 0.075, 0.26), (0.012, 0.022, 0.10), (0.34, 0.18, 0.42), 0.36, (0.65, 0.35, 0.75), way, 9, 0.30, stars=8, strength=0.30, light=1.8, seed=12)
+    haze(0.0055, (0.80, 0.86, 1.0), fall=6, glow=0.35)
+    camera((0, -4.9, 1.35), (0, 8, 3.25), 28)
+    paint(scene, "Portal", 12, 0.60)
+
+
+def spirits():
+    """A necromancer calls dead soldiers out of their graves."""
+    scene = start()
+    height = lambda x, y: bumps(x, y, 8, 0.28) + 0.75 * math.exp(-((x / 2.4) ** 2 + ((y - 4.4) / 1.9) ** 2)) + 0.05 * max(0, y - 12)
+    terrain(height, soil(color=(0.050, 0.050, 0.045), second=(0.024, 0.040, 0.026)))
+    grass(100000, (-13, 13, -5.5, 22), blades((0.05, 0.09, 0.05), (0.08, 0.10, 0.06), (0.03, 0.06, 0.04)), 0.27, keep=lambda x, y: math.hypot(x, y - 4.2) > 1.2)
+    stone = material("Old", (0.17, 0.18, 0.18), 0.9, bump=0.8, scale=2.6, vary=0.9, second=(0.04, 0.075, 0.04))
+    rng, cast = random.Random(23), Cast()
+    who = cast.put(0, 4.3, 0, (0.10, 0.13, 0.12), "mage", "Summon", 1, "FireStaff", None, 6, 1.18)
+    bpy.context.view_layer.update()
+    left, gem = cast.at_hand(who, "L", 0.10), cast.at_hand(who, "R", 0.76)
+    green = (0.16, 1.0, 0.42)
+    ball("Orb", left + Vector((0, 0, 0.22)), 0.13, material("Core", glow=(0.6, 1.0, 0.7), strength=50), 4)
+    ball("Orb", left + Vector((0, 0, 0.22)), 0.30, magic_material("Soul", (0.6, 1.0, 0.7), (0.02, 0.75, 0.20), 2.6, 4, power=1.6), 5)
+    ball("Orb", gem, 0.22, magic_material("Gem", (0.6, 1.0, 0.7), (0.02, 0.75, 0.20), 3, 5, power=1.6), 5)
+    lamp(left + Vector((0, -0.2, 0.3)), green, 120, 0.2)
+    lamp(gem + Vector((0, -0.25, 0)), green, 90, 0.2)
+    # The souls come out of the graves and stream to the mage.
+    ghost, streams, light = ghost_material((0.05, 0.85, 0.34), 0.85), [], material("Soulstream", glow=(0.08, 0.90, 0.34), strength=5)
+    spots = [(-2.5, 3.0, 38), (2.6, 2.9, -36), (-4.1, 4.3, 48), (4.2, 4.1, -46), (-2.3, 6.6, 22), (2.4, 6.8, -20), (-5.9, 6.4, 40), (6.0, 6.2, -40), (-4.3, 8.8, 25), (4.5, 9.0, -25), (0.4, 9.8, 0), (-7.6, 9.4, 38), (7.9, 9.2, -36), (-2.0, 12, 10), (2.7, 12.4, -10), (-6.3, 13, 25), (6.5, 13, -25)]
+    for i, (x, y, turn) in enumerate(spots):
+        armour, action, frame, right, hold = [("plate", "Idle", 1, "LongSword", "KiteShield"), ("mail", "IdlePole", 1, "WingedSpear", "RoundShield"), ("mail", "Walk", 6, "BattleAxe", None), ("plate", "WalkPole", 12, "LevySpear", None), ("leather", "IdleBow", 8, None, "WarBow")][i % 5]
+        soul = cast.put(x, y, turn, CREAM, armour, action, frame, right, hold, i % 3, 1.05, ground(x, y) + rng.uniform(0.0, 0.35))
+        soul.material_slots[0].link = "OBJECT"
+        soul.material_slots[0].material = ghost
+        if i < 11:
+            lamp((x, y, ground(x, y) + 0.5), green, 22, 0.4)
+        a, b = Vector((x, y, ground(x, y) + 1.9)), (left if x > 0 else gem)
+        line = curved([a - Vector((0, 0, 1.6)), a + Vector((0.2, 0, 0.3)), (a + b) / 2 + Vector((0, 0, rng.uniform(0.7, 1.5))), b], 14)
+        streams.append(tube(line, [0.013 * math.sin(math.pi * k / (len(line) - 1)) ** 0.7 + 0.002 for k in range(len(line))], 5))
+    mesh_object("Bolts", *joined(streams), light)
+    # Graves: round stones and crosses of the duchy, half sunk.
+    for i in range(54):
+        if i < len(spots):
+            x, y = spots[i][0] * 1.02, spots[i][1] + 0.65
+        else:
+            x, y = rng.uniform(-13, 13), rng.uniform(1.0, 24)
+            if abs(x) < 1.6 or any(math.hypot(x - a, y - b) < 1.0 for a, b, _ in spots):
+                continue
+        w, tall, thick = rng.uniform(0.26, 0.38), rng.uniform(0.6, 1.05), 0.09
+        shape = [(-w, -0.4), (w, -0.4), (w, tall * 0.7)] + [(math.cos(a) * w, tall * 0.7 + math.sin(a) * w * 1.1) for a in np.linspace(0.3, math.pi - 0.3, 7)] + [(-w, tall * 0.7)]
+        k = len(shape)
+        verts = [(px, -thick, pz) for px, pz in shape] + [(px, thick, pz) for px, pz in shape]
+        grave = mesh_object("Grave", verts, [tuple(range(k)), tuple(range(k, 2 * k))[::-1]] + [(j, k + j, k + (j + 1) % k, (j + 1) % k) for j in range(k)], stone, smooth=False)
+        grave.location, grave.rotation_euler = (x, y, ground(x, y)), (rng.uniform(-0.2, 0.12), rng.uniform(-0.18, 0.18), rng.uniform(-0.4, 0.4))
+        edge = grave.modifiers.new("Bevel", "BEVEL")
+        edge.width, edge.segments = 0.025, 2
+    # A ruined chapel, bare trees and the moon.
+    old = stone_material(color=(0.20, 0.21, 0.23), size=0.8)
+    tower(-9.5, 27, 0, 2.3, 11, old, material("Roof", (0.05, 0.05, 0.06), 0.8), material("Lit", glow=green, strength=5))
+    wall((-7, 27), (3, 28), 0, 5.2, 0.9, old)
+    bark = material("Bark", (0.045, 0.042, 0.045), 0.95, bump=0.8, scale=5, vary=0.8)
+    trees = [leafy_tree(s, bark, bark, 11, 1) for s in (3, 8, 14)]
+    for x, y, s in ((-7.6, 5.0, 0.95), (7.8, 5.4, 1.0), (-11, 11, 1.2), (11, 12, 1.2), (5.4, 18, 1.2), (-4.6, 20, 1.1)):
+        plant(trees[int(abs(x * 3)) % 3], x, y, s, x * 50)
+    for _ in range(110):
+        x, y = rng.uniform(-55, 55), rng.uniform(26, 75)
+        plant(rng.choice(trees), x, y, rng.uniform(0.9, 1.5), rng.uniform(0, 360))
+    way = Vector((0.16, 1.0, 0.36)).normalized()
+    sky((0.10, 0.22, 0.20), (0.030, 0.085, 0.11), (0.008, 0.020, 0.045), (0.14, 0.26, 0.25), 0.62, (0.80, 1.0, 0.86), way, 900, 9.0, stars=4, strength=0.30, light=1.6, seed=41)
+    sun(-way, (0.60, 0.95, 0.85), 1.5)
+    lamp((-3, -5.5, 4), (0.50, 0.55, 0.85), 170, 2)
+    haze(0.0065, (0.80, 1.0, 0.88), ((-70, 70), (-9, 90), (-4, 24)), fall=3.5, glow=0.4)
+    camera((0, -3.6, 1.35), (0, 7, 2.55), 28)
+    paint(scene, "Spirits", 12, 0.85)
+
+
+def rebellion():
+    """The Duchy, blue and in the light, faces the fallen kingdom, red and in the dark, just before the charge."""
+    scene = start()
+    height = lambda x, y: bumps(x, y, 9, 0.28) + bumps(x, y, 60, 3.0, 2) * min(1, max(0, y - 6) / 40) + 0.35 * min(1, max(0, abs(x) - 1.5) / 2) - 1.2 * math.exp(-((x / 5) ** 2)) * min(1, max(0, y - 6) / 20) + 34 * max(0, min(1, (y - 130) / 160)) * (0.6 + 0.8 * noise.noise(Vector((x / 50, 9, 0))))
+    terrain(height, soil(color=(0.115, 0.080, 0.050), second=(0.050, 0.050, 0.025)))
+    grass(60000, (-13, 0.8, -5.5, 22), blades((0.14, 0.16, 0.05), (0.20, 0.17, 0.06), (0.08, 0.11, 0.035)), 0.24)
+    grass(14000, (0.8, 13, -5.5, 22), blades((0.045, 0.032, 0.026), (0.070, 0.040, 0.030)), 0.22, seed=7)
+    cast, banners, rng, fire = Cast(), Banners(), random.Random(52), flame_material(6)
+    # The two leaders.
+    cast.put(-1.75, 0.7, 62, BLUE, "knight", "Rally", 1, "LongSword", "KiteShield", 1, 1.10)
+    king = cast.corrupt(cast.put(2.0, 1.0, -58, (0.42, 0.03, 0.04), "plate", "Idle", 1, "LongSword", None, 2, 1.36))
+    bpy.context.view_layer.update()
+    # A crown of horns, and a red fire in the king's hand.
+    turn, horns = king.matrix_basis, []
+    for angle, long in ((-75, 0.36), (-40, 0.26), (0, 0.22), (40, 0.26), (75, 0.36), (130, 0.24), (-130, 0.24)):
+        a = math.radians(angle - 90)
+        out = Vector((math.cos(a), math.sin(a), 0))
+        horns.append(tube(curved([turn @ (Vector((0, 0.01, 1.80)) + out * 0.13), turn @ (Vector((0, 0.01, 1.88)) + out * (0.16 + long * 0.35)), turn @ (Vector((0, 0.01, 1.84 + long)) + out * (0.13 + long * 0.30))], 6), [0.036 * (1 - k / 12.5) for k in range(13)], 7))
+    mesh_object("Horns", *joined(horns), material("Horn", (0.05, 0.03, 0.03), 0.4))
+    palm = cast.at_hand(king, "L") + Vector((0, -0.05, 0.16))
+    ball("Orb", palm, 0.30, magic_material("Curse", (1.0, 0.55, 0.30), (0.90, 0.03, 0.01), 4, 4, power=1.5), 5)
+    lamp(palm + Vector((0, -0.15, 0.15)), (1.0, 0.10, 0.04), 90, 0.15)
+    # The captains beside them.
+    for x, y, look, kind, action, frame, right, left in ((-3.5, 0.4, 4, "scout", "IdleBow", 8, None, "WarBow"), (-3.0, 2.3, 6, "mage", "IdlePole", 1, "FireStaff", None), (-5.0, 1.3, 3, "mail", "IdlePole", 10, "WingedSpear", "RoundShield"), (-1.5, 3.0, 5, "plate", "Idle", 14, "LongSword", "KiteShield")):
+        cast.put(x, y, 66, GREEN if kind == "scout" else PURPLE if kind == "mage" else BLUE, kind, action, frame, right, left, look)
+    for x, y, look, kind, action, frame, right, left in ((3.9, 0.5, 4, "mail", "IdlePole", 1, "WingedSpear", "KiteShield"), (3.3, 2.7, 6, "mage", "IdlePole", 1, "FireStaff", None), (5.3, 1.4, 3, "leather", "Idle", 1, "BattleAxe", None), (1.9, 3.2, 5, "plate", "Idle", 14, "BattleAxe", None)):
+        cast.corrupt(cast.put(x, y, -66, RED, kind, action, frame, right, left, look, 1.08))
+    # The armies, with an empty field between them.
+    for row in range(26):
+        y = 4.6 + row * 1.35 + row * row * 0.07
+        for i in range(17 + row):
+            for side in (-1, 1):
+                x = side * (2.9 + i * 1.02 + row * 0.02 + rng.uniform(-0.2, 0.2))
+                kind = rng.choice(("mail", "plate", "leather", "mail"))
+                who = cast.put(x, y + rng.uniform(-0.3, 0.3), -side * 78 + rng.uniform(-10, 10), BLUE if side < 0 else RED, kind, "IdlePole", rng.choice((1, 10, 20)), rng.choice(("LevySpear", "WingedSpear")), rng.choice(("RoundShield", "KiteShield")), rng.randrange(3))
+                if side > 0:
+                    cast.corrupt(who)
+        if row % 3 == 0:
+            for side in (-1, 1):
+                for k in range(3):
+                    banners.put(side * (3.6 + k * 4.6 + rng.uniform(-0.8, 0.8)), y + 0.7, "Blue" if side < 0 else "Red", 5.0, 1.0, turn=side * -12, seed=row * 5 + k + side, wind=1.3)
+    for x, y in ((6.6, 5.4), (10.5, 9.5), (5.0, 15.5), (14, 19)):
+        flame(x, y, ground(x, y) + 2.4, 0.9, fire, int(x), 8)
+        mesh_object("Post", *tube([(x, y, ground(x, y)), (x, y, ground(x, y) + 2.4), (x, y, ground(x, y) + 2.6)], [0.06, 0.06, 0.25], 8), material("Iron", (0.05, 0.05, 0.05), 0.5, 1))
+        lamp((x, y, ground(x, y) + 3.2), (1.0, 0.22, 0.06), 420, 0.4)
+    # The curse creeps over the ground, in burning cracks.
+    cracks = []
+    for i in range(20):
+        a = Vector((rng.uniform(1.4, 7.5), rng.uniform(-2.2, 7), 0))
+        cracks += bolt(a, a + Vector((-rng.uniform(1.0, 2.8), rng.uniform(-0.9, 0.9), 0)), rng, 0.20, 0.028, 2)
+    cracks = [([Vector((v.x, v.y, ground(v.x, v.y) + (v.z % 0.02))) for v in verts], faces) for verts, faces in cracks]
+    mesh_object("Cracks", *joined(cracks), material("Crack", glow=(1.0, 0.10, 0.02), strength=22))
+    for x, y in ((2.6, 0.0), (1.2, 3.4), (4.6, -0.6)):
+        lamp((x, y, ground(x, y) + 0.3), (1.0, 0.12, 0.03), 26, 0.3)
+    # A home in the light, and a throne in the dark.
+    castle(-46, 128, ground(-46, 126) - 1, 5.0, stone_material("Home", (0.42, 0.37, 0.33), 2.2), material("Roof", (0.08, 0.13, 0.30), 0.8), material("Lit", glow=(1, 0.65, 0.25), strength=5))
+    castle(38, 104, ground(38, 102) - 1, 6.4, stone_material("Throne", (0.060, 0.045, 0.055), 2.4), material("DarkRoof", (0.035, 0.012, 0.016), 0.7), material("Hell", glow=(1, 0.06, 0.02), strength=16))
+    storm = []
+    for x, y, z in ((30, 120, 62), (46, 118, 66), (58, 130, 60)):
+        storm += bolt((x, y, z), (x + rng.uniform(-9, 9), y, 24), rng, 0.16, 0.22, 4)
+    mesh_object("Bolts", *joined(storm), material("Storm", glow=(1.0, 0.16, 0.14), strength=20))
+    way = Vector((-0.50, 1.0, 0.15)).normalized()
+    sky((1.0, 0.56, 0.22), (0.46, 0.40, 0.44), (0.10, 0.22, 0.52), (1.0, 0.70, 0.50), 0.80, (1.0, 0.62, 0.26), way, 90, 2.6, strength=0.42, light=1.5, seed=13,
+        fallen=((0.30, 0.055, 0.075), (0.85, 0.05, 0.03), (0.40, 1.0, 0.10), 26, 0.9))
+    sun(-way + Vector((0, 0, -0.18)), (1.0, 0.74, 0.46), 4.6, 2.5)
+    lamp((-4.5, -6, 5), (0.72, 0.80, 1.0), 560, 3)
+    lamp((5.5, -5, 4), (1.0, 0.24, 0.16), 260, 2)
+    haze(0.0045, (1.0, 0.84, 0.74), fall=5, glow=0.5)
+    camera((0, -5.0, ground(0, -5.0) + 1.45), (0, 10, 2.95), 27)
+    paint(scene, "Rebellion", 13, 0.45)
+
+
+SCENES = {"clouds": clouds, "siege": siege, "archers": archers, "camp": camp, "runes": runes, "clash": clash, "thorns": thorns,
+          "assault": assault, "blast": blast, "cave": cave, "portal": portal, "spirits": spirits, "rebellion": rebellion}
 for chosen in [a for a in ARGS if not a.startswith("--")] or SCENES:
     SCENES[chosen]()

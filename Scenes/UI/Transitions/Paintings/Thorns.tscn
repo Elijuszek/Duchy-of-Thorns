@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Thorns.jpg" id="3_picture"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/ThornsDepth.png" id="4_depth"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="5_clouds"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/CrownOfThorns.svg" id="6_emblem"]
 
 [sub_resource type="ShaderMaterial" id="Living"]
 shader = ExtResource("2_shader")
@@ -20,11 +21,21 @@ shader_parameter/glow_place = Vector2(0.5, 0.4)
 shader_parameter/glow_size = 0.7
 shader_parameter/glow_color = Color(1, 0.72, 0.36, 0.22)
 shader_parameter/glow_speed = 0.25
+shader_parameter/edge_color = Color(0.06, 0.1, 0.05, 0.75)
+shader_parameter/edge_light = Color(0.55, 0.45, 0.24, 1)
 
 [node name="Thorns" instance=ExtResource("1_painting")]
 material = SubResource("Living")
 texture = ExtResource("3_picture")
+BarLow = Color(0.4, 0.03, 0.06, 1)
+BarHigh = Color(1, 0.36, 0.34, 1)
+BarFlow = 0.7
+BarBolts = 0.0
+Emblem = ExtResource("6_emblem")
 
 [node name="Sparks" parent="Bottom" index="0"]
 color = Color(1, 0.84, 0.45, 1)
 amount = 90
+
+[node name="Motes" parent="Bottom" index="1"]
+color = Color(1, 0.36, 0.34, 1)

@@ -1209,4 +1209,5 @@ def main():
     bpy.ops.wm.save_as_mainfile(filepath=os.path.join(HERE, "Characters.blend"), compress=True)
 
 
-main()
+if __name__ == "__main__":
+    main()

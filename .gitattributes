@@ -33,3 +33,6 @@
 *.png binary
 *.ttf binary
 *.tza binary
+
+# Big Blender scenes are kept in Git LFS, so they do not weigh down the history
+ArtSource/LoadingScenes/*.blend filter=lfs diff=lfs merge=lfs -text

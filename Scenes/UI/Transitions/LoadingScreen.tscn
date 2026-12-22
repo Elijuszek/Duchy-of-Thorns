@@ -2,6 +2,8 @@
 
 [ext_resource type="Script" path="res://Scenes/UI/Transitions/LoadingScreen.cs" id="1_loading"]
 [ext_resource type="PackedScene" uid="uid://f8lmbehyroef" path="res://Scenes/UI/Components/SafeArea.tscn" id="2_safearea"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/Paintings/RandomPainting.tscn" id="3_painting"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/LoadingBar.tscn" id="4_bar"]
 
 [sub_resource type="Gradient" id="Gradient_shade"]
 offsets = PackedFloat32Array(0, 0.6, 1)
@@ -81,14 +83,14 @@ _data = {
 &"Leave": SubResource("Animation_leave")
 }
 
-[node name="LoadingScreen" type="CanvasLayer" node_paths=PackedStringArray("animation", "place", "bar")]
+[node name="LoadingScreen" type="CanvasLayer" node_paths=PackedStringArray("animation", "painting", "bar", "label")]
 process_mode = 3
 layer = 10
 script = ExtResource("1_loading")
 animation = NodePath("AnimationPlayer")
-place = NodePath("Root/Painting")
+painting = NodePath("Root/Painting")
+label = NodePath("Root/SafeArea/Rows/Label")
 bar = NodePath("Root/SafeArea/Rows/Bar")
-paintings = PackedStringArray("res://Scenes/UI/Transitions/Paintings/Siege.tscn", "res://Scenes/UI/Transitions/Paintings/Archers.tscn", "res://Scenes/UI/Transitions/Paintings/Camp.tscn", "res://Scenes/UI/Transitions/Paintings/Runes.tscn", "res://Scenes/UI/Transitions/Paintings/Clash.tscn", "res://Scenes/UI/Transitions/Paintings/Thorns.tscn")
 
 [node name="Root" type="Control" parent="."]
 modulate = Color(1, 1, 1, 0)
@@ -100,14 +102,8 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="Painting" type="Control" parent="Root"]
+[node name="Painting" parent="Root" instance=ExtResource("3_painting")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 
 [node name="Shade" type="TextureRect" parent="Root"]
 layout_mode = 1
@@ -123,14 +119,14 @@ expand_mode = 1
 
 [node name="SafeArea" parent="Root" instance=ExtResource("2_safearea")]
 layout_mode = 1
-theme_override_constants/margin_bottom = 40
+theme_override_constants/margin_bottom = 20
 
 [node name="Rows" type="VBoxContainer" parent="Root/SafeArea"]
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 8
 mouse_filter = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = -4
 
 [node name="Label" type="Label" parent="Root/SafeArea/Rows"]
 layout_mode = 2
@@ -138,10 +134,8 @@ theme_type_variation = &"HeadingLabel"
 text = "Loading"
 horizontal_alignment = 1
 
-[node name="Bar" type="ProgressBar" parent="Root/SafeArea/Rows"]
-custom_minimum_size = Vector2(520, 34)
+[node name="Bar" parent="Root/SafeArea/Rows" instance=ExtResource("4_bar")]
 layout_mode = 2
-theme_type_variation = &"CommonBar"
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_screen")

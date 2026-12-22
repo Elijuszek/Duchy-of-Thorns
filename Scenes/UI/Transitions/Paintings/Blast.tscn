@@ -1,0 +1,50 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/Paintings/Painting.tscn" id="1_painting"]
+[ext_resource type="Shader" path="res://Material/Shaders/Loading/Painting.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Blast.jpg" id="3_picture"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/BlastDepth.png" id="4_depth"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="5_clouds"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Emblems/Orb.svg" id="6_emblem"]
+
+[sub_resource type="ShaderMaterial" id="Living"]
+shader = ExtResource("2_shader")
+shader_parameter/depth = ExtResource("4_depth")
+shader_parameter/clouds = ExtResource("5_clouds")
+shader_parameter/mist_one = Color(0.14, 0.38, 0.95, 0.5)
+shader_parameter/mist_two = Color(0.08, 0.16, 0.52, 0.45)
+shader_parameter/mist_near = 0.16
+shader_parameter/mist_far = 0.5
+shader_parameter/mist_sky = 0.7
+shader_parameter/mist_speed = 2.0
+shader_parameter/glow_place = Vector2(0.54, 0.48)
+shader_parameter/glow_size = 1.05
+shader_parameter/glow_color = Color(0.35, 0.65, 1, 0.55)
+shader_parameter/glow_speed = 2.2
+shader_parameter/spin_place = Vector2(0.54, 0.48)
+shader_parameter/spin_near = 0.1
+shader_parameter/spin_size = 0.29
+shader_parameter/spin_speed = 1.6
+shader_parameter/edge_color = Color(0.015, 0.03, 0.1, 0.85)
+shader_parameter/edge_light = Color(0.1, 0.26, 0.66, 1)
+
+[node name="Blast" instance=ExtResource("1_painting")]
+material = SubResource("Living")
+texture = ExtResource("3_picture")
+BarLow = Color(0.03, 0.14, 0.55, 1)
+BarHigh = Color(0.42, 0.8, 1, 1)
+BarFlow = 2.2
+BarBolts = 1.0
+Emblem = ExtResource("6_emblem")
+
+[node name="Sparks" parent="Bottom" index="0"]
+position = Vector2(50, -370)
+color = Color(0.45, 0.78, 1, 1)
+amount = 130
+emission_rect_extents = Vector2(420, 230)
+initial_velocity_min = 15.0
+initial_velocity_max = 80.0
+spread = 180.0
+
+[node name="Motes" parent="Bottom" index="1"]
+color = Color(0.42, 0.8, 1, 1)

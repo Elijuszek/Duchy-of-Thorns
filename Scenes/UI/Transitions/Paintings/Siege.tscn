@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Siege.jpg" id="3_picture"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/SiegeDepth.png" id="4_depth"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="5_clouds"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Emblems/Tower.svg" id="6_emblem"]
 
 [sub_resource type="ShaderMaterial" id="Living"]
 shader = ExtResource("2_shader")
@@ -15,11 +16,21 @@ shader_parameter/mist_two = Color(0.95, 0.52, 0.34, 0.5)
 shader_parameter/mist_near = 0.35
 shader_parameter/mist_far = 0.72
 shader_parameter/mist_sky = 0.45
+shader_parameter/edge_color = Color(0.3, 0.12, 0.08, 0.75)
+shader_parameter/edge_light = Color(0.85, 0.45, 0.25, 1)
 
 [node name="Siege" instance=ExtResource("1_painting")]
 material = SubResource("Living")
 texture = ExtResource("3_picture")
+BarLow = Color(0.5, 0.17, 0.04, 1)
+BarHigh = Color(1, 0.74, 0.3, 1)
+BarFlow = 0.8
+BarBolts = 0.0
+Emblem = ExtResource("6_emblem")
 
 [node name="Sparks" parent="Bottom" index="0"]
 color = Color(1, 0.78, 0.42, 1)
-amount = 36
+amount = 44
+
+[node name="Motes" parent="Bottom" index="1"]
+color = Color(1, 0.74, 0.3, 1)

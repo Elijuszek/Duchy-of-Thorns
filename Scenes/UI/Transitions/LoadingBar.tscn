@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/UI/Transitions/LoadingBar.cs" id="1_bar"]
+[ext_resource type="Shader" path="res://Material/Shaders/Loading/LoadingBar.gdshader" id="2_shader"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="3_clouds"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Star.svg" id="4_emblem"]
+
+[sub_resource type="ShaderMaterial" id="Bar"]
+resource_local_to_scene = true
+shader = ExtResource("2_shader")
+shader_parameter/clouds = ExtResource("3_clouds")
+shader_parameter/size = Vector2(680, 88)
+shader_parameter/margin = 48.0
+shader_parameter/value = 0.0
+
+[node name="LoadingBar" type="ColorRect" node_paths=PackedStringArray("emblem")]
+material = SubResource("Bar")
+custom_minimum_size = Vector2(680, 88)
+offset_right = 680.0
+offset_bottom = 88.0
+mouse_filter = 2
+script = ExtResource("1_bar")
+emblem = NodePath("Emblem")
+
+[node name="Emblem" type="TextureRect" parent="."]
+texture_filter = 4
+layout_mode = 0
+offset_left = 28.0
+offset_top = 24.0
+offset_right = 68.0
+offset_bottom = 64.0
+mouse_filter = 2
+texture = ExtResource("4_emblem")
+expand_mode = 1
+stretch_mode = 5

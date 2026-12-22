@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Runes.jpg" id="3_picture"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/RunesDepth.png" id="4_depth"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Loading/Clouds.png" id="5_clouds"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Star.svg" id="6_emblem"]
 
 [sub_resource type="ShaderMaterial" id="Living"]
 shader = ExtResource("2_shader")
@@ -20,11 +21,21 @@ shader_parameter/glow_place = Vector2(0.516, 0.44)
 shader_parameter/glow_size = 0.8
 shader_parameter/glow_color = Color(0.8, 0.55, 1, 0.5)
 shader_parameter/glow_speed = 0.5
+shader_parameter/edge_color = Color(0.07, 0.04, 0.2, 0.8)
+shader_parameter/edge_light = Color(0.4, 0.22, 0.8, 1)
 
 [node name="Runes" instance=ExtResource("1_painting")]
 material = SubResource("Living")
 texture = ExtResource("3_picture")
+BarLow = Color(0.2, 0.08, 0.5, 1)
+BarHigh = Color(0.76, 0.48, 1, 1)
+BarFlow = 1.2
+BarBolts = 0.35
+Emblem = ExtResource("6_emblem")
 
 [node name="Sparks" parent="Bottom" index="0"]
 color = Color(1, 0.72, 0.34, 1)
 amount = 110
+
+[node name="Motes" parent="Bottom" index="1"]
+color = Color(0.76, 0.48, 1, 1)

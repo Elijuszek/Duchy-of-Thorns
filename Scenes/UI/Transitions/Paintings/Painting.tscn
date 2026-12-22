@@ -1,5 +1,8 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Scenes/UI/Transitions/Paintings/Painting.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Star.svg" id="2_emblem"]
+
 [sub_resource type="CanvasItemMaterial" id="Shine"]
 blend_mode = 1
 
@@ -19,7 +22,19 @@ fill_to = Vector2(1, 0.5)
 offsets = PackedFloat32Array(0, 0.15, 0.4, 0.6, 0.8, 1)
 colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.45, 1, 1, 1, 1, 1, 1, 1, 0.5, 1, 1, 1, 0)
 
-[node name="Painting" type="TextureRect"]
+[sub_resource type="Gradient" id="Gradient_mote"]
+offsets = PackedFloat32Array(0, 0.55, 1)
+colors = PackedColorArray(1, 1, 1, 0.16, 1, 1, 1, 0.10, 1, 1, 1, 0)
+
+[sub_resource type="GradientTexture2D" id="Mote"]
+gradient = SubResource("Gradient_mote")
+width = 128
+height = 128
+fill = 1
+fill_from = Vector2(0.5, 0.5)
+fill_to = Vector2(1, 0.5)
+
+[node name="Painting" type="TextureRect" node_paths=PackedStringArray("bottom")]
 texture_filter = 2
 anchors_preset = 15
 anchor_right = 1.0
@@ -29,6 +44,9 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
+script = ExtResource("1_script")
+bottom = NodePath("Bottom")
+Emblem = ExtResource("2_emblem")
 
 [node name="Bottom" type="Control" parent="."]
 layout_mode = 1
@@ -59,4 +77,22 @@ tangential_accel_min = -8.0
 tangential_accel_max = 8.0
 scale_amount_min = 0.15
 scale_amount_max = 0.55
+color_ramp = SubResource("Gradient_life")
+
+[node name="Motes" type="CPUParticles2D" parent="Bottom"]
+material = SubResource("Shine")
+position = Vector2(0, -330)
+amount = 16
+texture = SubResource("Mote")
+lifetime = 11.0
+preprocess = 11.0
+emission_shape = 3
+emission_rect_extents = Vector2(820, 380)
+direction = Vector2(1, -0.4)
+spread = 50.0
+gravity = Vector2(0, -1)
+initial_velocity_min = 5.0
+initial_velocity_max = 22.0
+scale_amount_min = 0.25
+scale_amount_max = 1.1
 color_ramp = SubResource("Gradient_life")

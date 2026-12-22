@@ -6,6 +6,7 @@
 [ext_resource type="AudioStream" uid="uid://cd5xmik2h76tb" path="res://Sounds/Music/Intro.ogg" id="4_intro"]
 [ext_resource type="AudioStream" uid="uid://xm41xo7l6600" path="res://Sounds/UI/dagger_drawn2-89025.mp3" id="5_dagger_d"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Screens/ClassScreen.tscn" id="6_class"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/Paintings/RandomPainting.tscn" id="7_painting"]
 
 [sub_resource type="Gradient" id="Gradient_shade"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -16,7 +17,7 @@ gradient = SubResource("Gradient_shade")
 width = 256
 height = 4
 
-[node name="TitleScreen" type="Control" unique_id=1650962026 node_paths=PackedStringArray("loadGameButton", "painting")]
+[node name="TitleScreen" type="Control" unique_id=1650962026 node_paths=PackedStringArray("loadGameButton")]
 layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
@@ -25,19 +26,9 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_titlescr")
 loadGameButton = NodePath("SafeArea/Rows/Buttons/LoadGameButton")
-painting = NodePath("Painting")
-paintings = PackedStringArray("uid://cnp2cfviqj2vp", "uid://dtmti1hkssmha", "uid://b1br3cxnqpeqq", "uid://xir4l3n244xd", "uid://cs3bn6pbymiyr", "uid://cwfmaaghygoja", "uid://ok5k2us5eqpg", "uid://do6wx3ljx4guc", "uid://xyo5dsggoksd", "uid://dmgb6np8742kt", "uid://b6copm2h50mee")
 
-[node name="Painting" type="TextureRect" parent="." unique_id=9476756]
-texture_filter = 2
+[node name="Painting" parent="." instance=ExtResource("7_painting")]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-expand_mode = 1
-stretch_mode = 6
 
 [node name="Shade" type="TextureRect" parent="." unique_id=77420877]
 texture_filter = 2

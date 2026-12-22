@@ -386,9 +386,17 @@ Controls used during play are `TouchScreenButton` or `VirtualJoystick` nodes: a 
 
 - `SceneChanger.ChangeScene` always shows `Transitions/LoadingScreen.tscn`. It loads the scene in the background, swaps it when the screen is covered, and draws it paused for a few frames, so the slow first frames stay hidden. Input does nothing until then.
 - A game then appears in large pixels that get sharp (`Transitions/PixelationTransition.tscn`). The title screen only fades in.
-- Each painting is a scene in `Transitions/Paintings`, inherited from `Painting.tscn`, with its own effects: stars, drifting mist, a flickering light and sparks. They are settings of its material (`Material/Shaders/Loading/Painting.gdshader`) and of `Sparks`. The depth picture next to each painting keeps stars in the sky and mist between things.
-- The sparks are `CPUParticles2D`: the shader of GPU particles takes seconds to compile the first time, which froze the screen.
-- The paintings are made by `ArtSource/build_loading_art.py`, in Blender, with the characters of the game. Its first lines say how to make one again, or a small preview. For a new one, add a function to `SCENES`, inherit a scene from `Painting.tscn` and add it to `Paintings` in the loading screen. Godot can't read a JPEG with a colour profile, so the script removes it.
+- Each painting is a scene in `Transitions/Paintings`, inherited from `Painting.tscn`, with its own effects: stars, drifting mist, mist at the sides of the screen, a flickering light, a part that turns, and particles. They are settings of its material (`Material/Shaders/Loading/Painting.gdshader`), of `Sparks` and of `Motes`. The depth picture next to each painting keeps stars in the sky and mist between things.
+- `RandomPainting.tscn` picks one. The title screen uses it too.
+- Each painting also has the colours and the emblem of the loading bar (`Transitions/LoadingBar.tscn`): see `Loading bar` in the inspector of its root. The emblems are in `Sprites/UI/Loading/Emblems` and `Sprites/UI/Icons`.
+- The particles are `CPUParticles2D`: the shader of GPU particles takes seconds to compile the first time, which froze the screen.
+- The Duchy is blue and rebels against the fallen kingdom, which is red.
+
+### Making paintings
+
+`ArtSource/build_loading_art.py` makes them in Blender, with the characters of the game. Its first lines say how to make one again, a small preview, or only its `.blend`. The scenes are also saved in `ArtSource/LoadingScenes`, to open and look around in; the script is the source, and running it with `--blend` replaces them.
+
+For a new painting, add a function to `SCENES`, inherit a scene from `Painting.tscn` and add it to `RandomPainting.tscn`. Godot can't read a JPEG with a colour profile, so the script removes it.
 
 # Material
 ______________________
