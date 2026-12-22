@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace DuchyOfThorns;
 
 /// <summary>
@@ -14,6 +16,8 @@ public partial class SceneChanger : Node
 	/// because the graphics card gets its textures and shaders ready.
 	/// </summary>
 	private const int SettleFrames = 6;
+	/// <summary>How long the music of the previous scene takes to fade away, once the new one shows.</summary>
+	private const float MusicFadeSeconds = 6;
 
 	private string? loadingPath;
 	/// <summary>False while the loading screen is not covering the screen yet; the scene is only swapped when it is covered.</summary>
@@ -23,6 +27,8 @@ public partial class SceneChanger : Node
 	private LoadingScreen? loadingScreen;
 	private WorldStart? pendingWorldStart;
 	private readonly Godot.Collections.Array progress = [];
+	/// <summary>Taken from the scene that is left, so it goes on while the next one loads.</summary>
+	private readonly List<AudioStreamPlayer> lingeringMusic = [];
 
 	public override void _EnterTree()
 	{
@@ -121,6 +127,7 @@ public partial class SceneChanger : Node
 		framesToSettle = SettleFrames;
 		if (status == ResourceLoader.ThreadLoadStatus.Loaded && ResourceLoader.LoadThreadedGet(path) is PackedScene scene)
 		{
+			KeepMusic();
 			// The new scene waits, so no battle starts before the player can see it.
 			GetTree().Paused = true;
 			GetTree().ChangeSceneToPacked(scene);
@@ -132,8 +139,39 @@ public partial class SceneChanger : Node
 		}
 	}
 
+	/// <summary>Takes over the music of the scene that is about to be removed: every player in the group <see cref="Groups.LingeringMusic"/>.</summary>
+	private void KeepMusic()
+	{
+		foreach (AudioStreamPlayer music in GetTree().GetNodesInGroup(Groups.LingeringMusic).OfType<AudioStreamPlayer>())
+		{
+			if (!music.Playing)
+			{
+				continue;
+			}
+			// Leaving the scene stops it.
+			float position = music.GetPlaybackPosition();
+			music.Autoplay = false;
+			music.RemoveFromGroup(Groups.LingeringMusic);
+			music.Reparent(this);
+			music.Play(position);
+			lingeringMusic.Add(music);
+		}
+	}
+
+	private void FadeMusic()
+	{
+		foreach (AudioStreamPlayer music in lingeringMusic)
+		{
+			Tween tween = music.CreateTween();
+			tween.TweenProperty(music, "volume_linear", 0.0f, MusicFadeSeconds);
+			tween.TweenCallback(Callable.From(music.QueueFree));
+		}
+		lingeringMusic.Clear();
+	}
+
 	private void Reveal()
 	{
+		FadeMusic();
 		// Also when loading failed: the menu that asked for it had paused the game.
 		GetTree().Paused = false;
 		if (GetTree().CurrentScene is World)

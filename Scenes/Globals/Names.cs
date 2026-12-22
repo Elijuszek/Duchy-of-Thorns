@@ -13,6 +13,13 @@ public static class AnimationNames
     public static readonly StringName Learned = "Learned";
 }
 
+/// <summary>Groups of nodes that code looks for.</summary>
+public static class Groups
+{
+    /// <summary>Music that plays on while another scene loads, and fades away once that shows.</summary>
+    public static readonly StringName LingeringMusic = "LingeringMusic";
+}
+
 /// <summary>Input map actions from the project settings.</summary>
 public static class InputActions
 {

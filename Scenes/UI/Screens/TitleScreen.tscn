@@ -86,7 +86,7 @@ visible = false
 [node name="ClassScreen" parent="." instance=ExtResource("6_class")]
 visible = false
 
-[node name="Music" type="AudioStreamPlayer" parent="." unique_id=2109723230]
+[node name="Music" type="AudioStreamPlayer" parent="." unique_id=2109723230 groups=["LingeringMusic"]]
 stream = ExtResource("4_intro")
 volume_db = 10.0
 autoplay = true
