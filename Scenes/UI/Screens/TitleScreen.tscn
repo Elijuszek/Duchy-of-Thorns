@@ -7,6 +7,7 @@
 [ext_resource type="AudioStream" uid="uid://xm41xo7l6600" path="res://Sounds/UI/dagger_drawn2-89025.mp3" id="5_dagger_d"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Screens/ClassScreen.tscn" id="6_class"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/Paintings/RandomPainting.tscn" id="7_painting"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Components/SheathButton.tscn" id="8_sheath"]
 
 [sub_resource type="Gradient" id="Gradient_shade"]
 offsets = PackedFloat32Array(0, 0.45, 1)
@@ -64,19 +65,19 @@ layout_mode = 2
 size_flags_horizontal = 0
 theme_override_constants/separation = 16
 
-[node name="NewGameButton" type="Button" parent="SafeArea/Rows/Buttons" unique_id=1219831980]
+[node name="NewGameButton" parent="SafeArea/Rows/Buttons" unique_id=1219831980 instance=ExtResource("8_sheath")]
 layout_mode = 2
 text = "New game"
 
-[node name="LoadGameButton" type="Button" parent="SafeArea/Rows/Buttons" unique_id=258257350]
+[node name="LoadGameButton" parent="SafeArea/Rows/Buttons" unique_id=258257350 instance=ExtResource("8_sheath")]
 layout_mode = 2
 text = "Load game"
 
-[node name="SettingsButton" type="Button" parent="SafeArea/Rows/Buttons" unique_id=1573961047]
+[node name="SettingsButton" parent="SafeArea/Rows/Buttons" unique_id=1573961047 instance=ExtResource("8_sheath")]
 layout_mode = 2
 text = "Settings"
 
-[node name="QuitGameButton" type="Button" parent="SafeArea/Rows/Buttons" unique_id=173878657]
+[node name="QuitGameButton" parent="SafeArea/Rows/Buttons" unique_id=173878657 instance=ExtResource("8_sheath")]
 layout_mode = 2
 text = "Quit game"
 
@@ -98,11 +99,11 @@ volume_db = -8.0
 bus = &"Effects"
 
 [connection signal="pressed" from="SafeArea/Rows/Buttons/NewGameButton" to="Click" method="play"]
-[connection signal="pressed" from="SafeArea/Rows/Buttons/NewGameButton" to="ClassScreen" method="show"]
+[connection signal="Drawn" from="SafeArea/Rows/Buttons/NewGameButton" to="ClassScreen" method="show"]
 [connection signal="ClassChosen" from="ClassScreen" to="." method="ClassChosen"]
 [connection signal="pressed" from="SafeArea/Rows/Buttons/LoadGameButton" to="Click" method="play"]
-[connection signal="pressed" from="SafeArea/Rows/Buttons/LoadGameButton" to="." method="LoadGameButtonPressed"]
+[connection signal="Drawn" from="SafeArea/Rows/Buttons/LoadGameButton" to="." method="LoadGameButtonPressed"]
 [connection signal="pressed" from="SafeArea/Rows/Buttons/SettingsButton" to="Click" method="play"]
-[connection signal="pressed" from="SafeArea/Rows/Buttons/SettingsButton" to="SettingsScreen" method="show"]
+[connection signal="Drawn" from="SafeArea/Rows/Buttons/SettingsButton" to="SettingsScreen" method="show"]
 [connection signal="pressed" from="SafeArea/Rows/Buttons/QuitGameButton" to="Click" method="play"]
-[connection signal="pressed" from="SafeArea/Rows/Buttons/QuitGameButton" to="." method="QuitGameButtonPressed"]
+[connection signal="Drawn" from="SafeArea/Rows/Buttons/QuitGameButton" to="." method="QuitGameButtonPressed"]

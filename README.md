@@ -440,7 +440,7 @@ A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it need
 # UI
 ______________________
 
-Everything is in `Scenes/UI`, with its textures in `Sprites/UI`. Menus inherit `Components/ModalScreen.tscn`, which also has their click sound and, in its `Corner`, a button to go back that a scene can switch on. Other windows use `Components/BackButton.tscn`; there is no button with the word "Close". Only the title screen has its own structure. Round touch buttons inherit `HUD/HudButton.tscn`.
+Everything is in `Scenes/UI`, with its textures in `Sprites/UI`. Menus inherit `Components/ModalScreen.tscn`, which also has their click sound and, in its `Corner`, a button to go back that a scene can switch on. Other windows use `Components/BackButton.tscn`; there is no button with the word "Close". The buttons of the title screen are `Components/SheathButton.tscn`, with a sword that comes out; connect what they do to `Drawn` instead of `pressed`, or the next screen covers it. Only the title screen has its own structure. Round touch buttons inherit `HUD/HudButton.tscn`.
 
 1. **Looks live in the theme.** Colours, fonts and styles go in `Theme/MainTheme.tres`, the project theme. Scenes choose a theme type variation (such as `HeadingLabel`) instead of overriding styles. Spacing overrides on containers are fine.
 2. **Layout uses anchors and containers**, never fixed screen coordinates.
