@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://ba136stixmhry" path="res://Scenes/Projectiles/Projectile.tscn" id="1"]
 [ext_resource type="Texture2D" uid="uid://bar1dpgbf0mk0" path="res://Sprites/Projectiles/Bow and Arrows.png" id="2"]
-[ext_resource type="AudioStream" uid="uid://by1wy3i7vrh8e" path="res://Sounds/Projectiles/Arrow/ArrowHowling.wav" id="2_p65rt"]
+[ext_resource type="AudioStream" uid="uid://by1wy3i7vrh8e" path="res://Sounds/SFX/Projectiles/Arrow/ArrowHowling.wav" id="2_p65rt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xqeue"]
 size = Vector2(7.996, 2.493)

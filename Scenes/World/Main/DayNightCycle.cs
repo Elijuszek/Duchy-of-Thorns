@@ -1,14 +1,16 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-/// TODO: Background sounds should change according to the time of day
 /// Class for day/night cycle functionality.
 /// The DayNightCycle animation is 24 s long, one second per hour. It plays on its own, sped up or
 /// slowed down so a whole day lasts <see cref="dayLength"/> seconds, so nothing runs per frame here.
-/// Its method keys call <see cref="UpdateNightSounds"/> at dusk and dawn.
+/// Its method keys call <see cref="UpdateNight"/> at dusk and dawn.
 /// </summary>
 public partial class DayNightCycle : CanvasModulate
 {
+    /// <summary>Night fell or ended; see <see cref="IsNight"/>.</summary>
+    [Signal] public delegate void NightChangedEventHandler();
+
     private const float HoursPerDay = 24;
     private const float NightStartHour = 20;
     private const float NightEndHour = 6;
@@ -20,6 +22,8 @@ public partial class DayNightCycle : CanvasModulate
     [Export] private AnimationPlayer animationPlayer = null!;
     [Export] private AudioStreamPlayer? nightSounds;
 
+    public bool IsNight { get; private set; }
+
     /// <summary>Seconds into the day, from 0 to the day length.</summary>
     public float Time
     {
@@ -27,8 +31,8 @@ public partial class DayNightCycle : CanvasModulate
         set
         {
             animationPlayer.Seek(Mathf.Remap(Mathf.PosMod(value, dayLength), 0, dayLength, 0, HoursPerDay), true);
-            // Seeking skips the method keys, so set the sounds for the new time directly.
-            UpdateNightSounds();
+            // Seeking skips the method keys, so check the new time directly.
+            UpdateNight();
             UpdateDaylight();
         }
     }
@@ -45,22 +49,24 @@ public partial class DayNightCycle : CanvasModulate
     public void UpdateDaylight() =>
         RenderingServer.GlobalShaderParameterSet(daylightParameter, Mathf.Clamp(Mathf.Remap(Color.Luminance, 0.3f, 0.9f, 0, 1), 0.06f, 1));
 
-    /// <summary>Plays the night sounds between dusk and dawn. Called by the animation's method keys.</summary>
-    public void UpdateNightSounds()
+    /// <summary>Checks if it is night, and plays the night sounds then. Called by the animation's method keys.</summary>
+    public void UpdateNight()
     {
-        if (nightSounds is null)
+        double hour = animationPlayer.CurrentAnimationPosition;
+        bool night = hour >= NightStartHour || hour <= NightEndHour;
+        if (night == IsNight)
         {
             return;
         }
-        double hour = animationPlayer.CurrentAnimationPosition;
-        bool night = hour >= NightStartHour || hour <= NightEndHour;
-        if (night && !nightSounds.Playing)
+        IsNight = night;
+        if (night)
         {
-            nightSounds.Play();
+            nightSounds?.Play();
         }
-        else if (!night)
+        else
         {
-            nightSounds.Stop();
+            nightSounds?.Stop();
         }
+        EmitSignalNightChanged();
     }
 }

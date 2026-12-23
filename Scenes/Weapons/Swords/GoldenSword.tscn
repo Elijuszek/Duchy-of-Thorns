@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://dgtvfgifyyroe"]
 
 [ext_resource type="PackedScene" uid="uid://bnsuxmaxj4m7v" path="res://Scenes/Weapons/Melee.tscn" id="1"]
-[ext_resource type="AudioStream" uid="uid://c8busxf3sypkc" path="res://Sounds/Melee/Sword/quick-saber-cut.mp3" id="2"]
-[ext_resource type="AudioStream" uid="uid://c77ja6q2d7xr" path="res://Sounds/Melee/Sword/bamboo-swing.wav" id="3"]
+[ext_resource type="AudioStream" uid="uid://c8busxf3sypkc" path="res://Sounds/SFX/Melee/Sword/quick-saber-cut.mp3" id="2"]
+[ext_resource type="AudioStream" uid="uid://c77ja6q2d7xr" path="res://Sounds/SFX/Melee/Sword/bamboo-swing.wav" id="3"]
 [ext_resource type="Texture2D" uid="uid://co5o5k3dg4bo2" path="res://Sprites/UI/Icons/Sword.svg" id="4"]
 
 [node name="GoldenSword" instance=ExtResource("1")]

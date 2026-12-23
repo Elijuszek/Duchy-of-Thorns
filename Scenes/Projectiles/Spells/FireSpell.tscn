@@ -2,7 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://ba136stixmhry" path="res://Scenes/Projectiles/Projectile.tscn" id="1_4i8t2"]
 [ext_resource type="PackedScene" uid="uid://bsrqpd05rfsgn" path="res://Material/Particles/Fire/Fire.tscn" id="2_5mer7"]
-[ext_resource type="AudioStream" uid="uid://c0wpwq8amtg5v" path="res://Sounds/Projectiles/FireArrow/big-fire-burning.wav" id="3_iypeu"]
+[ext_resource type="AudioStream" uid="uid://c0wpwq8amtg5v" path="res://Sounds/SFX/Projectiles/FireArrow/big-fire-burning.wav" id="3_iypeu"]
 [ext_resource type="PackedScene" uid="uid://ckx8kb6fjb1p0" path="res://Material/Particles/Fire/Embers.tscn" id="4_os3f5"]
 [ext_resource type="Texture2D" uid="uid://d3qm2tk73pbis" path="res://Material/Particles/Lights/AnimatedFlame2/Flame1.png" id="5_wrv6e"]
 [ext_resource type="Texture2D" uid="uid://bbkjocp3cwp1p" path="res://Material/Particles/Lights/AnimatedFlame2/Flame2.png" id="6_gtk0e"]

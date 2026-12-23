@@ -131,6 +131,7 @@ public partial class DefendWorld : World
         defendWorldAI.SetDoorsOpen(peaceful);
         villagersManager.SetHiding(!peaceful);
         tradersManager.SetPresent(peaceful);
+        ambientMusic.SetPeaceful(peaceful);
     }
 
     private void NewWave()

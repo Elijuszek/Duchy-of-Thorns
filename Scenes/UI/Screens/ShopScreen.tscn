@@ -7,7 +7,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/Items/ItemQuestion.tscn" id="6_question"]
 [ext_resource type="Texture2D" uid="uid://qutxk31tl2w4" path="res://Sprites/UI/Icons/Coin.svg" id="7_coin"]
 [ext_resource type="Script" path="res://Scenes/UI/Screens/ShopScreen.cs" id="2_screen"]
-[ext_resource type="AudioStream" uid="uid://cg0lgp31r0fmq" path="res://Sounds/Coins/coins.mp3" id="8_coins"]
+[ext_resource type="AudioStream" uid="uid://cg0lgp31r0fmq" path="res://Sounds/SFX/Coins/coins.mp3" id="8_coins"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Items/Arrows10.svg" id="21_arrows"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Components/BackButton.tscn" id="20_back"]
 

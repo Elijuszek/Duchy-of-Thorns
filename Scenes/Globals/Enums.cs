@@ -15,6 +15,16 @@ public enum GamePhase
     RESULT
 }
 
+/// <summary>The moments a track of <see cref="AmbientMusic"/> can be for. One track can suit more of them.</summary>
+[Flags]
+public enum AmbientMoods
+{
+    PEACEFUL_DAY = 1,
+    PEACEFUL_NIGHT = 2,
+    WAVE_DAY = 4,
+    WAVE_NIGHT = 8
+}
+
 public enum TroopState
 {
     NONE,

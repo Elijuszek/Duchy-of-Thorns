@@ -85,6 +85,16 @@ A `WaveInfo` is a list of `WaveGroup`s that arrive one after another and take tu
 
 **Villagers:** the markers under `Villagers` in `DefendWorld` are the spots where they stand, looking along the marker, and the homes they run to. Keep more spots than villagers.
 
+## Music and sounds
+
+- `Sounds/Music`: music, on the `Music` bus.
+- `Sounds/Ambience`: long background sounds, such as the night.
+- `Sounds/SFX`: short sounds of things that happen, by what makes them, on the `Effects` bus.
+
+`AmbientMusic` in `World` plays a random track now and then. After each silence (`minSilence` to `maxSilence`) there is a chance of one (`playChance`). Tracks fade in and out, and fade away early when a wave starts or ends, or night falls or ends, unless they suit that too.
+
+To add a track, import it with Loop off, make an `AmbientTrack` in `Data/Music`, choose its `Moods` (day or night, in peace or in a wave), and add it to `tracks` in `AmbientMusic.tscn`.
+
 ## Saves
 
 The game saves itself. Call `World.Autosave()` after anything the player would hate to lose, such as buying, building or spending points. It does nothing during a wave, so the save from the start of the wave is kept. It also saves when the app goes to the background or closes.

@@ -15,7 +15,7 @@ public partial class World : Node2D
     [Export] protected ProjectileManager projectileManager = null!;
     [Export] protected LootManager lootManager = null!;
     [Export] protected EffectsManager effectsManager = null!;
-    [Export] protected AudioStreamPlayer backgroundMusic = null!;
+    [Export] protected AmbientMusic ambientMusic = null!;
     [Export] protected GUI gui = null!;
     /// <summary>Holds everyone, sorted from back to front.</summary>
     [Export] protected Node2D actors = null!;
@@ -66,7 +66,6 @@ public partial class World : Node2D
                 break;
         }
         SetCameraLimits();
-        //backgroundMusic.Play();
         if (debugMenu && OS.IsDebugBuild())
         {
             // By path, so a release build never loads it.

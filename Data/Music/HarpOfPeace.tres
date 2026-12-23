@@ -1,0 +1,8 @@
+[gd_resource type="Resource" script_class="AmbientTrack" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/AmbientTrack.cs" id="1_track"]
+[ext_resource type="AudioStream" uid="uid://ddurw8j4b4c3r" path="res://Sounds/Music/HarpOfPeace.mp3" id="2_stream"]
+
+[resource]
+script = ExtResource("1_track")
+Stream = ExtResource("2_stream")

@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://cankvsstxf22r"]
 
 [ext_resource type="PackedScene" uid="uid://2y8sces1eiob" path="res://Scenes/Weapons/Projective.tscn" id="1"]
-[ext_resource type="AudioStream" uid="uid://dm0asr2isrv1q" path="res://Sounds/Bow/BowArrowShot.wav" id="2"]
-[ext_resource type="AudioStream" uid="uid://da2lmma6d7erd" path="res://Sounds/Bow/BowArrowDrawn1.wav" id="3"]
+[ext_resource type="AudioStream" uid="uid://dm0asr2isrv1q" path="res://Sounds/SFX/Bow/BowArrowShot.wav" id="2"]
+[ext_resource type="AudioStream" uid="uid://da2lmma6d7erd" path="res://Sounds/SFX/Bow/BowArrowDrawn1.wav" id="3"]
 [ext_resource type="Texture2D" uid="uid://d3e8bxnmse4jk" path="res://Sprites/UI/Icons/Bow.svg" id="4"]
 
 [node name="TrainingBow" unique_id=1779682212 instance=ExtResource("1")]
