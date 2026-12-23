@@ -25,6 +25,23 @@ public partial class ItemButton : Button
     [Export] public ItemSlot Slot { get; private set; }
 
     public ItemInfo? Item { get; private set; }
+    /// <summary>The player can't have or wear it yet.</summary>
+    public bool Locked { get; private set; }
+    /// <summary>For a grid in which the player can move things.</summary>
+    public bool DragsLocked { get; set; }
+    /// <summary>In a list that is longer than what can be seen of it.</summary>
+    private bool Scrolls
+    {
+        get
+        {
+            Node? around = GetParent();
+            while (around is not (null or ScrollContainer))
+            {
+                around = around.GetParent();
+            }
+            return around is ScrollContainer list && list.GetVScrollBar() is VScrollBar bar && bar.MaxValue > bar.Page;
+        }
+    }
 
     /// <summary>Whether another button can be dropped on this one. What it can't take goes to the grid it is in.</summary>
     public Func<ItemButton, bool>? Accepts { get; set; }
@@ -36,14 +53,14 @@ public partial class ItemButton : Button
     public void ShowItem(ItemEntry? entry)
     {
         Item = entry?.Item;
-        bool locked = entry is { Locked: true };
+        Locked = entry is { Locked: true };
         icon.Texture = Item?.Icon;
-        icon.Material = locked ? lockedMaterial : null;
+        icon.Material = Locked ? lockedMaterial : null;
         ghost.Visible = Item is null;
         corner.Text = entry?.Text ?? "";
         coin.Visible = entry is { IsPrice: true };
         ThemeTypeVariation = Item is null ? emptyFrame : frames[Item.Quality - 1];
-        Disabled = Item is null || locked;
+        Disabled = Item is null || Locked;
         FocusMode = Disabled ? FocusModeEnum.None : FocusModeEnum.All;
     }
 
@@ -51,13 +68,13 @@ public partial class ItemButton : Button
     public override Variant _GetDragData(Vector2 atPosition)
     {
         Vector2 way = GetLocalMousePosition() - atPosition;
-        // A finger that goes up or down scrolls the list.
-        if (Disabled || (Controls.UsesTouch && Mathf.Abs(way.Y) > Mathf.Abs(way.X)))
+        // A finger that goes up or down scrolls a long list.
+        if (Item is null || (Locked && !DragsLocked) || (Controls.UsesTouch && Scrolls && Mathf.Abs(way.Y) > Mathf.Abs(way.X)))
         {
             return default;
         }
         Control picture = dragScene.Instantiate<Control>();
-        picture.GetChild<TextureRect>(0).Texture = Item!.Icon;
+        picture.GetChild<TextureRect>(0).Texture = Item.Icon;
         SetDragPreview(picture);
         return this;
     }

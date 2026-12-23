@@ -1,8 +1,9 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scenes/UI/Book/Bookmark.cs" id="1_mark"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Map.svg" id="2_map"]
 
-[node name="Bookmark" type="Button" node_paths=PackedStringArray("letterLabel", "titleLabel")]
+[node name="Bookmark" type="Button" node_paths=PackedStringArray("iconRect", "titleLabel")]
 custom_minimum_size = Vector2(150, 54)
 offset_right = 150.0
 offset_bottom = 54.0
@@ -11,21 +12,23 @@ theme_type_variation = &"Bookmark"
 toggle_mode = true
 script = ExtResource("1_mark")
 title = "Map"
-letterLabel = NodePath("Letter")
+icon = ExtResource("2_map")
+iconRect = NodePath("Icon")
 titleLabel = NodePath("Title")
 
-[node name="Letter" type="Label" parent="."]
+[node name="Icon" type="TextureRect" parent="."]
 layout_mode = 1
 anchors_preset = 9
 anchor_bottom = 1.0
-offset_left = 14.0
+offset_left = 6.0
+offset_top = 13.0
 offset_right = 48.0
+offset_bottom = -13.0
 grow_vertical = 2
-theme_type_variation = &"BookmarkLabel"
-theme_override_font_sizes/font_size = 21
-text = "M"
-horizontal_alignment = 1
-vertical_alignment = 1
+mouse_filter = 2
+texture = ExtResource("2_map")
+expand_mode = 1
+stretch_mode = 5
 
 [node name="Title" type="Label" parent="."]
 modulate = Color(1, 1, 1, 0)

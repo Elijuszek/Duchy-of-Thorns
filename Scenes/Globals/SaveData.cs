@@ -55,6 +55,11 @@ public sealed class PlayerProgress
     public Dictionary<string, int> Skills { get; init; } = [];
     /// <summary>How many of each item is carried but not worn, by <see cref="GameInfo.Id"/>.</summary>
     public Dictionary<string, int> Bag { get; init; } = [];
+    /// <summary>
+    /// Where each item lies in the bag, by <see cref="GameInfo.Id"/>. It also remembers items that are gone, for when they come back.
+    /// Null until the player moves something: until then the bag is sorted.
+    /// </summary>
+    public Dictionary<string, int>? BagPlaces { get; set; }
     /// <summary>In the quiver, for any bow.</summary>
     public int Arrows { get; set; }
     /// <summary>The choice for each part of the appearance, such as hair or skin.</summary>
@@ -67,6 +72,7 @@ public sealed class PlayerProgress
         Experience = new(Experience),
         Skills = new(Skills),
         Bag = new(Bag),
+        BagPlaces = BagPlaces is null ? null : new(BagPlaces),
         Arrows = Arrows,
         Appearance = new(Appearance),
     };

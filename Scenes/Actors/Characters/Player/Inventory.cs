@@ -16,10 +16,32 @@ public sealed class Inventory(Player player)
     /// <summary>The same as in <see cref="PlayerProgress.Bag"/>, with the items themselves.</summary>
     private readonly Dictionary<ItemInfo, int> bag = [];
 
-    /// <summary>In the order they are shown: potions first, then by slot, and the best first.</summary>
-    public IEnumerable<(ItemInfo Item, int Count)> Bag => bag
-        .OrderBy(entry => entry.Key.Slot).ThenByDescending(entry => entry.Key.Quality).ThenBy(entry => entry.Key.Name, StringComparer.Ordinal)
-        .Select(entry => (entry.Key, entry.Value));
+    /// <summary>A save with a higher place was changed by hand.</summary>
+    private const int MostPlaces = 1000;
+
+    /// <summary>What lies in each place, up to the last item. Null for an empty place, which there only is once the player has moved something.</summary>
+    public (ItemInfo Item, int Count)?[] Bag
+    {
+        get
+        {
+            if (Places is null)
+            {
+                return [.. Sorted.Select(item => ((ItemInfo, int)?)(item, bag[item]))];
+            }
+            var all = new (ItemInfo, int)?[bag.Keys.Select(item => Places[item.Id] + 1).DefaultIfEmpty().Max()];
+            foreach ((ItemInfo item, int count) in bag)
+            {
+                all[Places[item.Id]] = (item, count);
+            }
+            return all;
+        }
+    }
+
+    /// <summary>By kind, then by slot, and the best first.</summary>
+    private IEnumerable<ItemInfo> Sorted => bag.Keys
+        .OrderBy(item => item.Kind).ThenBy(item => item.Slot).ThenByDescending(item => item.Quality).ThenBy(item => item.Name, StringComparer.Ordinal);
+
+    private Dictionary<string, int>? Places => player.Progress.BagPlaces;
 
     public int CountOf(ItemInfo item) => bag.GetValueOrDefault(item);
 
@@ -75,17 +97,35 @@ public sealed class Inventory(Player player)
         Found?.Invoke(item);
     }
 
-    /// <summary>Wears something from the bag. What was in the slot goes into the bag.</summary>
+    /// <summary>Lets two places of the bag change what is in them. One of them can be empty.</summary>
+    public void MoveInBag(int from, int to)
+    {
+        if (from == to || ItemAt(from) is not ItemInfo item)
+        {
+            return;
+        }
+        ItemInfo? other = ItemAt(to);
+        KeepPlaces();
+        Places![item.Id] = to;
+        if (other is not null)
+        {
+            Places[other.Id] = from;
+        }
+        Changed?.Invoke();
+    }
+
+    /// <summary>Wears something from the bag. What was in the slot goes to its place in the bag.</summary>
     public bool Wear(ItemInfo item, ItemSlot slot)
     {
         if (CountOf(item) == 0 || !item.Fits(slot) || !CanWear(item))
         {
             return false;
         }
+        int? place = Places?[item.Id];
         Change(item, -1);
         if (player.Equipped(slot) is ItemInfo old)
         {
-            Change(old, 1);
+            Change(old, 1, place);
         }
         player.Equip(item, slot);
         Changed?.Invoke();
@@ -99,6 +139,24 @@ public sealed class Inventory(Player player)
             player.Unequip(slot);
             Add(item);
         }
+    }
+
+    /// <summary>Puts what is worn in a place of the bag. If what lies there can be worn instead, it is; if not, the item goes to a free place.</summary>
+    public void TakeOff(ItemSlot slot, int place)
+    {
+        if (player.Equipped(slot) is not ItemInfo item)
+        {
+            return;
+        }
+        ItemInfo? other = ItemAt(place);
+        KeepPlaces();
+        if (other is not null && Wear(other, slot))
+        {
+            return;
+        }
+        player.Unequip(slot);
+        Change(item, 1, place);
+        Changed?.Invoke();
     }
 
     /// <summary>Puts what is in one slot in another, and the other way around when that fits. For weapons.</summary>
@@ -180,11 +238,45 @@ public sealed class Inventory(Player player)
                 bag[item] = count;
             }
         }
+        if (Places is null)
+        {
+            return;
+        }
+        // Every item needs a place of its own, also when the save was changed by hand.
+        HashSet<int> taken = [];
+        foreach (ItemInfo item in Sorted.ToArray())
+        {
+            if (!Places.TryGetValue(item.Id, out int place) || place is < 0 or >= MostPlaces || !taken.Add(place))
+            {
+                Places.Remove(item.Id);
+            }
+        }
+        foreach (ItemInfo item in Sorted.Where(item => !Places.ContainsKey(item.Id)).ToArray())
+        {
+            Places[item.Id] = FreePlace(null);
+        }
     }
 
-    private void Change(ItemInfo item, int by)
+    private ItemInfo? ItemAt(int place) => Bag.ElementAtOrDefault(place)?.Item;
+
+    /// <summary>From now on everything stays where it is, instead of being sorted.</summary>
+    private void KeepPlaces() => player.Progress.BagPlaces ??= Sorted.Select((item, place) => (item.Id, place)).ToDictionary(entry => entry.Id, entry => entry.place);
+
+    /// <summary>The one that is wanted if nothing lies there, or else the first.</summary>
+    private int FreePlace(int? wanted)
+    {
+        HashSet<int> taken = [.. bag.Keys.Where(item => Places!.ContainsKey(item.Id)).Select(item => Places![item.Id])];
+        return wanted is int place && !taken.Contains(place) ? place : Enumerable.Range(0, taken.Count + 1).First(free => !taken.Contains(free));
+    }
+
+    /// <param name="place">Where to put it when there is none of it in the bag yet. Without one it goes where it was before.</param>
+    private void Change(ItemInfo item, int by, int? place = null)
     {
         int count = CountOf(item) + by;
+        if (Places is not null && count > 0 && !bag.ContainsKey(item))
+        {
+            Places[item.Id] = FreePlace(place ?? (Places.TryGetValue(item.Id, out int before) && before is >= 0 and < MostPlaces ? before : null));
+        }
         if (count > 0)
         {
             bag[item] = player.Progress.Bag[item.Id] = count;

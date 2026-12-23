@@ -3,7 +3,7 @@ using System.Collections.Generic;
 namespace DuchyOfThorns;
 
 /// <summary>
-/// What the player wears and carries, with their stats. Items can be dragged between the bag and the character.
+/// What the player wears and carries, with their stats. Items can be dragged between the bag and the character, and to another place in the bag.
 /// </summary>
 public partial class InventoryPage : BookPage
 {
@@ -29,13 +29,14 @@ public partial class InventoryPage : BookPage
         {
             popup.Attach(slot, () => slot.Item is ItemInfo item ? ItemText.Describe(player, item, ItemPlace.WORN) : null);
             slot.Pressed += () => AskAboutWorn(slot);
-            slot.Accepts = from => from.Item!.Fits(slot.Slot);
+            slot.Accepts = from => !from.Locked && from.Item!.Fits(slot.Slot);
             slot.Dropped += from => PutOn(from, slot.Slot);
         }
         bag.Explain(popup, item => ItemText.Describe(player, item, ItemPlace.BAG));
         bag.ItemPressed += AskAboutBag;
         bag.Accepts = slots.Contains;
-        bag.Dropped += from => player.Inventory.TakeOff(from.Slot);
+        bag.Dropped += PutInBag;
+        bag.Moves = player.Inventory.MoveInBag;
         player.Inventory.Changed += Refresh;
     }
 
@@ -60,6 +61,18 @@ public partial class InventoryPage : BookPage
         }
     }
 
+    private void PutInBag(ItemButton from, int? place)
+    {
+        if (place is int chosen)
+        {
+            player.Inventory.TakeOff(from.Slot, chosen);
+        }
+        else
+        {
+            player.Inventory.TakeOff(from.Slot);
+        }
+    }
+
     public override void Refresh()
     {
         Inventory inventory = player.Inventory;
@@ -68,7 +81,7 @@ public partial class InventoryPage : BookPage
         {
             slot.ShowItem(player.Equipped(slot.Slot) is ItemInfo item ? new ItemEntry(item) : null);
         }
-        bag.Fill([.. inventory.Bag.Select(entry => new ItemEntry(entry.Item, entry.Count > 1 ? $"{entry.Count}" : "", !inventory.CanWear(entry.Item)))]);
+        bag.Fill([.. inventory.Bag.Select(entry => entry is var (item, count) ? new ItemEntry(item, count > 1 ? $"{count}" : "", !inventory.CanWear(item)) : (ItemEntry?)null)]);
         goldLabel.Text = player.Gold.ToString(CultureInfo.InvariantCulture);
         arrowsLabel.Text = player.Quiver.Count.ToString(CultureInfo.InvariantCulture);
         ShowStats();

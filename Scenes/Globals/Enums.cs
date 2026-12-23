@@ -163,6 +163,20 @@ public enum SkillBranch
     MAGE = 4
 }
 
+/// <summary>In the order they lie in the bag, until the player moves them.</summary>
+public enum ItemKind
+{
+    POTION,
+    /// <summary>Something else that isn't worn, such as a book.</summary>
+    OTHER,
+    WEAPON,
+    SHIELD,
+    ARMOUR,
+    RING,
+    BOW,
+    ARROWS
+}
+
 public enum ItemSlot
 {
     /// <summary>Not worn, only carried, such as a potion.</summary>

@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bpnrup7tohklt" path="res://Scenes/Actors/Characters/Stats.cs" id="2_stats"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Bow.svg" id="3_icon"]
 [ext_resource type="Resource" path="res://Data/Items/HealthPotion.tres" id="HealthPotion"]
+[ext_resource type="Resource" path="res://Data/Items/ManaPotion.tres" id="ManaPotion"]
 [ext_resource type="Resource" path="res://Data/Items/TrainingBow.tres" id="TrainingBow"]
 [ext_resource type="Resource" path="res://Data/Items/LevySpear.tres" id="LevySpear"]
 [ext_resource type="Resource" path="res://Data/Skills/MultiShot.tres" id="MultiShot"]
@@ -24,7 +25,7 @@ ManaRegeneration = 3.0
 script = ExtResource("1_class")
 Type = 1
 Stats = SubResource("Stats")
-StartingItems = [ExtResource("TrainingBow"), ExtResource("LevySpear"), ExtResource("HealthPotion"), ExtResource("HealthPotion"), ExtResource("HealthPotion")]
+StartingItems = [ExtResource("TrainingBow"), ExtResource("LevySpear"), ExtResource("HealthPotion"), ExtResource("HealthPotion"), ExtResource("HealthPotion"), ExtResource("ManaPotion"), ExtResource("ManaPotion")]
 StartingArrows = 50
 Skills = [ExtResource("MultiShot"), ExtResource("Heal"), ExtResource("StunningArrow"), ExtResource("FireArrow")]
 Name = "Ranger"

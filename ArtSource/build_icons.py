@@ -746,6 +746,47 @@ def scroll():
             ball(x * 1.10, y, 0.08, 0.07, gold())
 
 
+def world_map():
+    """Folded in three, with a river and the way to a red cross."""
+    def lift(x): return abs(((x + 0.96) / 0.64) % 2 - 1)
+    def on(x, y, z=0.0): return (x, y + 0.13 * lift(x) - 0.06, 0.22 * lift(x) + z)
+    ink = material("MapInk", (0.10, 0.035, 0.012), 0.6)
+    grid(lambda u, v: on(-0.96 + 1.92 * u, -0.72 + 1.44 * v), 48, 12, parchment(), angle=20)
+    for y in (-0.72, 0.72):
+        tube([on(-0.96 + 0.04 * k, y) for k in range(49)], 0.045, ink)
+    for x in (-0.96, 0.96):
+        tube([on(x, -0.72), on(x, 0.72)], 0.045, ink)
+    for x in (-0.32, 0.32):
+        tube([on(x, -0.70, 0.01), on(x, 0.70, 0.01)], 0.018, ink)
+    tube([on(p.x, p.y, 0.02) for p in smooth([(-0.92, 0.10, 0), (-0.60, 0.22, 0), (-0.36, -0.08, 0), (0.0, -0.16, 0), (0.18, -0.44, 0), (0.12, -0.68, 0)])], 0.075, blue())
+    way = smooth([(-0.68, -0.44, 0), (-0.40, -0.42, 0), (-0.12, 0.16, 0), (0.20, 0.30, 0), (0.50, 0.12, 0)], 12)
+    for k in range(0, len(way) - 4, 7):
+        tube([on(p.x, p.y, 0.09) for p in way[k:k + 4]], 0.050, red())
+    for s in (-1, 1):
+        tube([on(0.64 - 0.17, -0.08 - s * 0.17, 0.12), on(0.64 + 0.17, -0.08 + s * 0.17, 0.12)], 0.070, red())
+    for x, y in ((-0.72, 0.50), (-0.52, 0.46)):
+        puff([(px, py + 0.13 * lift(x) - 0.06) for px, py in ((x - 0.15, y - 0.12), (x, y + 0.14), (x + 0.15, y - 0.12))], 0.14, ink, (x, y - 0.02 + 0.13 * lift(x) - 0.06), 0.20, both=False, ridge=True)
+    x, y, z = on(0.66, 0.46, 0.10)
+    star(x, y, z, 0.24, gold(), 4, 0.34)
+
+
+def quests():
+    """A task on parchment with a seal, and the feather it was written with."""
+    ink = material("MapInk", (0.10, 0.035, 0.012), 0.6)
+    with at(-0.16, 0, 0, 6):
+        grid(lambda u, v: ((u - 0.5) * 1.16, -0.72 + v * 1.44, 0.05 * math.sin(v * 7)), 4, 30, parchment())
+        for y in (-0.76, 0.76):
+            tube([(-0.62, y, 0.08), (0.62, y, 0.08)], 0.15, parchment(), 20)
+            for x in (-0.68, 0.68):
+                tube([(x - 0.05, y, 0.08), (x + 0.05, y, 0.08)], 0.17, gold(), 20)
+        for y, w in ((0.42, 0.40), (0.18, 0.40), (-0.06, 0.26)):
+            tube([(-0.40, y, 0.09), (-0.40 + 2 * w, y, 0.09)], 0.042, ink)
+        with at(-0.20, -0.38, 0.12, size=0.27):
+            wax_seal()
+    with at(0.44, -0.04, 0.30, 4, 0.86):
+        quill()
+
+
 def scroll_closed():
     tube([(-0.76, 0, 0), (0.76, 0, 0)], 0.31, parchment(), 24)
     for x in (-0.80, 0.80):
@@ -1332,7 +1373,7 @@ ICONS = {
     "Shield": scaled(shield, 1.0), "Star": lambda: star(0, -0.05, 0, 1.04), "Coin": lambda: (coins(-0.36, -0.42, 5, 0.50), coins(0.46, -0.60, 2, 0.46, 0.4), coin(0.36, -0.10, 0.75, 0.42, -20)),
     "Heart": scaled(heart, 1.02), "Mana": scaled(drop, 1.04), "Pause": pause, "Cancel": cancel, "SkillTree": skill_tree, "AttackArrow": attack_arrow,
     "PotionFull": lambda: potion(full=1.0), "PotionHalfFull": lambda: potion(full=0.62), "PotionBarelyFull": lambda: potion(full=0.34), "PotionEmpty": lambda: potion(full=0),
-    "Build": build, "Scroll": scroll, "ScrollClosed": scroll_closed, "WaxSeal": wax_seal, "Quill": quill,
+    "Build": build, "Scroll": scroll, "ScrollClosed": scroll_closed, "WaxSeal": wax_seal, "Quill": quill, "Map": world_map, "Quests": quests,
     "RingRuby": lambda: ring(ruby()),
     "Backpack": scaled(backpack, 0.96, 0, -0.04),
     "ManaPotion": lambda: potion(material("ManaElixir", (0.0, 0.09, 0.75), 0.3, glow=0.50), 1.0),

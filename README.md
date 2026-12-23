@@ -57,7 +57,11 @@ An `ItemInfo` in `Data/Items` is something to wear, a potion, or a bundle of arr
 
 The damage of a weapon is multiplied with the melee, arrow or magic multiplier of who holds it (`Weapon.AttackDamage`). That result is the attack damage in the inventory; the damage in the description of an item is without it.
 
-`InventoryPage` (in the book) and `ShopScreen` are built from the parts in `Scenes/UI/Items`. An `ItemButton` can be dragged to any `ItemButton` or `ItemGrid` whose `Accepts` says yes. In a shop that buys or sells one; a click asks first, with a slider for things that stack. What the player can't buy is grey and disabled. `ItemText` turns an item into an `InfoContent`, compared with what is worn in its place.
+`InventoryPage` (in the book) and `ShopScreen` are built from the parts in `Scenes/UI/Items`. An `ItemButton` can be dragged to any `ItemButton` or `ItemGrid` whose `Accepts` says yes. In a shop that buys or sells one; a click asks first, with a slider for things that stack. What the player can't buy is grey and disabled.
+
+The bag is sorted by `ItemKind` until the player moves something. From then on every item keeps its own place (`PlayerProgress.BagPlaces`, which is saved), and something new takes the first free one. `Inventory.Bag` gives what lies in each place, with null for an empty one. Dropping an item on another swaps them, also between the bag and the character when both fit.
+
+`ItemText` turns an item into an `InfoContent`, compared with what is worn in its place.
 
 **Adding an item:** make a resource in `Data/Items`, make its icon with `build_icons.py` (see "Making icons and frames"), and put it in a shop or in the drops of a troop.
 
@@ -68,12 +72,12 @@ The damage of a weapon is multiplied with the melee, arrow or magic multiplier o
 - A page inherits `BookPage`. It is made when it is opened for the first time, and is hidden while another one is open. `Refresh` is called every time it is opened, because another page may have changed something.
 - Every page has a key (`InputActions.BookPages`): I, K, M, and J for the quests. It turns to the page, or closes the book when that page is already open. While a page asks something (`CloseQuestion`), the keys only close that question.
 - The book is one picture, `Sprites/UI/Book/Book.png`, made by `ArtSource/build_book.py`. What is on the pages lies in `Table/Pages`: 488 pixels on the left, 60 for the fold, 492 on the right. The places of the pages are written both in the script and in `BookScreen.tscn`, so change them together.
-- Only the first letter of a `Bookmark` sticks out. The name slides out under the mouse, or while a finger presses it. It may cover the frame of the window, but has to stay on the screen: at 16:9 there is room for a name as long as "Inventory".
+- Only the icon of a `Bookmark` sticks out. The name slides out under the mouse, or while a finger presses it. It may cover the frame of the window, but has to stay on the screen: at 16:9 there is room for a name as long as "Inventory".
 - The map of stars fills both pages, without the fold. `Paper.gdshader` draws the worn edges of the paper from `Book.png` over it, so it looks painted on the pages. The mist is a picture that ends; behind it is `Night`, in the colour that the mist fades to, and the stars go on everywhere. The levels lie over the right side; `SkillTree` keeps what it looks at in the middle of the rest (`covered`).
 - The popup of the book is small, through `SmallTheme.tres`. The popups of the shops and the buildings keep their size.
 - The pages have their own theme, `BookTheme.tres`: dark and slightly bolder ink instead of light text with an outline. `LightLabel` is for text on something dark, such as a bar. Popups and questions aren't on the paper and keep the look of leather.
 - Text must stay on its page, also with a full bag and high levels. That is why the stats are a table, in which a long name goes on in the next line.
-- To add a page: make its scene, add it to `BookPageType`, and add the scene and a bookmark to `BookScreen.tscn`, all in the same order. To fill the map or the quests, change `MapPage.tscn` or `QuestsPage.tscn`.
+- To add a page: make its scene, add it to `BookPageType`, and add the scene and a bookmark with an icon to `BookScreen.tscn`, all in the same order. To fill the map or the quests, change `MapPage.tscn` or `QuestsPage.tscn`.
 
 ## Blocking
 

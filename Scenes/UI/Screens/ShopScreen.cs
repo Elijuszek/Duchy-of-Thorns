@@ -38,14 +38,15 @@ public partial class ShopScreen : CanvasLayer
             grid.Explain(popup, Describe);
             grid.ItemPressed += AskToBuy;
             grid.Accepts = from => bag.IsAncestorOf(from);
-            grid.Dropped += from => Sell(from.Item!, 1);
+            grid.Dropped += (from, _) => Sell(from.Item!, 1);
         }
         supplies.Visible = shop.Supplies.Length > 0;
         stock.Visible = shop.Items.Length > 0;
         bag.Explain(popup, item => ItemText.Describe(player, item, ItemPlace.BAG_IN_SHOP));
         bag.ItemPressed += AskToSell;
         bag.Accepts = from => supplies.IsAncestorOf(from) || stock.IsAncestorOf(from);
-        bag.Dropped += from => Buy(from.Item!, 1);
+        bag.Dropped += (from, _) => Buy(from.Item!, 1);
+        bag.Moves = player.Inventory.MoveInBag;
         player.Inventory.Changed += Refresh;
         Refresh();
     }
@@ -95,10 +96,10 @@ public partial class ShopScreen : CanvasLayer
         Inventory inventory = player.Inventory;
         goldLabel.Text = player.Gold.ToString(CultureInfo.InvariantCulture);
         arrowsLabel.Text = player.Quiver.Count.ToString(CultureInfo.InvariantCulture);
-        ItemEntry[] ForSale(ItemInfo[] items) => [.. items.Select(item => new ItemEntry(item, $"{item.Price}", !IsSold(item) || !inventory.CanBuy(item), true))];
+        ItemEntry?[] ForSale(ItemInfo[] items) => [.. items.Select(item => (ItemEntry?)new ItemEntry(item, $"{item.Price}", !IsSold(item) || !inventory.CanBuy(item), true))];
         supplies.Fill(ForSale(shop.Supplies));
         stock.Fill(ForSale(shop.Items));
-        bag.Fill([.. inventory.Bag.Select(entry => new ItemEntry(entry.Item, entry.Count > 1 ? $"{entry.Count}" : ""))]);
+        bag.Fill([.. inventory.Bag.Select(entry => entry is var (item, count) ? new ItemEntry(item, count > 1 ? $"{count}" : "") : (ItemEntry?)null)]);
     }
 
     private void AskToBuy(ItemInfo item)

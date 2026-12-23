@@ -34,6 +34,16 @@ public partial class ItemInfo : GameInfo
 
     public bool IsWeapon => WeaponScene is not null;
     public bool IsPotion => Health > 0 || Mana > 0;
+    public ItemKind Kind => this switch
+    {
+        { IsPotion: true } => ItemKind.POTION,
+        { Arrows: > 0 } => ItemKind.ARROWS,
+        { IsWeapon: true } => Branch == SkillBranch.RANGER ? ItemKind.BOW : ItemKind.WEAPON,
+        { Block: > 0 } => ItemKind.SHIELD,
+        { Slot: ItemSlot.RING } => ItemKind.RING,
+        { Slot: ItemSlot.NONE } => ItemKind.OTHER,
+        _ => ItemKind.ARMOUR,
+    };
     /// <summary>What a trader gives for it.</summary>
     public int SellPrice => Mathf.FloorToInt(Price * SellShare);
 
