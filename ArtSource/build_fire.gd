@@ -29,8 +29,8 @@ func _init() -> void:
 	for frame in FRAMES:
 		flame(sheet, Rect2i(Vector2i(frame * FIRE.x, 0), FIRE), Vector2.ONE, float(frame) / FRAMES)
 		flame(sheet, Rect2i(Vector2i(frame * TORCH.x, FIRE.y), TORCH), Vector2(0.36, 0.5), float(frame) / FRAMES)
-		flame(sheet, Rect2i(behind_at(frame), BEHIND), Vector2(1.45, 1.2), float(frame) / FRAMES)
-		flame(sheet, Rect2i(before_at(frame), BEFORE), Vector2(1.0, 0.6), float(frame) / FRAMES, false)
+		flame(sheet, Rect2i(behind_at(frame), BEHIND), Vector2(1.08, 0.92), float(frame) / FRAMES)
+		flame(sheet, Rect2i(before_at(frame), BEFORE), Vector2(0.78, 0.46), float(frame) / FRAMES, false)
 	post(sheet, Vector2i(FRAMES * TORCH.x, FIRE.y))
 	sheet.save_png(TARGET)
 	print("FIRE ", sheet.get_size())
