@@ -34,6 +34,7 @@ color_ramp = SubResource("GradientTexture1D_v6s2a")
 
 [node name="FireSpell" unique_id=692679486 node_paths=PackedStringArray("trailParticles") instance=ExtResource("1_4i8t2")]
 trailParticles = [NodePath("Fire"), NodePath("Embers")]
+hitRadius = 6.0
 Speed = 180.0
 
 [node name="Fire" parent="." index="0" unique_id=881746150 instance=ExtResource("2_5mer7")]
@@ -57,7 +58,6 @@ texture_scale = 1.5
 script = ExtResource("flicker")
 pictures = [ExtResource("5_wrv6e"), ExtResource("6_gtk0e"), ExtResource("7_nhqtt"), ExtResource("8_4pghb")]
 secondsPerPicture = 0.083333
-hitRadius = 6.0
 
 [node name="FlyingSound" parent="." index="3" unique_id=1634428774]
 stream = ExtResource("3_iypeu")
