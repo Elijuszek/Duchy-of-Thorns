@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/World/Managers/AmbientMusic.cs" id="1_ambient"]
+[ext_resource type="Resource" path="res://Data/Music/HarpOfPeace.tres" id="2_harp"]
+
+[node name="AmbientMusic" type="Node" node_paths=PackedStringArray("player", "silence")]
+process_mode = 3
+script = ExtResource("1_ambient")
+tracks = [ExtResource("2_harp")]
+player = NodePath("Player")
+silence = NodePath("Silence")
+
+[node name="Player" type="AudioStreamPlayer" parent="." groups=["LingeringMusic"]]
+bus = &"Music"
+
+[node name="Silence" type="Timer" parent="."]
+one_shot = true
+
+[connection signal="timeout" from="Silence" to="." method="HandleSilenceOver"]

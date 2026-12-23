@@ -4,7 +4,7 @@
 [ext_resource type="PackedScene" uid="uid://f8lmbehyroef" path="res://Scenes/UI/Components/SafeArea.tscn" id="2_safearea"]
 [ext_resource type="PackedScene" uid="uid://bnm2ajepflhro" path="res://Scenes/UI/Screens/SettingsScreen.tscn" id="3_settings"]
 [ext_resource type="AudioStream" uid="uid://cd5xmik2h76tb" path="res://Sounds/Music/Intro.ogg" id="4_intro"]
-[ext_resource type="AudioStream" uid="uid://xm41xo7l6600" path="res://Sounds/UI/dagger_drawn2-89025.mp3" id="5_dagger_d"]
+[ext_resource type="AudioStream" uid="uid://xm41xo7l6600" path="res://Sounds/SFX/UI/dagger_drawn2-89025.mp3" id="5_dagger_d"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Screens/ClassScreen.tscn" id="6_class"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Transitions/Paintings/RandomPainting.tscn" id="7_painting"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Components/SheathButton.tscn" id="8_sheath"]

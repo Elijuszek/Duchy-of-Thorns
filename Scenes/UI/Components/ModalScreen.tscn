@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://baft1clbknb4q"]
 
-[ext_resource type="AudioStream" uid="uid://bn1frmqf7bj0h" path="res://Sounds/UI/Click.wav" id="1_click"]
+[ext_resource type="AudioStream" uid="uid://bn1frmqf7bj0h" path="res://Sounds/SFX/UI/Click.wav" id="1_click"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Components/BackButton.tscn" id="2_back"]
 
 [sub_resource type="Animation" id="Animation_reset"]

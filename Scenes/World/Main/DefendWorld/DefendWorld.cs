@@ -191,6 +191,7 @@ public partial class DefendWorld : World
     {
         city.SetPeaceful(peaceful);
         villagersManager.SetHiding(!peaceful);
+        ambientMusic.SetPeaceful(peaceful);
     }
 
     private void NewWave()

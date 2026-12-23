@@ -8,8 +8,8 @@
 [ext_resource type="Resource" path="res://Data/Classes/Ranger.tres" id="6"]
 [ext_resource type="Resource" path="res://Data/Classes/Mage.tres" id="10"]
 [ext_resource type="Texture2D" uid="uid://dty1wseinclqp" path="res://Material/Particles/Lights/light.png" id="7"]
-[ext_resource type="AudioStream" uid="uid://cg0lgp31r0fmq" path="res://Sounds/Coins/coins.mp3" id="8"]
-[ext_resource type="AudioStream" uid="uid://cxsndcrv1u388" path="res://Sounds/Player/death.mp3" id="9"]
+[ext_resource type="AudioStream" uid="uid://cg0lgp31r0fmq" path="res://Sounds/SFX/Coins/coins.mp3" id="8"]
+[ext_resource type="AudioStream" uid="uid://cxsndcrv1u388" path="res://Sounds/SFX/Player/death.mp3" id="9"]
 
 [sub_resource type="Gradient" id="Gradient_ring"]
 offsets = PackedFloat32Array(0, 0.7, 0.9, 0.97, 1)

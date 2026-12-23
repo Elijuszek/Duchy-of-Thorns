@@ -8,7 +8,7 @@
 [ext_resource type="PackedScene" uid="uid://ies6baf7cj1l" path="res://Scenes/World/Capture/CapturableBase.tscn" id="6_bdpx7"]
 [ext_resource type="PackedScene" uid="uid://bu6s37trpw0yc" path="res://Scenes/World/WorldAI/AssaultWorldAI.tscn" id="7_w7fo2"]
 [ext_resource type="PackedScene" uid="uid://dev2ibts6im21" path="res://Scenes/World/Decorations/Fireplace.tscn" id="11_11c6u"]
-[ext_resource type="AudioStream" uid="uid://b6sabkubv0wcp" path="res://Sounds/Music/night.mp3" id="11_a57fy"]
+[ext_resource type="AudioStream" uid="uid://b6sabkubv0wcp" path="res://Sounds/Ambience/Night.mp3" id="11_a57fy"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Screens/BuildingScreen.tscn" id="14_building"]
 [ext_resource type="PackedScene" uid="uid://cnaph2qq470to" path="res://Scenes/UI/Screens/AssaultOverScreen.tscn" id="114_assaulto"]
 [ext_resource type="Resource" path="res://Data/Waves/Wave01.tres" id="20_wave"]
@@ -83,9 +83,6 @@ position = Vector2(1728, 1500)
 
 [node name="TroopsManager" parent="." index="5" unique_id=858280145 instance=ExtResource("3_im7qm")]
 startingCount = 5
-
-[node name="BackgroundMusic" parent="." index="6" unique_id=427711005]
-bus = &"Music"
 
 [node name="CanvasModulate" parent="." index="7" unique_id=935399723 node_paths=PackedStringArray("nightSounds")]
 color = Color(0.956863, 0.933333, 0.752941, 1)

@@ -1,8 +1,8 @@
 [gd_scene format=3 uid="uid://bu6s37trpw0yc"]
 
 [ext_resource type="Script" uid="uid://iy7ownml8i5v" path="res://Scenes/World/WorldAI/AssaultWorldAI.cs" id="2_fkv12"]
-[ext_resource type="AudioStream" uid="uid://doiu636l28mas" path="res://Sounds/Horns/DistantWarhorn1.ogg" id="3_fvcef"]
-[ext_resource type="AudioStream" uid="uid://vg51g0qem781" path="res://Sounds/Horns/DistantWarhorn2.ogg" id="4_6blm5"]
+[ext_resource type="AudioStream" uid="uid://doiu636l28mas" path="res://Sounds/SFX/Horns/DistantWarhorn1.ogg" id="3_fvcef"]
+[ext_resource type="AudioStream" uid="uid://vg51g0qem781" path="res://Sounds/SFX/Horns/DistantWarhorn2.ogg" id="4_6blm5"]
 
 [node name="AssaultWorldAI" type="Node2D" unique_id=1269737198 node_paths=PackedStringArray("warHorn")]
 script = ExtResource("2_fkv12")

@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/Actors/Models/CharacterRenderer.tscn" id="113_characters"]
 [ext_resource type="Script" path="res://Scenes/World/Scenery/Scenery.cs" id="114_scenery"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/HUD/SaveIndicator.tscn" id="115_save"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Managers/AmbientMusic.tscn" id="120_ambient"]
 
 [sub_resource type="Animation" id="Animation_q3uva"]
 resource_name = "DayNightCycle"
@@ -46,10 +47,10 @@ tracks/1/keys = {
 "transitions": PackedFloat32Array(1, 1),
 "values": [{
 "args": [],
-"method": &"UpdateNightSounds"
+"method": &"UpdateNight"
 }, {
 "args": [],
-"method": &"UpdateNightSounds"
+"method": &"UpdateNight"
 }]
 }
 
@@ -58,7 +59,7 @@ _data = {
 &"DayNightCycle": SubResource("Animation_q3uva")
 }
 
-[node name="Map" type="Node2D" unique_id=1475768139 node_paths=PackedStringArray("playerSpawn", "camera", "projectileManager", "lootManager", "effectsManager", "backgroundMusic", "gui")]
+[node name="Map" type="Node2D" unique_id=1475768139 node_paths=PackedStringArray("playerSpawn", "camera", "projectileManager", "lootManager", "effectsManager", "ambientMusic", "gui")]
 y_sort_enabled = true
 script = ExtResource("1_avmp6")
 playerSpawn = NodePath("PlayerSpawn")
@@ -66,7 +67,7 @@ camera = NodePath("Camera2D")
 projectileManager = NodePath("ProjectileManager")
 lootManager = NodePath("LootManager")
 effectsManager = NodePath("EffectsManager")
-backgroundMusic = NodePath("BackgroundMusic")
+ambientMusic = NodePath("AmbientMusic")
 gui = NodePath("GUI")
 playerScene = ExtResource("107_playerts")
 pauseMenuScene = ExtResource("108_pausescr")
@@ -93,7 +94,8 @@ bloodScene = ExtResource("111_bloodtsc")
 damagePopupScene = ExtResource("112_damagepo")
 skillRingScene = ExtResource("116_ring")
 
-[node name="BackgroundMusic" type="AudioStreamPlayer" parent="." unique_id=427711005]
+[node name="AmbientMusic" parent="." unique_id=427711005 node_paths=PackedStringArray("dayNightCycle") instance=ExtResource("120_ambient")]
+dayNightCycle = NodePath("../CanvasModulate")
 
 [node name="CanvasModulate" type="CanvasModulate" parent="." unique_id=935399723 node_paths=PackedStringArray("animationPlayer")]
 color = Color(0.889412, 0.87098, 0.699608, 1)
