@@ -62,7 +62,6 @@ var pieces := {
 	"Signpost": [CAMP, SOLID, [Rect2i(96, 676, 50, 68)], Vector2(10, 8)],
 	"NoticeBoard": [CAMP, SOLID, [Rect2i(0, 672, 48, 66)], Vector2(44, 10)],
 	"ClothesLine": [CAMP, SOLID, [Rect2i(420, 624, 312, 94), Rect2i(420, 718, 14, 20), Rect2i(718, 718, 14, 20)], Vector2(306, 8)],
-	"CookingPot": [FIRES, SOLID, [Rect2i(288, 220, 48, 72)], Vector2.ZERO],
 	"FireRing": [FIRES, FLAT, [Rect2i(145, 146, 46, 48)], Vector2.ZERO],
 	"Peg": [WALLS, SOLID, [Rect2i(384, 456, 12, 24)], Vector2.ZERO],
 	"Tent": [TENTS + "Tent.png", TREE, [], Vector2.ZERO],
@@ -70,8 +69,6 @@ var pieces := {
 	"BellTent": [TENTS + "BellTent.png", TREE, [], Vector2(110, 60)],
 	"SupplyTent": [TENTS + "SupplyTent.png", TREE, [], Vector2(110, 60)],
 }
-# Painted animations: how many pictures there are next to each other in the sheet.
-const FRAMES := {"CookingPot": 3}
 
 var used: Array[Image] = []   # what goes into the texture
 var places: Array[Rect2i] = []
@@ -89,9 +86,11 @@ func _init() -> void:
 		if not sheets.has(sheet):
 			sheets[sheet] = Image.load_from_file(PACK + sheet)
 			sheets[sheet].convert(Image.FORMAT_RGBA8)
-		made[piece] = frames_of(sheets[sheet], pieces[piece][2][0], FRAMES[piece]) if FRAMES.has(piece) else split(sheets[sheet], pieces[piece][2])
+		made[piece] = split(sheets[sheet], pieces[piece][2])
 	made["BridgeDeck"] = [bridge_deck(), null]
 	made["BridgeRail"] = split(bridge_rail(), [Rect2i(0, 0, 384, 60)])
+	# Its foot is where that of the FireRing below it is.
+	made["CookingPot"] = [trimmed(cooking_pot(sheets[FIRES]), Vector2i(25, 64)), null]
 	var atlas := pack()
 	atlas.save_png(TARGET)
 	print("ATLAS ", atlas.get_size())
@@ -112,17 +111,28 @@ func tent(piece: String) -> Array:
 		images.append([used.size() - 1, Vector2i.ZERO])
 	return images
 
-# All pictures of an animation in one strip, cut to the same size.
-func frames_of(sheet: Image, first: Rect2i, count: int) -> Array:
-	var rect := Rect2i()
-	for i in count:
-		var part := sheet.get_region(Rect2i(first.position + Vector2i(first.size.x * i, 0), first.size)).get_used_rect()
-		rect = part if i == 0 else rect.merge(part)
-	var strip := Image.create_empty(rect.size.x * count, rect.size.y, false, Image.FORMAT_RGBA8)
-	for i in count:
-		strip.blit_rect(sheet, Rect2i(first.position + Vector2i(first.size.x * i, 0) + rect.position, rect.size), Vector2i(rect.size.x * i, 0))
-	used.append(strip)
-	return [[used.size() - 1, rect.position - foot_of(sheet.get_region(first))], null]
+# The pot on its frame, without the stones and the fire that are in the same pictures of the pack. A pixel that is behind a
+# flame in one picture may be free in another. What always is behind the flames is the bottom: it is made from the row above it.
+func cooking_pot(sheet: Image) -> Image:
+	var pot := Image.create_empty(48, 72, false, Image.FORMAT_RGBA8)
+	for y in 56: for x in 48:
+		var on_frame := (y >= 7 and y <= 11) or (y < 21 and x < 7) or (y < 32 and x >= 2 and x < 6) or (y >= 32 and y < 43 and x >= 1 and x < 5) or (y >= 43 and x < 4)
+		var on_chain := y > 11 and y < 28 and ((x > 10 and x < 17) or (x > 29 and x < 37))
+		var on_pot := y > 15 and y < 34 and x > 13 and x < 34
+		if not (on_frame or on_chain or on_pot): continue
+		for k in 3:
+			var color := sheet.get_pixel(288 + 48 * k + x, 220 + y)
+			var is_flame := color.r > 0.72 and color.r - color.b > 0.3
+			var is_shine := y > 11 and not on_frame and color.r - color.b > 0.16
+			if color.a > 0.95 and not is_flame and not is_shine: pot.set_pixel(x, y, color); break
+	for x in range(14, 34):
+		var low := 34 + roundi(6 * sqrt(1 - pow((x - 23.5) / 10.0, 2)))
+		var above := pot.get_pixel(x, 33)
+		for y in range(34, low):
+			var warm := clampf((y - 33) / 7.0, 0, 1)
+			var color := above.lerp(Color(0.62, 0.30, 0.10), 0.45 * warm)
+			pot.set_pixel(x, y, color.darkened(0.45) if y == low - 1 else color)
+	return pot
 
 # Takes the shadow out of a picture. In the pack it is pure black that lets the ground shine through; outlines are solid.
 func split(sheet: Image, parts: Array) -> Array:
@@ -194,7 +204,6 @@ func write_scene(piece: String, images: Array, texture: Texture2D) -> void:
 	var kind: int = pieces[piece][1] if pieces.has(piece) else (FLAT if piece == "BridgeDeck" else SOLID)
 	var root := sprite_of(images[0], texture)
 	root.name = piece
-	root.hframes = FRAMES.get(piece, 1)
 	if kind == TREE or kind == PLANT:
 		root.set_script(load("res://Scenes/World/Scenery/SceneryObject.cs"))
 		root.set("Rustles", kind == PLANT)

@@ -7,7 +7,7 @@ texture = ExtResource("1_lnm0x")
 centered = false
 offset = Vector2(-23, -36)
 region_enabled = true
-region_rect = Rect2(860, 788, 46, 40)
+region_rect = Rect2(768, 788, 46, 40)
 
 [node name="Shadow" type="Sprite2D" parent="." unique_id=1835907333]
 show_behind_parent = true
@@ -16,4 +16,4 @@ texture = ExtResource("1_lnm0x")
 centered = false
 offset = Vector2(0, -29)
 region_enabled = true
-region_rect = Rect2(998, 788, 23, 34)
+region_rect = Rect2(500, 834, 23, 34)

@@ -23,4 +23,4 @@ texture = ExtResource("2_jvuuc")
 centered = false
 offset = Vector2(-11, -12)
 region_enabled = true
-region_rect = Rect2(950, 876, 25, 16)
+region_rect = Rect2(794, 875, 25, 16)

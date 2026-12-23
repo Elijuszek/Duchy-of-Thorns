@@ -29,4 +29,4 @@ position = Vector2(0, -256)
 texture = ExtResource("1_lorq3")
 centered = false
 region_enabled = true
-region_rect = Rect2(444, 834, 57, 35)
+region_rect = Rect2(393, 834, 57, 35)

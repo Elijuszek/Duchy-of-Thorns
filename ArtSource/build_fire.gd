@@ -1,5 +1,5 @@
 extends SceneTree
-# Draws the flames of the open fire and of a torch, and puts together the post of the torch: Sprites/World/Fire/Fire.png.
+# Draws the flames of the open fire, of the one below the cooking pot and of a torch, and puts together the post of the torch: Sprites/World/Fire/Fire.png.
 #   Godot --headless --path . --script ArtSource/build_fire.gd
 # The texture pack has three pictures of each flame. These are drawn after those, in the same colours, but there are more of
 # them and the last one goes over into the first. Everything that moves goes round a whole number of times in one loop.
@@ -10,6 +10,9 @@ const FRAMES := 16
 const FIRE := Vector2i(32, 46)
 const TORCH := Vector2i(16, 24)
 const POST := Vector2i(16, 56)
+# Around the pot, and low ones in front of it.
+const BEHIND := Vector2i(44, 46)
+const BEFORE := Vector2i(32, 23)
 
 # From the inside to the edge.
 const COLORS: Array[Color] = [Color8(255, 236, 128), Color8(255, 214, 66), Color8(255, 178, 40), Color8(255, 140, 26), Color8(236, 98, 18)]
@@ -22,21 +25,27 @@ var tongues := [
 var sparks := [[-3.0, 0.05, -3.0, 0.55], [4.0, 0.30, 3.5, 0.50], [0.0, 0.55, 2.0, 0.60], [-7.0, 0.75, 1.5, 0.45], [8.0, 0.90, -2.0, 0.45]]
 
 func _init() -> void:
-	var sheet := Image.create_empty(FIRE.x * FRAMES, FIRE.y + POST.y, false, Image.FORMAT_RGBA8)
+	var sheet := Image.create_empty(FIRE.x * FRAMES, FIRE.y + POST.y + 2 * BEHIND.y, false, Image.FORMAT_RGBA8)
 	for frame in FRAMES:
 		flame(sheet, Rect2i(Vector2i(frame * FIRE.x, 0), FIRE), Vector2.ONE, float(frame) / FRAMES)
 		flame(sheet, Rect2i(Vector2i(frame * TORCH.x, FIRE.y), TORCH), Vector2(0.36, 0.5), float(frame) / FRAMES)
+		flame(sheet, Rect2i(behind_at(frame), BEHIND), Vector2(1.45, 1.2), float(frame) / FRAMES)
+		flame(sheet, Rect2i(before_at(frame), BEFORE), Vector2(1.0, 0.6), float(frame) / FRAMES, false)
 	post(sheet, Vector2i(FRAMES * TORCH.x, FIRE.y))
 	sheet.save_png(TARGET)
 	print("FIRE ", sheet.get_size())
 
-func flame(sheet: Image, place: Rect2i, size: Vector2, time: float) -> void:
+# Eight in a row, with the low ones next to them.
+func behind_at(frame: int) -> Vector2i: return Vector2i(frame % 8 * BEHIND.x, FIRE.y + POST.y + frame / 8 * BEHIND.y)
+func before_at(frame: int) -> Vector2i: return Vector2i(8 * BEHIND.x + frame % 4 * BEFORE.x, FIRE.y + POST.y + frame / 4 * BEFORE.y)
+
+func flame(sheet: Image, place: Rect2i, size: Vector2, time: float, has_sparks := true) -> void:
 	for y in place.size.y: for x in place.size.x:
 		var at := Vector2(x + 0.5 - place.size.x / 2.0, place.size.y - y - 0.5) / size
 		var heat := heat_at(at, time)
 		if heat > 0:
 			sheet.set_pixel(place.position.x + x, place.position.y + y, COLORS[clampi(int((1 - heat) * COLORS.size()), 0, COLORS.size() - 1)])
-	for spark: Array in sparks:
+	for spark: Array in (sparks if has_sparks else []):
 		var age: float = fposmod(time - spark[1], 1.0) / spark[3]
 		if age >= 1: continue
 		var at := Vector2(spark[0] + spark[2] * age, 20 + 25 * age) * size

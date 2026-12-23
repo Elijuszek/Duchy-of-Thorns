@@ -18,4 +18,4 @@ texture = ExtResource("1_a6642")
 centered = false
 offset = Vector2(-185, -3)
 region_enabled = true
-region_rect = Rect2(419, 909, 377, 7)
+region_rect = Rect2(333, 908, 377, 7)

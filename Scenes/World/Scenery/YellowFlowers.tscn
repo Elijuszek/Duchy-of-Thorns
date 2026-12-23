@@ -7,7 +7,7 @@ texture = ExtResource("1_krfr2")
 centered = false
 offset = Vector2(-38, -36)
 region_enabled = true
-region_rect = Rect2(0, 834, 68, 40)
+region_rect = Rect2(906, 788, 68, 40)
 
 [node name="Shadow" type="Sprite2D" parent="." unique_id=1580200084]
 show_behind_parent = true
@@ -16,4 +16,4 @@ texture = ExtResource("1_krfr2")
 centered = false
 offset = Vector2(-37, -30)
 region_enabled = true
-region_rect = Rect2(503, 834, 67, 35)
+region_rect = Rect2(324, 834, 67, 35)

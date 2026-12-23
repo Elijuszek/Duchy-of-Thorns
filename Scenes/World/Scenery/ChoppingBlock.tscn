@@ -21,7 +21,7 @@ texture = ExtResource("1_gpijr")
 centered = false
 offset = Vector2(-6, -27)
 region_enabled = true
-region_rect = Rect2(173, 876, 31, 30)
+region_rect = Rect2(88, 875, 31, 30)
 
 [node name="Body" type="StaticBody2D" parent="." unique_id=119897226 groups=["Obstacles"]]
 collision_layer = 128

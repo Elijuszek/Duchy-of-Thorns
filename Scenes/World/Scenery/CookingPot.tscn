@@ -6,7 +6,6 @@
 z_index = 2
 texture = ExtResource("1_hdkvl")
 centered = false
-offset = Vector2(-22, -61)
-hframes = 3
+offset = Vector2(-25, -57)
 region_enabled = true
-region_rect = Rect2(192, 717, 144, 65)
+region_rect = Rect2(866, 717, 44, 49)

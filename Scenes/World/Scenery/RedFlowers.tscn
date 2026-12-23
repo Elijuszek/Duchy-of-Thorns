@@ -7,7 +7,7 @@ texture = ExtResource("1_jntuv")
 centered = false
 offset = Vector2(-11, -26)
 region_enabled = true
-region_rect = Rect2(206, 876, 37, 30)
+region_rect = Rect2(121, 875, 37, 30)
 
 [node name="Shadow" type="Sprite2D" parent="." unique_id=759894506]
 show_behind_parent = true
@@ -16,4 +16,4 @@ texture = ExtResource("1_jntuv")
 centered = false
 offset = Vector2(-10, -22)
 region_enabled = true
-region_rect = Rect2(288, 876, 37, 27)
+region_rect = Rect2(222, 875, 37, 27)

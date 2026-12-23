@@ -11,7 +11,7 @@ texture = ExtResource("1_o65vr")
 centered = false
 offset = Vector2(-46, -33)
 region_enabled = true
-region_rect = Rect2(267, 834, 88, 37)
+region_rect = Rect2(47, 834, 88, 37)
 
 [node name="Shadow" type="Sprite2D" parent="." unique_id=1803824528]
 show_behind_parent = true
@@ -21,7 +21,7 @@ texture = ExtResource("1_o65vr")
 centered = false
 offset = Vector2(-41, -11)
 region_enabled = true
-region_rect = Rect2(0, 909, 84, 16)
+region_rect = Rect2(821, 875, 84, 16)
 
 [node name="Body" type="StaticBody2D" parent="." unique_id=682777392 groups=["Obstacles"]]
 collision_layer = 128

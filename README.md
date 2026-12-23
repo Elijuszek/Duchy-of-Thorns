@@ -144,7 +144,7 @@ Buildings are saved by the name of their plot, and damage to the walls by the na
 - **`Scenery`** fades what hides the player (`ICover`) and makes plants rustle. The wind is in `Sway.gdshader`.
 
 `ArtSource/build_scenery.gd` packs the objects from the texture pack into one texture and writes their scenes. To add one, give it a line in that script and run it; the command is at the top. The tents are modelled and rendered by `build_tents.py`, with their shadows and flags; run `build_scenery.gd` afterwards. The flags wave with `FlagWave.gdshader`.
-- **Fires:** `Fireplace.tscn` is the open fire, and `CookingFire.tscn` is the same with a pot. Both light the ground, throw embers and set arrows on fire. `Torch.tscn` only gives light, and only at night: `DayNightCycle` tells the group `Torches`. The flames are 16 drawn frames (`Flames`), made by `ArtSource/build_fire.gd`; every fire starts at another one. Their light is a `FlickeringLight` (see "Speed"). Their particles have a `Preprocess`, so they already burn in the first picture of a map.
+- **Fires:** `Fireplace.tscn` is the open fire, and `CookingFire.tscn` is the same with a pot: wide flames behind it and low ones in front. Both light the ground, throw embers and set arrows on fire. `Torch.tscn` only gives light, and only at night: `DayNightCycle` tells the group `Torches`. The flames are 16 drawn frames (`Flames`), made by `ArtSource/build_fire.gd`; every fire starts at another one. Their light is a `FlickeringLight` (see "Speed"). Their particles have a `Preprocess`, so they already burn in the first picture of a map.
 
 ## The city
 

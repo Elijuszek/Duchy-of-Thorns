@@ -21,7 +21,7 @@ texture = ExtResource("1_p328o")
 centered = false
 offset = Vector2(17, -50)
 region_enabled = true
-region_rect = Rect2(386, 788, 42, 43)
+region_rect = Rect2(912, 717, 42, 43)
 
 [node name="Body" type="StaticBody2D" parent="." unique_id=2092486248 groups=["Obstacles"]]
 collision_layer = 8

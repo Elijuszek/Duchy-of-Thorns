@@ -32,7 +32,7 @@ position = Vector2(0, -163)
 texture = ExtResource("1_dmbwl")
 centered = false
 region_enabled = true
-region_rect = Rect2(369, 876, 36, 25)
+region_rect = Rect2(261, 875, 36, 25)
 
 [node name="Body" type="StaticBody2D" parent="." unique_id=1349462013 groups=["Obstacles"]]
 collision_layer = 8
