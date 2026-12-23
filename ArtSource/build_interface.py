@@ -287,6 +287,30 @@ def button_focus():
     line(scalloped, 2.2, 8, 1.3, light("gold", 2.6))
 
 
+def sheathed_sword():
+    """Lies with its point to the left, for a button that is its sheath. The guard is at x = 154."""
+    def blade_part(low, z):
+        return [(-px(low), 0, 0), (-px(low * 0.8), px(126), 0), (0, px(148), 0), (px(low * 0.8), px(126), 0), (px(low), 0, 0),
+                (0, 0, px(z)), (0, px(126), px(z * 0.9)), (0, px(148), 0)]
+    with at(*P(154, H / 2), turn=90):
+        art.mesh(blade_part(10.5, 5), [(0, 5, 6, 1), (1, 6, 7, 2), (4, 3, 6, 5), (3, 2, 7, 6)], steel(), False)
+        tube([(0, 0, px(4.6)), (0, px(96), px(4.4))], px(1.7), art.iron(), 8)
+        # The guard bends towards the blade.
+        tube(smooth([(-px(23), px(6), px(2)), (-px(13), 0, px(4)), (0, -px(2), px(6)), (px(13), 0, px(4)), (px(23), px(6), px(2))]),
+             lambda t: px(3.0 + 2.0 * math.sin(t * math.pi)), bright_gold())
+        for side in (-1, 1):
+            ball(side * px(23), px(6.5), px(2), px(4.2), bright_gold())
+        gem(0, -px(2), px(10), px(4.6), ruby())
+        tube([(0, -px(5), px(3)), (0, -px(62), px(3))], lambda t: px(5.6 + 1.3 * math.sin(t * math.pi)), art.leather(), 20)
+        for k in range(8):
+            with at(0, -px(11 + k * 6.4), px(3), 14):
+                tube([(-px(6.6), 0, px(2)), (0, 0, px(6.9)), (px(6.6), 0, px(2))], px(0.9), old_gold(), 6)
+        for y in (6.5, 62):
+            tube([(0, -px(y - 1.6), px(3)), (0, -px(y + 1.6), px(3))], px(7.2), bright_gold(), 20)
+        ball(0, -px(70), px(3), px(9), bright_gold())
+        gem(0, -px(70), px(11), px(5), ruby())
+
+
 def main_panel():
     plate(scalloped(5, 16), 0.1, leather(), 0.01)
     damask()
@@ -610,6 +634,7 @@ PIECES = {
     "Buttons/ButtonPressed": (160, 64, 4, 1.4, 0.5, button(old_gold, n(0.030, 0.006, 0.005), n(0.140, 0.022, 0.014), "OxbloodIn", "fire")),
     "Buttons/ButtonDisabled": (160, 64, 4, 1.4, 0, button(dull, n(0.034, 0.029, 0.027), n(0.013, 0.011, 0.010), "Grey")),
     "Buttons/ButtonFocus": (160, 64, 4, 0.6, 0.5, button_focus),
+    "Buttons/Sword": (240, 60, 4, 1.4, 0, sheathed_sword),
     "Panels/MainPanel": (264, 264, 3, 1.6, 0, main_panel),
     "Buttons/SmallNormal": (96, 44, 4, 1.2, 0, button(old_gold, n(0.080, 0.030, 0.014), n(0.030, 0.012, 0.006), "Umber", plain=True)),
     "Buttons/SmallHover": (96, 44, 4, 1.2, 0.5, button(bright_gold, n(0.180, 0.060, 0.024), n(0.060, 0.022, 0.010), "UmberLit", "gold", True)),
