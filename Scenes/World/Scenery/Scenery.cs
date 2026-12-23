@@ -9,7 +9,9 @@ public interface ICover
     Rect2 CoverArea { get; }
     /// <summary>Where it stands. Whoever is above this line is behind it.</summary>
     float GroundLine { get; }
-    /// <summary>Makes it see-through while the player is behind it.</summary>
+    /// <summary>True when it should show anybody who is behind it, instead of only the player.</summary>
+    bool ShowsEveryone => false;
+    /// <summary>Makes it see-through while somebody is behind it.</summary>
     void SetSeeThrough(bool seeThrough);
 }
 
@@ -29,6 +31,8 @@ public partial class Scenery : Node
     private static readonly List<SceneryObject> plants = [];
 
     private readonly HashSet<ICover> seenThrough = [];
+    /// <summary>What can be hidden of everybody on the ground.</summary>
+    private readonly List<Rect2> bodies = [];
     private int ticksToCheck;
 
     public static void AddCover(ICover cover) => covers.Add(cover);
@@ -44,16 +48,26 @@ public partial class Scenery : Node
         }
         ticksToCheck = CheckInterval;
 
-        Player? player = null;
+        Rect2? player = null;
+        bodies.Clear();
         foreach (Actor actor in Battlefield.Actors)
         {
-            player ??= actor as Player;
+            Vector2 feet = actor.GlobalPosition;
             if (actor.Velocity != Vector2.Zero)
             {
-                TouchPlants(actor.GlobalPosition);
+                TouchPlants(feet);
+            }
+            if (!actor.IsHighUp)
+            {
+                Rect2 body = new(feet - new Vector2(BodyWidth / 2, CharacterSprite.FullHeight), BodyWidth, CharacterSprite.FullHeight);
+                bodies.Add(body);
+                if (actor is Player)
+                {
+                    player = body;
+                }
             }
         }
-        FadeCovers(player?.GlobalPosition);
+        FadeCovers(player);
     }
 
     private static void TouchPlants(Vector2 feet)
@@ -67,16 +81,29 @@ public partial class Scenery : Node
         }
     }
 
-    private void FadeCovers(Vector2? feet)
+    private void FadeCovers(Rect2? player)
     {
         foreach (ICover cover in covers)
         {
-            bool hides = feet is Vector2 position && position.Y < cover.GroundLine
-                && cover.CoverArea.Intersects(new Rect2(position - new Vector2(BodyWidth / 2, CharacterSprite.FullHeight), BodyWidth, CharacterSprite.FullHeight));
+            bool hides = cover.ShowsEveryone ? HidesAnybody(cover) : player is Rect2 body && Hides(cover, body);
             if (hides ? seenThrough.Add(cover) : seenThrough.Remove(cover))
             {
                 cover.SetSeeThrough(hides);
             }
         }
     }
+
+    private bool HidesAnybody(ICover cover)
+    {
+        foreach (Rect2 body in bodies)
+        {
+            if (Hides(cover, body))
+            {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static bool Hides(ICover cover, Rect2 body) => body.End.Y < cover.GroundLine && cover.CoverArea.Intersects(body);
 }

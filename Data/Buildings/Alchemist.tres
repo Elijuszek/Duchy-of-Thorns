@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="BuildingInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/BuildingInfo.cs" id="building"]
+[ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="level"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Buildings/Alchemist.png" id="icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="modifier"]
+[ext_resource type="Resource" path="res://Data/Shops/Alchemist.tres" id="shop"]
+
+[sub_resource type="Resource" id="Level1"]
+script = ExtResource("level")
+Name = "Herb tent"
+Cost = 0
+Stage = 1
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Alchemist1.tscn")
+Picture = "res://Sprites/World/Buildings/Alchemist1.png"
+GoodsQuality = 1
+
+[sub_resource type="Resource" id="Level2_modifier1"]
+script = ExtResource("modifier")
+Stat = 30
+Amount = 15.0
+IsPercentage = true
+
+[sub_resource type="Resource" id="Level2"]
+script = ExtResource("level")
+Name = "Herb house"
+Cost = 200
+Stage = 2
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Alchemist2.tscn")
+Picture = "res://Sprites/World/Buildings/Alchemist2.png"
+Modifiers = [SubResource("Level2_modifier1")]
+GoodsQuality = 1
+
+[sub_resource type="Resource" id="Level3_modifier1"]
+script = ExtResource("modifier")
+Stat = 30
+Amount = 30.0
+IsPercentage = true
+
+[sub_resource type="Resource" id="Level3"]
+script = ExtResource("level")
+Name = "Laboratory"
+Cost = 600
+Stage = 3
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Alchemist3.tscn")
+Picture = "res://Sprites/World/Buildings/Alchemist3.png"
+Modifiers = [SubResource("Level3_modifier1")]
+GoodsQuality = 1
+
+[sub_resource type="Resource" id="Level4_modifier1"]
+script = ExtResource("modifier")
+Stat = 30
+Amount = 50.0
+IsPercentage = true
+
+[sub_resource type="Resource" id="Level4"]
+script = ExtResource("level")
+Name = "Observatory"
+Cost = 1800
+Stage = 4
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Alchemist4.tscn")
+Picture = "res://Sprites/World/Buildings/Alchemist4.png"
+Modifiers = [SubResource("Level4_modifier1")]
+GoodsQuality = 1
+
+[resource]
+script = ExtResource("building")
+Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3"), SubResource("Level4")]
+Shop = ExtResource("shop")
+Name = "Alchemist"
+Description = "Inside, the alchemist sells potions. In a better laboratory they learn to make every potion you drink stronger."
+Icon = ExtResource("icon")

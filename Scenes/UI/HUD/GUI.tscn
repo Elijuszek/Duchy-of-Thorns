@@ -19,6 +19,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/HUD/ManaPotionButton.tscn" id="16_mana"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/HUD/TalkButton.tscn" id="17_talk"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/HUD/InUse.tscn" id="18_inuse"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/HUD/BuildButton.tscn" id="19_build"]
 
 [sub_resource type="Animation" id="Animation_reset"]
 resource_name = "RESET"
@@ -96,7 +97,7 @@ _data = {
 &"RESET": SubResource("Animation_resetlevel")
 }
 
-[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "flashPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "attackArrows", "cancelButton", "moveJoystick", "attackJoystick", "manaBar", "manaLabel", "classIcon", "experienceBar", "classLabel", "skillButtons", "blockButton", "healthPotionButton", "manaPotionButton", "talk", "buttons", "inUse", "screens", "screensForTouch", "screensForKeys", "noticeLabel", "noticeDetailLabel", "pointsLabel")]
+[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "flashPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "attackArrows", "cancelButton", "moveJoystick", "attackJoystick", "manaBar", "manaLabel", "classIcon", "experienceBar", "classLabel", "skillButtons", "blockButton", "healthPotionButton", "manaPotionButton", "talk", "build", "buttons", "inUse", "screens", "screensForTouch", "screensForKeys", "noticeLabel", "noticeDetailLabel", "pointsLabel")]
 physics_interpolation_mode = 2
 script = ExtResource("1_gui")
 animationPlayer = NodePath("AnimationPlayer")
@@ -121,6 +122,7 @@ skillButtons = [NodePath("SafeArea/Hud/RightHand/Side/Skills/Skill1/SkillButton"
 healthPotionButton = NodePath("SafeArea/Hud/Potion/PotionButton")
 manaPotionButton = NodePath("SafeArea/Hud/ManaPotion/ManaPotionButton")
 talk = NodePath("SafeArea/Hud/Talk")
+build = NodePath("SafeArea/Hud/Build")
 buttons = [NodePath("SafeArea/Hud/Pause"), NodePath("SafeArea/Hud/Status/Screens"), NodePath("SafeArea/Hud/RightHand/Side"), NodePath("SafeArea/Hud/Potion"), NodePath("SafeArea/Hud/ManaPotion"), NodePath("SafeArea/Hud/Weapon")]
 inUse = NodePath("SafeArea/Hud/InUse")
 screens = NodePath("SafeArea/Hud/Status/Screens")
@@ -517,6 +519,31 @@ mouse_filter = 2
 
 [node name="TalkButton" parent="SafeArea/Hud/Talk/Button" instance=ExtResource("17_talk")]
 
+[node name="Build" type="VBoxContainer" parent="SafeArea/Hud"]
+visible = false
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -80.0
+offset_top = -250.0
+offset_right = 80.0
+offset_bottom = -130.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 0
+
+[node name="Button" type="Control" parent="SafeArea/Hud/Build"]
+custom_minimum_size = Vector2(80, 80)
+layout_mode = 2
+size_flags_horizontal = 4
+mouse_filter = 2
+
+[node name="BuildButton" parent="SafeArea/Hud/Build/Button" instance=ExtResource("19_build")]
+
 [node name="Weapon" type="Control" parent="SafeArea/Hud"]
 custom_minimum_size = Vector2(80, 80)
 layout_mode = 1
@@ -573,6 +600,7 @@ libraries/ = SubResource("AnimationLibrary_flash")
 [connection signal="pressed" from="SafeArea/Hud/Status/Screens/SkillTree/SkillTreeButton" to="." method="SkillTreeButtonPressed"]
 [connection signal="pressed" from="SafeArea/Hud/Status/Screens/Inventory/InventoryButton" to="." method="InventoryButtonPressed"]
 [connection signal="pressed" from="SafeArea/Hud/Talk/Button/TalkButton" to="." method="TalkButtonPressed"]
+[connection signal="pressed" from="SafeArea/Hud/Build/Button/BuildButton" to="." method="TalkButtonPressed"]
 [connection signal="SkillPressed" from="SafeArea/Hud/RightHand/Side/Skills/Skill1/SkillButton" to="." method="SkillButtonPressed"]
 [connection signal="SkillPressed" from="SafeArea/Hud/RightHand/Side/Skills/Skill2/SkillButton" to="." method="SkillButtonPressed"]
 [connection signal="SkillPressed" from="SafeArea/Hud/RightHand/Side/Skills/Skill3/SkillButton" to="." method="SkillButtonPressed"]

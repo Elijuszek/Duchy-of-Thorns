@@ -27,4 +27,7 @@ public sealed record InfoContent(string Title)
 
 /// <summary>One number: what it is now and what it becomes. Leave out the one that isn't there.</summary>
 /// <param name="Worse">True when the player loses by it.</param>
-public readonly record struct InfoRow(string Name, string Now, string Next, bool Worse = false);
+public readonly record struct InfoRow(string Name, string Now, string Next, bool Worse = false)
+{
+    public bool IsSame => Now == Next;
+}

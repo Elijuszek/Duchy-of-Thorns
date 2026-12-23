@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="BuildingInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/BuildingInfo.cs" id="building"]
+[ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="level"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Buildings/Barracks.png" id="icon"]
+[ext_resource type="Script" path="res://Scenes/World/WorldAI/UnitInfo.cs" id="unit"]
+[ext_resource type="Resource" path="res://Data/Troops/AllyFootman.tres" id="footman"]
+
+[sub_resource type="Resource" id="Level1_footman"]
+script = ExtResource("unit")
+Troop = ExtResource("footman")
+Count = 2
+
+[sub_resource type="Resource" id="Level1"]
+script = ExtResource("level")
+Name = "Soldiers' tents"
+Cost = 100
+Stage = 1
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Barracks1.tscn")
+Picture = "res://Sprites/World/Buildings/Barracks1.png"
+Garrison = [SubResource("Level1_footman")]
+
+[sub_resource type="Resource" id="Level2_footman"]
+script = ExtResource("unit")
+Troop = ExtResource("footman")
+Count = 3
+
+[sub_resource type="Resource" id="Level2"]
+script = ExtResource("level")
+Name = "Timber barracks"
+Cost = 250
+Stage = 2
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Barracks2.tscn")
+Picture = "res://Sprites/World/Buildings/Barracks2.png"
+Garrison = [SubResource("Level2_footman")]
+
+[sub_resource type="Resource" id="Level3_footman"]
+script = ExtResource("unit")
+Troop = ExtResource("footman")
+Count = 4
+
+[sub_resource type="Resource" id="Level3"]
+script = ExtResource("level")
+Name = "Stone barracks"
+Cost = 700
+Stage = 3
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Barracks3.tscn")
+Picture = "res://Sprites/World/Buildings/Barracks3.png"
+Garrison = [SubResource("Level3_footman")]
+
+[sub_resource type="Resource" id="Level4_footman"]
+script = ExtResource("unit")
+Troop = ExtResource("footman")
+Count = 6
+
+[sub_resource type="Resource" id="Level4"]
+script = ExtResource("level")
+Name = "Fortress barracks"
+Cost = 2000
+Stage = 4
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Barracks4.tscn")
+Picture = "res://Sprites/World/Buildings/Barracks4.png"
+Garrison = [SubResource("Level4_footman")]
+
+[resource]
+script = ExtResource("building")
+Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3"), SubResource("Level4")]
+Name = "Barracks"
+Description = "Trains footmen, who hold the enemy back with sword and shield."
+Icon = ExtResource("icon")

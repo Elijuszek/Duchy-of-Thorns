@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/City/WallPiece.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/WallAlong2Whole.png" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/WallAlong2Damaged.png" id="3"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/WallAlong2Rubble.png" id="4"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/WallAlong2WholeShadow.png" id="5"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/WallEnd2.png" id="6"]
+
+[sub_resource type="RectangleShape2D" id="Part_1"]
+resource_local_to_scene = true
+size = Vector2(46, 100)
+
+[node name="WallAlong2" instance=ExtResource("1")]
+isAlong = true
+
+[node name="Whole" parent="."]
+region_rect = Rect2(0, 0, 50, 242)
+texture = ExtResource("2")
+offset = Vector2(-25, -88)
+
+[node name="Damaged" parent="."]
+region_rect = Rect2(0, 0, 50, 242)
+texture = ExtResource("3")
+offset = Vector2(-25, -88)
+
+[node name="Broken" parent="."]
+region_rect = Rect2(0, 0, 91, 242)
+texture = ExtResource("4")
+offset = Vector2(-44, 0)
+
+[node name="Shadow" parent="."]
+region_rect = Rect2(0, 0, 132, 242)
+texture = ExtResource("5")
+offset = Vector2(-24, 0)
+
+[node name="Shape" parent="."]
+position = Vector2(0, 0)
+shape = SubResource("Part_1")
+
+[node name="Way" parent="."]
+position = Vector2(0, 0)
+start_position = Vector2(-45, 0)
+end_position = Vector2(45, 0)
+
+[node name="HealthBar" parent="."]
+offset_left = -32.0
+offset_top = -108
+offset_right = 32.0
+offset_bottom = -92
+
+[node name="End" type="Sprite2D" parent="."]
+z_index = 2
+texture = ExtResource("6")
+centered = false
+offset = Vector2(-25, -88)

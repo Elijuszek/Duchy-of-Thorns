@@ -23,6 +23,15 @@ public partial class Troop : Actor, IPoolable
     private const float RepathDistance = 16;
     /// <summary>An attacking troop keeps attacking until the enemy is this much further than its attack range.</summary>
     private const float KeepAttackingRatio = 1.25f;
+    /// <summary>How much further it sees and shoots from a tower.</summary>
+    private const float TowerRangeRatio = 1.5f;
+    /// <summary>How far ahead on its way it notices a closed gate.</summary>
+    private const float NoticeWallDistance = 130;
+    /// <summary>When this many attack a gate or a piece of wall, others go for one that is this close.</summary>
+    private const int EnoughAttackers = 6;
+    private const float OtherWallDistance = 260;
+    /// <summary>Archers come this close to break something down, where the city's archers can reach them.</summary>
+    private const float WallAttackDistance = 100;
     private const float FallSeconds = 0.9f;
     /// <summary>How long a dead troop stays, including the fall.</summary>
     private const float DeathSeconds = 2.5f;
@@ -33,11 +42,38 @@ public partial class Troop : Actor, IPoolable
     [Export] protected Weapon weapon = null!;
     [Export] protected Timer patrolTimer = null!;
 
+    /// <summary>For the player to read.</summary>
+    public float WeaponDamage => weapon.Damage;
+    public float SecondsBetweenAttacks => weapon.SecondsBetweenAttacks;
+    public float AttackRange => attackRange;
+
     public TroopState CurrentState { get; private set; } = TroopState.NONE;
     public Vector2 Origin { get; private set; }
     public Vector2 Destination { get; private set; }
 
     private Actor? enemy;
+    /// <summary>The closed gate or piece of wall that an enemy of the city is breaking down, or walks to for that.</summary>
+    private WallPiece? Wall
+    {
+        get;
+        set
+        {
+            if (field == value)
+            {
+                return;
+            }
+            if (IsInstanceValid(field))
+            {
+                field!.Attackers--;
+            }
+            field = value;
+            field?.Attackers += 1;
+        }
+    }
+    /// <summary>Where it attacks.</summary>
+    private Vector2 Target => Wall?.ClosestPoint(GlobalPosition) ?? enemy!.GlobalPosition;
+    public override bool ShootsOver => base.ShootsOver || (Wall is null && enemy is { IsHighUp: true });
+    private readonly Func<Actor, bool> canGoFor;
     /// <summary>What it is now; set by <see cref="Spawn"/>.</summary>
     private TroopInfo? kind;
     private int ticksToThink;
@@ -46,9 +82,13 @@ public partial class Troop : Actor, IPoolable
     private Vector2[] path = [];
     private int pathIndex;
     private Vector2 pathTarget;
+    /// <summary>Which version of the map the path was made with. It changes when something is built or broken.</summary>
+    private uint pathVersion;
     private Rid navigationMap;
     private uint collisionLayer;
     private Tween? deathTween;
+
+    public Troop() => canGoFor = CanGoFor;
 
     public override void _Ready()
     {
@@ -89,6 +129,13 @@ public partial class Troop : Actor, IPoolable
         SetState(TroopState.ADVANCE);
     }
 
+    /// <summary>Keeps it on top of a tower, where it was placed.</summary>
+    public void StandGuardOn(Watchtower tower)
+    {
+        ClimbOn(tower, GlobalPosition);
+        SetState(TroopState.GUARD);
+    }
+
     public override void _PhysicsProcess(double delta)
     {
         if (CurrentState is TroopState.NONE or TroopState.DYING)
@@ -102,8 +149,8 @@ public partial class Troop : Actor, IPoolable
             MoveAndSlide();
             return;
         }
-        // An enemy that just died is replaced at once.
-        if (--ticksToThink <= 0 || enemy is { InBattle: false })
+        // An enemy that just died is replaced at once, and so is a wall that just broke.
+        if (--ticksToThink <= 0 || enemy is { InBattle: false } || Wall is { IsStanding: false })
         {
             Think();
         }
@@ -122,9 +169,12 @@ public partial class Troop : Actor, IPoolable
                 break;
 
             case TroopState.ATTACK:
-                TurnToward(GlobalPosition.DirectionTo(enemy!.GlobalPosition));
+                TurnToward(GlobalPosition.DirectionTo(Target));
                 Attack();
-                velocity += separation * Stats.Speed;
+                if (!IsHighUp)
+                {
+                    velocity += separation * Stats.Speed;
+                }
                 break;
         }
 
@@ -136,44 +186,130 @@ public partial class Troop : Actor, IPoolable
         }
     }
 
-    /// <summary>Picks a target, and whether to chase or attack it.</summary>
+    /// <summary>Picks a target, and whether to attack it, walk to it, or break down what is in the way.</summary>
     private void Think()
     {
         ticksToThink = ThinkInterval;
         separation = Battlefield.GetSeparation(this);
-        enemy = Battlefield.FindTarget(this, enemy, Battlefield.HuntingTeam == Team ? float.MaxValue : detectionRange);
-        if (enemy is null)
+        float sight = IsHighUp ? detectionRange * TowerRangeRatio : detectionRange;
+        enemy = Battlefield.FindTarget(this, enemy, Battlefield.HuntingTeam == Team ? float.MaxValue : sight, canGoFor);
+        if (enemy is not null && IsInRange(enemy.GlobalPosition) && HasClearShot(enemy))
         {
-            if (CurrentState is TroopState.ENGAGE or TroopState.ATTACK)
+            Wall = null;
+            StartState(TroopState.ATTACK);
+        }
+        else if (IsHighUp)
+        {
+            StartState(TroopState.GUARD);
+        }
+        // When the map changes, another gate or piece of wall can be open.
+        else if (Wall is { IsStanding: true } && !IsPathOutdated && (enemy is null || Battlefield.IsWallBetween(GlobalPosition, enemy.GlobalPosition)))
+        {
+            GoForWall();
+        }
+        else
+        {
+            Wall = null;
+            Walk();
+            if (Team == Team.ENEMY && FindWallAhead() is WallPiece ahead)
             {
-                SetState(TroopState.ADVANCE);
+                Wall = ahead.Attackers < EnoughAttackers ? ahead : Battlefield.FindWall(GlobalPosition, OtherWallDistance) ?? ahead;
+                GoForWall();
             }
-            return;
-        }
-
-        Vector2 enemyPosition = enemy.GlobalPosition;
-        float range = CurrentState == TroopState.ATTACK ? attackRange * KeepAttackingRatio : attackRange;
-        if (GlobalPosition.DistanceTo(enemyPosition) <= range && HasClearShot(enemyPosition))
-        {
-            if (CurrentState != TroopState.ATTACK)
-            {
-                SetState(TroopState.ATTACK);
-            }
-            return;
-        }
-        if (CurrentState != TroopState.ENGAGE)
-        {
-            SetState(TroopState.ENGAGE);
-            FindPath(enemyPosition);
-        }
-        else if (pathIndex >= path.Length || pathTarget.DistanceTo(enemyPosition) > RepathDistance)
-        {
-            FindPath(enemyPosition);
         }
     }
 
-    /// <summary>False when something solid stands in the way of an attack; the troop then walks closer.</summary>
-    protected virtual bool HasClearShot(Vector2 target) => true;
+    /// <summary>To the enemy it has seen, or on to where it was going.</summary>
+    private void Walk()
+    {
+        if (enemy is not null)
+        {
+            WalkTo(enemy.GlobalPosition);
+        }
+        else if (CurrentState is TroopState.ENGAGE or TroopState.ATTACK)
+        {
+            SetState(TroopState.ADVANCE);
+        }
+        else if (CurrentState == TroopState.ADVANCE && IsPathOutdated)
+        {
+            FindPath(Destination);
+        }
+    }
+
+    private void WalkTo(Vector2 target)
+    {
+        if (CurrentState != TroopState.ENGAGE || pathIndex >= path.Length || IsPathOutdated || pathTarget.DistanceTo(target) > RepathDistance)
+        {
+            StartState(TroopState.ENGAGE);
+            FindPath(target);
+        }
+    }
+
+    private void GoForWall()
+    {
+        Vector2 point = Wall!.ClosestPoint(GlobalPosition);
+        if (IsWithin(Mathf.Min(attackRange, WallAttackDistance), point) && HasClearShot(point))
+        {
+            StartState(TroopState.ATTACK);
+        }
+        else
+        {
+            WalkTo(point);
+        }
+    }
+
+    private bool IsInRange(Vector2 target) => IsWithin(IsHighUp ? attackRange * TowerRangeRatio : attackRange, target);
+
+    private bool IsWithin(float range, Vector2 target) =>
+        GlobalPosition.DistanceTo(target) <= (CurrentState == TroopState.ATTACK ? range * KeepAttackingRatio : range);
+
+    /// <summary>
+    /// Leaves out who it can't get to. The city's own troops stay behind the walls while those hold, until they go
+    /// after the last enemies.
+    /// </summary>
+    private bool CanGoFor(Actor target) => CanReach(target) || (IsInRange(target.GlobalPosition) && HasClearShot(target));
+
+    private bool CanReach(Actor target) => !target.IsHighUp && !IsHighUp
+        && (Team == Team.ENEMY || Battlefield.HuntingTeam == Team || !Battlefield.IsWallBetween(GlobalPosition, target.GlobalPosition));
+
+    /// <summary>False when an attack can't reach somebody, however close; the troop then walks closer.</summary>
+    protected virtual bool HasClearShot(Actor target) => !target.IsHighUp;
+
+    /// <summary>The same for a place on a wall.</summary>
+    protected virtual bool HasClearShot(Vector2 wall) => true;
+
+    /// <summary>The first closed gate or piece of wall on its way that is close, or null.</summary>
+    private WallPiece? FindWallAhead()
+    {
+        Vector2 from = GlobalPosition;
+        float left = Mathf.Max(attackRange, NoticeWallDistance);
+        for (int i = pathIndex; i < path.Length && left > 0; i++)
+        {
+            if (Battlefield.FindWallOn(from, from.MoveToward(path[i], left)) is WallPiece wall)
+            {
+                return wall;
+            }
+            left -= from.DistanceTo(path[i]);
+            from = path[i];
+        }
+        return null;
+    }
+
+    /// <summary>The first solid thing between two places, or null.</summary>
+    protected GodotObject? FindBody(Vector2 from, Vector2 to, uint layers)
+    {
+        using PhysicsRayQueryParameters2D query = PhysicsRayQueryParameters2D.Create(from, to, layers);
+        using Godot.Collections.Dictionary hit = GetWorld2D().DirectSpaceState.IntersectRay(query);
+        return hit.Count == 0 ? null : hit["collider"].AsGodotObject();
+    }
+
+    private void StartState(TroopState state)
+    {
+        if (CurrentState != state)
+        {
+            SetState(state);
+        }
+    }
 
     private void SetState(TroopState newState)
     {
@@ -199,8 +335,11 @@ public partial class Troop : Actor, IPoolable
     {
         pathTarget = target;
         path = NavigationServer2D.MapGetPath(navigationMap, GlobalPosition, target, optimize: true);
+        pathVersion = NavigationServer2D.MapGetIterationId(navigationMap);
         pathIndex = 0;
     }
+
+    private bool IsPathOutdated => pathVersion != NavigationServer2D.MapGetIterationId(navigationMap);
 
     private bool HasArrived()
     {
@@ -289,6 +428,7 @@ public partial class Troop : Actor, IPoolable
             Globals.Instance.DropItem(item, GlobalPosition);
         }
         SetState(TroopState.DYING);
+        Wall = null;
         Battlefield.Leave(this);
         StopKnockback();
         EndStun();
@@ -317,6 +457,11 @@ public partial class Troop : Actor, IPoolable
         Battlefield.Leave(this);
         SetState(TroopState.NONE);
         enemy = null;
+        Wall = null;
+        if (IsHighUp)
+        {
+            ClimbOff();
+        }
         separation = Vector2.Zero;
         StopKnockback();
         EndStun();

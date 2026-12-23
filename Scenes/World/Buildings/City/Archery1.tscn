@@ -1,0 +1,67 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/Buildings/CityRoom.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Archery1Shadow.png" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Archery1.png" id="3"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Archery1Door.png" id="4"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Archery1Inside.png" id="5"]
+[ext_resource type="Material" path="res://Material/Shaders/FlagWave.tres" id="6"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Pennant.png" id="7"]
+
+[sub_resource type="RectangleShape2D" id="Part_1"]
+size = Vector2(53, 4.1)
+
+[node name="Archery1" instance=ExtResource("1")]
+
+[node name="Shadow" parent="."]
+texture = ExtResource("2")
+offset = Vector2(-202, -203)
+
+[node name="Outside" parent="."]
+texture = ExtResource("3")
+offset = Vector2(-203, -251)
+
+[node name="Doorstep" parent="."]
+position = Vector2(-92, 25)
+
+[node name="Door" parent="Outside"]
+texture = ExtResource("4")
+offset = Vector2(-123, -60)
+
+[node name="Inside" parent="."]
+texture = ExtResource("5")
+offset = Vector2(-183, -197)
+
+[node name="TraderSpot" parent="."]
+position = Vector2(-67, -68)
+
+[node name="Doorway" parent="."]
+position = Vector2(-92, -2.05)
+shape = SubResource("Part_1")
+
+[node name="Room" parent="InsideArea"]
+polygon = PackedVector2Array(-173, -2.1, -11, -2.1, -11, -111.2, -173, -111.2)
+
+[node name="Wall1" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-163.3, -86, -98.9, -86, -98.9, -106.7, -163.3, -106.7)
+
+[node name="Wall2" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-71.3, -87.5, -16.1, -87.5, -16.1, -108.2, -71.3, -108.2)
+
+[node name="Wall3" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-118.5, -0, -179.4, -0, -179.4, -115.3, -4.6, -115.3, -4.6, -0, -65.5, -0, -65.5, -4.1, -11, -4.1, -11, -111.2, -173, -111.2, -173, -4.1, -118.5, -4.1)
+
+[node name="Wall4" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(30.8, -5.9, 38.2, -5.9, 38.2, -174.5, 30.8, -174.5)
+
+[node name="Wall5" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(180.3, -5.9, 187.7, -5.9, 187.7, -174.5, 180.3, -174.5)
+
+[node name="Wall6" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(34.5, -137.5, 184, -137.5, 184, -177.4, 34.5, -177.4)
+
+[node name="Flag1" type="Sprite2D" parent="Outside"]
+material = ExtResource("6")
+texture = ExtResource("7")
+centered = false
+offset = Vector2(-91, -142)

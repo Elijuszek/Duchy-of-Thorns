@@ -1,0 +1,10 @@
+{
+ "name": "WallEnd2",
+ "Outside": [
+  -25,
+  -88
+ ],
+ "walls": [],
+ "smoke": [],
+ "flags": []
+}

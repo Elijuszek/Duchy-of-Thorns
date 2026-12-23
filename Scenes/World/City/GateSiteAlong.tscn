@@ -1,0 +1,18 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/City/WallSite.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Scenes/World/City/TowerPlace.tscn" id="2"]
+
+[node name="GateSiteAlong" node_paths=PackedStringArray("marker") instance=ExtResource("1")]
+Shape = 3
+marker = NodePath("Marker")
+markerArea = Rect2(-39, -232, 78, 232)
+
+[node name="Marker" type="Node2D" parent="." index="0"]
+y_sort_enabled = true
+
+[node name="TowerPlace1" parent="Marker" index="0" instance=ExtResource("2")]
+position = Vector2(0, 0)
+
+[node name="TowerPlace2" parent="Marker" index="1" instance=ExtResource("2")]
+position = Vector2(0, -168)

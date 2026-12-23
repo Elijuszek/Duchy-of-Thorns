@@ -14,7 +14,6 @@ Style = 1
 [node name="Area2D" type="Area2D" parent="." index="0" unique_id=489006317]
 collision_layer = 0
 collision_mask = 7
-monitorable = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" index="0" unique_id=1078162920]
 position = Vector2(30, 0)

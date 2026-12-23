@@ -1,0 +1,58 @@
+[gd_resource type="Resource" script_class="BuildingInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/BuildingInfo.cs" id="building"]
+[ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="level"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Buildings/Stables.png" id="icon"]
+[ext_resource type="Script" path="res://Scenes/Data/StatModifier.cs" id="modifier"]
+
+[sub_resource type="Resource" id="Level1_modifier1"]
+script = ExtResource("modifier")
+Stat = 3
+Amount = 5.0
+IsPercentage = true
+
+[sub_resource type="Resource" id="Level1"]
+script = ExtResource("level")
+Name = "Horse shed"
+Cost = 200
+Stage = 2
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Stables1.tscn")
+Picture = "res://Sprites/World/Buildings/Stables1.png"
+Modifiers = [SubResource("Level1_modifier1")]
+
+[sub_resource type="Resource" id="Level2_modifier1"]
+script = ExtResource("modifier")
+Stat = 3
+Amount = 8.0
+IsPercentage = true
+
+[sub_resource type="Resource" id="Level2"]
+script = ExtResource("level")
+Name = "Stables"
+Cost = 600
+Stage = 3
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Stables2.tscn")
+Picture = "res://Sprites/World/Buildings/Stables2.png"
+Modifiers = [SubResource("Level2_modifier1")]
+
+[sub_resource type="Resource" id="Level3_modifier1"]
+script = ExtResource("modifier")
+Stat = 3
+Amount = 12.0
+IsPercentage = true
+
+[sub_resource type="Resource" id="Level3"]
+script = ExtResource("level")
+Name = "Royal stables"
+Cost = 1600
+Stage = 4
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Stables3.tscn")
+Picture = "res://Sprites/World/Buildings/Stables3.png"
+Modifiers = [SubResource("Level3_modifier1")]
+
+[resource]
+script = ExtResource("building")
+Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3")]
+Name = "Stables"
+Description = "Horses carry everything heavy, so you walk faster."
+Icon = ExtResource("icon")

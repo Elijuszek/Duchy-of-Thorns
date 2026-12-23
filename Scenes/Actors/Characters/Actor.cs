@@ -10,6 +10,11 @@ public partial class Actor : CharacterBody2D
 	public CharacterStats Stats { get; } = new();
 	/// <summary>True while troops can see and attack this actor. Set by <see cref="Battlefield"/>.</summary>
 	public bool InBattle { get; set; }
+	/// <summary>The tower it stands on, where melee weapons don't reach. Null on the ground.</summary>
+	public Watchtower? Tower { get; private set; }
+	public bool IsHighUp => Tower is not null;
+	/// <summary>True when its shots go over walls and trees.</summary>
+	public virtual bool ShootsOver => IsHighUp;
 	/// <summary>Where it walks.</summary>
 	public Vector2 Direction { get; set; }
 	/// <summary>Where it looks and attacks, on the screen. The body itself never rotates; its picture, weapon and hit area do.</summary>
@@ -30,6 +35,9 @@ public partial class Actor : CharacterBody2D
 	private Tween? knockbackTween;
 	private const float FlinchSeconds = 0.35f;
 	private float stunLeft;
+	/// <summary>Its collision layer and mask while it isn't on a tower.</summary>
+	private uint groundLayer;
+	private uint groundMask;
 	/// <summary>While stunned it can't walk, attack or use skills.</summary>
 	public bool IsStunned => stunLeft > 0;
 
@@ -50,8 +58,40 @@ public partial class Actor : CharacterBody2D
 		return new Hit(critical ? damage * Stats[StatType.CRITICAL_DAMAGE] : damage, type, Team, this, stunSeconds * Stats[StatType.STUN_DURATION], critical);
 	}
 
+	/// <summary>Puts it on top of a tower. Nothing on the ground is in its way there, and it isn't in the way of who walks behind the tower.</summary>
+	public void ClimbOn(Watchtower tower, Vector2 position)
+	{
+		Tower = tower;
+		groundLayer = CollisionLayer;
+		groundMask = CollisionMask;
+		CollisionLayer = 0;
+		CollisionMask = 0;
+		// In front of the picture of the tower, which stands closer to the camera.
+		ZIndex++;
+		GlobalPosition = position;
+		ResetPhysicsInterpolation();
+	}
+
+	/// <summary>Puts it back on the ground, in front of the door.</summary>
+	public void ClimbOff()
+	{
+		if (IsInstanceValid(Tower))
+		{
+			GlobalPosition = Tower!.Doorstep;
+			ResetPhysicsInterpolation();
+		}
+		ZIndex--;
+		CollisionLayer = groundLayer;
+		CollisionMask = groundMask;
+		Tower = null;
+	}
+
 	public void HandleKnockback(float amount, Vector2 impactPosition)
 	{
+		if (IsHighUp)
+		{
+			return;
+		}
 		Vector2 direction = impactPosition.DirectionTo(GlobalPosition);
 		float strength = Mathf.Clamp(amount, 5f, 20000f);
 		knockback = direction * strength;

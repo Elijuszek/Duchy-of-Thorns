@@ -1,0 +1,14 @@
+{
+ "name": "WallAlong1Whole",
+ "Outside": [
+  -8,
+  -199
+ ],
+ "Shadow": [
+  -14,
+  -121
+ ],
+ "walls": [],
+ "smoke": [],
+ "flags": []
+}

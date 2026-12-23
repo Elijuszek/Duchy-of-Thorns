@@ -1,0 +1,56 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/Buildings/CityRoom.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/WizardTower4Shadow.png" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/WizardTower4.png" id="3"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/WizardTower4Door.png" id="4"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/WizardTower4Inside.png" id="5"]
+
+[sub_resource type="RectangleShape2D" id="Part_1"]
+size = Vector2(48.4, 8.6)
+
+[node name="WizardTower4" instance=ExtResource("1")]
+
+[node name="Shadow" parent="."]
+texture = ExtResource("2")
+offset = Vector2(-95, -286)
+
+[node name="Outside" parent="."]
+texture = ExtResource("3")
+offset = Vector2(-107, -441)
+
+[node name="Doorstep" parent="."]
+position = Vector2(0, 25)
+
+[node name="Door" parent="Outside"]
+texture = ExtResource("4")
+offset = Vector2(-28, -67)
+
+[node name="Inside" parent="."]
+texture = ExtResource("5")
+offset = Vector2(-93, -213)
+
+[node name="TraderSpot" parent="."]
+position = Vector2(7, -70)
+
+[node name="Doorway" parent="."]
+position = Vector2(0, -4.3)
+shape = SubResource("Part_1")
+
+[node name="Room" parent="InsideArea"]
+polygon = PackedVector2Array(81, -59.1, 74.8, -79.1, 57.2, -95.9, 31, -107.2, 0, -111.2, -31, -107.2, -57.2, -95.9, -74.8, -79.1, -81, -59.1, -74.8, -39.2, -57.2, -22.3, -31, -11.1, -0, -7.1, 31, -11.1, 57.2, -22.3, 74.8, -39.2)
+
+[node name="Wall1" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-64.4, 13.3, -46, 13.3, -46, 3, -64.4, 3)
+
+[node name="Wall2" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(46, 13.3, 64.4, 13.3, 64.4, 3, 46, 3)
+
+[node name="Wall3" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-48.3, -94.6, 2.3, -94.6, 2.3, -103.5, -48.3, -103.5)
+
+[node name="Wall4" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(36.8, -81.3, 59.8, -81.3, 59.8, -96.1, 36.8, -96.1)
+
+[node name="Wall5" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(24.2, -2.1, 48.3, -8.8, 68.6, -19.7, 83.1, -33.8, 90.9, -50, 91.2, -67, 84, -83.3, 69.9, -97.6, 50, -108.8, 26.1, -115.8, 0, -118.3, -26.1, -115.8, -50, -108.8, -69.9, -97.6, -84, -83.3, -91.2, -67, -90.9, -50, -83.1, -33.8, -68.6, -19.7, -48.3, -8.8, -24.2, -2.1, -21.3, -8.9, -42.5, -14.9, -60.3, -24.4, -73.2, -36.9, -80, -51.1, -80.2, -66, -73.9, -80.4, -61.5, -93, -44, -102.8, -23, -109, 0, -111.2, 23, -109, 44, -102.8, 61.5, -93, 73.9, -80.4, 80.2, -66, 80, -51.1, 73.2, -36.9, 60.3, -24.4, 42.5, -14.9, 21.3, -8.9)

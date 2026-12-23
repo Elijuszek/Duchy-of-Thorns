@@ -1,0 +1,10 @@
+{
+ "name": "WallAcross2Rubble",
+ "Outside": [
+  -119,
+  -50
+ ],
+ "walls": [],
+ "smoke": [],
+ "flags": []
+}

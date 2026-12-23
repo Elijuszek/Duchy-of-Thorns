@@ -1,0 +1,39 @@
+[gd_resource type="Resource" script_class="BuildingInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/BuildingInfo.cs" id="building"]
+[ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="level"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Buildings/Walls.png" id="icon"]
+
+[sub_resource type="Resource" id="Level1"]
+script = ExtResource("level")
+Name = "Palisade"
+Cost = 300
+Stage = 2
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/WallAcross1.tscn", "res://Scenes/World/Buildings/City/WallAlong1.tscn", "res://Scenes/World/Buildings/City/GateAcross1.tscn", "res://Scenes/World/Buildings/City/GateAlong1.tscn", "res://Scenes/World/Buildings/City/WallCorner1.tscn")
+Picture = "res://Sprites/World/Buildings/GateAcross1.png"
+Health = 900.0
+
+[sub_resource type="Resource" id="Level2"]
+script = ExtResource("level")
+Name = "Stone wall"
+Cost = 1200
+Stage = 3
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/WallAcross2.tscn", "res://Scenes/World/Buildings/City/WallAlong2.tscn", "res://Scenes/World/Buildings/City/GateAcross2.tscn", "res://Scenes/World/Buildings/City/GateAlong2.tscn", "res://Scenes/World/Buildings/City/WallCorner2.tscn")
+Picture = "res://Sprites/World/Buildings/GateAcross2.png"
+Health = 2200.0
+
+[sub_resource type="Resource" id="Level3"]
+script = ExtResource("level")
+Name = "High wall"
+Cost = 3500
+Stage = 4
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/WallAcross3.tscn", "res://Scenes/World/Buildings/City/WallAlong3.tscn", "res://Scenes/World/Buildings/City/GateAcross3.tscn", "res://Scenes/World/Buildings/City/GateAlong3.tscn", "res://Scenes/World/Buildings/City/WallCorner3.tscn")
+Picture = "res://Sprites/World/Buildings/GateAcross3.png"
+Health = 5000.0
+
+[resource]
+script = ExtResource("building")
+Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3")]
+Name = "Walls"
+Description = "Walls and gates around the whole city. Your people walk through the gates, and enemies have to break in. What they damage stays damaged until you repair it."
+Icon = ExtResource("icon")

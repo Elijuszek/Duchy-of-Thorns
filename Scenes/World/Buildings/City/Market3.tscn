@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/Buildings/CityBuilding.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Market3Shadow.png" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Market3.png" id="3"]
+
+[node name="Market3" instance=ExtResource("1")]
+
+[node name="Shadow" parent="."]
+texture = ExtResource("2")
+offset = Vector2(-146, -319)
+
+[node name="Outside" parent="."]
+texture = ExtResource("3")
+offset = Vector2(-152, -399)
+
+[node name="Doorstep" parent="."]
+position = Vector2(0, -9)
+
+[node name="Wall1" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-133.4, -100.5, 133.4, -100.5, 133.4, -212.9, -133.4, -212.9)
+
+[node name="Wall2" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-138, -26.6, -36.8, -26.6, -36.8, -66.5, -138, -66.5)
+
+[node name="Wall3" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(36.8, -26.6, 138, -26.6, 138, -66.5, 36.8, -66.5)

@@ -2,6 +2,5 @@
 
 [ext_resource type="Script" uid="uid://dqqfelcs7l12p" path="res://Scenes/World/WorldAI/DefendWorldAI.cs" id="2"]
 
-[node name="WorldAI" type="Node2D" unique_id=586791405 node_paths=PackedStringArray("garrisons")]
+[node name="WorldAI" type="Node2D" unique_id=586791405]
 script = ExtResource("2")
-garrisons = []

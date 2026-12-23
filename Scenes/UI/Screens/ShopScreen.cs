@@ -20,19 +20,22 @@ public partial class ShopScreen : CanvasLayer
     [Export] private AudioStreamPlayer coins = null!;
 
     private Player player = null!;
+    private BuildSite building = null!;
     private ShopInfo shop = null!;
 
-    public void Initialize(Player player, ShopInfo shop)
+    /// <param name="building">Where the trader lives. The better it is, the better are the goods.</param>
+    public void Initialize(Player player, BuildSite building)
     {
         this.player = player;
-        this.shop = shop;
+        this.building = building;
+        shop = building.Info.Shop!;
         GetTree().Paused = true;
         shopIcon.Texture = shop.Icon;
         nameLabel.Text = shop.Name;
         quiver.Visible = shop.Supplies.Any(item => item.Arrows > 0);
         foreach (ItemGrid grid in new[] { supplies, stock })
         {
-            grid.Explain(popup, item => ItemText.Describe(player, item, ItemPlace.SHOP));
+            grid.Explain(popup, Describe);
             grid.ItemPressed += AskToBuy;
             grid.Accepts = from => bag.IsAncestorOf(from);
             grid.Dropped += from => Sell(from.Item!, 1);
@@ -68,12 +71,24 @@ public partial class ShopScreen : CanvasLayer
         }
     }
 
+    private bool IsSold(ItemInfo item) => item.Quality <= building.CurrentLevel!.GoodsQuality;
+
+    /// <summary>Something for sale, and which building it needs when this one is too small.</summary>
+    private InfoContent Describe(ItemInfo item)
+    {
+        InfoContent content = ItemText.Describe(player, item, ItemPlace.SHOP);
+        return IsSold(item) ? content : content with
+        {
+            Missing = [.. content.Missing, $"{building.Info.Name.ToLowerInvariant()} level {building.Info.LevelFor(item.Quality)}"],
+        };
+    }
+
     private void Refresh()
     {
         Inventory inventory = player.Inventory;
         goldLabel.Text = player.Gold.ToString(CultureInfo.InvariantCulture);
         arrowsLabel.Text = player.Quiver.Count.ToString(CultureInfo.InvariantCulture);
-        ItemEntry[] ForSale(ItemInfo[] items) => [.. items.Select(item => new ItemEntry(item, $"{item.Price}", !inventory.CanBuy(item), true))];
+        ItemEntry[] ForSale(ItemInfo[] items) => [.. items.Select(item => new ItemEntry(item, $"{item.Price}", !IsSold(item) || !inventory.CanBuy(item), true))];
         supplies.Fill(ForSale(shop.Supplies));
         stock.Fill(ForSale(shop.Items));
         bag.Fill([.. inventory.Bag.Select(entry => new ItemEntry(entry.Item, entry.Count > 1 ? $"{entry.Count}" : ""))]);
@@ -84,7 +99,7 @@ public partial class ShopScreen : CanvasLayer
         popup.Close();
         click.Play();
         Inventory inventory = player.Inventory;
-        InfoContent content = ItemText.Describe(player, item, ItemPlace.SHOP);
+        InfoContent content = Describe(item);
         if (item.Slot == ItemSlot.NONE)
         {
             question.Ask(content, inventory.MostToBuy(item), Math.Max(item.Arrows, 1), new ItemAnswer("Buy", count => Buy(item, count)));

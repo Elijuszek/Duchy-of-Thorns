@@ -238,7 +238,7 @@ public partial class World : Node2D
     }
 
     /// <summary>True when the player is there and no other screen is open.</summary>
-    private bool CanOpenScreen => player is { IsDying: false } && !GetTree().Paused;
+    protected bool CanOpenScreen => player is { IsDying: false } && !GetTree().Paused;
 
     public void OpenInventory()
     {
@@ -251,7 +251,8 @@ public partial class World : Node2D
         screen.Initialize(player!);
     }
 
-    public void OpenShop(ShopInfo shop)
+    /// <param name="building">Where the trader lives.</param>
+    public void OpenShop(BuildSite building)
     {
         if (!CanOpenScreen)
         {
@@ -259,7 +260,7 @@ public partial class World : Node2D
         }
         ShopScreen screen = shopScene.Instantiate<ShopScreen>();
         AddChild(screen);
-        screen.Initialize(player!, shop);
+        screen.Initialize(player!, building);
     }
 
     public void OpenSkillTree()

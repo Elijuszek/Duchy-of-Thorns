@@ -1,0 +1,19 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/Buildings/CityBuilding.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/WallCorner1Shadow.png" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/WallCorner1.png" id="3"]
+
+[node name="WallCorner1" instance=ExtResource("1")]
+collision_layer = 72
+
+[node name="Shadow" parent="."]
+texture = ExtResource("2")
+offset = Vector2(-47, -107)
+
+[node name="Outside" parent="."]
+texture = ExtResource("3")
+offset = Vector2(-44, -142)
+
+[node name="Wall1" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-39.1, -0, 39.1, -0, 39.1, -47.3, -39.1, -47.3)

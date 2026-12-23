@@ -37,6 +37,8 @@ public partial class CharacterSprite : Node2D
     private static readonly float[] cycleSeconds = [1.57f, 0.8f, 0.667f];
 
     [Export] private Sprite2D sprite = null!;
+    /// <summary>Only there together with the figure, which can have to wait for its outfit.</summary>
+    [Export] private Sprite2D shadow = null!;
 
     private CharacterModel? model;
     private CharacterRenderer? renderer;
@@ -118,6 +120,7 @@ public partial class CharacterSprite : Node2D
         sprite.Texture = texture;
         sprite.RegionRect = region;
         sprite.Show();
+        shadow.Show();
     }
 
     /// <summary>Called by the renderer.</summary>
@@ -126,6 +129,7 @@ public partial class CharacterSprite : Node2D
         Cell = -1;
         model = null;
         sprite.Hide();
+        shadow.Hide();
     }
 
     /// <summary>Stands still, walks or runs, depending on the speed in pixels per second.</summary>

@@ -48,7 +48,7 @@ An `ItemInfo` in `Data/Items` is something to wear, a potion, or a bundle of arr
 - `Player.Inventory` does everything with items: wear, take off, drink, buy, sell and pick up. `MissingFor` gives the class level that is still needed, as text, and `MostToBuy` how many the player can buy with their level, gold and room. `Player.Equip` only puts something on, without the bag; use it for tests.
 - `Player.Quiver` holds the arrows for every bow, at most 100. Troops have no quiver and never run out.
 - A `ShopInfo` in `Data/Shops` lists what a trader sells: `Supplies` on top, and `Items` in rows of five, so put the five qualities of a kind together. Selling gives 40% of the price.
-- **Traders** are the children of `Traders` in `DefendWorld`, each with a shop and a look. They are there in peace. Close to one, or with the mouse on them, their name shows. F opens the shop, and so does a double click from any distance. On a touch screen there is a button; for keyboard and mouse it can be turned on in the settings.
+- **Traders** are the children of `Traders` in `DefendWorld`. Each has a look and a `Home`: the plot of the building they live in. That building says what they sell (`Shop` in its `BuildingInfo`), and its level says up to which quality (`GoodsQuality`). Better goods are grey, and their description says which level of the building they need. The player can only talk to them inside, so in peace. Close to one, or with the mouse on them, their name shows. F opens the shop, and so does a double click. On a touch screen there is a button; for keyboard and mouse it can be turned on in the settings.
 - **Drops:** a `TroopInfo` with `DropChance` and `Drops` sometimes leaves an item. The more expensive, the rarer. What is still on the ground after a wave is given to the player.
 
 The damage of a weapon is multiplied with the melee, arrow or magic multiplier of who holds it (`Weapon.AttackDamage`). That result is the attack damage in the inventory; the damage in the description of an item is without it.
@@ -71,19 +71,22 @@ With keyboard and mouse, the player can turn the buttons of the HUD off (`Contro
 
 Troops decide what to do in `Troop.Think`, five times per second, each starting at a random moment. That is where targets, paths and distances between troops are worked out. Keep new troop logic there instead of in every physics tick, and use `Battlefield` to find others instead of an `Area2D`.
 
+- **Walls:** an enemy who finds a closed gate or a piece of wall on its way breaks it first. The troops of the city stay behind the walls while those hold, until they go after the last enemies. `Battlefield` knows every piece, so nobody needs a physics ray to look for walls.
+- **Towers:** somebody on a watchtower is `IsHighUp`. Swords don't reach them, and their shots fly over walls and trees. Archers there also see and shoot further.
+
 ## The game cycle
 
 `DefendWorld` goes round in `GamePhase`: peace, wave, result, and peace again.
 
-- **Peace:** the player starts the next wave. Doors are open, the villagers walk around and the traders are at their places.
-- **Wave:** doors are closed after everyone inside is moved out, and the villagers and traders hide. The wave is lost when the main tent falls: when more enemies than defenders stay near it for too long (`captureTime`). A player who dies can respawn at the tent, after a wait that grows with each death in the wave (`respawnWait` and the two next to it).
-- **Result:** gold is settled and saved before the result is shown. A lost wave is played again, without its reward.
+- **Peace:** the player shops, builds, upgrades and repairs, and starts the next wave. Doors and gates are open, and the villagers walk around.
+- **Wave:** doors are closed after everyone inside is moved out, and the villagers hide. The wave is lost when the main building falls: when more enemies than defenders stay near it for too long (`captureTime`). A player who dies can respawn in front of it, after a wait that grows with each death in the wave (`respawnWait` and the two next to it).
+- **Result:** gold is settled and saved before the result is shown. A lost wave is played again, without its reward. The buildings pay their income after every wave, also a lost one.
 
-A `WaveInfo` is a list of `WaveGroup`s that arrive one after another and take turns on the roads the wave uses. An arrow (`AttackArrow`) warns five seconds before each one. When no enemies are left, the next group comes sooner. When the last few don't come to the tent, the allies go after them (`Battlefield.HuntingTeam`).
+A `WaveInfo` is a list of `WaveGroup`s that arrive one after another and take turns on the roads the wave uses. An arrow (`AttackArrow`) warns five seconds before each one. When no enemies are left, the next group comes sooner. When the last few don't come to the main building, the allies go after them (`Battlefield.HuntingTeam`).
 
-**Doors:** an `EnterableBuilding` under `DefendWorldAI` closes when it has a closed door, a doorway shape and a doorstep. Turn off `Closes In Wave` for towers and other places to fight from.
+**Doors:** an `EnterableBuilding` on a plot closes when it has a closed door, a doorway shape and a doorstep. Turn off `Closes In Wave` for places to fight from. Watchtowers are not such buildings: their door never closes.
 
-**Villagers:** the markers under `Villagers` in `DefendWorld` are the spots where they stand, looking along the marker, and the homes they run to. Keep more spots than villagers.
+**Villagers:** the markers under `Villagers/Spots` in `DefendWorld` are where they stand, looking along the marker. When a wave starts they run to the closest door. Houses and the main building bring more of them, so keep more spots than villagers.
 
 ## Saves
 
@@ -93,21 +96,37 @@ The game saves itself. Call `World.Autosave()` after anything the player would h
 
 `SaveData.cs` has the save format. When a record changes shape, bump `SaveFile.CurrentVersion` and add a step to `SaveJsonContext.Upgrades`. A new parameter with a default value doesn't need that.
 
+Buildings are saved by the name of their plot, and damage to the walls by the name of the piece. Renaming one of those nodes needs an upgrade step too.
+
 ## The map
 
-`Scenes/World/Main/DefendWorld/CityMap.tscn` is the ground and everything on it, 72 x 54 tiles of 48 pixels. `DefendWorld` adds the game: the main tent, buildings, waves and enemy paths.
+`Scenes/World/Main/DefendWorld/CityMap.tscn` is the ground and everything on it, 72 x 54 tiles of 48 pixels, with the plots and walls of the city. `DefendWorld` adds the game: waves, traders, villagers and enemy paths.
 
 - **Ground:** the layers under `Tiles` share `WorldTiles.tres`. Its terrains (dirt, stone road, water, tall grass and so on) pick the right edges, so paint with the Terrains tab of the TileMap editor.
 - **Objects:** drag scenes from `Scenes/World/Scenery` into one of the groups in the map. Their origin is where they stand. The world sorts everything by Y, so a parent of such objects needs `Y Sort Enabled`.
-- **Draw order (z):** ground -1, things that lie flat 0, shadows 1, characters and tall objects 2, projectiles and damage numbers 3.
+- **Draw order (z):** ground -1, things that lie flat 0, shadows 1, characters and tall objects 2, projectiles and damage numbers 3, the front of a tower's platform 4, names 5. Somebody on a tower is one higher than on the ground.
 - **Shadows** are separate sprites named `Shadow`, split from the painted ones, so they can be moved or replaced.
-- **Building plots:** `BuildingPlot` marks where a building can stand. Its origin is the middle of the front, like that of a building. The strip just outside the plots is kept free for the city wall.
-- **Enemy paths:** after moving anything that blocks the way, select `NavigationRegion2D` in `DefendWorld` and press Bake. It reads the bodies in the `Obstacles` group. Collision layer 4 stops people and arrows; layer 8 (the river and low things) stops only people. Ranged troops walk closer when something on layer 4 blocks their shot.
+- **Enemy paths:** `City.FindPaths` calculates them at the start of a game and after something is built, on another thread. It reads the bodies in the `Obstacles` group, so there is nothing to bake in the editor.
+- **Collision layers:** 4 stops people and arrows, 7 (walls and gates) stops enemies and their arrows, and 8 (the river and low things) stops only people. Ranged troops walk closer when something blocks their shot.
 - **Entrances:** enemies come from the markers under `Entrances`. A wave's `AttackDirections` says how many of them it uses, picked at random.
 - **`Scenery`** fades what hides the player (`ICover`) and makes plants rustle. The wind is in `Sway.gdshader`.
 
 `ArtSource/build_scenery.gd` packs the objects from the texture pack into one texture and writes their scenes. To add one, give it a line in that script and run it; the command is at the top. The tents are modelled and rendered by `build_tents.py`, with their shadows and flags; run `build_scenery.gd` afterwards. The flags wave with `FlagWave.gdshader`.
 - **Fires:** `Fireplace.tscn` is the open fire, and `CookingFire.tscn` is the same with a pot. Both light the ground, throw embers and set arrows on fire.
+
+## The city
+
+The camp grows into a village, a town and a city. The level of the main building is the stage (`City.Stage`), and it decides what else can be built.
+
+- **Buildings are resources** in `Data/Buildings`. A `BuildingInfo` has a `BuildingLevel` for each level: its price, the stage it needs, its scenes and picture, and what it gives. That can be troops in every wave (`Garrison`), gold after a wave (`Income`), better goods (`GoodsQuality`), stats for the player (`Modifiers`), `Villagers`, and `Health` for walls. What the player reads about them is made from those numbers in `BuildingText`. Scenes and pictures are paths, so only what stands there takes memory.
+- **Plots:** each `BuildingPlot` under `Plots` in the map is the place for one building. Its origin is the middle of the front, like that of a building. `Start Level` is what stands there in a new game, and `Look` picks one of the scenes of a level, so not every house is the same.
+- **Building:** close to a plot, F or the hammer button opens `BuildingScreen`, and so does a double click from any distance. `City` takes the gold, puts the building up, moves the player out of its way and looks for new paths.
+- **Walls:** the children of `Walls` are the places for the pieces, corners and gates (`WallSite`). While there are none, pegs show where the gates come, and the player can build the walls there. They are built and upgraded together, but every piece has its own health. Damage stays until the walls are repaired or upgraded. Repairing costs half the price of the level when everything is broken, and less when less is. After that, new paths are made, like after building.
+- **Gates:** they are open in peace. During a wave they open for the people of the city while no enemy is near, and even a closed one doesn't stop the player or the troops. Enemies have to break the door. Every gate has a `NavigationLink2D` that leads through it, and so has every piece of wall once it is broken, so enemies always have a way in.
+- **Watchtowers** stand in the wall, next to the gates. Walking into the door brings the player on top, and staying on the hatch for a moment brings them back down. Every level adds an archer. Where those stand is set in the scene (`posts`).
+- **Growing:** what is under `Camp` in the map is only there in a camp, and what is under `Village` until it is a town. The roads inside the walls get better tiles (`City.PaveRoads`).
+
+**Adding or changing a building:** model it in `ArtSource/build_buildings.py`, with the parts in `building_kit.py`. Run that in Blender with the name of the building, and then `python ArtSource/write_building_scenes.py`. With `--blend` the first script only saves the model, to open it in Blender. The second script writes the scenes in `Scenes/World/Buildings/City`, so don't change those by hand; change what they inherit from: `CityBuilding.tscn`, `CityRoom.tscn`, `Watchtower.tscn`, `WallPiece.tscn` or `Gate.tscn`. A new building also needs a resource in `Data/Buildings` and a plot in the map, and somebody who sells things there needs a shop and a trader.
 
 ## Speed
 
@@ -122,7 +141,7 @@ Every person in the game is a live 3D model shown as a 2D sprite. The code is in
 
 - `CharacterLook` says what somebody looks like: body, colours, armour parts and what is in each hand. Set `CharacterSprite.Look` and the change shows at the next draw.
 - `CharacterMeshes` joins those parts into one mesh, so a character is one draw call. Equal looks share a mesh.
-- `CharacterRenderer` is a node in `World.tscn`. It draws everybody on the screen into one texture, 30 times per second, each in its own cell. At most one new outfit is made per draw, so arriving troops don't cause a stutter.
+- `CharacterRenderer` is a node in `World.tscn`. It draws everybody on the screen into one texture, 30 times per second, each in its own cell. At most one new outfit is made per draw, so arriving troops don't cause a stutter. Physics interpolation is off for its viewport and camera, or everybody is drawn in the wrong place when the texture grows. A viewport doesn't take that setting over from its parent.
 - `CharacterSprite` shows one cell and plays the animations. Its origin is at the feet.
 - `CharacterChoices` lists the hair, beards, bodies and colours. Saves keep the chosen names in `PlayerProgress.Appearance`, so renaming one needs a save upgrade step.
 
@@ -165,6 +184,9 @@ classDiagram
         + Mend(float amount) float
         # Stun(float seconds)
         + bool IsStunned
+        + bool IsHighUp
+        + ClimbOn(Watchtower tower, Vector2 position)
+        + ClimbOff()
         + Die() Must be overridden
         + HandleKnockback()
         + GetTeam() Team
@@ -423,6 +445,7 @@ UI textures are SVGs drawn at their size on a 1280 x 720 screen, and imported as
 Both are modelled and rendered in Blender by scripts, which need a few seconds for each. The SVG files have the picture inside, so they work like drawn ones. Their first lines say how to make one again.
 
 - `ArtSource/build_icons.py` makes `Sprites/UI/Icons`. An icon is a function that puts props together, such as `sword`, `flame` or `shield`. The items in `Icons/Items` are pictures of their real models, from `build_characters.py`, and are named after their file in `Data/Items`. So after changing a model, make its icon again.
+- The icons of the buildings are their pictures made smaller: `ArtSource/build_buildings.py -- Icons`. Those of the troops are pictures of their model in the game. Both are ordinary PNG files.
 - `ArtSource/build_interface.py` makes the buttons, panels, bars, joysticks and the frames of the skills: leather with embossed roses and vines, dark red enamel with gold engraving, and silver plates for the empty slots of the inventory. The frames of the skills stay night blue, like the sky behind them. The borders that the theme doesn't stretch are set in `MainTheme.tres`; keep decoration inside them.
 - `ScrollText`, `NodeRing`, `NodeGlow` and the shades are drawn by hand.
 

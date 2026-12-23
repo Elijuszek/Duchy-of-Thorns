@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BuildingInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/BuildingInfo.cs" id="building"]
+[ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="level"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Buildings/Market.png" id="icon"]
+
+[sub_resource type="Resource" id="Level1"]
+script = ExtResource("level")
+Name = "Market stalls"
+Cost = 250
+Stage = 2
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Market1.tscn")
+Picture = "res://Sprites/World/Buildings/Market1.png"
+Income = 30
+Villagers = 1
+
+[sub_resource type="Resource" id="Level2"]
+script = ExtResource("level")
+Name = "Market hall"
+Cost = 700
+Stage = 3
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Market2.tscn")
+Picture = "res://Sprites/World/Buildings/Market2.png"
+Income = 60
+Villagers = 2
+
+[sub_resource type="Resource" id="Level3"]
+script = ExtResource("level")
+Name = "Merchants' hall"
+Cost = 2000
+Stage = 4
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Market3.tscn")
+Picture = "res://Sprites/World/Buildings/Market3.png"
+Income = 120
+Villagers = 2
+
+[resource]
+script = ExtResource("building")
+Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3")]
+Name = "Market"
+Description = "Merchants from far away pay for a place here."
+Icon = ExtResource("icon")

@@ -1,0 +1,25 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/Buildings/CityBuilding.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/OtherHouse2Shadow.png" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/OtherHouse2.png" id="3"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/ChimneySmoke.tscn" id="4"]
+
+[node name="OtherHouse2" instance=ExtResource("1")]
+
+[node name="Shadow" parent="."]
+texture = ExtResource("2")
+offset = Vector2(-98, -264)
+
+[node name="Outside" parent="."]
+texture = ExtResource("3")
+offset = Vector2(-119, -342)
+
+[node name="Doorstep" parent="."]
+position = Vector2(0, 18)
+
+[node name="Wall1" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-96.6, -0, 96.6, -0, 96.6, -118.3, -96.6, -118.3)
+
+[node name="Smoke1" parent="Outside" instance=ExtResource("4")]
+position = Vector2(-55, -294)

@@ -1,58 +1,29 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-/// A building the player can walk into. Its origin is the middle of its front, so it sorts with the characters.
-/// The walls and roof disappear while the player is inside, and fade while the player is behind it.
+/// A building the player can walk into. The walls and roof disappear while the player is inside.
 /// </summary>
-public partial class EnterableBuilding : StaticBody2D, ICover
+public partial class EnterableBuilding : Building
 {
-    private const float SeeThroughAlpha = 0.4f;
-    private const float FadeSeconds = 0.4f;
-
-    /// <summary>The layers in front of someone who is inside or behind it.</summary>
-    [Export] private TileMapLayer[] upperLayers = [];
-
-    /// <summary>False for towers and other places to fight from, which stay open during a wave.</summary>
+    /// <summary>False for places to fight from, which stay open during a wave.</summary>
     [Export] private bool closesInWave = true;
     [Export] private Area2D insideArea = null!;
+    /// <summary>The room, only there while the player is inside. A building of tiles always has it.</summary>
+    [Export] private CanvasItem? inside;
     /// <summary>Shown while the door is closed.</summary>
     [Export] private Node2D? closedDoor;
     /// <summary>Blocks the doorway while the door is closed.</summary>
     [Export] private CollisionShape2D? doorway;
-    /// <summary>Outside, in front of the door.</summary>
-    [Export] private Marker2D? doorstep;
+    /// <summary>Where its trader stands.</summary>
+    [Export] private Marker2D? traderSpot;
 
-    private bool playerInside;
-    private bool playerBehind;
-    private Tween? tween;
-
-    public Rect2 CoverArea { get; private set; }
-    public float GroundLine => GlobalPosition.Y;
-
-    public override void _Ready()
-    {
-        foreach (TileMapLayer layer in upperLayers)
-        {
-            Rect2I cells = layer.GetUsedRect();
-            Vector2 cellSize = layer.TileSet.TileSize;
-            Rect2 area = new(layer.GlobalPosition + cells.Position * cellSize, cells.Size * cellSize);
-            CoverArea = CoverArea.HasArea() ? CoverArea.Merge(area) : area;
-        }
-        Scenery.AddCover(this);
-    }
-
-    public override void _ExitTree() => Scenery.RemoveCover(this);
-
-    public void SetSeeThrough(bool seeThrough)
-    {
-        playerBehind = seeThrough;
-        Fade();
-    }
+    public bool HasPlayer { get; private set; }
+    public Vector2 TraderSpot => (traderSpot ?? (Node2D)this).GlobalPosition;
 
     /// <summary>Opens the door, or moves everyone out and closes it. Not for a physics callback.</summary>
     public void SetDoorOpen(bool open)
     {
-        if (!closesInWave || closedDoor is null || doorway is null || doorstep is null)
+        if (!closesInWave || closedDoor is null || doorway is null)
         {
             return;
         }
@@ -60,7 +31,7 @@ public partial class EnterableBuilding : StaticBody2D, ICover
         {
             foreach (Actor actor in insideArea.GetOverlappingBodies().OfType<Actor>())
             {
-                actor.GlobalPosition = doorstep.GlobalPosition;
+                actor.GlobalPosition = Doorstep;
                 actor.ResetPhysicsInterpolation();
             }
         }
@@ -68,32 +39,31 @@ public partial class EnterableBuilding : StaticBody2D, ICover
         doorway.SetDeferred(CollisionShape2D.PropertyName.Disabled, open);
     }
 
-    private void EnteredBuilding(Node2D body)
+    private void EnteredBuilding(Node2D body) => SetPlayerInside(body, true);
+    private void ExitedBuilding(Node2D body) => SetPlayerInside(body, false);
+
+    private void SetPlayerInside(Node2D body, bool isInside)
     {
         if (body is Player)
         {
-            playerInside = true;
+            HasPlayer = isInside;
             Fade();
         }
     }
 
-    private void ExitedBuilding(Node2D body)
-    {
-        if (body is Player)
-        {
-            playerInside = false;
-            Fade();
-        }
-    }
+    protected override float Alpha => HasPlayer ? 0 : base.Alpha;
 
-    private void Fade()
+    protected override Tween Fade()
     {
-        float alpha = playerInside ? 0 : playerBehind ? SeeThroughAlpha : 1;
-        tween?.Kill();
-        tween = CreateTween().SetParallel();
-        foreach (TileMapLayer layer in upperLayers)
+        Tween fade = base.Fade();
+        if (HasPlayer)
         {
-            tween.TweenProperty(layer, "modulate:a", alpha, FadeSeconds);
+            inside?.Show();
         }
+        else if (inside is not null)
+        {
+            fade.Chain().TweenCallback(Callable.From(inside.Hide));
+        }
+        return fade;
     }
 }

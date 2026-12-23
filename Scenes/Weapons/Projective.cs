@@ -47,7 +47,7 @@ public partial class Projective : Weapon
         {
             float angle = deviation + (i - (count - 1) / 2f) * FanAngle;
             Hit hit = Wielder.CreateHit(AttackDamage * shot.Damage, DamageType, shot.StunSeconds);
-            Globals.Instance.FireProjectile(new Shot(shot.Type, hit, GlobalPosition + forward * MuzzleDistance, forward.Rotated(angle), size, speed, range));
+            Globals.Instance.FireProjectile(new Shot(shot.Type, hit, GlobalPosition + forward * MuzzleDistance, forward.Rotated(angle), size, speed, range, Wielder.ShootsOver));
             if (!needsOne && !stats.Roll(StatType.ARROW_SAVING))
             {
                 used++;

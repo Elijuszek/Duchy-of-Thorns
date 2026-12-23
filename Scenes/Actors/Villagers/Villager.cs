@@ -1,7 +1,7 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-/// Somebody who lives in the camp: walks from one spot to another in peace, and runs home when a wave starts.
+/// Somebody who lives in the city: walks from one spot to another in peace, and runs home when a wave starts.
 /// Villagers don't take part in battles: nobody attacks them, and nothing blocks them.
 /// </summary>
 public partial class Villager : Actor

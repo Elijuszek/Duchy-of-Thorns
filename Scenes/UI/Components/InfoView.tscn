@@ -4,7 +4,7 @@
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Heal.svg" id="2_icon"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Coin.svg" id="3_coin"]
 
-[node name="InfoView" type="VBoxContainer" node_paths=PackedStringArray("icon", "title", "subtitle", "description", "table", "names", "now", "nextColumn", "next", "nextWorse", "cost", "price", "priceLabel", "priceTooHigh", "missing")]
+[node name="InfoView" type="VBoxContainer" node_paths=PackedStringArray("icon", "title", "subtitle", "description", "table", "names", "now", "nextColumn", "next", "nextWorse", "nextSame", "cost", "price", "priceLabel", "priceTooHigh", "missing")]
 custom_minimum_size = Vector2(380, 0)
 mouse_filter = 2
 theme_override_constants/separation = 10
@@ -19,6 +19,7 @@ now = NodePath("Table/Now")
 nextColumn = NodePath("Table/Next")
 next = NodePath("Table/Next/Better")
 nextWorse = NodePath("Table/Next/Worse")
+nextSame = NodePath("Table/Next/Same")
 cost = NodePath("Cost")
 price = NodePath("Price")
 priceLabel = NodePath("Price/Count")
@@ -90,6 +91,11 @@ horizontal_alignment = 2
 [node name="Worse" type="Label" parent="Table/Next"]
 layout_mode = 2
 theme_type_variation = &"InfoMissingLabel"
+horizontal_alignment = 2
+
+[node name="Same" type="Label" parent="Table/Next"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
 horizontal_alignment = 2
 
 [node name="Cost" type="Label" parent="."]

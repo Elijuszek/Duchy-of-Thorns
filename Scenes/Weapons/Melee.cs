@@ -15,12 +15,15 @@ public partial class Melee : Weapon
     [Export] private AudioStream[] hitSounds = [];
 
     private bool hitting;
+    /// <summary>The piece of wall that this swing has hit. The towers of a gate and its door are separate bodies.</summary>
+    private WallPiece? hitWall;
 
     public override void Initialize(Actor wielder)
     {
         base.Initialize(wielder);
+        // It has to stay monitorable: Godot doesn't let other areas notice what never moves, such as walls.
         Area2D hitArea = collisionShape.GetParent<Area2D>();
-        hitArea.CollisionMask = CollisionLayers.WithOpponentsOf(hitArea.CollisionMask, team);
+        hitArea.CollisionMask = CollisionLayers.WithOpponentsOf(hitArea.CollisionMask, team) | CollisionLayers.GatesFor(team);
     }
 
     public override void Attack()
@@ -53,13 +56,24 @@ public partial class Melee : Weapon
             return;
         }
         hitting = value;
+        hitWall = null;
         // Deferred: an attack can be cancelled from a physics callback, where shapes can't change.
         collisionShape.SetDeferred(CollisionShape2D.PropertyName.Disabled, !value);
     }
 
     private void Area2DBodyEntered(Node body)
     {
-        if (body is not Actor actor || actor.Team == team)
+        if (WallPiece.Of(body) is WallPiece wall)
+        {
+            if (wall != hitWall)
+            {
+                hitWall = wall;
+                wall.TakeHit(Wielder!.CreateHit(AttackDamage, DamageType));
+                PlayHit();
+            }
+            return;
+        }
+        if (body is not Actor actor || actor.Team == team || actor.IsHighUp != Wielder!.IsHighUp)
         {
             return;
         }
@@ -68,7 +82,12 @@ public partial class Melee : Weapon
         {
             actor.HandleKnockback(knockBack, GlobalPosition);
         }
-        actor.HandleHit(Wielder!.CreateHit(AttackDamage, DamageType), GlobalPosition);
+        actor.HandleHit(Wielder.CreateHit(AttackDamage, DamageType), GlobalPosition);
+        PlayHit();
+    }
+
+    private void PlayHit()
+    {
         if (hitSounds.Length > 0)
         {
             deliverSound.Stream = hitSounds[Random.Shared.Next(hitSounds.Length)];

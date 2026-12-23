@@ -1,17 +1,17 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-/// Somebody in the camp who buys and sells. Traders stand at their place in peace, and hide during a wave.
+/// Somebody who buys and sells, inside a building of their own. What they sell depends on how good that is.
 /// </summary>
 public partial class Trader : Actor
 {
-    private const float FadeSeconds = 0.4f;
-
-    [Export] public ShopInfo Shop { get; private set; } = null!;
+    [Export] public BuildingPlot Home { get; private set; } = null!;
     [Export] private TroopLook look = null!;
     [Export] private Label nameLabel = null!;
 
-    private Tween? fade;
+    public ShopInfo Shop => Home.Info.Shop!;
+    /// <summary>True while the player is in the same room.</summary>
+    public bool CanTalk => Home.Building is EnterableBuilding { HasPlayer: true };
 
     public override void _Ready()
     {
@@ -19,23 +19,21 @@ public partial class Trader : Actor
         nameLabel.Text = Shop.Name;
         character.TeamColor = look.TeamColor;
         character.Look = look.Create();
+        Home.Changed += MoveIn;
+        MoveIn();
+    }
+
+    public override void _ExitTree() => Home.Changed -= MoveIn;
+
+    private void MoveIn()
+    {
+        Visible = Home.Building is EnterableBuilding;
+        if (Home.Building is EnterableBuilding building)
+        {
+            GlobalPosition = building.TraderSpot;
+        }
     }
 
     /// <summary>Above the head, for who comes near.</summary>
     public void ShowName(bool shown) => nameLabel.Visible = shown;
-
-    public void SetPresent(bool present)
-    {
-        fade?.Kill();
-        fade = CreateTween();
-        if (present)
-        {
-            Show();
-        }
-        fade.TweenProperty(this, "modulate:a", present ? 1 : 0, FadeSeconds);
-        if (!present)
-        {
-            fade.TweenCallback(Callable.From(Hide));
-        }
-    }
 }

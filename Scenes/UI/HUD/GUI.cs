@@ -9,7 +9,7 @@ namespace DuchyOfThorns;
 public partial class GUI : CanvasLayer
 {
     [Signal] public delegate void NewWaveStartedEventHandler();
-    /// <summary>The player wants to talk to the trader who was offered.</summary>
+    /// <summary>The player wants to talk to the trader, or to build at the place, that was offered.</summary>
     [Signal] public delegate void TalkPressedEventHandler();
 
     [Export] private AnimationPlayer animationPlayer = null!;
@@ -36,8 +36,9 @@ public partial class GUI : CanvasLayer
     [Export] private TouchScreenButton blockButton = null!;
     [Export] private PotionButton healthPotionButton = null!;
     [Export] private PotionButton manaPotionButton = null!;
-    /// <summary>The button for the trader who is near.</summary>
+    /// <summary>The button for the trader who is near, and in the same place the one for something to build or upgrade.</summary>
     [Export] private CanvasItem talk = null!;
+    [Export] private CanvasItem build = null!;
     /// <summary>Everything that <see cref="inUse"/> takes the place of.</summary>
     [Export] private CanvasItem[] buttons = [];
     [Export] private InUse inUse = null!;
@@ -61,6 +62,7 @@ public partial class GUI : CanvasLayer
     private bool blockKeyHeld;
     /// <summary>True while a trader is near.</summary>
     private bool canTalk;
+    private bool canBuild;
     private int shownMana = -1;
     private float shownHealth;
 
@@ -93,7 +95,7 @@ public partial class GUI : CanvasLayer
             button.Visible = Controls.ShowsButtons;
         }
         inUse.Visible = !Controls.ShowsButtons;
-        talk.Visible = canTalk && Controls.ShowsTalkButton;
+        ShowOffers();
     }
 
     public override void _Process(double delta)
@@ -160,7 +162,7 @@ public partial class GUI : CanvasLayer
         {
             manaPotionButton.Drink();
         }
-        else if (@event.IsActionPressed(InputActions.Talk) && canTalk)
+        else if (@event.IsActionPressed(InputActions.Talk) && (canTalk || canBuild))
         {
             GetViewport().SetInputAsHandled();
             TalkButtonPressed();
@@ -245,11 +247,18 @@ public partial class GUI : CanvasLayer
         ShowAmmo();
     }
 
-    /// <summary>Lets the player talk to the trader who is near, with a key or a button.</summary>
-    public void OfferTalk(bool offered)
+    /// <summary>Lets the player talk to the trader who is near, or build something, with a key or a button.</summary>
+    public void Offer(bool talk, bool build)
     {
-        canTalk = offered;
-        talk.Visible = offered && Controls.ShowsTalkButton;
+        canTalk = talk;
+        canBuild = build;
+        ShowOffers();
+    }
+
+    private void ShowOffers()
+    {
+        talk.Visible = canTalk && Controls.ShowsTalkButton;
+        build.Visible = canBuild && Controls.ShowsTalkButton;
     }
 
     /// <summary>Lets the player start a wave, by its number from 1.</summary>
@@ -340,7 +349,9 @@ public partial class GUI : CanvasLayer
 
     private void ShowFound(ItemInfo item) => Notify(item.Name, "Found, and put in your bag");
 
-    private void Notify(string text, string detail)
+    /// <summary>Tells for some seconds what happened.</summary>
+    /// <param name="detail">What that gives.</param>
+    public void Notify(string text, string detail)
     {
         noticeLabel.Text = text;
         noticeDetailLabel.Text = detail;

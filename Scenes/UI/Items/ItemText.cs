@@ -22,6 +22,9 @@ public static class ItemText
     /// <summary>One number of an item. Two items are compared by those with the same name.</summary>
     private readonly record struct Trait(string Name, string Text, float Value, bool IsBetterLow = false);
 
+    /// <param name="quality">From 1 to 5.</param>
+    public static string QualityOf(int quality) => qualities[quality - 1];
+
     /// <summary>Compared with what the player wears instead, unless this is worn itself.</summary>
     public static InfoContent Describe(Player player, ItemInfo item, ItemPlace place)
     {
@@ -54,7 +57,7 @@ public static class ItemText
         {
             return "";
         }
-        string quality = qualities[item.Quality - 1];
+        string quality = QualityOf(item.Quality);
         return item.RequiredLevel > 1 && player.Inventory.CanWear(item) ? $"{quality}, {player.SkillBook.NameOf(item.Branch).ToLowerInvariant()} level {item.RequiredLevel}" : quality;
     }
 

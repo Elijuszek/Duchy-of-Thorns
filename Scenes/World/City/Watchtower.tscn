@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/Buildings/CityBuilding.tscn" id="1"]
+[ext_resource type="Script" path="res://Scenes/World/City/Watchtower.cs" id="2"]
+
+[node name="Watchtower" node_paths=PackedStringArray("upperLayers", "doorstep") instance=ExtResource("1")]
+script = ExtResource("2")
+upperLayers = [NodePath("Outside"), NodePath("Front")]
+doorstep = NodePath("Doorstep")
+
+[node name="Front" type="Sprite2D" parent="." index="3"]
+z_index = 4
+centered = false
+
+[node name="Door" type="Area2D" parent="." index="4"]
+collision_layer = 0
+collision_mask = 1
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Door" index="0"]
+
+[connection signal="body_entered" from="Door" to="." method="DoorEntered"]

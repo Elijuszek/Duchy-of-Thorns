@@ -9,19 +9,24 @@ public partial class Ranged : Troop
     /// <summary>Half the width of the widest projectile, the fire spell.</summary>
     private const float ProjectileRadius = 10;
 
-    /// <summary>Checks both edges of the projectile's way, so it can't get caught on a corner.</summary>
-    protected override bool HasClearShot(Vector2 target)
+    protected override bool HasClearShot(Actor target) => IsHighUp || target.IsHighUp || HasClearWay(target.GlobalPosition);
+
+    /// <summary>What it hits there is the wall itself, or the piece next to it.</summary>
+    protected override bool HasClearShot(Vector2 wall)
     {
         Vector2 start = weapon.GlobalPosition;
-        Vector2 side = start.DirectionTo(target).Orthogonal() * ProjectileRadius;
-        return IsClear(start + side, target + side) && IsClear(start - side, target - side);
+        // A little further, or it could end just before the wall.
+        Vector2 end = wall + start.DirectionTo(wall) * ProjectileRadius;
+        return WallPiece.Of(FindBody(start, end, CollisionLayers.Obstacle | CollisionLayers.Wall)) is not null;
     }
 
-    private bool IsClear(Vector2 from, Vector2 to)
+    /// <summary>Checks both edges of the projectile's way, so it can't get caught on a corner.</summary>
+    private bool HasClearWay(Vector2 target)
     {
-        using PhysicsRayQueryParameters2D query = PhysicsRayQueryParameters2D.Create(from, to, CollisionLayers.Obstacle);
-        using Godot.Collections.Dictionary hit = GetWorld2D().DirectSpaceState.IntersectRay(query);
-        return hit.Count == 0;
+        uint obstacles = CollisionLayers.Obstacle | CollisionLayers.GatesFor(Team);
+        Vector2 start = weapon.GlobalPosition;
+        Vector2 side = start.DirectionTo(target).Orthogonal() * ProjectileRadius;
+        return FindBody(start + side, target + side, obstacles) is null && FindBody(start - side, target - side, obstacles) is null;
     }
 
     public override void _PhysicsProcess(double delta)

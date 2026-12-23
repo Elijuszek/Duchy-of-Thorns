@@ -27,12 +27,14 @@ public partial class Projectile : Area2D, IPoolable
     private Vector2 direction = Vector2.Zero;
     private Shot shot;
     private Vector2 normalScale;
+    /// <summary>What stops it. Enemies also hit gates, which people of the city shoot through.</summary>
+    private uint obstacles;
 
     public override void _Ready()
     {
         normalScale = Scale;
         // Only obstacles and walls stop it with their shapes.
-        CollisionMask = CollisionLayers.WithoutActors(CollisionMask);
+        obstacles = CollisionLayers.WithoutActors(CollisionMask);
     }
 
     public override void _PhysicsProcess(double delta)
@@ -69,7 +71,7 @@ public partial class Projectile : Area2D, IPoolable
     /// <summary>Hits who is seen at a spot, and ends the flight.</summary>
     private bool TryHit(Vector2 ground)
     {
-        if (Battlefield.FindHit(ground, hitRadius * shot.Size, shot.Hit.Team) is not Actor target)
+        if (Battlefield.FindHit(ground, hitRadius * shot.Size, shot.Hit.Team, shot.FliesOver) is not Actor target)
         {
             return false;
         }
@@ -89,12 +91,25 @@ public partial class Projectile : Area2D, IPoolable
         Scale = normalScale * shot.Size;
         GlobalPosition = shot.Position + Vector2.Up * CharacterSprite.ChestHeight;
         direction = shot.Direction;
+        CollisionMask = shot.FliesOver ? 0 : obstacles | CollisionLayers.GatesFor(shot.Hit.Team);
         Rotation = direction.Angle();
         collisionShape.Position = GlobalTransform.AffineInverse() * GroundPosition;
         ResetPhysicsInterpolation();
     }
 
-    private void OnBodyEntered(Node body) => RemoveFromScene();
+    private void OnBodyEntered(Node body)
+    {
+        // It can touch two bodies at once, such as the tower and the door of a gate.
+        if (direction == Vector2.Zero)
+        {
+            return;
+        }
+        if (shot.Hit.Team == Team.ENEMY)
+        {
+            WallPiece.Of(body)?.TakeHit(shot.Hit);
+        }
+        RemoveFromScene();
+    }
 
     public void AddToScene()
     {

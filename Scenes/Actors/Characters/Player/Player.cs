@@ -239,6 +239,9 @@ public partial class Player : Actor
         EmitSignalDied();
         QueueFree();
     }
+    /// <summary>On the ground: a tower isn't saved.</summary>
+    private Vector2 SavedPosition => Tower?.Doorstep ?? Position;
+
     public void PlayPickUpSound() => coinsSound.Play();
 
     /// <summary>Takes gold that was found. Skills can make it more.</summary>
@@ -549,8 +552,8 @@ public partial class Player : Actor
     }
 
     public PlayerSave Save() => new(
-        Position.X,
-        Position.Y,
+        SavedPosition.X,
+        SavedPosition.Y,
         Stats.Health,
         Gold,
         [.. equipment.Select(worn => new EquippedItemSave(worn.Value.Id, worn.Key))],

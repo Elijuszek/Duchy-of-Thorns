@@ -1,0 +1,185 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://baft1clbknb4q" path="res://Scenes/UI/Components/ModalScreen.tscn" id="1"]
+[ext_resource type="Script" path="res://Scenes/UI/Screens/BuildingScreen.cs" id="2"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Components/InfoView.tscn" id="3"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Components/InfoPopup.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Components/BackButton.tscn" id="5"]
+[ext_resource type="Texture2D" uid="uid://qutxk31tl2w4" path="res://Sprites/UI/Icons/Coin.svg" id="6"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Buildings/GainRow.tscn" id="7"]
+
+[node name="BuildingScreen" node_paths=PackedStringArray("icon", "nameLabel", "goldLabel", "now", "nowPicture", "nowLabel", "next", "nextPicture", "nextLabel", "arrow", "view", "troops", "goods", "unlocks", "upgradeButton", "repairButton", "popup", "click") instance=ExtResource("1")]
+layer = 4
+script = ExtResource("2")
+icon = NodePath("Root/Center/Panel/Rows/Content/Header/Icon")
+nameLabel = NodePath("Root/Center/Panel/Rows/Content/Header/Name")
+goldLabel = NodePath("Root/Center/Panel/Rows/Content/Header/Gold")
+now = NodePath("Root/Center/Panel/Rows/Content/Columns/Pictures/Now")
+nowPicture = NodePath("Root/Center/Panel/Rows/Content/Columns/Pictures/Now/Picture")
+nowLabel = NodePath("Root/Center/Panel/Rows/Content/Columns/Pictures/Now/Name")
+next = NodePath("Root/Center/Panel/Rows/Content/Columns/Pictures/Next")
+nextPicture = NodePath("Root/Center/Panel/Rows/Content/Columns/Pictures/Next/Picture")
+nextLabel = NodePath("Root/Center/Panel/Rows/Content/Columns/Pictures/Next/Name")
+arrow = NodePath("Root/Center/Panel/Rows/Content/Columns/Pictures/Arrow")
+view = NodePath("Root/Center/Panel/Rows/Content/Columns/Details/InfoView")
+troops = NodePath("Root/Center/Panel/Rows/Content/Troops")
+goods = NodePath("Root/Center/Panel/Rows/Content/Goods")
+unlocks = NodePath("Root/Center/Panel/Rows/Content/Unlocks")
+upgradeButton = NodePath("Root/Center/Panel/Rows/Content/Columns/Details/Buttons/Upgrade")
+repairButton = NodePath("Root/Center/Panel/Rows/Content/Columns/Details/Buttons/Repair")
+popup = NodePath("Root/InfoPopup")
+click = NodePath("Click")
+
+[node name="Heading" parent="Root/Center/Panel/Rows" index="0"]
+visible = false
+
+[node name="Divider" parent="Root/Center/Panel/Rows" index="1"]
+visible = false
+
+[node name="Content" parent="Root/Center/Panel/Rows" index="2"]
+theme_override_constants/separation = 14
+
+[node name="Header" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content" index="0"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Header"]
+custom_minimum_size = Vector2(64, 64)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Center/Panel/Rows/Content/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeadingLabel"
+text = "Building"
+
+[node name="Coin" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Header"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("6")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Gold" type="Label" parent="Root/Center/Panel/Rows/Content/Header"]
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
+
+[node name="BackButton" parent="Root/Center/Panel/Rows/Content/Header" instance=ExtResource("5")]
+layout_mode = 2
+
+[node name="Columns" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content" index="1"]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+theme_override_constants/separation = 26
+
+[node name="Pictures" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content/Columns"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Now" type="VBoxContainer" parent="Root/Center/Panel/Rows/Content/Columns/Pictures"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Picture" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Columns/Pictures/Now"]
+custom_minimum_size = Vector2(230, 206)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Center/Panel/Rows/Content/Columns/Pictures/Now"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Now"
+horizontal_alignment = 1
+
+[node name="Arrow" type="Label" parent="Root/Center/Panel/Rows/Content/Columns/Pictures"]
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = ">"
+
+[node name="Next" type="VBoxContainer" parent="Root/Center/Panel/Rows/Content/Columns/Pictures"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Picture" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Columns/Pictures/Next"]
+custom_minimum_size = Vector2(230, 206)
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Root/Center/Panel/Rows/Content/Columns/Pictures/Next"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Next"
+horizontal_alignment = 1
+
+[node name="Details" type="VBoxContainer" parent="Root/Center/Panel/Rows/Content/Columns"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 14
+
+[node name="InfoView" parent="Root/Center/Panel/Rows/Content/Columns/Details" instance=ExtResource("3")]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Buttons" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content/Columns/Details"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Upgrade" type="Button" parent="Root/Center/Panel/Rows/Content/Columns/Details/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Upgrade"
+
+[node name="Repair" type="Button" parent="Root/Center/Panel/Rows/Content/Columns/Details/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Repair"
+
+[node name="Troops" parent="Root/Center/Panel/Rows/Content" index="2" instance=ExtResource("7")]
+visible = false
+layout_mode = 2
+
+[node name="Goods" parent="Root/Center/Panel/Rows/Content" index="3" instance=ExtResource("7")]
+visible = false
+layout_mode = 2
+
+[node name="Name" parent="Root/Center/Panel/Rows/Content/Goods" index="0"]
+text = "New goods"
+
+[node name="Unlocks" parent="Root/Center/Panel/Rows/Content" index="4" instance=ExtResource("7")]
+visible = false
+layout_mode = 2
+
+[node name="Name" parent="Root/Center/Panel/Rows/Content/Unlocks" index="0"]
+text = "Allows"
+
+[node name="InfoPopup" parent="Root" index="2" instance=ExtResource("4")]
+layout_mode = 1
+
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Header/BackButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Header/BackButton" to="." method="Close"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Columns/Details/Buttons/Upgrade" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Columns/Details/Buttons/Upgrade" to="." method="UpgradePressed"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Columns/Details/Buttons/Repair" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Columns/Details/Buttons/Repair" to="." method="RepairPressed"]
+
+[editable path="Root/Center/Panel/Rows/Content/Goods"]
+[editable path="Root/Center/Panel/Rows/Content/Unlocks"]

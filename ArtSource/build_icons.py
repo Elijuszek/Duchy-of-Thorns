@@ -924,6 +924,11 @@ def health_regeneration():
     sparks([(0.34, 0.40, 0.15), (-0.30, -0.36, 0.11)], "green")
 
 
+def build():
+    with diagonal(40, 0.10, -0.02, 1.16):
+        hammer()
+
+
 def heavy_blows():
     burst(1.0, "gold", 11, 7, 0.45, power=1.0, core="white")
     with diagonal(38, 0.02, -0.06, 0.92, 0.1):
@@ -1327,7 +1332,7 @@ ICONS = {
     "Shield": scaled(shield, 1.0), "Star": lambda: star(0, -0.05, 0, 1.04), "Coin": lambda: (coins(-0.36, -0.42, 5, 0.50), coins(0.46, -0.60, 2, 0.46, 0.4), coin(0.36, -0.10, 0.75, 0.42, -20)),
     "Heart": scaled(heart, 1.02), "Mana": scaled(drop, 1.04), "Pause": pause, "Cancel": cancel, "SkillTree": skill_tree, "AttackArrow": attack_arrow,
     "PotionFull": lambda: potion(full=1.0), "PotionHalfFull": lambda: potion(full=0.62), "PotionBarelyFull": lambda: potion(full=0.34), "PotionEmpty": lambda: potion(full=0),
-    "Scroll": scroll, "ScrollClosed": scroll_closed, "WaxSeal": wax_seal, "Quill": quill,
+    "Build": build, "Scroll": scroll, "ScrollClosed": scroll_closed, "WaxSeal": wax_seal, "Quill": quill,
     "RingRuby": lambda: ring(ruby()),
     "Backpack": scaled(backpack, 0.96, 0, -0.04),
     "ManaPotion": lambda: potion(material("ManaElixir", (0.0, 0.09, 0.75), 0.3, glow=0.50), 1.0),

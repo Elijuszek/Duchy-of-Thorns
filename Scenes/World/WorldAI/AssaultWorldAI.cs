@@ -33,6 +33,8 @@ public partial class AssaultWorldAI : Node2D
 
 	public int WaveCount => waves.Length;
 	public bool WaveRunning { get; private set; }
+	/// <summary>The roads this wave uses, in the order of the entrances.</summary>
+	public IReadOnlyList<int> Roads => roads;
 
 	/// <summary>Enemies that have arrived but don't fit on the map yet, with the road they come from.</summary>
 	private readonly Queue<(TroopInfo Troop, int Road)> reserves = new();

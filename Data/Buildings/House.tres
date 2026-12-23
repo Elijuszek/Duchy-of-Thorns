@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="BuildingInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/BuildingInfo.cs" id="building"]
+[ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="level"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Buildings/House.png" id="icon"]
+
+[sub_resource type="Resource" id="Level1"]
+script = ExtResource("level")
+Name = "Cottage"
+Cost = 80
+Stage = 2
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/House1.tscn", "res://Scenes/World/Buildings/City/OtherHouse1.tscn")
+Picture = "res://Sprites/World/Buildings/House1.png"
+Income = 10
+Villagers = 1
+
+[sub_resource type="Resource" id="Level2"]
+script = ExtResource("level")
+Name = "House"
+Cost = 200
+Stage = 3
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/House2.tscn", "res://Scenes/World/Buildings/City/OtherHouse2.tscn")
+Picture = "res://Sprites/World/Buildings/House2.png"
+Income = 20
+Villagers = 2
+
+[sub_resource type="Resource" id="Level3"]
+script = ExtResource("level")
+Name = "Town house"
+Cost = 600
+Stage = 4
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/House3.tscn", "res://Scenes/World/Buildings/City/OtherHouse3.tscn")
+Picture = "res://Sprites/World/Buildings/House3.png"
+Income = 40
+Villagers = 3
+
+[resource]
+script = ExtResource("building")
+Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3")]
+Name = "House"
+Description = "People come to live here, and pay their taxes after every wave."
+Icon = ExtResource("icon")

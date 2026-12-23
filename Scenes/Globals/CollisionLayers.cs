@@ -11,6 +11,7 @@ public static class CollisionLayers
     public const uint Obstacle = 1 << 3;
     public const uint Projectile = 1 << 4;
     public const uint Loot = 1 << 5;
+    /// <summary>Walls, and gates, which only stop enemies.</summary>
     public const uint Wall = 1 << 6;
     public const uint Ground = 1 << 7;
 
@@ -27,6 +28,9 @@ public static class CollisionLayers
         Team.ENEMY => Player | Ally,
         _ => Actors,
     };
+
+    /// <summary>The layer of the gates, for a team that can't pass them.</summary>
+    public static uint GatesFor(Team team) => team == Team.ENEMY ? Wall : 0;
 
     public static uint WithoutActors(uint mask) => mask & ~Actors;
 

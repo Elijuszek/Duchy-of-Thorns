@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bpnrup7tohklt" path="res://Scenes/Actors/Characters/Stats.cs" id="2_stats"]
 [ext_resource type="PackedScene" path="res://Scenes/Actors/Troops/Ranged/ArcherAlly.tscn" id="3_scene"]
 [ext_resource type="Script" path="res://Scenes/Actors/Models/TroopLook.cs" id="4_look"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Troops/Archer.png" id="5_icon"]
 
 [sub_resource type="Resource" id="Look"]
 script = ExtResource("4_look")
@@ -24,3 +25,5 @@ Scene = ExtResource("3_scene")
 Look = SubResource("Look")
 Stats = SubResource("Stats")
 Name = "Archer"
+Icon = ExtResource("5_icon")
+Description = "Shoots from a distance, and stays behind the others."

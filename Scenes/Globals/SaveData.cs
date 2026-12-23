@@ -23,8 +23,9 @@ public sealed record SaveFile(int Version, DateTimeOffset SavedAt, double PlayTi
 /// <summary>The map that was running.</summary>
 /// <param name="Map">The uid of the map scene, which stays the same when the file is moved.</param>
 /// <param name="Wave">Index of the next wave.</param>
-/// <param name="Buildings">The level of each building, by <see cref="GameInfo.Id"/>.</param>
-public sealed record WorldSave(string Map, int Wave, Dictionary<string, int> Buildings);
+/// <param name="Buildings">The level of everything that can be built, by the name of its place on the map.</param>
+/// <param name="WallDamage">The share of the health that is gone, for the places in the wall that are damaged.</param>
+public sealed record WorldSave(string Map, int Wave, Dictionary<string, int> Buildings, Dictionary<string, float>? WallDamage = null);
 
 /// <summary>Only base facts: stats are calculated again from the class, skills and items.</summary>
 /// <param name="Mana">Null for full.</param>

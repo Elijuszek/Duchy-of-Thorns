@@ -1,0 +1,50 @@
+[gd_resource type="Resource" script_class="BuildingInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/BuildingInfo.cs" id="building"]
+[ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="level"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Buildings/Blacksmith.png" id="icon"]
+[ext_resource type="Resource" path="res://Data/Shops/Blacksmith.tres" id="shop"]
+
+[sub_resource type="Resource" id="Level1"]
+script = ExtResource("level")
+Name = "Field forge"
+Cost = 0
+Stage = 1
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Blacksmith1.tscn")
+Picture = "res://Sprites/World/Buildings/Blacksmith1.png"
+GoodsQuality = 2
+
+[sub_resource type="Resource" id="Level2"]
+script = ExtResource("level")
+Name = "Smithy"
+Cost = 200
+Stage = 2
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Blacksmith2.tscn")
+Picture = "res://Sprites/World/Buildings/Blacksmith2.png"
+GoodsQuality = 3
+
+[sub_resource type="Resource" id="Level3"]
+script = ExtResource("level")
+Name = "Stone smithy"
+Cost = 600
+Stage = 3
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Blacksmith3.tscn")
+Picture = "res://Sprites/World/Buildings/Blacksmith3.png"
+GoodsQuality = 4
+
+[sub_resource type="Resource" id="Level4"]
+script = ExtResource("level")
+Name = "Master's forge"
+Cost = 1800
+Stage = 4
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Blacksmith4.tscn")
+Picture = "res://Sprites/World/Buildings/Blacksmith4.png"
+GoodsQuality = 5
+
+[resource]
+script = ExtResource("building")
+Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3"), SubResource("Level4")]
+Shop = ExtResource("shop")
+Name = "Blacksmith"
+Description = "Inside, the blacksmith sells weapons, shields and heavy armour. A better forge has better goods."
+Icon = ExtResource("icon")

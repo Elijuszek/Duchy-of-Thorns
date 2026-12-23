@@ -1,0 +1,56 @@
+[gd_resource type="Resource" script_class="BuildingInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/BuildingInfo.cs" id="building"]
+[ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="level"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Buildings/Watchtower.png" id="icon"]
+[ext_resource type="Script" path="res://Scenes/World/WorldAI/UnitInfo.cs" id="unit"]
+[ext_resource type="Resource" path="res://Data/Troops/AllyArcher.tres" id="archer"]
+
+[sub_resource type="Resource" id="Level1_archer"]
+script = ExtResource("unit")
+Troop = ExtResource("archer")
+Count = 1
+
+[sub_resource type="Resource" id="Level1"]
+script = ExtResource("level")
+Name = "Wooden tower"
+Cost = 120
+Stage = 1
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Watchtower1.tscn")
+Picture = "res://Sprites/World/Buildings/Watchtower1.png"
+Garrison = [SubResource("Level1_archer")]
+
+[sub_resource type="Resource" id="Level2_archer"]
+script = ExtResource("unit")
+Troop = ExtResource("archer")
+Count = 2
+
+[sub_resource type="Resource" id="Level2"]
+script = ExtResource("level")
+Name = "Stone tower"
+Cost = 400
+Stage = 3
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Watchtower2.tscn")
+Picture = "res://Sprites/World/Buildings/Watchtower2.png"
+Garrison = [SubResource("Level2_archer")]
+
+[sub_resource type="Resource" id="Level3_archer"]
+script = ExtResource("unit")
+Troop = ExtResource("archer")
+Count = 3
+
+[sub_resource type="Resource" id="Level3"]
+script = ExtResource("level")
+Name = "High tower"
+Cost = 1200
+Stage = 4
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Watchtower3.tscn")
+Picture = "res://Sprites/World/Buildings/Watchtower3.png"
+Garrison = [SubResource("Level3_archer")]
+
+[resource]
+script = ExtResource("building")
+Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3")]
+Name = "Watchtower"
+Description = "Archers on top shoot far, over walls and trees. You can climb up too, also during a wave. Walk to the door or the ladder for that."
+Icon = ExtResource("icon")

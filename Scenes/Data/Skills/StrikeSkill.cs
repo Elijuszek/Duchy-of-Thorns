@@ -50,7 +50,7 @@ public partial class StrikeSkill : ActiveSkill
         foreach (Actor target in Battlefield.FindAll(position, Range, player.Team, opponents: true))
         {
             float angle = Mathf.RadToDeg(Mathf.Abs(player.Facing.AngleTo(position.DirectionTo(target.GlobalPosition))));
-            if (angle > Arc / 2)
+            if (angle > Arc / 2 || target.IsHighUp != player.IsHighUp)
             {
                 continue;
             }

@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/City/WallPiece.tscn" id="1"]
+[ext_resource type="Script" path="res://Scenes/World/City/Gate.cs" id="2"]
+
+[node name="Gate" node_paths=PackedStringArray("animationPlayer", "shadow", "whole", "damaged", "broken", "healthBar", "barrier", "barrierShape", "way", "breakSound", "stretched", "upperLayers") instance=ExtResource("1")]
+y_sort_enabled = true
+script = ExtResource("2")
+animationPlayer = NodePath("AnimationPlayer")
+shadow = null
+damaged = null
+barrier = NodePath("Barrier")
+barrierShape = NodePath("Barrier/CollisionShape2D")
+stretched = []
+upperLayers = [NodePath("Outside"), NodePath("Whole")]
+
+[node name="Shadow" parent="." index="0"]
+region_enabled = false
+
+[node name="Broken" parent="." index="1"]
+region_enabled = false
+
+[node name="Whole" parent="." index="2"]
+region_enabled = false
+
+[node name="Shape" parent="." index="4"]
+disabled = true
+
+[node name="Outside" type="Sprite2D" parent="." index="7"]
+z_index = 2
+centered = false
+
+[node name="Barrier" type="StaticBody2D" parent="." index="8" groups=["Obstacles"]]
+collision_layer = 64
+collision_mask = 0
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Barrier" index="0"]
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." index="9"]

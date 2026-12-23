@@ -41,6 +41,8 @@ public partial class Weapon : Node2D
     /// <summary>How long an attack takes with the speed of whoever holds the weapon.</summary>
     public float AttackSeconds => AttackDuration / AttackSpeed;
     private float AttackSpeed => Wielder!.Stats.AttackSpeed(DamageType);
+    /// <summary>From the start of one attack to the next, for a weapon that nobody has used yet.</summary>
+    public float SecondsBetweenAttacks => AttackDuration + (float)attackCooldown.WaitTime;
     /// <summary>The cooldown set in the scene.</summary>
     private double normalCooldown;
 

@@ -15,6 +15,29 @@ public enum GamePhase
     RESULT
 }
 
+/// <summary>How big the city is: the level of its main building.</summary>
+public enum CityStage
+{
+    CAMP = 1,
+    VILLAGE,
+    TOWN,
+    CITY
+}
+
+/// <summary>What a place in the city wall is for, in the order of the scenes of each level of the walls.</summary>
+public enum WallShape
+{
+    /// <summary>From left to right.</summary>
+    ACROSS,
+    /// <summary>Away from the camera.</summary>
+    ALONG,
+    /// <summary>In a wall from left to right.</summary>
+    GATE_ACROSS,
+    GATE_ALONG,
+    /// <summary>Where two walls meet and no tower stands.</summary>
+    CORNER
+}
+
 public enum TroopState
 {
     NONE,
@@ -23,6 +46,8 @@ public enum TroopState
     ENGAGE,
     ADVANCE,
     ATTACK,
+    /// <summary>Stays where it is, on a tower, until an enemy comes in range.</summary>
+    GUARD,
     /// <summary>Out of the battle, while it falls and lies on the ground.</summary>
     DYING
 }

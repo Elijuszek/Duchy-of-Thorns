@@ -1,26 +1,76 @@
 [gd_resource type="Resource" script_class="BuildingInfo" format=3]
 
-[ext_resource type="Script" path="res://Scenes/Data/BuildingInfo.cs" id="1_building"]
-[ext_resource type="Script" uid="uid://dakv41sflkqjk" path="res://Scenes/World/WorldAI/UnitInfo.cs" id="2_unit"]
-[ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="9_level"]
-[ext_resource type="Resource" path="res://Data/Troops/AllyArcher.tres" id="3_troop"]
-[ext_resource type="Resource" path="res://Data/Troops/AllyFootman.tres" id="4_troop"]
+[ext_resource type="Script" path="res://Scenes/Data/BuildingInfo.cs" id="building"]
+[ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="level"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Buildings/Archery.png" id="icon"]
+[ext_resource type="Script" path="res://Scenes/World/WorldAI/UnitInfo.cs" id="unit"]
+[ext_resource type="Resource" path="res://Data/Troops/AllyArcher.tres" id="archer"]
+[ext_resource type="Resource" path="res://Data/Shops/Bowmaster.tres" id="shop"]
 
-[sub_resource type="Resource" id="Unit_1"]
-script = ExtResource("2_unit")
-Troop = ExtResource("3_troop")
+[sub_resource type="Resource" id="Level1_archer"]
+script = ExtResource("unit")
+Troop = ExtResource("archer")
 Count = 4
 
-[sub_resource type="Resource" id="Unit_2"]
-script = ExtResource("2_unit")
-Troop = ExtResource("4_troop")
-Count = 2
+[sub_resource type="Resource" id="Level1"]
+script = ExtResource("level")
+Name = "Archers' tent"
+Cost = 0
+Stage = 1
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Archery1.tscn")
+Picture = "res://Sprites/World/Buildings/Archery1.png"
+Garrison = [SubResource("Level1_archer")]
+GoodsQuality = 2
 
-[sub_resource type="Resource" id="Level_1"]
-script = ExtResource("9_level")
-Garrison = [SubResource("Unit_1"), SubResource("Unit_2")]
+[sub_resource type="Resource" id="Level2_archer"]
+script = ExtResource("unit")
+Troop = ExtResource("archer")
+Count = 4
+
+[sub_resource type="Resource" id="Level2"]
+script = ExtResource("level")
+Name = "Archery lodge"
+Cost = 200
+Stage = 2
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Archery2.tscn")
+Picture = "res://Sprites/World/Buildings/Archery2.png"
+Garrison = [SubResource("Level2_archer")]
+GoodsQuality = 3
+
+[sub_resource type="Resource" id="Level3_archer"]
+script = ExtResource("unit")
+Troop = ExtResource("archer")
+Count = 5
+
+[sub_resource type="Resource" id="Level3"]
+script = ExtResource("level")
+Name = "Archery hall"
+Cost = 600
+Stage = 3
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Archery3.tscn")
+Picture = "res://Sprites/World/Buildings/Archery3.png"
+Garrison = [SubResource("Level3_archer")]
+GoodsQuality = 4
+
+[sub_resource type="Resource" id="Level4_archer"]
+script = ExtResource("unit")
+Troop = ExtResource("archer")
+Count = 6
+
+[sub_resource type="Resource" id="Level4"]
+script = ExtResource("level")
+Name = "Archers' guild"
+Cost = 1800
+Stage = 4
+Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Archery4.tscn")
+Picture = "res://Sprites/World/Buildings/Archery4.png"
+Garrison = [SubResource("Level4_archer")]
+GoodsQuality = 5
 
 [resource]
-script = ExtResource("1_building")
-Levels = [SubResource("Level_1")]
+script = ExtResource("building")
+Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3"), SubResource("Level4")]
+Shop = ExtResource("shop")
 Name = "Archery"
+Description = "Trains archers, who shoot over a long distance. The bowmaster inside sells bows, arrows and light armour."
+Icon = ExtResource("icon")

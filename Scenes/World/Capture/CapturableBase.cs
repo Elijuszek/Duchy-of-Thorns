@@ -1,13 +1,9 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-///
-/// TODO: Rework entire capturableBase, introduce new textures and animations
-///
-///
-/// Class for the base which can be captured by the player, ally or enemy
+/// The ground around the main building. Whoever has the most people here for long enough takes it.
 /// </summary>
-public partial class CapturableBase : StaticBody2D
+public partial class CapturableBase : Node2D
 {
     [Signal] public delegate void BaseCapturedEventHandler(Team newTeam);
 
@@ -111,6 +107,9 @@ public partial class CapturableBase : StaticBody2D
             SetTeam(barTeam);
         }
     }
+
+    /// <summary>Only there while somebody is taking the base.</summary>
+    private void CaptureBarValueChanged(double value) => captureProgressBar.Visible = value < 100;
 
     private void CapturableBaseBodyEntered(Node body) => CountActor(body, 1);
     private void CapturableBaseBodyExited(Node body) => CountActor(body, -1);

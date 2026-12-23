@@ -1,0 +1,20 @@
+[gd_scene format=3]
+
+[ext_resource type="Shader" path="res://Material/Shaders/ChimneySmoke.gdshader" id="1"]
+
+[sub_resource type="ShaderMaterial" id="Smoke"]
+shader = ExtResource("1")
+
+[sub_resource type="Gradient" id="White"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="Picture"]
+gradient = SubResource("White")
+width = 56
+height = 112
+
+[node name="ChimneySmoke" type="Sprite2D"]
+material = SubResource("Smoke")
+texture = SubResource("Picture")
+centered = false
+offset = Vector2(-12, -110)

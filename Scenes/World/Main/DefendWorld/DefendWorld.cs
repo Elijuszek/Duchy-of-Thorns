@@ -17,16 +17,30 @@ public partial class DefendWorld : World
     [Export] private int respawnWaitStep = 5;
     [Export] private int maxRespawnWait = 30;
     [Export] private TradersManager tradersManager = null!;
+    [Export] private City city = null!;
+    [Export] private PackedScene buildingScreenScene = null!;
 
     public GamePhase Phase { get; private set; } = GamePhase.PEACE;
     private int safeGold;
     private int deathsInWave;
     /// <summary>The trader the player can talk to now.</summary>
     private Trader? trader;
+    /// <summary>What the player can build or upgrade now.</summary>
+    private BuildSite? site;
 
     public override void _Ready()
     {
         base._Ready();
+        city.Build();
+        city.Changed += () =>
+        {
+            if (player is not null)
+            {
+                city.ApplyModifiers(player);
+            }
+            Autosave();
+        };
+        city.PathsFound += () => city.Free(player);
         // TODO Signal is still emitted
         //capturableBaseManager.PlayerCapturedAllBases += HandlePlayerVictory;
 
@@ -39,7 +53,11 @@ public partial class DefendWorld : World
         {
             if (trader is not null)
             {
-                OpenShop(trader.Shop);
+                OpenShop(trader.Home);
+            }
+            else if (site is not null)
+            {
+                OpenBuilding(site);
             }
         };
         OfferNextWave();
@@ -47,29 +65,66 @@ public partial class DefendWorld : World
 
     public override void _PhysicsProcess(double delta)
     {
-        Trader? near = Phase == GamePhase.PEACE && player is { IsDying: false } ? tradersManager.FindNear(player.GlobalPosition) : null;
-        if (near != trader)
+        bool canUse = Phase == GamePhase.PEACE && player is { IsDying: false, IsHighUp: false };
+        Vector2 feet = canUse ? player!.GlobalPosition : Vector2.Zero;
+        Trader? nearTrader = canUse ? tradersManager.FindNear(feet) : null;
+        BuildSite? nearSite = canUse && nearTrader is null ? city.FindNear(feet) : null;
+        if (nearTrader != trader || nearSite != site)
         {
-            trader = near;
-            gui.OfferTalk(trader is not null);
+            trader = nearTrader;
+            site = nearSite;
+            gui.Offer(trader is not null, site is not null);
         }
-        tradersManager.ShowNames(trader, TraderUnderMouse);
+        (Trader? pointedTrader, BuildSite? pointedSite) = FindUnderMouse();
+        tradersManager.ShowNames(trader, pointedTrader);
+        city.ShowName(pointedSite ?? site, pointedSite is null ? feet : GetGlobalMousePosition());
     }
 
-    /// <summary>Null for a finger, which covers what it points at.</summary>
-    private Trader? TraderUnderMouse => Phase == GamePhase.PEACE && !Controls.UsesTouch ? tradersManager.FindAt(GetGlobalMousePosition()) : null;
+    /// <summary>What the mouse points at in peace. Nothing for a finger, which covers it.</summary>
+    private (Trader? Trader, BuildSite? Site) FindUnderMouse()
+    {
+        if (Phase != GamePhase.PEACE || Controls.UsesTouch)
+        {
+            return default;
+        }
+        Vector2 mouse = GetGlobalMousePosition();
+        Trader? pointedAt = tradersManager.FindAt(mouse);
+        return (pointedAt, pointedAt is null ? city.FindAt(mouse) : null);
+    }
 
     public override bool TryClick(bool doubleClick)
     {
-        if (TraderUnderMouse is not Trader clicked)
+        switch (FindUnderMouse())
         {
-            return false;
+            case { Trader: Trader clicked }:
+                if (doubleClick)
+                {
+                    OpenShop(clicked.Home);
+                }
+                return true;
+            case { Site: BuildSite clicked }:
+                if (doubleClick)
+                {
+                    OpenBuilding(clicked);
+                }
+                return true;
+            default:
+                return false;
         }
-        if (doubleClick)
+    }
+
+    public void OpenBuilding(BuildSite place)
+    {
+        if (!CanOpenScreen || Phase != GamePhase.PEACE)
         {
-            OpenShop(clicked.Shop);
+            return;
         }
-        return true;
+        BuildingScreen screen = buildingScreenScene.Instantiate<BuildingScreen>();
+        AddChild(screen);
+        screen.Built += () => gui.Notify(place.CurrentLevel!.Name, place == city.MainBuilding
+            ? $"Your people live in a {BuildingText.NameOf(city.Stage)} now"
+            : $"{place.Info.Name} level {place.Level}");
+        screen.Initialize(player!, city, place);
     }
 
     /// <summary>During a wave the save from its start is kept.</summary>
@@ -109,7 +164,8 @@ public partial class DefendWorld : World
 
         Player survivor = RevivePlayer();
         int loot = survivor.Gold;
-        safeGold += loot + reward;
+        int income = city.Income;
+        safeGold += loot + reward + income;
         survivor.SetGold(safeGold);
         lootManager.CollectItems(survivor);
         Autosave();
@@ -117,7 +173,7 @@ public partial class DefendWorld : World
         AssaultOverScreen assaultOver = assaultOverScreen.Instantiate<AssaultOverScreen>();
         assaultOver.Continue += OfferNextWave;
         AddChild(assaultOver);
-        assaultOver.Initialize(victory, loot, reward, safeGold);
+        assaultOver.Initialize(victory, loot, reward, income, safeGold);
     }
 
     private void OfferNextWave()
@@ -128,9 +184,8 @@ public partial class DefendWorld : World
 
     private void SetPeaceful(bool peaceful)
     {
-        defendWorldAI.SetDoorsOpen(peaceful);
+        city.SetPeaceful(peaceful);
         villagersManager.SetHiding(!peaceful);
-        tradersManager.SetPresent(peaceful);
     }
 
     private void NewWave()
@@ -149,7 +204,7 @@ public partial class DefendWorld : World
         SetPeaceful(false);
 
         assaultWorldAI.SpawnNextWave();
-        defendWorldAI.SpawnAllGarrison();
+        defendWorldAI.SpawnAllGarrison(assaultWorldAI.Roads);
     }
 
     /// <summary>Starts a wave straight away, ending the one that is running. For the debug menu.</summary>
@@ -198,13 +253,18 @@ public partial class DefendWorld : World
         troopsManager.RemoveTeam(Team.ENEMY);
     }
 
-    protected override void AddMapModifiers(Player newPlayer) => defendWorldAI.ApplyModifiers(newPlayer);
-    protected override WorldSave SaveWorld() => base.SaveWorld() with { Wave = assaultWorldAI.CurrentWaveIndex, Buildings = defendWorldAI.Save() };
+    protected override void AddMapModifiers(Player newPlayer) => city.ApplyModifiers(newPlayer);
+    protected override WorldSave SaveWorld() => base.SaveWorld() with
+    {
+        Wave = assaultWorldAI.CurrentWaveIndex,
+        Buildings = city.SaveLevels(),
+        WallDamage = city.Walls.SaveDamage(),
+    };
     protected override void Load(SaveFile save)
     {
         // Before the player, whose stats depend on the buildings.
         assaultWorldAI.CurrentWaveIndex = Math.Clamp(save.World.Wave, 0, assaultWorldAI.WaveCount - 1);
-        defendWorldAI.Load(save.World.Buildings);
+        city.Restore(save.World);
         base.Load(save);
     }
 }

@@ -1,0 +1,42 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/City/Watchtower.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Watchtower3Shadow.png" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Watchtower3.png" id="3"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Watchtower3Front.png" id="4"]
+[ext_resource type="Material" path="res://Material/Shaders/FlagWave.tres" id="5"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Flag.png" id="6"]
+
+[sub_resource type="RectangleShape2D" id="Part_1"]
+size = Vector2(34, 8)
+
+[node name="Watchtower3" instance=ExtResource("1")]
+platform = Rect2(-51.8, -232.9, 103.6, 56.4)
+hatch = Rect2(-16.6, -240.5, 33.2, 17.8)
+arrival = Vector2(0, -231.6)
+posts = PackedVector2Array(-35.8, -203.7, 35.8, -203.7, 0, -189.7)
+
+[node name="Shadow" parent="."]
+texture = ExtResource("2")
+offset = Vector2(-68, -217)
+
+[node name="Outside" parent="."]
+texture = ExtResource("3")
+offset = Vector2(-75, -318)
+
+[node name="Front" parent="."]
+texture = ExtResource("4")
+offset = Vector2(-75, -187)
+
+[node name="Wall1" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-73.6, 0, -17, 0, -17, -20, 17, -20, 17, 0, 73.6, 0, 73.6, -94.6, -73.6, -94.6)
+
+[node name="CollisionShape2D" parent="Door"]
+position = Vector2(0, -15)
+shape = SubResource("Part_1")
+
+[node name="Flag1" type="Sprite2D" parent="Outside"]
+material = ExtResource("5")
+texture = ExtResource("6")
+centered = false
+offset = Vector2(-66, -311)

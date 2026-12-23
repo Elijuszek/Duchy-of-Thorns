@@ -5,6 +5,7 @@
 
 [node name="FootmanAlly" unique_id=1041147540 node_paths=PackedStringArray("weapon") instance=ExtResource("1")]
 collision_layer = 2
+collision_mask = 136
 weapon = NodePath("GoldenSword")
 Team = 0
 

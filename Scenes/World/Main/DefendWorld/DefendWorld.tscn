@@ -9,7 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://bu6s37trpw0yc" path="res://Scenes/World/WorldAI/AssaultWorldAI.tscn" id="7_w7fo2"]
 [ext_resource type="PackedScene" uid="uid://dev2ibts6im21" path="res://Scenes/World/Decorations/Fireplace.tscn" id="11_11c6u"]
 [ext_resource type="AudioStream" uid="uid://b6sabkubv0wcp" path="res://Sounds/Music/night.mp3" id="11_a57fy"]
-[ext_resource type="PackedScene" uid="uid://dlo0c0rutvx31" path="res://Scenes/World/Buildings/Garrison/Archery.tscn" id="14_rc10d"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Screens/BuildingScreen.tscn" id="14_building"]
 [ext_resource type="PackedScene" uid="uid://cnaph2qq470to" path="res://Scenes/UI/Screens/AssaultOverScreen.tscn" id="114_assaulto"]
 [ext_resource type="Resource" path="res://Data/Waves/Wave01.tres" id="20_wave"]
 [ext_resource type="Resource" path="res://Data/Waves/Wave02.tres" id="21_wave"]
@@ -23,10 +23,6 @@
 [ext_resource type="Script" path="res://Scenes/World/Managers/TradersManager.cs" id="40_traders"]
 [ext_resource type="PackedScene" path="res://Scenes/Actors/Traders/Trader.tscn" id="41_trader"]
 [ext_resource type="Script" path="res://Scenes/Actors/Models/TroopLook.cs" id="42_look"]
-[ext_resource type="Resource" path="res://Data/Shops/Blacksmith.tres" id="43_Blacksmith"]
-[ext_resource type="Resource" path="res://Data/Shops/Bowmaster.tres" id="43_Bowmaster"]
-[ext_resource type="Resource" path="res://Data/Shops/Alchemist.tres" id="43_Alchemist"]
-[ext_resource type="Resource" path="res://Data/Shops/Wizard.tres" id="43_Wizard"]
 
 [sub_resource type="Resource" id="Look_Blacksmith"]
 script = ExtResource("42_look")
@@ -60,7 +56,7 @@ Shoulders = "SorcererShoulders"
 Gloves = "SorcererGloves"
 Boots = "SorcererBoots"
 
-[node name="World" unique_id=1461620096 node_paths=PackedStringArray("assaultWorldAI", "defendWorldAI", "capturableBaseManager", "troopsManager", "villagersManager", "tradersManager", "tileMap", "actors") instance=ExtResource("1_cm27o")]
+[node name="World" unique_id=1461620096 node_paths=PackedStringArray("assaultWorldAI", "defendWorldAI", "capturableBaseManager", "troopsManager", "villagersManager", "tradersManager", "city", "tileMap", "actors") instance=ExtResource("1_cm27o")]
 script = ExtResource("2_ptjvr")
 assaultWorldAI = NodePath("AssaultWorldAI")
 defendWorldAI = NodePath("DefendWorldAI")
@@ -68,11 +64,14 @@ capturableBaseManager = NodePath("CapturableBasesManager")
 troopsManager = NodePath("TroopsManager")
 villagersManager = NodePath("Villagers")
 tradersManager = NodePath("Traders")
+city = NodePath("CityMap")
+buildingScreenScene = ExtResource("14_building")
 tileMap = NodePath("CityMap/Tiles")
 actors = NodePath("TroopsManager")
 assaultOverScreen = ExtResource("114_assaulto")
 
-[node name="CityMap" parent="." index="0" instance=ExtResource("30_map")]
+[node name="CityMap" parent="." index="0" node_paths=PackedStringArray("paths") instance=ExtResource("30_map")]
+paths = NodePath("../NavigationRegion2D")
 
 [node name="PlayerSpawn" parent="." index="1" unique_id=2103608427]
 position = Vector2(1728, 1500)
@@ -93,14 +92,10 @@ color = Color(0.956863, 0.933333, 0.752941, 1)
 startTime = 360.0
 nightSounds = NodePath("../BackgroundNight")
 
-[node name="DefendWorldAI" parent="." index="8" unique_id=1151425798 node_paths=PackedStringArray("garrisons") instance=ExtResource("4_7e281")]
-y_sort_enabled = true
-garrisons = [NodePath("Archery")]
-
-[node name="Archery" parent="DefendWorldAI" index="0" unique_id=538797410 node_paths=PackedStringArray("troopsManager") instance=ExtResource("14_rc10d")]
-position = Vector2(2016, 912)
+[node name="DefendWorldAI" parent="." index="8" unique_id=1151425798 node_paths=PackedStringArray("city", "troopsManager") instance=ExtResource("4_7e281")]
+city = NodePath("../CityMap")
+troopsManager = NodePath("../TroopsManager")
 guardPosition = Vector2(1728, 1430)
-troopsManager = NodePath("../../TroopsManager")
 
 [node name="AssaultWorldAI" parent="." index="9" unique_id=1098548443 node_paths=PackedStringArray("capturableBaseManager", "troopsManager", "dayNightCycle", "entrances") instance=ExtResource("7_w7fo2")]
 capturableBaseManager = NodePath("../CapturableBasesManager")
@@ -128,12 +123,12 @@ captureTime = 25.0
 [node name="NavigationRegion2D" type="NavigationRegion2D" parent="." index="13" unique_id=454657078]
 navigation_polygon = ExtResource("31_paths")
 
-[node name="Villagers" type="Node2D" parent="." index="14" node_paths=PackedStringArray("spots", "homes")]
+[node name="Villagers" type="Node2D" parent="." index="14" node_paths=PackedStringArray("city", "spots")]
 y_sort_enabled = true
 script = ExtResource("32_villagers")
 villagerScene = ExtResource("33_villager")
+city = NodePath("../CityMap")
 spots = NodePath("Spots")
-homes = NodePath("Homes")
 
 [node name="Spots" type="Node2D" parent="Villagers"]
 
@@ -158,15 +153,15 @@ position = Vector2(1590, 1078)
 rotation = -1.5708
 
 [node name="Spot6" type="Marker2D" parent="Villagers/Spots"]
-position = Vector2(1985, 1398)
-rotation = -0.7
+position = Vector2(2270, 1262)
+rotation = -1.5708
 
 [node name="Spot7" type="Marker2D" parent="Villagers/Spots"]
-position = Vector2(2090, 1448)
+position = Vector2(1345, 1764)
 rotation = -1.5708
 
 [node name="Spot8" type="Marker2D" parent="Villagers/Spots"]
-position = Vector2(1970, 1678)
+position = Vector2(2085, 1908)
 rotation = -1.5708
 
 [node name="Spot9" type="Marker2D" parent="Villagers/Spots"]
@@ -185,37 +180,82 @@ rotation = -1.5708
 position = Vector2(1700, 1600)
 rotation = 1.5708
 
-[node name="Homes" type="Node2D" parent="Villagers"]
+[node name="Spot13" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1204, 1240)
+rotation = 1.5708
 
-[node name="Home1" type="Marker2D" parent="Villagers/Homes"]
-position = Vector2(1470, 1262)
+[node name="Spot14" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(2268, 1718)
+rotation = 1.5708
 
-[node name="Home2" type="Marker2D" parent="Villagers/Homes"]
-position = Vector2(1985, 1272)
+[node name="Spot15" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1095, 2056)
+rotation = 1.5708
 
-[node name="Home3" type="Marker2D" parent="Villagers/Homes"]
-position = Vector2(1440, 1492)
+[node name="Spot16" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(2352, 2056)
+rotation = 1.5708
+
+[node name="Spot17" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1446, 2060)
+rotation = -1.5708
+
+[node name="Spot18" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1540, 2060)
+rotation = -1.5708
+
+[node name="Spot19" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(2072, 1740)
+rotation = 1.5708
+
+[node name="Spot20" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(2140, 1240)
+rotation = 1.5708
+
+[node name="Spot21" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1128, 1816)
+rotation = -1.5708
+
+[node name="Spot22" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1200, 952)
+rotation = -1.5708
+
+[node name="Spot23" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1838, 960)
+rotation = 1.5708
+
+[node name="Spot24" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1988, 1034)
+rotation = -1.5708
+
+[node name="Spot25" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1640, 1790)
+rotation = 0
+
+[node name="Spot26" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(2150, 1560)
+rotation = 3.1416
+
+[node name="Spot27" type="Marker2D" parent="Villagers/Spots"]
+position = Vector2(1330, 1640)
+rotation = 0
 
 [node name="Traders" type="Node2D" parent="." index="15"]
 y_sort_enabled = true
 script = ExtResource("40_traders")
 
-[node name="Blacksmith" parent="Traders" instance=ExtResource("41_trader")]
-position = Vector2(2040, 1395)
-Shop = ExtResource("43_Blacksmith")
+[node name="Blacksmith" parent="Traders" node_paths=PackedStringArray("Home") instance=ExtResource("41_trader")]
+Home = NodePath("../../CityMap/Plots/Blacksmith")
 look = SubResource("Look_Blacksmith")
 
-[node name="Bowmaster" parent="Traders" instance=ExtResource("41_trader")]
-position = Vector2(2085, 1225)
-Shop = ExtResource("43_Bowmaster")
+[node name="Bowmaster" parent="Traders" node_paths=PackedStringArray("Home") instance=ExtResource("41_trader")]
+Home = NodePath("../../CityMap/Plots/Archery")
 look = SubResource("Look_Bowmaster")
 
-[node name="Alchemist" parent="Traders" instance=ExtResource("41_trader")]
-position = Vector2(1500, 1470)
-Shop = ExtResource("43_Alchemist")
+[node name="Alchemist" parent="Traders" node_paths=PackedStringArray("Home") instance=ExtResource("41_trader")]
+Home = NodePath("../../CityMap/Plots/Alchemist")
 look = SubResource("Look_Alchemist")
 
-[node name="Wizard" parent="Traders" instance=ExtResource("41_trader")]
-position = Vector2(1512, 1270)
-Shop = ExtResource("43_Wizard")
+[node name="Wizard" parent="Traders" node_paths=PackedStringArray("Home") instance=ExtResource("41_trader")]
+Home = NodePath("../../CityMap/Plots/WizardTower")
 look = SubResource("Look_Wizard")

@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/Buildings/CityBuilding.tscn" id="1"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Stables2Shadow.png" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Stables2.png" id="3"]
+
+[node name="Stables2" instance=ExtResource("1")]
+
+[node name="Shadow" parent="."]
+texture = ExtResource("2")
+offset = Vector2(-157, -212)
+
+[node name="Outside" parent="."]
+texture = ExtResource("3")
+offset = Vector2(-174, -264)
+
+[node name="Doorstep" parent="."]
+position = Vector2(18, 8)
+
+[node name="Wall1" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-156.4, -35.5, 156.4, -35.5, 156.4, -147.8, -156.4, -147.8)
+
+[node name="Wall2" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(94.3, -10.3, 142.6, -10.3, 142.6, -28.1, 94.3, -28.1)
+
+[node name="Wall3" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-147.2, -13.3, -87.4, -13.3, -87.4, -25.1, -147.2, -25.1)

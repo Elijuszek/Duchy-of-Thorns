@@ -1,0 +1,37 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/Buildings/CityBuilding.tscn" id="1"]
+[ext_resource type="Script" path="res://Scenes/World/Buildings/EnterableBuilding.cs" id="2"]
+
+[node name="CityRoom" node_paths=PackedStringArray("insideArea", "inside", "closedDoor", "doorway", "traderSpot", "upperLayers", "doorstep") instance=ExtResource("1")]
+script = ExtResource("2")
+insideArea = NodePath("InsideArea")
+inside = NodePath("Inside")
+closedDoor = NodePath("Outside/Door")
+doorway = NodePath("Doorway")
+traderSpot = NodePath("TraderSpot")
+upperLayers = [NodePath("Outside")]
+doorstep = NodePath("Doorstep")
+
+[node name="Door" type="Sprite2D" parent="Outside" index="0"]
+visible = false
+centered = false
+
+[node name="Inside" type="Sprite2D" parent="." index="3"]
+visible = false
+centered = false
+
+[node name="TraderSpot" type="Marker2D" parent="." index="4"]
+
+[node name="Doorway" type="CollisionShape2D" parent="." index="5"]
+disabled = true
+
+[node name="InsideArea" type="Area2D" parent="." index="6"]
+collision_layer = 0
+collision_mask = 3
+monitorable = false
+
+[node name="Room" type="CollisionPolygon2D" parent="InsideArea" index="0"]
+
+[connection signal="body_entered" from="InsideArea" to="." method="EnteredBuilding"]
+[connection signal="body_exited" from="InsideArea" to="." method="ExitedBuilding"]

@@ -50,6 +50,23 @@
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/BridgeDeck.tscn" id="46_j2wtv"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Scenery/BridgeRail.tscn" id="47_yqxl2"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Buildings/BuildingPlot.tscn" id="48_onpvf"]
+[ext_resource type="Script" path="res://Scenes/World/City/City.cs" id="50_city"]
+[ext_resource type="Script" path="res://Scenes/World/City/CityWalls.cs" id="51_walls"]
+[ext_resource type="PackedScene" path="res://Scenes/World/City/WallSite.tscn" id="52_site"]
+[ext_resource type="PackedScene" path="res://Scenes/World/City/GateSiteAcross.tscn" id="53_across"]
+[ext_resource type="PackedScene" path="res://Scenes/World/City/GateSiteAlong.tscn" id="54_along"]
+[ext_resource type="AudioStream" path="res://Sounds/Buildings/Build.wav" id="55_build"]
+[ext_resource type="Resource" path="res://Data/Buildings/MainBuilding.tres" id="60_MainBuilding"]
+[ext_resource type="Resource" path="res://Data/Buildings/Barracks.tres" id="60_Barracks"]
+[ext_resource type="Resource" path="res://Data/Buildings/Archery.tres" id="60_Archery"]
+[ext_resource type="Resource" path="res://Data/Buildings/Blacksmith.tres" id="60_Blacksmith"]
+[ext_resource type="Resource" path="res://Data/Buildings/Alchemist.tres" id="60_Alchemist"]
+[ext_resource type="Resource" path="res://Data/Buildings/WizardTower.tres" id="60_WizardTower"]
+[ext_resource type="Resource" path="res://Data/Buildings/Stables.tres" id="60_Stables"]
+[ext_resource type="Resource" path="res://Data/Buildings/Market.tres" id="60_Market"]
+[ext_resource type="Resource" path="res://Data/Buildings/House.tres" id="60_House"]
+[ext_resource type="Resource" path="res://Data/Buildings/Watchtower.tres" id="60_Watchtower"]
+[ext_resource type="Resource" path="res://Data/Buildings/Walls.tres" id="60_Walls"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nmph4"]
 size = Vector2(1584, 144)
@@ -325,8 +342,19 @@ distance = -2592.0
 normal = Vector2(-1, 0)
 distance = -3456.0
 
-[node name="CityMap" type="Node2D" unique_id=635915652]
+[node name="CityMap" type="Node2D" unique_id=635915652 node_paths=PackedStringArray("mainBuilding", "plots", "Walls", "earlyScenery", "roads", "namePlate", "nameLabel", "buildSound")]
 y_sort_enabled = true
+script = ExtResource("50_city")
+mainBuilding = NodePath("Plots/MainBuilding")
+plots = NodePath("Plots")
+Walls = NodePath("Walls")
+earlyScenery = [NodePath("Camp"), NodePath("Village")]
+roads = NodePath("Tiles/Roads")
+roadKinds = PackedInt32Array(1, 1, 3, 2)
+insideWalls = Rect2i(19, 13, 33, 32)
+namePlate = NodePath("NamePlate")
+nameLabel = NodePath("NamePlate/Label")
+buildSound = NodePath("BuildSound")
 
 [node name="Tiles" type="Node2D" parent="." unique_id=1315208351]
 
@@ -1473,7 +1501,7 @@ position = Vector2(3036, 875)
 position = Vector2(491, 1083)
 
 [node name="TallFern11" parent="Plants" unique_id=361573093 instance=ExtResource("10_5vcjx")]
-position = Vector2(2375, 871)
+position = Vector2(2428, 690)
 
 [node name="Bush10" parent="Plants" unique_id=1956640489 instance=ExtResource("6_ip31w")]
 position = Vector2(427, 1040)
@@ -1758,7 +1786,7 @@ position = Vector2(2106, 485)
 position = Vector2(2567, 1551)
 
 [node name="Mushrooms" parent="Flowers" unique_id=1606834412 instance=ExtResource("16_sbx6u")]
-position = Vector2(2390, 786)
+position = Vector2(2432, 772)
 
 [node name="BlueFlowers4" parent="Flowers" unique_id=795152546 instance=ExtResource("13_wwik4")]
 position = Vector2(2419, 431)
@@ -1962,7 +1990,7 @@ position = Vector2(2178, 568)
 position = Vector2(1083, 1485)
 
 [node name="WhiteFlowers14" parent="Flowers" unique_id=2084575141 instance=ExtResource("12_ph87m")]
-position = Vector2(1000, 1158)
+position = Vector2(1012, 1452)
 
 [node name="Mushrooms10" parent="Flowers" unique_id=785690705 instance=ExtResource("16_sbx6u")]
 position = Vector2(2487, 1598)
@@ -1989,7 +2017,7 @@ position = Vector2(425, 1688)
 position = Vector2(862, 967)
 
 [node name="SmallTree2" parent="Trees" unique_id=1505201228 instance=ExtResource("18_uq8iu")]
-position = Vector2(2370, 2184)
+position = Vector2(2352, 2282)
 
 [node name="GreatOak2" parent="Trees" unique_id=828493219 instance=ExtResource("3_r8lnr")]
 position = Vector2(253, 2420)
@@ -2001,7 +2029,7 @@ position = Vector2(3206, 287)
 position = Vector2(771, 1947)
 
 [node name="Pine2" parent="Trees" unique_id=1536983634 instance=ExtResource("4_e3ffc")]
-position = Vector2(893, 2165)
+position = Vector2(790, 2235)
 
 [node name="Oak3" parent="Trees" unique_id=1506720559 instance=ExtResource("5_ofiaj")]
 position = Vector2(1397, 331)
@@ -2109,7 +2137,7 @@ position = Vector2(745, 1682)
 position = Vector2(420, 2391)
 
 [node name="Stump3" parent="Rocks" unique_id=1060503966 instance=ExtResource("23_ksbjr")]
-position = Vector2(2476, 2209)
+position = Vector2(2560, 2210)
 
 [node name="FallenLog2" parent="Rocks" unique_id=1078128781 instance=ExtResource("20_2cu2k")]
 position = Vector2(695, 1957)
@@ -2201,65 +2229,71 @@ position = Vector2(1440, 1470)
 [node name="Crates" parent="Camp" unique_id=642418818 instance=ExtResource("26_3uonb")]
 position = Vector2(1545, 1330)
 
-[node name="Barrels" parent="Camp" unique_id=448746499 instance=ExtResource("27_q4baf")]
-position = Vector2(1905, 1395)
-
 [node name="WeaponRack" parent="Camp" unique_id=1731803272 instance=ExtResource("28_kbbuo")]
 position = Vector2(1900, 1180)
-
-[node name="Cart" parent="Camp" unique_id=1644582998 instance=ExtResource("29_o13k5")]
-position = Vector2(2040, 1500)
-
-[node name="Woodpile" parent="Camp" unique_id=1962099127 instance=ExtResource("30_567ik")]
-position = Vector2(1350, 1330)
-
-[node name="ChoppingBlock" parent="Camp" unique_id=1923442116 instance=ExtResource("31_67ghj")]
-position = Vector2(1370, 1395)
 
 [node name="CookingFire" parent="Camp" unique_id=1566603176 instance=ExtResource("32_xtdr0")]
 position = Vector2(1330, 1490)
 
-[node name="Log" parent="Camp" unique_id=561000151 instance=ExtResource("33_4koe0")]
-position = Vector2(1590, 1590)
-
-[node name="Bench" parent="Camp" unique_id=2136591826 instance=ExtResource("34_w1v0h")]
-position = Vector2(1590, 1440)
-
 [node name="Sacks" parent="Camp" unique_id=885560593 instance=ExtResource("35_8ba0a")]
 position = Vector2(1440, 1130)
 
-[node name="Barrel" parent="Camp" unique_id=590003801 instance=ExtResource("36_hv7hi")]
-position = Vector2(1860, 1520)
-
-[node name="WaterBarrel" parent="Camp" unique_id=743001071 instance=ExtResource("37_y18lf")]
-position = Vector2(1545, 1090)
-
-[node name="Hay" parent="Camp" unique_id=596007199 instance=ExtResource("38_i4c4g")]
-position = Vector2(2090, 1420)
-
-[node name="Target" parent="Camp" unique_id=232423061 instance=ExtResource("39_hct41")]
-position = Vector2(2130, 1180)
-
-[node name="Target2" parent="Camp" unique_id=1113361557 instance=ExtResource("39_hct41")]
-position = Vector2(2070, 1165)
-
-[node name="Well" parent="Camp" unique_id=1262016322 instance=ExtResource("40_5widq")]
-position = Vector2(1590, 1050)
-
 [node name="Anvil" parent="Camp" unique_id=450481318 instance=ExtResource("41_s26cf")]
-position = Vector2(2010, 1370)
+position = Vector2(2292, 1236)
 
 [node name="Grindstone" parent="Camp" unique_id=1714504728 instance=ExtResource("42_2xukx")]
-position = Vector2(2070, 1330)
+position = Vector2(2110, 1240)
 
-[node name="Signpost" parent="Camp" unique_id=530592970 instance=ExtResource("43_rpne5")]
+[node name="Village" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Barrels" parent="Village" unique_id=448746499 instance=ExtResource("27_q4baf")]
+position = Vector2(1905, 1395)
+
+[node name="Woodpile" parent="Village" unique_id=1962099127 instance=ExtResource("30_567ik")]
+position = Vector2(1350, 1330)
+
+[node name="ChoppingBlock" parent="Village" unique_id=1923442116 instance=ExtResource("31_67ghj")]
+position = Vector2(1370, 1395)
+
+[node name="Log" parent="Village" unique_id=561000151 instance=ExtResource("33_4koe0")]
+position = Vector2(1590, 1590)
+
+[node name="Hay" parent="Village" unique_id=596007199 instance=ExtResource("38_i4c4g")]
+position = Vector2(1345, 1735)
+
+[node name="ClothesLine" parent="Village" unique_id=309945056 instance=ExtResource("45_l7r0x")]
+position = Vector2(2085, 1880)
+
+[node name="Yard" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Cart" parent="Yard" unique_id=1644582998 instance=ExtResource("29_o13k5")]
+position = Vector2(1372, 1610)
+
+[node name="Bench" parent="Yard" unique_id=2136591826 instance=ExtResource("34_w1v0h")]
+position = Vector2(1590, 1440)
+
+[node name="Barrel" parent="Yard" unique_id=590003801 instance=ExtResource("36_hv7hi")]
+position = Vector2(1860, 1520)
+
+[node name="WaterBarrel" parent="Yard" unique_id=743001071 instance=ExtResource("37_y18lf")]
+position = Vector2(1545, 1090)
+
+[node name="Target" parent="Yard" unique_id=232423061 instance=ExtResource("39_hct41")]
+position = Vector2(1935, 1012)
+
+[node name="Target2" parent="Yard" unique_id=1113361557 instance=ExtResource("39_hct41")]
+position = Vector2(1992, 996)
+
+[node name="Well" parent="Yard" unique_id=1262016322 instance=ExtResource("40_5widq")]
+position = Vector2(1590, 1050)
+
+[node name="Signpost" parent="Yard" unique_id=530592970 instance=ExtResource("43_rpne5")]
 position = Vector2(1640, 1665)
 
-[node name="NoticeBoard" parent="Camp" unique_id=2090793138 instance=ExtResource("44_8py7r")]
+[node name="NoticeBoard" parent="Yard" unique_id=2090793138 instance=ExtResource("44_8py7r")]
 position = Vector2(1490, 1640)
-
-[node name="ClothesLine" parent="Camp" unique_id=309945056 instance=ExtResource("45_l7r0x")]
-position = Vector2(1970, 1650)
 
 [node name="Bridge" type="Node2D" parent="." unique_id=88121181]
 y_sort_enabled = true
@@ -2276,61 +2310,252 @@ position = Vector2(2784, 1396)
 [node name="Plots" type="Node2D" parent="." unique_id=125303036]
 y_sort_enabled = true
 
+[node name="MainBuilding" parent="Plots" instance=ExtResource("48_onpvf")]
+position = Vector2(1728, 1336)
+Size = Vector2(392, 164)
+info = ExtResource("60_MainBuilding")
+StartLevel = 1
+
 [node name="Barracks" parent="Plots" unique_id=524461491 instance=ExtResource("48_onpvf")]
 position = Vector2(1224, 912)
 Size = Vector2(336, 240)
+info = ExtResource("60_Barracks")
 
 [node name="WizardTower" parent="Plots" unique_id=839944215 instance=ExtResource("48_onpvf")]
 position = Vector2(1536, 864)
 Size = Vector2(192, 192)
-
-[node name="House1" parent="Plots" unique_id=75391975 instance=ExtResource("48_onpvf")]
-position = Vector2(1176, 1200)
+info = ExtResource("60_WizardTower")
+StartLevel = 1
 
 [node name="Archery" parent="Plots" unique_id=18026208 instance=ExtResource("48_onpvf")]
-position = Vector2(2112, 912)
+position = Vector2(2222, 912)
 Size = Vector2(384, 288)
-IsBuilt = true
+info = ExtResource("60_Archery")
+StartLevel = 1
+
+[node name="House1" parent="Plots" unique_id=75391975 instance=ExtResource("48_onpvf")]
+position = Vector2(1204, 1200)
+info = ExtResource("60_House")
 
 [node name="Blacksmith" parent="Plots" unique_id=267489333 instance=ExtResource("48_onpvf")]
-position = Vector2(2328, 1200)
+position = Vector2(2212, 1200)
+info = ExtResource("60_Blacksmith")
+StartLevel = 1
+
+[node name="House3" parent="Plots" unique_id=793438423 instance=ExtResource("48_onpvf")]
+position = Vector2(2280, 1680)
+look = 1
+info = ExtResource("60_House")
+
+[node name="Alchemist" parent="Plots" unique_id=1978393813 instance=ExtResource("48_onpvf")]
+position = Vector2(2000, 1700)
+info = ExtResource("60_Alchemist")
+StartLevel = 1
 
 [node name="Stables" parent="Plots" unique_id=1145535942 instance=ExtResource("48_onpvf")]
 position = Vector2(1128, 1776)
 Size = Vector2(336, 240)
-
-[node name="House2" parent="Plots" unique_id=732269770 instance=ExtResource("48_onpvf")]
-position = Vector2(1128, 2016)
-Size = Vector2(240, 144)
+info = ExtResource("60_Stables")
 
 [node name="Market" parent="Plots" unique_id=818386467 instance=ExtResource("48_onpvf")]
 position = Vector2(1488, 2016)
 Size = Vector2(288, 240)
+info = ExtResource("60_Market")
 
-[node name="House3" parent="Plots" unique_id=793438423 instance=ExtResource("48_onpvf")]
-position = Vector2(2280, 1680)
-
-[node name="Alchemist" parent="Plots" unique_id=1978393813 instance=ExtResource("48_onpvf")]
-position = Vector2(1992, 1920)
+[node name="House2" parent="Plots" unique_id=732269770 instance=ExtResource("48_onpvf")]
+position = Vector2(1128, 2016)
+Size = Vector2(240, 144)
+look = 1
+info = ExtResource("60_House")
 
 [node name="House4" parent="Plots" unique_id=2070864863 instance=ExtResource("48_onpvf")]
-position = Vector2(2328, 2016)
+position = Vector2(2316, 2016)
+info = ExtResource("60_House")
 
-[node name="Watchtower1" parent="Plots" unique_id=1206878318 instance=ExtResource("48_onpvf")]
-position = Vector2(984, 672)
-Size = Vector2(144, 144)
+[node name="WatchtowerNorth" parent="Plots" unique_id=1206878318 instance=ExtResource("48_onpvf")]
+position = Vector2(1975, 672)
+Size = Vector2(148, 96)
+info = ExtResource("60_Watchtower")
 
-[node name="Watchtower2" parent="Plots" unique_id=759503329 instance=ExtResource("48_onpvf")]
-position = Vector2(2472, 672)
-Size = Vector2(144, 144)
+[node name="WatchtowerEast" parent="Plots" unique_id=759503329 instance=ExtResource("48_onpvf")]
+position = Vector2(2410, 1212)
+Size = Vector2(148, 96)
+info = ExtResource("60_Watchtower")
 
-[node name="Watchtower3" parent="Plots" unique_id=898119724 instance=ExtResource("48_onpvf")]
-position = Vector2(984, 2112)
-Size = Vector2(144, 144)
+[node name="WatchtowerSouth" parent="Plots" unique_id=898119724 instance=ExtResource("48_onpvf")]
+position = Vector2(1990, 2050)
+Size = Vector2(148, 96)
+info = ExtResource("60_Watchtower")
 
-[node name="Watchtower4" parent="Plots" unique_id=1134503212 instance=ExtResource("48_onpvf")]
-position = Vector2(2472, 2112)
-Size = Vector2(144, 144)
+[node name="WatchtowerWest" parent="Plots" unique_id=1134503212 instance=ExtResource("48_onpvf")]
+position = Vector2(998, 1212)
+Size = Vector2(148, 96)
+info = ExtResource("60_Watchtower")
+
+[node name="Walls" type="Node2D" parent="." node_paths=PackedStringArray("gates", "center")]
+y_sort_enabled = true
+script = ExtResource("51_walls")
+gates = [NodePath("GateNorth"), NodePath("GateEast"), NodePath("GateSouth"), NodePath("GateWest")]
+center = NodePath("../Plots/MainBuilding")
+info = ExtResource("60_Walls")
+
+[node name="GateNorth" parent="Walls" instance=ExtResource("53_across")]
+position = Vector2(1752, 640)
+
+[node name="GateEast" parent="Walls" instance=ExtResource("54_along")]
+position = Vector2(2472, 1431)
+
+[node name="GateSouth" parent="Walls" instance=ExtResource("53_across")]
+position = Vector2(1776, 2160)
+
+[node name="GateWest" parent="Walls" instance=ExtResource("54_along")]
+position = Vector2(936, 1431)
+
+[node name="North1" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(1075.5, 640)
+length = 238.0
+
+[node name="North2" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(1296.5, 640)
+length = 204.0
+
+[node name="North3" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(1500.5, 640)
+length = 204.0
+
+[node name="North4" parent="Walls" node_paths=PackedStringArray("tower") instance=ExtResource("52_site")]
+position = Vector2(1969.5, 640)
+length = 136.0
+tower = NodePath("../../Plots/WatchtowerNorth")
+
+[node name="North5" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2139.5, 640)
+length = 204.0
+
+[node name="North6" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2343.5, 640)
+length = 204.0
+
+[node name="South1" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(1065.5, 2160)
+length = 238.0
+
+[node name="South2" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(1303.5, 2160)
+length = 238.0
+
+[node name="South3" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(1524.5, 2160)
+length = 204.0
+
+[node name="South4" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2027.5, 2160)
+length = 204.0
+
+[node name="South5" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2214.5, 2160)
+length = 170.0
+
+[node name="South6" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2384.5, 2160)
+length = 170.0
+
+[node name="West1" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(936, 875)
+Shape = 1
+length = 198.0
+
+[node name="West2" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(936, 1117)
+Shape = 1
+length = 242.0
+
+[node name="West3" parent="Walls" node_paths=PackedStringArray("tower") instance=ExtResource("52_site")]
+position = Vector2(936, 1227)
+Shape = 1
+length = 110.0
+tower = NodePath("../../Plots/WatchtowerWest")
+
+[node name="West4" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(936, 1673)
+Shape = 1
+length = 242.0
+
+[node name="West5" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(936, 1915)
+Shape = 1
+length = 242.0
+
+[node name="West6" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(936, 2157)
+Shape = 1
+length = 242.0
+
+[node name="East1" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2472, 875)
+Shape = 1
+length = 198.0
+
+[node name="East2" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2472, 1117)
+Shape = 1
+length = 242.0
+
+[node name="East3" parent="Walls" node_paths=PackedStringArray("tower") instance=ExtResource("52_site")]
+position = Vector2(2472, 1227)
+Shape = 1
+length = 110.0
+tower = NodePath("../../Plots/WatchtowerEast")
+
+[node name="East4" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2472, 1673)
+Shape = 1
+length = 242.0
+
+[node name="East5" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2472, 1915)
+Shape = 1
+length = 242.0
+
+[node name="East6" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2472, 2157)
+Shape = 1
+length = 242.0
+
+[node name="CornerNorthWest" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(936, 677)
+Shape = 4
+
+[node name="CornerNorthEast" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2472, 677)
+Shape = 4
+
+[node name="CornerSouthWest" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(936, 2192)
+Shape = 4
+
+[node name="CornerSouthEast" parent="Walls" instance=ExtResource("52_site")]
+position = Vector2(2472, 2192)
+Shape = 4
+
+[node name="NamePlate" type="Node2D" parent="."]
+visible = false
+z_index = 5
+
+[node name="Label" type="Label" parent="NamePlate"]
+texture_filter = 2
+offset_left = -120.0
+offset_right = 120.0
+offset_bottom = 18.0
+mouse_filter = 2
+theme_type_variation = &"TraderLabel"
+text = "Building"
+horizontal_alignment = 1
+
+[node name="BuildSound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("55_build")
+max_distance = 1400.0
+bus = &"Effects"
 
 [node name="Entrances" type="Node2D" parent="." unique_id=826141296]
 

@@ -13,11 +13,13 @@ public partial class AssaultOverScreen : CanvasLayer
     [Export] private Label heading = null!;
     [Export] private Label lootLabel = null!;
     [Export] private Label rewardLabel = null!;
+    /// <summary>What the city earns after every wave.</summary>
+    [Export] private Label incomeLabel = null!;
     [Export] private Label earnedLabel = null!;
     [Export] private Label totalLabel = null!;
     [Export] private AudioStreamPlayer click = null!;
 
-    public void Initialize(bool victory, int lootGold, int rewardGold, int safeGold)
+    public void Initialize(bool victory, int lootGold, int rewardGold, int incomeGold, int safeGold)
     {
         GetTree().Paused = true;
         heading.Text = victory ? "Victory!" : "Defeat!";
@@ -26,7 +28,8 @@ public partial class AssaultOverScreen : CanvasLayer
         Tween goldTween = CreateTween().SetParallel();
         CountUp(goldTween, lootLabel, lootGold);
         CountUp(goldTween, rewardLabel, rewardGold);
-        CountUp(goldTween, earnedLabel, lootGold + rewardGold);
+        CountUp(goldTween, incomeLabel, incomeGold);
+        CountUp(goldTween, earnedLabel, lootGold + rewardGold + incomeGold);
         CountUp(goldTween, totalLabel, safeGold);
     }
 

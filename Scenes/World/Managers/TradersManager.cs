@@ -1,7 +1,7 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-/// The traders of the camp are the children of this node.
+/// The traders of the city are the children of this node.
 /// </summary>
 public partial class TradersManager : Node2D
 {
@@ -15,13 +15,11 @@ public partial class TradersManager : Node2D
 
     public override void _Ready() => traders = [.. GetChildren().OfType<Trader>()];
 
-    public Trader? FindNear(Vector2 position)
-    {
-        Trader? closest = traders.MinBy(trader => position.DistanceSquaredTo(trader.GlobalPosition));
-        return closest is not null && position.DistanceTo(closest.GlobalPosition) <= talkDistance ? closest : null;
-    }
+    /// <summary>The one the player can talk to from here, or null.</summary>
+    public Trader? FindNear(Vector2 position) =>
+        traders.FirstOrDefault(trader => trader.CanTalk && position.DistanceTo(trader.GlobalPosition) <= talkDistance);
 
-    public Trader? FindAt(Vector2 position) => traders.FirstOrDefault(trader => body.HasPoint(position - trader.GlobalPosition));
+    public Trader? FindAt(Vector2 position) => traders.FirstOrDefault(trader => trader.CanTalk && body.HasPoint(position - trader.GlobalPosition));
 
     /// <summary>Only these two show who they are.</summary>
     public void ShowNames(Trader? near, Trader? pointedAt)
@@ -29,14 +27,6 @@ public partial class TradersManager : Node2D
         foreach (Trader trader in traders)
         {
             trader.ShowName(trader == near || trader == pointedAt);
-        }
-    }
-
-    public void SetPresent(bool present)
-    {
-        foreach (Trader trader in traders)
-        {
-            trader.SetPresent(present);
         }
     }
 }

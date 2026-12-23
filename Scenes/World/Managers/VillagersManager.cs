@@ -3,17 +3,16 @@ using System.Collections.Generic;
 namespace DuchyOfThorns;
 
 /// <summary>
-/// Puts villagers in the camp and sends them inside during a wave.
+/// Puts villagers in the city, more of them as it grows, and sends them inside during a wave.
 /// </summary>
 public partial class VillagersManager : Node2D
 {
     [Export] private PackedScene villagerScene = null!;
-    /// <summary>There must be more spots than villagers, or they can't move.</summary>
+    [Export] private City city = null!;
+    /// <summary>Those who are there from the start. There must be more spots than villagers, or they can't move.</summary>
     [Export] private int count = 5;
     /// <summary>Holds the places where a villager can stand; the direction of a marker is where they look.</summary>
     [Export] private Node2D spots = null!;
-    /// <summary>Holds the places where they go inside, in front of tents and houses.</summary>
-    [Export] private Node2D homes = null!;
 
     private readonly List<Marker2D> freeSpots = [];
     private readonly List<Villager> villagers = [];
@@ -21,7 +20,12 @@ public partial class VillagersManager : Node2D
     public override void _Ready()
     {
         freeSpots.AddRange(spots.GetChildren().OfType<Marker2D>());
-        for (int i = Math.Min(count, freeSpots.Count - 1); i > 0; i--)
+        city.Changed += Settle;
+    }
+
+    private void Settle()
+    {
+        while (villagers.Count < count + city.Villagers && freeSpots.Count > 1)
         {
             Villager villager = villagerScene.Instantiate<Villager>();
             villager.Settle(this, TakeSpot());
@@ -53,8 +57,8 @@ public partial class VillagersManager : Node2D
         return next;
     }
 
-    public Vector2 ClosestHome(Vector2 position) =>
-        homes.GetChildren().OfType<Marker2D>().Select(home => home.GlobalPosition).MinBy(position.DistanceSquaredTo);
+    /// <summary>In front of the closest door.</summary>
+    public Vector2 ClosestHome(Vector2 position) => city.Doorsteps.MinBy(position.DistanceSquaredTo);
 
     private Marker2D TakeSpot()
     {
