@@ -4,7 +4,11 @@ _____________________
 
 Any object that is added to the scene multiple times during gameplay (e.g., projectiles, NPCs, collectables) should inherit from the `IPoolable` interface. This interface minimizes the overhead of adding and removing objects by enabling objects to be added once, which are hidden and reused as needed.
 
-The `ObjectPool` expands dynamically. In future versions, it should also support dynamic shrinking to conserve memory—ideally triggered during events like saving/loading or cutscenes to reduce performance impact.
+The `ObjectPool` always keeps some spare objects ready: half of its starting size. When they run low, it makes one more in every frame, because many at once are a stutter in the middle of a battle.
+
+Often it is known how many will be needed. `TroopsManager.Expect` says so for the garrison and for the enemies of the next wave, and `World.PrepareNext` then makes them one by one before they arrive.
+
+In future versions, the pool should also support dynamic shrinking to conserve memory—ideally triggered during events like saving/loading or cutscenes to reduce performance impact.
 
 ## Game data
 
@@ -112,7 +116,7 @@ Buildings are saved by the name of their plot, and damage to the walls by the na
 - **`Scenery`** fades what hides the player (`ICover`) and makes plants rustle. The wind is in `Sway.gdshader`.
 
 `ArtSource/build_scenery.gd` packs the objects from the texture pack into one texture and writes their scenes. To add one, give it a line in that script and run it; the command is at the top. The tents are modelled and rendered by `build_tents.py`, with their shadows and flags; run `build_scenery.gd` afterwards. The flags wave with `FlagWave.gdshader`.
-- **Fires:** `Fireplace.tscn` is the open fire, and `CookingFire.tscn` is the same with a pot. Both light the ground, throw embers and set arrows on fire.
+- **Fires:** `Fireplace.tscn` is the open fire, and `CookingFire.tscn` is the same with a pot. Both light the ground, throw embers and set arrows on fire. Their light is a `FlickeringLight` (see "Speed"). Their particles have a `Preprocess`, so they already burn in the first picture of a map.
 
 ## The city
 
@@ -130,7 +134,15 @@ The camp grows into a village, a town and a city. The level of the main building
 
 ## Speed
 
-
+- **The first time is slow.** C# is only translated to machine code when it is needed, and a screen or picture is only prepared when it is first drawn. On a phone, either can take more than 0.1 seconds. `CodePreparer` translates all code in the background from the moment the app starts. Other slow first times belong behind the loading screen: `World` draws the death screen there once, for example.
+- **Make things before they are needed, a little per frame.** `World.PrepareNext` makes one troop, figure or outfit at a time. It works behind the loading screen until nothing is left, and in every frame of the game after that. Something new that is slow to make belongs there too.
+- **C# cleans up its memory** now and then, which holds up the game for 20 to 40 ms on a phone. `SceneChanger` has that done behind the loading screen. The less a script throws away, the later it happens again.
+- **Lights:** Godot copies the pictures of all lights into one texture, and makes all of that again when a light gets a picture that isn't in it yet. A light that changes its picture must be a `FlickeringLight`, which keeps all of its pictures in there. Pictures of lights are imported at 160 pixels at most (`Size Limit`), which is plenty for something so soft. `Texture Scale` makes them as large as they should be.
+- **Graphics memory** is taken in blocks: 32, 64 and 128 MB, and then 256 MB each. So one picture too many, above 224 MB, costs 256 MB. A full city with a wave uses about 208 MB. The whole game then needs about 870 MB on the phone, and with another block about 1130 MB. These keep it below:
+  - `staging_buffer/max_size_mb` in the project settings: what Godot keeps for sending pictures to the graphics card.
+  - `directional_shadow/size`: Godot always makes this picture for the shadows of 3D lights. Ours have no shadows, so it is small. Make it larger again if they get some.
+  - The picture of all characters has its full size from the start, and the previous map is gone before the next one starts. Otherwise the old and the new one are in memory together for a moment.
+  - To measure: `RenderingServer.GetRenderingInfo` with `VideoMemUsed` for what is in use, and `GL mtrack` in `adb shell dumpsys meminfo <app>` for what is taken.
 - `enable_frame_pacing` is off in the project settings. When on, Android halves the frame rate as soon as a few frames are slow, and is slow to go back.
 - Every atlas in a `TileSet` is loaded, even when no tile uses it, so only add the ones a map needs. Keep `use_texture_padding` off: it makes an extra, uncompressed copy of the atlas.
 - Debug builds can have a **Debug** button in the game. It is off now; tick `Debug Menu` in the inspector of the root of `World.tscn` to get it back. It has FPS, waves, gold, XP, and a battle of 30 troops to measure with. Measure speed in a release build.
@@ -141,7 +153,7 @@ Every person in the game is a live 3D model shown as a 2D sprite. The code is in
 
 - `CharacterLook` says what somebody looks like: body, colours, armour parts and what is in each hand. Set `CharacterSprite.Look` and the change shows at the next draw.
 - `CharacterMeshes` joins those parts into one mesh, so a character is one draw call. Equal looks share a mesh.
-- `CharacterRenderer` is a node in `World.tscn`. It draws everybody on the screen into one texture, 30 times per second, each in its own cell. At most one new outfit is made per draw, so arriving troops don't cause a stutter. Physics interpolation is off for its viewport and camera, or everybody is drawn in the wrong place when the texture grows. A viewport doesn't take that setting over from its parent.
+- `CharacterRenderer` is a node in `World.tscn`. It draws everybody on the screen into one texture, 30 times per second, each in its own cell. Figures and outfits are made ahead of time, and otherwise at most one per draw, so arriving troops don't cause a stutter. The texture has room for 80 characters. It grows when more are on the screen, but that costs time and memory: raise `Starting Rows` when that becomes normal. Physics interpolation is off for its viewport and camera, or everybody is drawn in the wrong place when the texture grows. A viewport doesn't take that setting over from its parent.
 - `CharacterSprite` shows one cell and plays the animations. Its origin is at the feet.
 - `CharacterChoices` lists the hair, beards, bodies and colours. Saves keep the chosen names in `PlayerProgress.Appearance`, so renaming one needs a save upgrade step.
 
@@ -455,7 +467,12 @@ Controls used during play are `TouchScreenButton` or `VirtualJoystick` nodes: a 
 
 ## Loading screen
 
-- `SceneChanger.ChangeScene` always shows `Transitions/LoadingScreen.tscn`. It loads the scene in the background, swaps it when the screen is covered, and draws it paused for a few frames, so the slow first frames stay hidden. Input does nothing until then.
+- `SceneChanger.ChangeScene` always shows `Transitions/LoadingScreen.tscn`. It goes away when everything behind it is ready, in this order. Input does nothing until then.
+  1. The next scene loads in the background.
+  2. When the screen is covered, the previous scene is removed. A phone has too little memory for both.
+  3. The next scene starts, paused. A map makes everybody in it and the enemies of the next wave, for 8 ms per frame, so the loading screen keeps moving (`World.PrepareNext`).
+  4. The camera goes to its place and everybody is drawn (`World.PrepareFirstPicture`).
+  5. A few frames are drawn, because the first ones are slow.
 - A game then appears in large pixels that get sharp (`Transitions/PixelationTransition.tscn`). The title screen only fades in.
 - Each painting is a scene in `Transitions/Paintings`, inherited from `Painting.tscn`, with its own effects: stars, drifting mist, mist at the sides of the screen, a flickering light, a part that turns, and particles. They are settings of its material (`Material/Shaders/Loading/Painting.gdshader`), of `Sparks` and of `Motes`. The depth picture next to each painting keeps stars in the sky and mist between things.
 - `RandomPainting.tscn` picks one. The title screen uses it too.

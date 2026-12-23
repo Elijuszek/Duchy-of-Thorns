@@ -8,6 +8,8 @@ namespace DuchyOfThorns;
 public partial class LootManager : Node2D
 {
     [Export] private int coinsCount = 20;
+    /// <summary>Most coins that drop are bronze.</summary>
+    [Export] private int bronzeCoinsCount = 40;
     [Export] private PackedScene goldCoinScene = null!;
     [Export] private PackedScene silverCoinScene = null!;
     [Export] private PackedScene bronzeCoinScene = null!;
@@ -28,7 +30,7 @@ public partial class LootManager : Node2D
                 silverCoinScene, coinsCount)},
 
             { LootType.BRONZE,  new ObjectPool<Coin>(this,
-                bronzeCoinScene, coinsCount)}
+                bronzeCoinScene, bronzeCoinsCount)}
         };
         itemPool = new ObjectPool<ItemDrop>(this, itemDropScene, startingItems);
     }

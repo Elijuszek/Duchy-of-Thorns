@@ -8,21 +8,18 @@ namespace DuchyOfThorns;
 public partial class TroopsManager : Node2D
 {
     [Export] private int startingCount = 1;
-    /// <summary>Troops made while the map loads. Other kinds are made when they first spawn, which can cause a short stutter.</summary>
+    /// <summary>The kinds of which there are always some.</summary>
     [Export] public TroopInfo[] Troops { get; private set; } = [];
 
     private readonly Dictionary<TroopInfo, ObjectPool<Troop>> pools = [];
+    /// <summary>How many of a kind will soon be in the map at once, as long as some of them still have to be made.</summary>
+    private readonly Dictionary<TroopInfo, int> expected = [];
 
     public override void _Ready()
     {
         foreach (TroopInfo troop in Troops)
         {
             GetPool(troop);
-        }
-        // Their outfits are made while the map loads too, instead of when they first appear.
-        foreach (Troop troop in GetChildren().OfType<Troop>())
-        {
-            troop.PrepareLook();
         }
     }
 
@@ -31,6 +28,41 @@ public partial class TroopsManager : Node2D
         Troop troop = GetPool(info).Take();
         troop.Spawn(info, spawnPosition, origin);
         return troop;
+    }
+
+    /// <summary>
+    /// Says which units will be needed. <see cref="PrepareNext"/> then makes them one by one, so their arrival isn't a stutter.
+    /// </summary>
+    /// <param name="most">How many of one kind are on the map at once.</param>
+    public void Expect(IEnumerable<UnitInfo> units, int most = int.MaxValue)
+    {
+        foreach (IGrouping<TroopInfo, int> kind in units.GroupBy(unit => unit.Troop, unit => unit.Count))
+        {
+            GetPool(kind.Key);
+            expected[kind.Key] = Math.Max(expected.GetValueOrDefault(kind.Key), Math.Min(kind.Sum(), most));
+        }
+    }
+
+    /// <summary>Makes a troop that is still missing. Returns how many are left.</summary>
+    public int PrepareNext()
+    {
+        bool isMade = false;
+        int left = 0;
+        foreach ((TroopInfo kind, int count) in expected)
+        {
+            ObjectPool<Troop> pool = pools[kind];
+            if (!isMade && pool.MissingFor(count) > 0)
+            {
+                pool.Make();
+                isMade = true;
+            }
+            left += pool.MissingFor(count);
+        }
+        if (left == 0)
+        {
+            expected.Clear();
+        }
+        return left;
     }
 
     /// <summary>The kinds of troops that fight for a team.</summary>

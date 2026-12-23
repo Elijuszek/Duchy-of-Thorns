@@ -46,8 +46,8 @@ scale = Vector2(0.075, 0.05)
 
 [node name="PointLight2d" parent="." index="6"]
 position = Vector2(0, -22)
-texture_scale = 0.8
+texture_scale = 1.6
 
-[node name="PotAnimation" type="AnimationPlayer" parent="." index="9"]
+[node name="PotAnimation" type="AnimationPlayer" parent="." index="8"]
 libraries/ = SubResource("AnimationLibrary_pot")
 autoplay = &"Burn"

@@ -91,7 +91,7 @@ public sealed class CharacterMeshes
             }
         }
 
-        // Plain arrays of the right size: this runs while troops arrive, so it has to be quick.
+        // Plain arrays of the right size: this can run in the middle of a battle, so it has to be quick.
         int vertexCount = worn.Sum(entry => entry.Part.Vertices.Length);
         Vector3[] vertices = new Vector3[vertexCount];
         Vector3[] normals = new Vector3[vertexCount];

@@ -66,6 +66,7 @@ public partial class World : Node2D
                 break;
         }
         SetCameraLimits();
+        PrepareDeathScreen();
         //backgroundMusic.Play();
         if (debugMenu && OS.IsDebugBuild())
         {
@@ -142,7 +143,29 @@ public partial class World : Node2D
     protected virtual bool CanSave => true;
 
     // Doesn't run while the game is paused.
-    public override void _Process(double delta) => playTime += delta;
+    public override void _Process(double delta)
+    {
+        playTime += delta;
+        PrepareNext();
+    }
+
+    /// <summary>
+    /// Makes something that would otherwise appear late, or hold up the game at the moment it is needed. Only a little at a
+    /// time: in every frame of the game, and behind the loading screen, which stays until nothing is left.
+    /// Returns how much is left.
+    /// </summary>
+    public virtual int PrepareNext() => CharacterRenderer.Current?.PrepareNext() ?? 0;
+
+    /// <summary>Puts the camera in its place and draws everybody, for the first picture of the map. The game is still paused then.</summary>
+    public void PrepareFirstPicture()
+    {
+        // The first line tells the camera where to go, the second puts it there, and the rest shows that.
+        camera.ResetPhysicsInterpolation();
+        camera.ResetSmoothing();
+        camera.ResetPhysicsInterpolation();
+        camera.ForceUpdateScroll();
+        CharacterRenderer.Current?.Draw(0);
+    }
 
     /// <summary>
     /// Adds the player at the spawn point and connects it to the camera, GUI and events.
@@ -185,6 +208,21 @@ public partial class World : Node2D
         deathScreen.Wait = TakeRespawnWait();
         deathScreen.RespawnPlayer += RespawnPlayer;
         AddChild(deathScreen);
+    }
+
+    /// <summary>
+    /// Makes the death screen once behind the loading screen. The first time takes a tenth of a second on a phone, and
+    /// would be in the middle of a battle.
+    /// </summary>
+    private void PrepareDeathScreen()
+    {
+        if (!SceneChanger.Instance.IsChanging)
+        {
+            return;
+        }
+        DeathScreen screen = deathScreenScene.Instantiate<DeathScreen>();
+        AddChild(screen);
+        RenderingServer.Singleton.Connect(RenderingServer.SignalName.FramePostDraw, Callable.From(screen.QueueFree), (uint)ConnectFlags.OneShot);
     }
 
     /// <summary>The player as they come back after dying: healthy, at the spawn point.</summary>

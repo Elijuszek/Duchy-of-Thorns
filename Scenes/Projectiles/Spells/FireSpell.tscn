@@ -8,6 +8,7 @@
 [ext_resource type="Texture2D" uid="uid://bbkjocp3cwp1p" path="res://Material/Particles/Lights/AnimatedFlame2/Flame2.png" id="6_gtk0e"]
 [ext_resource type="Texture2D" uid="uid://bns2rommbdps1" path="res://Material/Particles/Lights/AnimatedFlame2/Flame3.png" id="7_nhqtt"]
 [ext_resource type="Texture2D" uid="uid://c5xxhs2gwm6d8" path="res://Material/Particles/Lights/AnimatedFlame2/Flame4.png" id="8_4pghb"]
+[ext_resource type="Script" path="res://Material/Particles/Lights/FlickeringLight.cs" id="flicker"]
 
 [sub_resource type="Gradient" id="Gradient_4e860"]
 offsets = PackedFloat32Array(0, 0.179558, 0.5, 0.679558, 0.734807, 0.851852)
@@ -28,29 +29,6 @@ gravity = Vector3(0, 0, 0)
 scale_min = 0.3
 scale_max = 0.3
 color_ramp = SubResource("GradientTexture1D_v6s2a")
-
-[sub_resource type="Animation" id="Animation_flicker"]
-resource_name = "Flicker"
-length = 0.333333
-loop_mode = 1
-step = 0.0833333
-tracks/0/type = "value"
-tracks/0/imported = false
-tracks/0/enabled = true
-tracks/0/path = NodePath("PointLight2D:texture")
-tracks/0/interp = 0
-tracks/0/loop_wrap = true
-tracks/0/keys = {
-"times": PackedFloat32Array(0, 0.0833333, 0.166667, 0.25),
-"transitions": PackedFloat32Array(1, 1, 1, 1),
-"update": 1,
-"values": [ExtResource("5_wrv6e"), ExtResource("6_gtk0e"), ExtResource("7_nhqtt"), ExtResource("8_4pghb")]
-}
-
-[sub_resource type="AnimationLibrary" id="AnimationLibrary_flicker"]
-_data = {
-&"Flicker": SubResource("Animation_flicker")
-}
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_rn2yv"]
 
@@ -75,7 +53,10 @@ local_coords = true
 energy = 0.3
 range_item_cull_mask = 3
 texture = ExtResource("5_wrv6e")
-texture_scale = 0.75
+texture_scale = 1.5
+script = ExtResource("flicker")
+pictures = [ExtResource("5_wrv6e"), ExtResource("6_gtk0e"), ExtResource("7_nhqtt"), ExtResource("8_4pghb")]
+secondsPerPicture = 0.083333
 hitRadius = 6.0
 
 [node name="FlyingSound" parent="." index="3" unique_id=1634428774]
@@ -85,7 +66,3 @@ bus = &"Effects"
 
 [node name="CollisionShape2D" parent="." index="4" unique_id=1027701114]
 shape = SubResource("CircleShape2D_rn2yv")
-
-[node name="LightFlicker" type="AnimationPlayer" parent="."]
-libraries/ = SubResource("AnimationLibrary_flicker")
-autoplay = &"Flicker"

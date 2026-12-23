@@ -7,9 +7,10 @@ namespace DuchyOfThorns;
 /// <see cref="CharacterSprite"/> shows one cell, so characters sort like any other sprite.
 /// The figures are drawn in a viewport inside this one, which adds the outline.
 ///
-/// To stay cheap: only characters on the screen have a cell, the texture has only as many rows as were needed
-/// so far, new outfits are made one per draw, and it is drawn <see cref="DrawsPerSecond"/> times a second, and not at all when nobody changed.
-/// The sprites themselves still move at the full frame rate.
+/// To stay cheap: only characters on the screen have a cell, and the texture is drawn <see cref="DrawsPerSecond"/> times a
+/// second, and not at all when nobody changed. The sprites themselves still move at the full frame rate.
+/// Figures and outfits are made ahead of time, one by one (<see cref="PrepareNext"/>). Whoever still needs a new one waits
+/// until no other was made in the same draw.
 /// </summary>
 public partial class CharacterRenderer : SubViewport
 {
@@ -39,11 +40,16 @@ public partial class CharacterRenderer : SubViewport
     [Export] private SubViewport figures = null!;
     [Export] private Camera3D camera = null!;
     [Export] private Sprite2D outlined = null!;
-    /// <summary>Figures made while the map loads, in rows of cells. More are made when needed, which can cause a short stutter.</summary>
-    [Export] private int startingRows = 6;
+    /// <summary>
+    /// The size of the texture from the start, in rows of cells. It grows when more characters are on the screen, but that
+    /// takes a moment, and on a phone it can need much more memory.
+    /// </summary>
+    [Export] private int startingRows = 10;
 
     private readonly List<CharacterSprite> characters = [];
-    /// <summary>One for each cell.</summary>
+    /// <summary>Those who came into the map and may still need an outfit.</summary>
+    private readonly Queue<CharacterSprite> undressed = new();
+    /// <summary>One for each cell, as far as they are made.</summary>
     private readonly List<CharacterModel> models = [];
     /// <summary>The lowest cells first, so the picture stays compact.</summary>
     private readonly PriorityQueue<int, int> freeCells = new();
@@ -59,8 +65,8 @@ public partial class CharacterRenderer : SubViewport
     {
         Current = this;
         camera.RotationDegrees = new Vector3(-CameraPitch, 0, 0);
-        AddRows(startingRows);
-        ShowRows(1);
+        ShowRows(startingRows);
+        AddFigure();
         Meshes = new CharacterMeshes(models[0].Skin, partsScene, weaponsScene);
     }
 
@@ -74,7 +80,31 @@ public partial class CharacterRenderer : SubViewport
         }
     }
 
-    public void Add(CharacterSprite character) => characters.Add(character);
+    public void Add(CharacterSprite character)
+    {
+        characters.Add(character);
+        undressed.Enqueue(character);
+    }
+
+    /// <summary>Makes a figure, or an outfit for somebody in the map, before it is needed. Returns how many may be left.</summary>
+    public int PrepareNext()
+    {
+        int missing = startingRows * Columns - models.Count;
+        if (missing > 0)
+        {
+            AddFigure();
+            return missing - 1 + undressed.Count;
+        }
+        while (undressed.TryDequeue(out CharacterSprite? character))
+        {
+            if (IsInstanceValid(character) && !Meshes.IsMade(character.Look))
+            {
+                Meshes.Get(character.Look);
+                break;
+            }
+        }
+        return undressed.Count;
+    }
 
     public void Remove(CharacterSprite character)
     {
@@ -92,11 +122,17 @@ public partial class CharacterRenderer : SubViewport
         float elapsed = (float)sinceDrawn;
         // Keeps the rhythm when frames don't line up with it, without catching up after a stall.
         sinceDrawn = Math.Min(sinceDrawn - 1 / DrawsPerSecond, 1 / DrawsPerSecond);
+        Draw(elapsed);
+    }
+
+    /// <summary>Moves the animations on and draws everybody on the screen. Also needed while the game is paused behind the loading screen.</summary>
+    public void Draw(float elapsed)
+    {
         Viewport screen = GetParent().GetViewport();
         Rect2 view = (screen.GetCanvasTransform().AffineInverse() * screen.GetVisibleRect()).Grow(ScreenMargin);
 
         bool changed = false;
-        bool madeOutfit = false;
+        bool madeSomething = false;
         foreach (CharacterSprite character in characters)
         {
             if (!character.IsVisibleInTree() || !view.HasPoint(character.GlobalPosition))
@@ -107,14 +143,14 @@ public partial class CharacterRenderer : SubViewport
             }
             if (character.Cell < 0)
             {
-                bool isNew = !Meshes.IsMade(character.Look);
-                if (isNew && madeOutfit)
+                bool needsNew = freeCells.Count == 0 || !Meshes.IsMade(character.Look);
+                if (needsNew && madeSomething)
                 {
                     // Its turn comes at the next draw, a thirtieth of a second later.
                     character.Advance(elapsed);
                     continue;
                 }
-                madeOutfit |= isNew;
+                madeSomething |= needsNew;
                 Assign(character);
             }
             changed |= character.Advance(elapsed);
@@ -130,7 +166,7 @@ public partial class CharacterRenderer : SubViewport
     {
         if (freeCells.Count == 0)
         {
-            AddRows(1);
+            AddFigure();
         }
         int cell = freeCells.Dequeue();
         if (cell / Columns >= shownRows)
@@ -152,23 +188,20 @@ public partial class CharacterRenderer : SubViewport
         character.HideCell();
     }
 
-    /// <summary>Makes the figures for more rows of cells.</summary>
-    private void AddRows(int count)
+    /// <summary>Makes the figure for one more cell.</summary>
+    private void AddFigure()
     {
-        for (int i = 0; i < count * Columns; i++)
-        {
-            int cell = models.Count;
-            CharacterModel model = modelScene.Instantiate<CharacterModel>();
-            // From the top left corner of the texture to the feet.
-            Vector2 feet = new Vector2(cell % Columns + 0.5f, cell / Columns + 0.5f) * CellSize + new Vector2(0, FeetOffset);
-            model.Position = (camera.Basis.X * feet.X - camera.Basis.Y * feet.Y) / PixelsPerMetre;
-            model.Hide();
-            figures.AddChild(model);
-            upperBodyLibrary ??= model.CreateUpperBodyLibrary();
-            model.UseUpperBodyLibrary(upperBodyLibrary);
-            models.Add(model);
-            freeCells.Enqueue(cell, cell);
-        }
+        int cell = models.Count;
+        CharacterModel model = modelScene.Instantiate<CharacterModel>();
+        // From the top left corner of the texture to the feet.
+        Vector2 feet = new Vector2(cell % Columns + 0.5f, cell / Columns + 0.5f) * CellSize + new Vector2(0, FeetOffset);
+        model.Position = (camera.Basis.X * feet.X - camera.Basis.Y * feet.Y) / PixelsPerMetre;
+        model.Hide();
+        figures.AddChild(model);
+        upperBodyLibrary ??= model.CreateUpperBodyLibrary();
+        model.UseUpperBodyLibrary(upperBodyLibrary);
+        models.Add(model);
+        freeCells.Enqueue(cell, cell);
     }
 
     /// <summary>Makes the texture taller. The cells that are in use stay where they are in it.</summary>

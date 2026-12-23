@@ -64,6 +64,7 @@ position = Vector2(0, -24)
 color = Color(0.956863, 0.933333, 0.752941, 1)
 energy = 0.3
 texture = ExtResource("7")
+texture_scale = 2.0
 
 [node name="CoinsSound" type="AudioStreamPlayer" parent="." index="5" unique_id=593899728]
 stream = ExtResource("8")

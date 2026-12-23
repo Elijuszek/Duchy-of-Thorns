@@ -101,9 +101,6 @@ public partial class Troop : Actor, IPoolable
 
     protected override void TurnWeapon(float angle) => weapon.Rotation = angle;
 
-    /// <summary>Makes its outfit ahead of time.</summary>
-    public void PrepareLook() => CharacterRenderer.Current?.Meshes.Get(character.Look);
-
     /// <summary>Called once for every troop in a pool.</summary>
     public void Dress(TroopLook look)
     {

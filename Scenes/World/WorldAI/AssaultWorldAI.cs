@@ -53,6 +53,9 @@ public partial class AssaultWorldAI : Node2D
 	public override void _Ready() => SetPhysicsProcess(false);
 	public override void _ExitTree() => Battlefield.HuntingTeam = null;
 
+	/// <summary>Has the enemies made in peace, before their wave starts.</summary>
+	public void PrepareNextWave() => troopsManager.Expect(waves[CurrentWaveIndex].Groups.SelectMany(group => group.Units), waves[CurrentWaveIndex].MaxUnits);
+
 	public void SpawnNextWave()
 	{
         wave = waves[CurrentWaveIndex];

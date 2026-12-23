@@ -42,6 +42,7 @@ public partial class Villager : Actor
         base._Ready();
         character.TeamColor = CharacterChoices.ClothColors[CharacterChoices.ClothColors.Random()];
         character.Look = looks[Utilities.GetRandomInt(0, looks.Length)].Create();
+        Facing = Vector2.FromAngle(spot.Rotation);
         Rest();
     }
 

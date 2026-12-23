@@ -38,6 +38,7 @@ public partial class DefendWorld : World
             {
                 city.ApplyModifiers(player);
             }
+            defendWorldAI.PrepareGarrison();
             Autosave();
         };
         city.PathsFound += () => city.Free(player);
@@ -127,6 +128,8 @@ public partial class DefendWorld : World
         screen.Initialize(player!, city, place);
     }
 
+    public override int PrepareNext() => troopsManager.PrepareNext() + base.PrepareNext();
+
     /// <summary>During a wave the save from its start is kept.</summary>
     protected override bool CanSave => Phase != GamePhase.WAVE;
 
@@ -179,6 +182,8 @@ public partial class DefendWorld : World
     private void OfferNextWave()
     {
         Phase = GamePhase.PEACE;
+        defendWorldAI.PrepareGarrison();
+        assaultWorldAI.PrepareNextWave();
         gui.OfferWave(assaultWorldAI.CurrentWaveIndex + 1);
     }
 

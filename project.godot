@@ -478,7 +478,10 @@ common/physics_interpolation=true
 
 textures/canvas_textures/default_texture_filter=0
 renderer/rendering_method="mobile"
+rendering_device/staging_buffer/max_size_mb=16
 textures/vram_compression/import_etc2_astc=true
+lights_and_shadows/directional_shadow/size=256
+lights_and_shadows/directional_shadow/size.mobile=256
 2d/snap/snap_2d_vertices_to_pixel=true
 
 [shader_globals]
