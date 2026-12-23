@@ -150,25 +150,36 @@ def glimpse(x0, x1, y0, y1):
 
 
 def smithy_inside(x0, x1, y0, y1, door, level):
+    """The forge stands where its chimney comes out of the roof; see FORGES."""
+    right = FORGES[level] > (x0 + x1) / 2
+
+    def across(x):
+        """Counted from the side of the forge."""
+        return x1 - x if right else x0 + x
     with part("inside"):
         inside_room(x0, x1, y0, y1, door, STYLES[level], colour=RUST if level == 1 else None)
         back = y1 - 0.24
-        forge(x0 + 1.12, back, 1.35 if level < 3 else 1.55)
-        rod((x0 + 2.05, back - 0.02, 1.95), (x1 - 0.35, back - 0.02, 1.95), 0.035, WOOD)
+        forge(FORGES[level], back, 1.35 if level < 3 else 1.55)
+        rod((across(2.15), back - 0.02, 1.95), (across(x1 - x0 - 0.35), back - 0.02, 1.95), 0.035, WOOD)
         n = 3 + level
         for k in range(n):
-            x = x0 + 2.2 + (x1 - x0 - 2.75) * k / (n - 1)
+            x = across(2.3 + (x1 - x0 - 2.85) * k / (n - 1))
             (sword if k % 2 == 0 else axe)(x, back - 0.08, 1.92 if k % 2 == 0 else 1.55)
         for k in range(min(level, 3)):
-            round_shield(x0 + 2.35 + k * 0.72, back - 0.05, 0.78, 0.28, (RUST, BLUE_LIGHT, GOLD)[k])
-        anvil(x0 + 1.55, y0 + 2.0)
-        barrel(x1 - 0.55, back - 0.55, 0.65, 0.25)
+            round_shield(across(2.45 + k * 0.70), back - 0.05, 0.78, 0.28, (RUST, BLUE_LIGHT, GOLD)[k])
+        anvil(across(1.0 if right else 1.55), y0 + 2.0)
+        barrel(across(x1 - x0 - 0.55), back - 0.55, 0.65, 0.25)
         for k in range(4):
-            spear(x1 - 0.62 + k * 0.05, back - 0.55, 0.45, 1.1, -0.08 + k * 0.05)
-        solid(x1 - 0.85, x1 - 0.25, back - 0.85, back)
+            spear(across(x1 - x0 - 0.62 + k * 0.05), back - 0.55, 0.45, 1.1, -0.08 + k * 0.05)
+        ends = sorted((across(x1 - x0 - 0.85), across(x1 - x0 - 0.25)))
+        solid(*ends, back - 0.85, back)
         if level >= 3:
-            rug(x0 + 3.1, y0 + 1.35, 1.7, 1.5, RUST)
-        light(((x0 + x1) / 2 + 0.6, (y0 + y1) / 2, 2.1), 40)
+            rug(across(3.1), y0 + 1.35, 1.7, 1.5, RUST)
+        light(((x0 + x1) / 2 + (-0.6 if right else 0.6), (y0 + y1) / 2, 2.1), 40)
+
+
+# Where the middle of the forge is, inside and in the chimney above it.
+FORGES = {1: -1.23, 2: 1.2, 3: 1.3, 4: 1.3}
 
 
 def blacksmith(level):
@@ -178,20 +189,20 @@ def blacksmith(level):
         door = Hole(2.0, 1.15, 0, 1.75)
         canvas_front(x0, x1, 0, 1.95, door, RUST, CREAM)
         shell(x0, x1, 0, 4.0, 1.9, CREAM_DARK, 0.05)
-        canvas_roof(x0, x1, 0, 4.0, 1.95, 3.35, CREAM, RUST, stripes=7, flat_top=0.22)
+        canvas_roof(x0, x1, 0, 4.0, 1.95, 3.35, CREAM, RUST, stripes=7, flat_top=0.02)
         tent_ropes(x0, x1, 0, 4.0, 1.95)
         smithy_inside(x0, x1, 0, 4.0, door, 1)
         glimpse(-0.9, 0.9, 0, 1.9)
         room(x0, x1, 0, 4.0, door, (0.65, 2.0), 0.14)
-        # The smoke leaves through a pipe, and the big work is done outside.
-        with moved(2.22, 0.75):
-            stones(flat(-0.36, -0.36), 0.72, 0.62, colour=STONE, size=(0.26, 0.17))
-            box((-0.34, -0.34, 0), (0.34, 0.34, 0.6), STONE_DARK)
-            for _ in range(14):
-                ball((random.uniform(-0.24, 0.24), random.uniform(-0.24, 0.24), 0.64), 0.075, random.choice([EMBER, (1.0, 0.42, 0.06), DARK]), glow(1.5))
-        light((2.22, 0.3, 1.1), 14, (1.0, 0.36, 0.10))
-        facts["smoke"].append((2.22, 0.75, 0.8))
-        solid(1.84, 2.6, 0.36, 1.12)
+        # The smoke of the forge leaves through an iron pipe.
+        x, y = FORGES[1], 3.3
+        rod((x, y, 1.9), (x, y, 3.75), 0.13, IRON, metal())
+        for z in (2.75, 3.3):
+            rod((x, y, z), (x, y, z + 0.07), 0.155, STEEL, metal())
+        rod((x, y, 3.88), (x, y, 4.06), 0.25, IRON, metal(), end=0.02)
+        for s in (-1, 1):
+            rod((x + s * 0.11, y, 3.7), (x + s * 0.11, y, 3.9), 0.02, IRON)
+        facts["smoke"].append((x, y, 4.05))
         crate(-1.75, -0.42, 0, 0.42, 0.2)
         solid(-2.0, -1.5, -0.65, -0.2)
         sign(0.55, -0.05, 1.42, "hammer")
@@ -202,7 +213,7 @@ def blacksmith(level):
         wall("timber", flat(x0, 0), x1 - x0, 2.35, door, [hearth], lit=(1.0, 0.24, 0.03), bays=4)
         shell(x0, x1, 0, y1, 2.35)
         gable(x0, x1, 0, y1, 2.35, 4.35, "shingle")
-        chimney(1.35, 1.05, 2.4, 4.95, 0.74)
+        chimney(FORGES[2], 3.65, 2.6, 5.05, 0.74)
         dormer(-1.1, 0.55, 2.75)
         sign(-0.12, 0, 1.55, "hammer")
         for k in range(6):
@@ -218,8 +229,7 @@ def blacksmith(level):
         wall("stone", flat(0.05, -0.25), 2.4, 2.7, None, [mouth], lit=(1.0, 0.22, 0.02))
         gable_wall(0.05, 2.45, -0.25, 2.7, 4.2, "timber")
         gable(0.05, 2.45, -0.25, 2.6, 2.7, 4.25, "slate", "y", over=0.2)
-        chimney(-1.5, 2.6, 3.6, 5.3, 0.6)
-        chimney(2.05, 1.9, 2.7, 5.5, 0.72)
+        chimney(FORGES[3], 3.65, 3.0, 5.6, 0.76)
         sign(-0.05, -0.02, 1.75, "hammer")
         round_shield(1.25, -0.36, 3.15, 0.3, RUST)
         stairs(x0 + door.centre, 0, 1.1)
@@ -238,15 +248,14 @@ def blacksmith(level):
         gable_wall(-0.95, 0.95, -0.2, 4.35, 5.55, "timber", PLASTER_LIGHT)
         gable(-0.95, 0.95, -0.2, 2.0, 4.35, 5.6, "rust", "y", over=0.2)
         round_shield(0, -0.32, 4.72, 0.28, GOLD)
-        chimney(1.75, 1.0, 4.4, 6.9, 0.8)
-        chimney(-1.75, 2.8, 4.9, 6.9, 0.66)
+        chimney(FORGES[4], 3.65, 4.6, 7.1, 0.84)
         torch(-2.05, -0.1, 1.55)
         sign(-0.02, -0.02, 1.62, "hammer")
         stairs(x0 + door.centre, 0, 1.2)
         light((1.0, -0.9, 1.1), 18, (1.0, 0.36, 0.10))
         flag((0, 0.9, 5.5))
     smithy_inside(x0, x1, 0, y1, door, level)
-    room(x0, x1, 0, y1, door, (0.75, 2.2))
+    room(x0, x1, 0, y1, door, (0.35, 2.3))
     if level == 2:
         anvil(0.45, -0.55)
         barrel(2.0, -0.35, 0.65, 0.24)
@@ -369,7 +378,7 @@ def archery(level):
 def alchemist_inside(level, x0=-2.35, x1=2.35, y1=4.4, door=None):
     with part("inside"):
         if level == 1:
-            inside_round(0, 2.1, 2.1, 1.1, 1.75, (0.16, 0.12, 0.055), LINEN)
+            inside_round_tent(0, 2.1, 2.1, 1.1, 1.75, 14, CREAM, PURPLE_LIGHT, PURPLE)
             back, left, right = 3.75, -1.0, 0.75
         else:
             inside_room(x0, x1, 0, y1, door, STYLES[level])
@@ -471,7 +480,10 @@ def alchemist(level):
 
 def wizard_inside(level, radius):
     with part("inside"):
-        inside_round(0, radius, radius, 1.05, 2.0 if level == 1 else 2.6, (0.16, 0.12, 0.055) if level == 1 else STONE_LIGHT, BLUE if level == 1 else STONE)
+        if level == 1:
+            inside_round_tent(0, radius, radius, 1.05, 2.0, 12, BLUE_LIGHT, BLUE, GOLD)
+        else:
+            inside_round(0, radius, radius, 1.05, 2.6, STONE_LIGHT, STONE)
         back = radius * 2 - 0.45
         shelf(-1.0, 0.0, back - 0.05, fill="books")
         rug(0, radius - 0.15, 2.0, 2.0, BLUE_LIGHT, round_shape=True)
@@ -855,11 +867,151 @@ def house(level, other=False):
 
 # ------------------------------------------------------------------------------------------------------- the main building
 
+def throne(x, y, size=1.0):
+    """It looks at the door. The steps in front of it are a part of it."""
+    with moved(x, y, 0.0, size):
+        box((-1.05, -1.15, 0), (1.05, 0.0, 0.10), STONE_LIGHT, bevel=0.02)
+        box((-0.80, -0.90, 0.10), (0.80, 0.0, 0.20), STONE_LIGHT, bevel=0.02)
+        sheet("Runner", lambda u, v: Vector(((u - 0.5) * 0.7, -1.17 + v * 0.7, 0.115 + (0.10 if v > 0.37 else 0))), lambda u, v: GOLD if min(u, 1 - u) < 0.12 else RED, 20, 20)
+        box((-0.42, -0.62, 0.20), (0.42, 0.0, 0.62), WOOD, bevel=0.02)
+        box((-0.34, -0.60, 0.62), (0.34, -0.08, 0.70), RED, cloth(), bevel=0.03)
+        box((-0.42, -0.10, 0.20), (0.42, 0.02, 1.75), WOOD, bevel=0.02)
+        box((-0.30, -0.13, 0.78), (0.30, -0.09, 1.55), RED, cloth())
+        for s in (-1, 1):
+            box((s * 0.42 - 0.07, -0.62, 0.62), (s * 0.42 + 0.07, -0.02, 0.88), WOOD_LIGHT, bevel=0.02)
+            ball((s * 0.42, -0.60, 0.92), 0.075, GOLD, gold())
+            ball((s * 0.42, -0.04, 1.84), 0.085, GOLD, gold())
+        shield(0, -0.12, 1.86, 0.2)
+    solid(x - 0.5 * size, x + 0.5 * size, y - 0.65 * size, y)
+
+
+def map_table(x, y, wide=1.5, deep=0.85):
+    table(x - wide / 2, x + wide / 2, y - deep / 2, y + deep / 2)
+    sheet("Map", lambda u, v: Vector((x + (u - 0.5) * wide * 0.72, y + (v - 0.5) * deep * 0.72, 0.785 + 0.012 * math.sin(u * 9))),
+          lambda u, v: (0.05, 0.14, 0.26) if abs(v - 0.45 - 0.16 * math.sin(u * 5)) < 0.05 else (0.10, 0.17, 0.05) if (u - 0.75) ** 2 + (v - 0.75) ** 2 < 0.03 else (0.58, 0.43, 0.22), 40, 30)
+    for u, v, c in ((-0.2, 0.1, RED), (0.05, -0.12, BLUE_LIGHT), (0.22, 0.14, RED)):
+        rod((x + u * wide, y + v * deep, 0.78), (x + u * wide, y + v * deep, 0.90), 0.03, c, end=0.012)
+    rod((x + wide * 0.42, y + deep * 0.3, 0.75), (x + wide * 0.42, y + deep * 0.3, 0.93), 0.035, LINEN)
+    ball((x + wide * 0.42, y + deep * 0.3, 0.97), 0.03, (1.0, 0.62, 0.18), glow(2.0), 1.6)
+
+
+def chest(x, y):
+    box((x - 0.36, y - 0.42, 0), (x + 0.36, y, 0.34), WOOD, bevel=0.02)
+    box((x - 0.38, y - 0.44, 0.34), (x + 0.38, y + 0.01, 0.50), WOOD_LIGHT, bevel=0.05)
+    for s in (-0.24, 0.24):
+        box((x + s - 0.035, y - 0.455, 0), (x + s + 0.035, y + 0.015, 0.515), GOLD, gold())
+    box((x - 0.05, y - 0.47, 0.27), (x + 0.05, y - 0.44, 0.40), GOLD, gold())
+    solid(x - 0.4, x + 0.4, y - 0.45, y)
+
+
+def fire_bowl(x, y):
+    """A bowl of iron with glowing coals on three legs."""
+    for a in (0.5, 2.6, 4.7):
+        rod((x + math.cos(a) * 0.24, y + math.sin(a) * 0.24, 0), (x + math.cos(a) * 0.10, y + math.sin(a) * 0.10, 0.62), 0.025, IRON)
+    rod((x, y, 0.55), (x, y, 0.80), 0.13, IRON, metal(), end=0.30, sides=16)
+    for _ in range(16):
+        ball((x + random.uniform(-0.2, 0.2), y + random.uniform(-0.2, 0.2), 0.82), random.uniform(0.05, 0.085), random.choice([EMBER, EMBER, (1.0, 0.45, 0.07)]), glow(1.7))
+    light((x, y - 0.1, 1.25), 16, (1.0, 0.45, 0.14))
+    solid(x - 0.25, x + 0.25, y - 0.2, y + 0.2)
+
+
+def fireplace(x, y, wide=1.5):
+    """Open, against the back wall at y, right under its chimney."""
+    deep = 0.55
+    hole = Hole(wide / 2, wide * 0.62, 0.0, 0.95, True)
+    box((x - wide / 2 + 0.02, y - deep + 0.2, 0), (x + wide / 2 - 0.02, y, 1.35), STONE_DARK)
+    stones(flat(x - wide / 2, y - deep), wide, 1.4, [hole], STONE_LIGHT, size=(0.32, 0.20))
+    box((x - wide / 2 - 0.08, y - deep - 0.10, 1.40), (x + wide / 2 + 0.08, y, 1.52), WOOD, bevel=0.02)
+    box((x - wide * 0.45, y - 0.42, 1.52), (x + wide * 0.45, y, 2.3), STONE)
+    for k in range(3):
+        rod((x - 0.30 + 0.08 * k, y - deep + 0.08, 0.10 + 0.07 * k), (x + 0.30 - 0.08 * k, y - deep + 0.14, 0.12 + 0.07 * k), 0.06, WOOD)
+    for _ in range(18):
+        ball((x + random.uniform(-0.3, 0.3), y - deep + 0.10, random.uniform(0.12, 0.42)), random.uniform(0.05, 0.10), random.choice([EMBER, (1.0, 0.42, 0.06), (1.0, 0.62, 0.12)]), glow(1.8), 1.5)
+    light((x, y - deep - 0.3, 0.7), 26, (1.0, 0.42, 0.12))
+    solid(x - wide / 2, x + wide / 2, y - deep, y)
+
+
+def inside_round_tent(cx, cy, radius, door_wide, tall, sides=16, first=LINEN, second=BLUE_LIGHT, rim=BLUE):
+    """Trodden ground, the cloth of the back wall in stripes, and a roll of cloth where the front was."""
+    half = math.asin(door_wide / 2 / radius)
+
+    def around(a, r, z):
+        return Vector((cx + math.cos(a) * r, cy + math.sin(a) * r, z))
+
+    def stripe(a):
+        return first if int(a / math.tau * sides + 0.5) % 2 == 0 else second
+    sheet("Ground", lambda u, v: around(u * math.tau, radius * v, 0.015), lambda u, v: vary((0.15, 0.115, 0.05), 0.10), 60, 16)
+    sheet("Back", lambda u, v: around(-0.12 + u * (math.pi + 0.24), radius - 0.10 + 0.03 * math.cos(u * math.pi * sides), v * tall),
+          lambda u, v: GOLD if 0.90 < v < 0.95 else tuple(c * (0.50 + 0.25 * v) for c in stripe(-0.12 + u * (math.pi + 0.24))), 160, 16)
+    n = 40
+    for k in range(n):
+        a0, a1 = (-math.pi / 2 + half + (math.tau - 2 * half) * (k + d) / n for d in (0, 1.05))
+        z = 0.10 if math.sin((a0 + a1) / 2) < -0.05 else tall
+        rod(around(a0, radius - 0.06, z), around(a1, radius - 0.06, z), 0.075, stripe((a0 + a1) / 2) if z < 1 else rim, cloth())
+    for a in (0.0, math.pi):
+        rod(around(a, radius - 0.08, 0), around(a, radius - 0.08, tall), 0.05, WOOD_LIGHT)
+
+
+def duke_inside(level, x0, x1, y0, y1, door):
+    """The hall of whoever rules here. There is room in it for a family and their guests."""
+    with part("inside"):
+        if level == 1:
+            inside_round_tent(0, 2.05, 2.0, 1.2, 1.9)
+            back = 3.72
+            rug(0, 1.55, 1.5, 2.0, RED)
+            map_table(0, 2.75, 1.35, 0.75)
+            # A camp bed and what a commander owns.
+            box((-1.55, 1.75, 0.10), (-0.95, 3.05, 0.34), WOOD_LIGHT, bevel=0.02)
+            box((-1.52, 1.78, 0.34), (-0.98, 2.65, 0.44), BLUE_LIGHT, cloth(), bevel=0.04)
+            box((-1.48, 2.70, 0.34), (-1.02, 3.0, 0.47), LINEN, cloth(), bevel=0.05)
+            solid(-1.6, -0.92, 1.7, 3.1)
+            chest(1.2, 3.05)
+            rod((0.78, back - 0.1, 0), (0.78, back - 0.1, 1.85), 0.03, WOOD_LIGHT)
+            banner(0, back + 0.05, 1.8, 0.6, 1.05)
+            spear(-0.62, back - 0.05, 0.0, 1.7, 0.05)
+            light((0, 1.8, 1.9), 40)
+            return
+        tall = 2.3 if level == 2 else 2.9
+        inside_room(x0, x1, y0, y1, door, STYLES[level], tall)
+        back = y1 - 0.24
+        middle = (x0 + x1) / 2
+        rug(middle, y0 + 1.45, 1.15, 2.7, RED)
+        throne(middle, back - 0.05, 1.0 if level == 2 else 1.12)
+        for s in (-1, 1):
+            banner(middle + s * 1.12, back - 0.02, tall - 0.15, 0.5, 1.45)
+        if level == 2:
+            fireplace(2.6, back)
+            chest(-2.75, back - 0.05)
+            round_shield(-2.0, back - 0.02, 1.6, 0.28, BLUE_LIGHT)
+            round_shield(-2.75, back - 0.02, 1.6, 0.28, RED)
+        else:
+            for s in (-1, 1):
+                fire_bowl(middle + s * 1.75, back - 0.7)
+                shelf(middle + s * 2.2 - 0.45, middle + s * 2.2 + 0.45, back, fill="books") if level == 3 else round_shield(middle + s * 1.85, back - 0.02, 1.95, 0.28, GOLD)
+        # The table of the council on one side, benches for everybody else on the other.
+        map_table(x0 + 1.55, y0 + 2.35, 1.5, 0.9)
+        for y in (1.85, 2.55):
+            box((x1 - 2.2, y0 + y, 0.30), (x1 - 0.95, y0 + y + 0.26, 0.38), WOOD_LIGHT, bevel=0.02)
+            for x in (x1 - 2.1, x1 - 1.05):
+                box((x - 0.05, y0 + y + 0.03, 0), (x + 0.05, y0 + y + 0.23, 0.30), WOOD)
+            solid(x1 - 2.2, x1 - 0.95, y0 + y, y0 + y + 0.26)
+        light((middle, y0 + 2.0, 2.4), 60)
+
+
 def main_building(level):
     if level == 1:
         tents.pavilion()
         facts["flags"].append({"at": (0, 2.05, 5.40), "big": True})
-        facts["walls"].append([(x / 46, -y / 46 / 0.643) for x, y in ((-94, -58), (-76, -86), (-40, -104), (0, -110), (40, -104), (76, -86), (94, -58), (90, -28), (62, -8), (30, 2), (-30, 2), (-62, -8), (-90, -28))])
+        # Its curtains hang open in peace.
+        for obj in bpy.context.scene.objects:
+            if obj.name.startswith("Curtain"):
+                obj["part"] = "open"
+        with part("closed"):
+            sheet("Shut", lambda u, v: Vector(((u - 0.5) * 1.7, 0.10 - 0.05 * math.sin(u * 34) * (1.1 - v), v * 1.9)),
+                  lambda u, v: GOLD if abs(u - 0.5) < 0.03 or 0.42 < v < 0.47 else LINEN if v > 0.05 else CREAM_DARK, 70, 24)
+        duke_inside(1, -2, 2, 0, 4, None)
+        facts["glimpse"] = True
+        round_room(0, 2.05, 2.0, 1.2, (0, 2.05), 0.14)
         return
     if level == 2:
         # A long hall with a tall entrance.
@@ -882,13 +1034,20 @@ def main_building(level):
         shield(0, -0.10, 3.35, 0.36)
         for s in (-1, 1):
             banner(s * 1.17, -0.05, 2.6, 0.42, 1.25)
-            chimney(s * 2.6, 2.75, 4.3, 5.4, 0.5, smoke=s > 0)
+            chimney(s * 2.6, 4.4, 3.0, 5.5, 0.56, smoke=s > 0)
             dormer(s * 2.55, y0 + 0.55, 2.95)
         rug(0, -0.55, 0.95, 0.9, RED)
         stairs(0, 0.0, 1.7, 1)
         flag((0, 1.4, 5.0), True)
-        solid(a, b, 0, 0.6)
-        solid(x0, x1, y0, y1)
+        hall = Hole(3.5, 1.35, 0, 2.15)
+        duke_inside(2, x0, x1, y0, y1, hall)
+        with part("inside"):
+            planks(ground(-0.68, 0.0), 1.36, 0.5, colour=WOOD_LIGHT, upright=False, board=0.24, out=0.02)
+        room(x0, x1, y0, y1, hall, (0.95, 3.0))
+        # The door itself is at the front of the entrance.
+        facts["door"] = (-0.675, 0.675, 0, 0.24)
+        for s in (-1, 1):
+            solid(*sorted((s * 0.70, s * b)), 0, y0 + 0.1)
         return
     if level == 3:
         # A keep of stone with corners that stand out.
@@ -917,7 +1076,11 @@ def main_building(level):
             banner(s * 1.6, y0 - 0.03, 2.75, 0.55, 1.6)
         stairs(0, y0, 1.9, 3)
         rug(0, y0 - 0.95, 1.0, 0.7, RED)
-        solid(x0, x1, y0, y1)
+        duke_inside(3, x0, x1, y0, y1, door)
+        with part("inside"):
+            for a in (x0, x1 - 0.95):
+                box((a - 0.015, y0 - 0.015, 0), (a + 0.965, 1.6, 0.34), vary(STONE, 0.08))
+        room(x0, x1, y0, y1, door, (1.0, 3.0))
         return
     # A castle: round towers around a great keep.
     x0, x1, y0, y1 = -3.4, 3.4, 0.7, 5.4
@@ -932,7 +1095,7 @@ def main_building(level):
             window(flat(k0, 0, 3.4), Hole(u, 0.42, 0.9, 1.8, True), stone=STONE)
         for u in (1.15, 2.35):
             window(flat(k0, 0, 3.4), Hole(u, 0.42, 2.2, 2.95, True), stone=STONE)
-        box((k0 + 0.02, 0.1, 0), (k1 - 0.02, 2.8, 6.7), STONE_DARK)
+        box((k0 + 0.02, 0.1, 3.4), (k1 - 0.02, 2.8, 6.7), STONE_DARK)
         battlements(k0 - 0.08, k1 + 0.08, -0.08, 2.9, 6.7, STONE_LIGHT, tall=0.32)
         pyramid(k0 + 0.35, k1 - 0.35, 0.4, 2.45, 6.75, 8.7, "blue", over=0.1)
         for s in (-1, 1):
@@ -941,9 +1104,11 @@ def main_building(level):
                 round_tower(0, 0, 0.46, 7.3, STONE_LIGHT, [Hole(math.pi * 0.23, 0.22, 0.8, 1.35, True)], z0=5.6)
                 cone(0, 0, 0.64, 7.25, 8.7, "blue", bell=0.12)
     # The front, with its gate between two towers.
-    wall("stone", flat(x0, y0), x1 - x0, 3.6, None, [], STONE_LIGHT, stone=STONE)
+    stones(flat(x0, y0), x1 - x0, 3.6, [Hole(3.4, 1.7, -1, 2.4)], STONE_LIGHT)
     shell(x0, x1, y0, y1, 3.6)
     stones(ground(x0, y0, 3.55), x1 - x0, 1.7, colour=STONE, size=(0.6, 0.6), depth=0.03)
+    # The roof of the hall, between the keep and the towers.
+    box((x0, y0 + 1.6, 3.35), (x1, y1, 3.5), STONE_DARK)
     battlements(x0, x1, y0 - 0.06, y1, 3.6, STONE_LIGHT, sides="f")
     door = Hole(1.15, 1.5, 0, 2.3, True)
     wall("stone", flat(-1.15, 0.1), 2.3, 4.4, door, [Hole(0.55, 0.32, 3.1, 3.75, True), Hole(1.75, 0.32, 3.1, 3.75, True)], STONE_LIGHT, stone=STONE, double=True)
@@ -962,8 +1127,18 @@ def main_building(level):
     rod((0, 3.72, 8.7), (0, 3.72, 9.95), 0.032, WOOD_LIGHT)
     stairs(0, 0.1, 1.8, 2)
     rug(0, -0.75, 1.1, 0.9, RED)
-    solid(-1.15, 1.15, 0.1, 0.8)
-    solid(x0, x1, y0, y1)
+    hall = Hole(3.4, 1.5, 0, 2.3)
+    duke_inside(4, x0, x1, y0, y1, hall)
+    with part("inside"):
+        stones(ground(-0.75, 0.1), 1.5, 0.65, colour=STONE_LIGHT, size=(0.5, 0.33), depth=0.02, spread=0.12)
+        for s in (-1, 1):
+            rod((s * 3.25, 1.0, 0), (s * 3.25, 1.0, 0.36), 1.0, STONE, sides=28)
+            rod((s * 3.25, y1 - 0.5, 0), (s * 3.25, y1 - 0.5, 0.36), 0.95, STONE, sides=28)
+    room(x0, x1, y0, y1, hall, (1.0, 3.3))
+    facts["door"] = (-0.75, 0.75, 0.1, 0.34)
+    for s in (-1, 1):
+        solid(*sorted((s * 0.78, s * 1.15)), 0.1, y0 + 0.1)
+        solid_round(s * 3.25, y1 - 0.5, 0.95)
 
 
 # ------------------------------------------------------------------------------------------------- walls and watchtowers

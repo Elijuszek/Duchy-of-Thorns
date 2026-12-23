@@ -13,6 +13,7 @@ import math
 import os
 import random
 import sys
+from contextlib import contextmanager
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
@@ -22,7 +23,8 @@ from mathutils import Matrix, Vector
 import build_icons as art
 from build_icons import at, ball, gem, gold, leaf, light, material, plate, puff, ruby, sapphire, smooth, steel, tube
 
-ROOT = os.path.join(art.HERE, "..", "Sprites", "UI")
+# Somewhere else to try something first.
+ROOT = os.environ.get("INTERFACE_TARGET") or os.path.join(art.HERE, "..", "Sprites", "UI")
 UNIT = 40.0  # Pixels in one unit of the world.
 PATTERN = 120  # Pixels after which the embossed pattern repeats.
 W = H = 0
@@ -89,18 +91,6 @@ def dark_silver(): return material("DarkSilver", (0.13, 0.135, 0.15), 0.5, 1.0, 
 
 
 # -------------------------------------------------------------------------------------------------------------- shapes
-
-def scalloped(inset, radius, w=None, h=None, x=0.0, y=0.0):
-    """A rectangle whose corners are cut out round, in the way of old picture frames."""
-    w, h = w or W, h or H
-    left, top, right, low = x + inset, y + inset, x + w - inset, y + h - inset
-    out = []
-    for cx, cy, a in ((left, top, 90), (right, top, 180), (right, low, 270), (left, low, 0)):
-        for k in range(13):
-            b = math.radians(a - k * 90 / 12)
-            out.append(P(cx + math.cos(b) * radius, cy + math.sin(b) * radius)[:2])
-    return out
-
 
 def rounded(inset, radius):
     out = []
@@ -210,7 +200,7 @@ def embossed_rose(x, y, r):
 
 
 def damask():
-    """Thorny vines in the way of old wallpaper, with a rose in every opening. It stays inside the frame."""
+    """Thorny vines in the way of old wallpaper, with a rose in every opening. It goes on under the frame."""
     n = PATTERN
     inside = lambda x, y: 13 < x < W - 13 and 13 < y < H - 13
     for column in range(-1, W * 2 // n + 2):
@@ -239,33 +229,14 @@ def damask():
                             pressed(LEAF, x + math.sin(a) * far * 0.42, y + s * far, (0 if s < 0 else 180) - turn * -s, 7 if turn == 0 else 5)
 
 
-def scroll(x, y, sx, sy, size, metal, thick=1.7, z=0.08):
-    """A leaf scroll that starts at a corner and curls inwards. sx and sy: which way it goes."""
-    for flip in (False, True):
-        points = []
-        for k in range(34):
-            t = k / 33
-            a, q = -0.5 * math.pi + t * 1.72 * math.pi, size * 0.30 * (1 - 0.70 * t)
-            u, v = size * (0.70 - 0.0 * t) + math.cos(a) * q, size * 0.32 + math.sin(a) * q
-            points.append((u, v))
-        points = [(size * 0.10, size * 0.10), (size * 0.36, size * 0.05)] + points
-        path = smooth([P(x + sx * (v if flip else u), y + sy * (u if flip else v), z) for u, v in points], 3)
-        tube(path, lambda t: px(thick) * (1 - 0.55 * t), metal, 8)
-        end = points[-1]
-        ball(*P(x + sx * (end[1] if flip else end[0]), y + sy * (end[0] if flip else end[1]), z), px(thick * 1.25), metal)
-
-
 # -------------------------------------------------------------------------------------------------------------- pieces
 
 def button(metal, top, low, name, lit=None, plain=False):
     """plain: without the stones and leaves, for a low button."""
     def draw():
-        puff(scalloped(4, 8), px(3.0), enamel(name, top, low), (0, 0), 0, 0.25, both=False)
-        frame(scalloped, 2.5, 8, 4.0, metal(), 0.02)
-        line(scalloped, 9.5, 8, 0.6, light(lit, 2.0) if lit else metal(), px(3.2))
-        for x in (3.6, W - 3.6):
-            for y in (3.6, H - 3.6):
-                ball(*P(x, y, 0.06), px(2.5), metal())
+        puff(rounded(4, 9), px(3.0), enamel(name, top, low), (0, 0), 0, 0.25, both=False)
+        line(rounded, 4.4, 9, 2.3, metal(), 0.06)
+        line(rounded, 9.0, 6, 0.6, light(lit, 2.0) if lit else metal(), px(3.2))
         for s in () if plain else (-1, 1):
             X = lambda d: d if s > 0 else W - d
             with at(*P(X(6.2), H / 2, 0.12)):
@@ -284,7 +255,7 @@ def button(metal, top, low, name, lit=None, plain=False):
 
 
 def button_focus():
-    line(scalloped, 2.2, 8, 1.3, light("gold", 2.6))
+    line(rounded, 2.2, 10, 1.3, light("gold", 2.6))
 
 
 def sheathed_sword():
@@ -311,59 +282,149 @@ def sheathed_sword():
         gem(0, -px(70), px(11), px(5), ruby())
 
 
+BAND = 24  # How wide the frame of the main panel is.
+STEP = PATTERN / 5  # Its carving repeats after this.
+
+
+def petal(turn, start, long, wide, low, high, curl, mat, rim):
+    """A petal that stands in a ring around the heart of a rose: it rises from the middle and bends outwards at its lip."""
+    def where(u, v):
+        side = (u - 0.5) * 2
+        out = start + long * v * (1 - 0.16 * side * side)
+        way = side * wide * math.sin(math.pi * (0.20 + 0.42 * v)) / max(out, 0.12)
+        up = low + (high - low) * math.sin(min(v * 1.25, 1) * math.pi / 2) - curl * max(v - 0.72, 0) ** 2 * 9
+        # One side lies over the next petal, the other under the one before.
+        return out * math.cos(turn + way), out * math.sin(turn + way), up + 0.05 * side + 0.03 * side * side
+    art.grid(where, 22, 14, mat, angle=60)
+    tube([Vector(where(k / 22, 1.0)) for k in range(23)], lambda t: 0.024 * math.sin(math.pi * (0.06 + 0.88 * t)), rim, 6)
+
+
+def rose(leaves=(100, 205, 330)):
+    """A rose in bloom, seen from above: rings of petals that lie over each other, around a heart that is still closed."""
+    shade = lambda k, c: material(f"Rose {k}", c, 0.62, coat=0.12, dark=0.94, creases=True)
+    rings = ((5, 0.50, 0.50, 0.50, 0.00, 0.30, 0.55, (0.33, 0.002, 0.010)), (5, 0.32, 0.46, 0.42, 0.14, 0.50, 0.42, (0.40, 0.003, 0.012)),
+             (4, 0.17, 0.38, 0.34, 0.30, 0.68, 0.26, (0.34, 0.002, 0.010)), (3, 0.06, 0.24, 0.24, 0.46, 0.82, 0.10, (0.24, 0.001, 0.007)))
+    for degrees in leaves:
+        a = math.radians(degrees)
+        with at(math.cos(a) * 1.02, math.sin(a) * 1.02, -0.02, degrees - 90, 0.44):
+            puff([(0, 1.1), (0.30, 0.55), (0.44, 0.05), (0.30, -0.6), (0, -1), (-0.30, -0.6), (-0.44, 0.05), (-0.30, 0.55)], 0.22, leaf(), (0, 0), ridge=True)
+    ball(0, 0, 0.0, 0.52, shade("deep", (0.10, 0.001, 0.004)), 0.5)
+    for ring, (count, start, long, wide, low, high, curl, colour) in enumerate(rings):
+        rim = material(f"Rose rim {ring}", tuple(min(c * 1.9 + 0.02, 1) for c in colour), 0.5, coat=0.2)
+        for k in range(count):
+            petal(k * math.tau / count + ring * 0.68 + 0.3, start, long, wide, low, high, curl, shade(ring, colour), rim)
+    # The heart: a petal rolled up.
+    tube([(math.cos(t * 9.5) * 0.115 * (1 - t), math.sin(t * 9.5) * 0.115 * (1 - t), 0.84 + 0.05 * t) for t in (k / 40 for k in range(41))], 0.028, material("Rose rim 1", (0.9, 0.05, 0.06), 0.5), 6)
+
+
+def acanthus(x, y, turn, long, wide, z=0.10, metal=None):
+    """A carved leaf with lobes and a rib, from its stem at x, y. turn: 0 is up, and it goes against the clock."""
+    lobes = [(0.0, 0.10), (0.16, 0.30), (0.10, 0.34), (0.34, 0.50), (0.24, 0.52), (0.40, 0.72), (0.26, 0.72), (0.24, 0.86), (0.0, 1.0)]
+    outline = [(-u * wide, v) for u, v in lobes[:-1]] + [(u * wide, v) for u, v in lobes[::-1]]
+    with at(*P(x, y, z), turn, px(long)):
+        puff(outline[::-1], 0.20, metal or old_gold(), (0, 0.5), power=0.8)
+        tube([(0, 0.0, 0.10), (0, 0.45, 0.24), (0, 0.95, 0.06)], lambda t: 0.055 * (1 - 0.7 * t), metal or old_gold(), 6)
+
+
+def carved_band():
+    """Gold rails without an end, with a branch of laurel in the dark groove between them."""
+    plate(rounded(6, 14), 0.02, dark_wood(), 0.004, [rounded(BAND - 3, 5)[::-1]], 0.05)
+    for inset, radius, thin, z in ((6.0, 15, 3.4, 0.05), (10.4, 11.5, 0.8, 0.09), (BAND - 6.2, 7, 0.8, 0.09), (BAND - 2.6, 5, 2.1, 0.07)):
+        line(rounded, inset, radius, thin, old_gold(), z)
+    middle = BAND / 2 + 2.1
+    for side in range(4):
+        long, deep = (W, H) if side % 2 == 0 else (H, W)
+
+        def place(along, down, z=0.08):
+            x, y = (along, down) if side == 0 else (W - down, along) if side == 1 else (W - along, H - down) if side == 2 else (down, H - along)
+            return P(x, y, z)
+        wave = lambda u: math.sin(math.tau * (u - long / 2) / STEP)
+        path = [place(u, middle + 1.5 * wave(u)) for u in range(26, long - 25)]
+        tube(path, px(0.62), bright_gold(), 6)
+        for k in range(-20, 21):
+            u = long / 2 + (k + 0.5) * STEP / 2
+            if 30 < u < long - 30:
+                up = 1 if k % 2 else -1
+                with at(*place(u, middle + up * 1.1, 0.09), -90 * side - 90 + up * 32):
+                    puff([(px(2.0) * a, px(5.2) * b) for a, b in ((0, 1), (0.7, 0.35), (0.85, -0.2), (0.5, -0.8), (0, -1), (-0.5, -0.8), (-0.85, -0.2), (-0.7, 0.35))], px(2.2), old_gold(), (0, 0), ridge=True)
+
+
 def main_panel():
-    plate(scalloped(5, 16), 0.1, leather(), 0.01)
+    plate(rounded(6, 14), 0.1, leather(), 0.01)
     damask()
-    # A carved band inside the frame: beads between two lines.
-    frame(scalloped, 3, 15, 5.5, old_gold(), 0.02, 7)
-    plate(scalloped(8, 15), 0.02, dark_wood(), 0.004, [scalloped(20, 15)[::-1]], 0.05)
-    line(scalloped, 20, 15, 1.0, old_gold(), 0.07)
-    step_ = PATTERN / 10
-    for k in range(-20, 21):
-        for way in (0, 1):
-            along = (W if way == 0 else H) / 2 + (k + 0.5) * step_
-            if 40 < along < (W if way == 0 else H) - 40:
-                for edge in (0, 1):
-                    x, y = (along, 14 if not edge else H - 14) if way == 0 else (14 if not edge else W - 14, along)
-                    with at(*P(x, y, 0.06), 90 * way, 1):
-                        if k % 2:
-                            puff([(px(3.0) * math.cos(a), px(3.0) * math.sin(a)) for a in (q * math.tau / 20 for q in range(20))], px(2.0), old_gold(), (0, 0), both=False)
-                        else:
-                            puff([(px(5), 0), (0, px(2.2)), (-px(5), 0), (0, -px(2.2))], px(2.0), old_gold(), (0, 0), ridge=True)
+    carved_band()
     for sx in (0, 1):
         for sy in (0, 1):
-            X = lambda x: W - x if sx else x
-            Y = lambda y: H - y if sy else y
-            seed = sx * 2 + sy
-            scroll(X(21), Y(21), -1 if sx else 1, -1 if sy else 1, 48, old_gold())
-            thorn_vine([(X(16), Y(17)), (X(30), Y(8.5)), (X(43), Y(13)), (X(56), Y(6)), (X(69), Y(8))], 2.1, seed, 3)
-            thorn_vine([(X(17), Y(16)), (X(8.5), Y(30)), (X(13), Y(43)), (X(6), Y(56)), (X(8), Y(69))], 2.1, seed + 5, 3)
-            rose_at(X(18), Y(18), 15)
+            with corner(sx, sy):
+                # Leaves of gold hold the rose, and cover where the branches of two sides meet.
+                for turn, long, wide in ((-90, 50, 0.52), (180, 50, 0.52), (-135, 37, 0.86), (-106, 40, 0.5), (-164, 40, 0.5)):
+                    a = math.radians(turn + 90)
+                    acanthus(18 + math.cos(a) * 6, 18 - math.sin(a) * 6, turn, long - 6, wide, 0.11 if turn in (-90, 180) else 0.09)
+                with at(*P(19.5, 19.5, 0.17), sx * 40 + sy * 75, px(17.5)):
+                    rose(())
+
+
+@contextmanager
+def corner(sx, sy):
+    """What is made inside for the upper left corner is mirrored to another one."""
+    before = {obj.name for obj in bpy.context.scene.objects}
+    yield
+    if not (sx or sy):
+        return
+    mirror = Matrix.Diagonal((-1 if sx else 1, -1 if sy else 1, 1, 1))
+    for obj in bpy.context.scene.objects:
+        if obj.name not in before:
+            obj.matrix_world = mirror @ obj.matrix_world
+
+
+def joined(data, detail):
+    """Makes what is repeated between the corners of the main panel the same everywhere, so the pieces join."""
+    step, band = round(STEP * detail), BAND * detail
+    for turn in range(4):
+        side = np.rot90(data, turn)
+        long = side.shape[1]
+        first = (long // 2) % step
+        whole = side[:band, first:first + (long - first) // step * step].reshape(band, -1, step, 4)
+        count = whole.shape[1]
+        carving = whole[:, count // 2 - 2:count // 2 + 2].mean(axis=1)
+        columns = np.arange(long)
+        # The leaves of the corners go over into it.
+        near = np.minimum(columns, long - 1 - columns) / detail
+        part = np.clip((near - 62) / 8, 0, 1)[None, :, None]
+        side[:band] = side[:band] * (1 - part) + carving[:, (columns - first) % step] * part
+    return data
+
+
+def bookmark(chosen):
+    """A plate that sticks out from between the pages on the left. Its right end is under the frame of the book."""
+    def draw():
+        shape = [P(x, y)[:2] for x, y in ((W + 12, 4), (18, 4), (10, 9), (4, H / 2), (10, H - 9), (18, H - 4), (W + 12, H - 4))]
+        inner = [P(x, y)[:2] for x, y in ((W + 12, 10.5), (21, 10.5), (16, 13.5), (11.5, H / 2), (16, H - 13.5), (21, H - 10.5), (W + 12, H - 10.5))]
+        top, low = ((0.62, 0.35, 0.095), (0.30, 0.145, 0.030)) if chosen else ((0.235, 0.118, 0.036), (0.098, 0.046, 0.014))
+        plate(shape[::-1], 0.1, enamel("Mark", top, low, 0, True), 0.01)
+        metal = bright_gold() if chosen else old_gold()
+        tube([(x, y, 0.04) for x, y in shape], px(2.5), metal)
+        tube([(x, y, 0.02) for x, y in inner], px(0.7), metal)
+    return draw
 
 
 def hud_panel():
-    plate(rounded(2, 9), 0.1, leather(), 0.01)
-    frame(rounded, 1.5, 9, 2.8, old_gold(), 0.0, 3.4)
-    line(rounded, 6.3, 6, 0.4, old_gold(), 0.03)
+    plate(rounded(3, 9), 0.1, leather(), 0.01)
+    line(rounded, 3.4, 9, 1.9, old_gold(), 0.05)
+    line(rounded, 7.2, 6.5, 0.45, old_gold(), 0.03)
 
 
 def info_panel():
     """Its middle is stretched, so all that is carved is in the corners."""
-    plate(scalloped(3, 7), 0.1, leather(), 0.01)
-    frame(scalloped, 2, 7, 3.2, old_gold(), 0.0, 4.2)
-    line(scalloped, 8, 7, 0.5, old_gold(), 0.03)
+    plate(rounded(4, 11), 0.1, leather(), 0.01)
+    line(rounded, 4.6, 11, 2.6, old_gold(), 0.05)
+    line(rounded, 9.4, 8, 0.6, old_gold(), 0.03)
     for sx in (0, 1):
         for sy in (0, 1):
-            x, y = (W - 3.6 if sx else 3.6), (H - 3.6 if sy else 3.6)
-            ball(*P(x, y, 0.05), px(2.4), old_gold())
-            scroll(W - 9 if sx else 9, H - 9 if sy else 9, -1 if sx else 1, -1 if sy else 1, 26, old_gold(), 1.0, 0.05)
-
-
-def level_panel():
-    """The bar at the top of the skill tree. Only its lower edge is seen."""
-    plate([P(x, y)[:2] for x, y in ((-20, -20), (W + 20, -20), (W + 20, H - 5), (-20, H - 5))], 0.1, enamel("Level", (0.026, 0.011, 0.0065), (0.062, 0.027, 0.014), 0.0, True), 0.01)
-    tube([P(-10, H - 5, 0.02), P(W + 10, H - 5, 0.02)], px(2.2), old_gold())
-    tube([P(-10, H - 10, 0.02), P(W + 10, H - 10, 0.02)], px(0.6), old_gold())
+            with corner(sx, sy):
+                for turn, long, wide in ((-90, 25, 0.44), (180, 25, 0.44), (-135, 19, 0.72)):
+                    acanthus(9, 9, turn, long, wide, 0.08)
+                ball(*P(9, 9, 0.12), px(4.2), old_gold())
 
 
 def divider():
@@ -639,9 +700,10 @@ PIECES = {
     "Buttons/SmallNormal": (96, 44, 4, 1.2, 0, button(old_gold, n(0.080, 0.030, 0.014), n(0.030, 0.012, 0.006), "Umber", plain=True)),
     "Buttons/SmallHover": (96, 44, 4, 1.2, 0.5, button(bright_gold, n(0.180, 0.060, 0.024), n(0.060, 0.022, 0.010), "UmberLit", "gold", True)),
     "Buttons/SmallPressed": (96, 44, 4, 1.2, 0.5, button(old_gold, n(0.026, 0.010, 0.005), n(0.085, 0.032, 0.014), "UmberIn", "fire", True)),
+    "Buttons/Bookmark": (160, 58, 4, 1.4, 0, bookmark(False)),
+    "Buttons/BookmarkChosen": (160, 58, 4, 1.4, 0, bookmark(True)),
     "Panels/HudPanel": (64, 48, 4, 1.2, 0, hud_panel),
     "Panels/InfoPanel": (96, 96, 4, 1.2, 0, info_panel),
-    "Panels/LevelPanel": (64, 48, 4, 1.2, 0, level_panel),
     "Panels/Divider": (160, 16, 4, 1.0, 0, divider),
     "Bars/BarFrame": (64, 40, 4, 1.2, 0, bar_frame),
     "Bars/BarFill": (64, 40, 4, 0.5, 0, liquid("Health", n(0.30, 0.004, 0.012), n(0.86, 0.040, 0.040))),
@@ -722,7 +784,7 @@ def main():
         draw()
         result = art.finished(outline * detail * 0.5, glow)
         if name == "Panels/MainPanel":
-            result = grain(result, detail)
+            result = grain(joined(result, detail), detail)
         os.makedirs(os.path.dirname(os.path.join(ROOT, name)), exist_ok=True)
         art.write(os.path.join(ROOT, name + ".svg"), result, (W, H))
         print("PIECE", name)

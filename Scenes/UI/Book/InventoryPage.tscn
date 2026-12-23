@@ -1,0 +1,228 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/UI/Items/ItemButton.tscn" id="3_item"]
+[ext_resource type="Script" path="res://Scenes/UI/Items/ItemGrid.cs" id="4_grid"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Items/ItemQuestion.tscn" id="6_question"]
+[ext_resource type="Texture2D" uid="uid://qutxk31tl2w4" path="res://Sprites/UI/Icons/Coin.svg" id="7_coin"]
+[ext_resource type="Script" path="res://Scenes/UI/Book/InventoryPage.cs" id="2_screen"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Items/CharacterPreview.tscn" id="8_preview"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Backpack.svg" id="9_bag"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Arrows.svg" id="10_quiver"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Head.svg" id="ghost_head"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Shoulders.svg" id="ghost_shoulders"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Chest.svg" id="ghost_chest"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Gloves.svg" id="ghost_gloves"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Legs.svg" id="ghost_legs"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Boots.svg" id="ghost_boots"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Ring.svg" id="ghost_ring"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Primary.svg" id="ghost_primary"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Secondary.svg" id="ghost_secondary"]
+
+[node name="InventoryPage" type="VBoxContainer" node_paths=PackedStringArray("preview", "slots", "bag", "goldLabel", "arrowsLabel", "statNames", "statValues", "question")]
+size_flags_vertical = 3
+mouse_filter = 2
+theme_override_constants/separation = 14
+script = ExtResource("2_screen")
+preview = NodePath("Columns/Armour/Middle/Preview")
+slots = [NodePath("Columns/Armour/Left/Head"), NodePath("Columns/Armour/Left/Shoulders"), NodePath("Columns/Armour/Left/Chest"), NodePath("Columns/Armour/Left/Gloves"), NodePath("Columns/Armour/Right/Ring"), NodePath("Columns/Armour/Right/Legs"), NodePath("Columns/Armour/Right/Boots"), NodePath("Columns/Armour/Middle/Weapons/Primary"), NodePath("Columns/Armour/Middle/Weapons/Secondary")]
+bag = NodePath("Columns/Bag/Scroll/Items")
+goldLabel = NodePath("Header/Gold")
+arrowsLabel = NodePath("Columns/Armour/Right/Arrows/Count")
+statNames = NodePath("Columns/Stats/Scroll/Table/Names")
+statValues = NodePath("Columns/Stats/Scroll/Table/Values")
+question = NodePath("ItemQuestion")
+
+[node name="Header" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Icon" type="TextureRect" parent="Header"]
+custom_minimum_size = Vector2(52, 52)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("9_bag")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_type_variation = &"HeadingLabel"
+text = "Inventory"
+
+[node name="Coin" type="TextureRect" parent="Header"]
+custom_minimum_size = Vector2(36, 36)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("7_coin")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Gold" type="Label" parent="Header"]
+layout_mode = 2
+theme_type_variation = &"NumberLabel"
+text = "0"
+
+[node name="PlaceOfBackButton" type="Control" parent="Header"]
+custom_minimum_size = Vector2(66, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Columns" type="HBoxContainer" parent="."]
+custom_minimum_size = Vector2(0, 412)
+layout_mode = 2
+theme_override_constants/separation = 20
+
+[node name="Armour" type="HBoxContainer" parent="Columns"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Left" type="VBoxContainer" parent="Columns/Armour"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Middle" type="VBoxContainer" parent="Columns/Armour"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Preview" parent="Columns/Armour/Middle" instance=ExtResource("8_preview")]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Weapons" type="HBoxContainer" parent="Columns/Armour/Middle"]
+layout_mode = 2
+theme_override_constants/separation = 8
+alignment = 1
+
+[node name="Right" type="VBoxContainer" parent="Columns/Armour"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Head" parent="Columns/Armour/Left" instance=ExtResource("3_item")]
+layout_mode = 2
+ghostIcon = ExtResource("ghost_head")
+Slot = 1
+
+[node name="Shoulders" parent="Columns/Armour/Left" instance=ExtResource("3_item")]
+layout_mode = 2
+ghostIcon = ExtResource("ghost_shoulders")
+Slot = 2
+
+[node name="Chest" parent="Columns/Armour/Left" instance=ExtResource("3_item")]
+layout_mode = 2
+ghostIcon = ExtResource("ghost_chest")
+Slot = 3
+
+[node name="Gloves" parent="Columns/Armour/Left" instance=ExtResource("3_item")]
+layout_mode = 2
+ghostIcon = ExtResource("ghost_gloves")
+Slot = 4
+
+[node name="Ring" parent="Columns/Armour/Right" instance=ExtResource("3_item")]
+layout_mode = 2
+ghostIcon = ExtResource("ghost_ring")
+Slot = 7
+
+[node name="Legs" parent="Columns/Armour/Right" instance=ExtResource("3_item")]
+layout_mode = 2
+ghostIcon = ExtResource("ghost_legs")
+Slot = 5
+
+[node name="Boots" parent="Columns/Armour/Right" instance=ExtResource("3_item")]
+layout_mode = 2
+ghostIcon = ExtResource("ghost_boots")
+Slot = 6
+
+[node name="Primary" parent="Columns/Armour/Middle/Weapons" instance=ExtResource("3_item")]
+layout_mode = 2
+ghostIcon = ExtResource("ghost_primary")
+Slot = 8
+
+[node name="Secondary" parent="Columns/Armour/Middle/Weapons" instance=ExtResource("3_item")]
+layout_mode = 2
+ghostIcon = ExtResource("ghost_secondary")
+Slot = 9
+
+[node name="Arrows" type="TextureRect" parent="Columns/Armour/Right"]
+custom_minimum_size = Vector2(76, 76)
+layout_mode = 2
+mouse_filter = 2
+texture = ExtResource("10_quiver")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Count" type="Label" parent="Columns/Armour/Right/Arrows"]
+layout_mode = 1
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -28.0
+offset_right = -8.0
+offset_bottom = -1.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_type_variation = &"PopupLabel"
+text = "50"
+horizontal_alignment = 2
+vertical_alignment = 2
+
+[node name="Bag" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Scroll" type="ScrollContainer" parent="Columns/Bag"]
+custom_minimum_size = Vector2(342, 0)
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Items" type="GridContainer" parent="Columns/Bag/Scroll"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_constants/h_separation = 8
+theme_override_constants/v_separation = 8
+columns = 4
+script = ExtResource("4_grid")
+buttonScene = ExtResource("3_item")
+leastPlaces = 20
+
+[node name="Stats" type="VBoxContainer" parent="Columns"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Title" type="Label" parent="Columns/Stats"]
+layout_mode = 2
+theme_type_variation = &"NoticeLabel"
+text = "Stats"
+
+[node name="Scroll" type="ScrollContainer" parent="Columns/Stats"]
+custom_minimum_size = Vector2(244, 0)
+layout_mode = 2
+size_flags_vertical = 3
+follow_focus = true
+horizontal_scroll_mode = 0
+
+[node name="Table" type="HBoxContainer" parent="Columns/Stats/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="Names" type="Label" parent="Columns/Stats/Scroll/Table"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+theme_type_variation = &"PopupLabel"
+
+[node name="Values" type="Label" parent="Columns/Stats/Scroll/Table"]
+layout_mode = 2
+size_flags_vertical = 0
+theme_type_variation = &"PopupLabel"
+horizontal_alignment = 2
+
+[node name="ItemQuestion" parent="." instance=ExtResource("6_question")]

@@ -1,0 +1,102 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://baft1clbknb4q" path="res://Scenes/UI/Components/ModalScreen.tscn" id="1_modal"]
+[ext_resource type="Script" path="res://Scenes/UI/Book/BookScreen.cs" id="2_book"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Components/InfoPopup.tscn" id="3_popup"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Book/InventoryPage.tscn" id="4_inventory"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Book/SkillsPage.tscn" id="5_skills"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Book/MapPage.tscn" id="6_map"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Book/QuestsPage.tscn" id="7_quests"]
+
+[sub_resource type="ButtonGroup" id="ButtonGroup_marks"]
+
+[node name="BookScreen" node_paths=PackedStringArray("bookmarks", "content", "popup", "click") instance=ExtResource("1_modal")]
+layer = 4
+script = ExtResource("2_book")
+pageScenes = [ExtResource("4_inventory"), ExtResource("5_skills"), ExtResource("6_map"), ExtResource("7_quests")]
+bookmarks = [NodePath("Root/Center/Panel/Marks/Bookmarks/Inventory"), NodePath("Root/Center/Panel/Marks/Bookmarks/Skills"), NodePath("Root/Center/Panel/Marks/Bookmarks/Map"), NodePath("Root/Center/Panel/Marks/Bookmarks/Quests")]
+content = NodePath("Root/Center/Panel/Rows/Content")
+popup = NodePath("Root/InfoPopup")
+click = NodePath("Click")
+
+[node name="Center" parent="Root" index="1"]
+offset_left = 144.0
+
+[node name="Panel" parent="Root/Center" index="0"]
+theme_type_variation = &"BookPanel"
+
+[node name="Heading" parent="Root/Center/Panel/Rows" index="0"]
+visible = false
+
+[node name="Divider" parent="Root/Center/Panel/Rows" index="1"]
+visible = false
+
+[node name="Content" parent="Root/Center/Panel/Rows" index="2"]
+custom_minimum_size = Vector2(1020, 482)
+
+[node name="Corner" parent="Root/Center/Panel" index="1"]
+visible = true
+
+[node name="Marks" type="Control" parent="Root/Center/Panel" index="2"]
+show_behind_parent = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Bookmarks" type="VBoxContainer" parent="Root/Center/Panel/Marks"]
+layout_mode = 0
+offset_left = -174.0
+offset_top = 14.0
+offset_right = -18.0
+offset_bottom = 260.0
+mouse_filter = 2
+theme_override_constants/separation = 10
+
+[node name="Inventory" type="Button" parent="Root/Center/Panel/Marks/Bookmarks"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Bookmark"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_marks")
+text = "Inventory"
+alignment = 0
+
+[node name="Skills" type="Button" parent="Root/Center/Panel/Marks/Bookmarks"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Bookmark"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_marks")
+text = "Skills"
+alignment = 0
+
+[node name="Map" type="Button" parent="Root/Center/Panel/Marks/Bookmarks"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Bookmark"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_marks")
+text = "Map"
+alignment = 0
+
+[node name="Quests" type="Button" parent="Root/Center/Panel/Marks/Bookmarks"]
+custom_minimum_size = Vector2(0, 54)
+layout_mode = 2
+focus_mode = 0
+theme_type_variation = &"Bookmark"
+toggle_mode = true
+button_group = SubResource("ButtonGroup_marks")
+text = "Quests"
+alignment = 0
+
+[node name="InfoPopup" parent="Root" index="2" instance=ExtResource("3_popup")]
+layout_mode = 1
+
+[connection signal="pressed" from="Root/Center/Panel/Marks/Bookmarks/Inventory" to="." method="BookmarkPressed" binds= [0]]
+[connection signal="pressed" from="Root/Center/Panel/Marks/Bookmarks/Skills" to="." method="BookmarkPressed" binds= [1]]
+[connection signal="pressed" from="Root/Center/Panel/Marks/Bookmarks/Map" to="." method="BookmarkPressed" binds= [2]]
+[connection signal="pressed" from="Root/Center/Panel/Marks/Bookmarks/Quests" to="." method="BookmarkPressed" binds= [3]]
+[connection signal="pressed" from="Root/Center/Panel/Corner/BackButton" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Corner/BackButton" to="." method="Close"]

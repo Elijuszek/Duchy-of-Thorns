@@ -17,7 +17,15 @@ public partial class EnterableBuilding : Building
     /// <summary>Where its trader stands.</summary>
     [Export] private Marker2D? traderSpot;
 
+    /// <summary>Raised when the room, with everybody in it, comes into sight or disappears.</summary>
+    public event Action? InsideChanged;
+
     public bool HasPlayer { get; private set; }
+    /// <summary>
+    /// True while the room can be seen: from when the player walks in until the walls are back. Somebody who stands behind the
+    /// building sees through its outside, but not who is in there.
+    /// </summary>
+    public bool ShowsInside => inside?.Visible ?? HasPlayer;
     public Vector2 TraderSpot => (traderSpot ?? (Node2D)this).GlobalPosition;
 
     /// <summary>Opens the door, or moves everyone out and closes it. Not for a physics callback.</summary>
@@ -59,11 +67,18 @@ public partial class EnterableBuilding : Building
         if (HasPlayer)
         {
             inside?.Show();
+            InsideChanged?.Invoke();
         }
         else if (inside is not null)
         {
-            fade.Chain().TweenCallback(Callable.From(inside.Hide));
+            fade.Chain().TweenCallback(Callable.From(HideInside));
         }
         return fade;
+    }
+
+    private void HideInside()
+    {
+        inside!.Hide();
+        InsideChanged?.Invoke();
     }
 }

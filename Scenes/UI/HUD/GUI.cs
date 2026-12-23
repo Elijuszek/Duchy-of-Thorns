@@ -136,7 +136,7 @@ public partial class GUI : CanvasLayer
         {
             return;
         }
-        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click && GetParent() is World world && world.TryClick(click.DoubleClick))
+        if (@event is InputEventMouseButton { ButtonIndex: MouseButton.Left, Pressed: true } click && GetParent() is World world && world.TryClick(click.Position, click.DoubleClick))
         {
             return;
         }

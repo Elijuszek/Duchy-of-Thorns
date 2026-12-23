@@ -28,10 +28,10 @@ public static class BuildingText
     }
 
     /// <summary>For a building that can be built, or upgraded to <paramref name="level"/>, once the city is bigger.</summary>
-    public static InfoContent Describe(BuildingInfo building, int level) => new(building.Name)
+    public static InfoContent Describe(BuildingInfo building, int level) => new(building.Levels[level - 1].Name)
     {
         Icon = building.Icon,
-        Subtitle = $"{building.Levels[level - 1].Name}, level {level}",
+        Subtitle = $"Level {level}",
         Description = building.Description,
         NowTitle = level == 1 ? "Gives" : "Before",
         NextTitle = level == 1 ? "" : "Then",

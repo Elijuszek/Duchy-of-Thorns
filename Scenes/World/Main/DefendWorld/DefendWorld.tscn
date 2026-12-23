@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" uid="uid://bu6s37trpw0yc" path="res://Scenes/World/WorldAI/AssaultWorldAI.tscn" id="7_w7fo2"]
 [ext_resource type="PackedScene" uid="uid://dev2ibts6im21" path="res://Scenes/World/Decorations/Fireplace.tscn" id="11_11c6u"]
 [ext_resource type="AudioStream" uid="uid://b6sabkubv0wcp" path="res://Sounds/Ambience/Night.mp3" id="11_a57fy"]
+[ext_resource type="Script" path="res://Scenes/World/Main/NightSounds.cs" id="11_night"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Screens/BuildingScreen.tscn" id="14_building"]
 [ext_resource type="PackedScene" uid="uid://cnaph2qq470to" path="res://Scenes/UI/Screens/AssaultOverScreen.tscn" id="114_assaulto"]
 [ext_resource type="Resource" path="res://Data/Waves/Wave01.tres" id="20_wave"]
@@ -106,6 +107,8 @@ position = Vector2(1590, 1515)
 
 [node name="BackgroundNight" type="AudioStreamPlayer" parent="." index="11" unique_id=558884072]
 stream = ExtResource("11_a57fy")
+bus = &"Ambient"
+script = ExtResource("11_night")
 
 [node name="CapturableBasesManager" type="Node2D" parent="." index="12" unique_id=1673461195 node_paths=PackedStringArray("capturableBases")]
 y_sort_enabled = true

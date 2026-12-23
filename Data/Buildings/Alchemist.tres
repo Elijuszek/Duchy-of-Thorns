@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="Level1"]
 script = ExtResource("level")
-Name = "Herb tent"
+Name = "Alchemist's tent"
 Cost = 0
 Stage = 1
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Alchemist1.tscn")
@@ -23,7 +23,7 @@ IsPercentage = true
 
 [sub_resource type="Resource" id="Level2"]
 script = ExtResource("level")
-Name = "Herb house"
+Name = "Alchemist's house"
 Cost = 200
 Stage = 2
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Alchemist2.tscn")
@@ -55,7 +55,7 @@ IsPercentage = true
 
 [sub_resource type="Resource" id="Level4"]
 script = ExtResource("level")
-Name = "Observatory"
+Name = "Alchemist's observatory"
 Cost = 1800
 Stage = 4
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Alchemist4.tscn")

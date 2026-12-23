@@ -16,10 +16,9 @@ public partial class SkillTree : Control
     [Export] private Control[] stars = [];
     [Export] private Node2D links = null!;
     [Export] private PackedScene linkScene = null!;
-    [Export] private InfoPopup popup = null!;
     /// <summary>From the middle to the edge, in pixels.</summary>
     [Export] private float radius = 1640;
-    [Export] private float startZoom = 0.8f;
+    [Export] private float startZoom = 0.62f;
     [Export] private float maxZoom = 1.6f;
     /// <summary>With the keys, in pixels of the screen per second.</summary>
     [Export] private float keySpeed = 900;
@@ -36,6 +35,7 @@ public partial class SkillTree : Control
     /// <summary>Raised when a skill is tapped or clicked, but not when it is held or dragged.</summary>
     public event Action<SkillInfo>? SkillPressed;
 
+    private InfoPopup popup = null!;
     private SkillNode[] nodes = [];
     private readonly List<SkillLink> shownLinks = [];
     /// <summary>Where each finger is, by its index. The mouse has a number of its own.</summary>
@@ -43,7 +43,7 @@ public partial class SkillTree : Control
     private const int MousePointer = -1;
     private Vector2 dragStart;
     private bool dragging;
-    /// <summary>The place in the tree that is in the middle of the screen.</summary>
+    /// <summary>The place in the tree that is in the middle of what is shown.</summary>
     private Vector2 center;
     private float zoom;
 
@@ -89,11 +89,10 @@ public partial class SkillTree : Control
         UpdateView();
     }
 
-    public void ClosePopup() => popup.Close();
-
-    /// <summary>Lets the popup explain every skill. It tells nothing when that is null.</summary>
-    public void Explain(Func<SkillInfo, InfoContent?> describe)
+    /// <summary>Lets the popup explain every skill. It tells nothing when that is null. It isn't inside the tree, which cuts off what goes over its edge.</summary>
+    public void Explain(InfoPopup popup, Func<SkillInfo, InfoContent?> describe)
     {
+        this.popup = popup;
         foreach (SkillNode node in nodes)
         {
             popup.Attach(node, () => describe(node.Skill));
@@ -204,7 +203,7 @@ public partial class SkillTree : Control
         map.PropagateNotification((int)NotificationScrollBegin);
     }
 
-    /// <summary>Zooms so that the place in the tree under one point of the screen ends up under another.</summary>
+    /// <summary>Zooms so that the place in the tree under one point of the control ends up under another.</summary>
     private void Zoom(float factor, Vector2 from, Vector2 to)
     {
         Vector2 place = center + (from - Size / 2) / zoom;
@@ -216,7 +215,7 @@ public partial class SkillTree : Control
     /// <summary>With this the whole tree fits.</summary>
     private float MinZoom => Mathf.Min(Mathf.Min(Size.X, Size.Y) / (radius * 2), startZoom);
 
-    /// <summary>Called too when the screen changes size.</summary>
+    /// <summary>Called too when its size changes.</summary>
     private void UpdateView()
     {
         center = center.LimitLength(radius);

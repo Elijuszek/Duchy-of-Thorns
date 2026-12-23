@@ -5,11 +5,12 @@
 [ext_resource type="PackedScene" uid="uid://cycraawofjbvm" path="res://Scenes/UI/Components/VolumeSlider.tscn" id="3_volumesl"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Components/KeyButton.tscn" id="4_key"]
 
-[node name="SettingsScreen" node_paths=PackedStringArray("master", "music", "effects", "tabs", "controlsPage", "buttonsBox", "talkBox", "licenseLabel", "click") instance=ExtResource("1_modalscr")]
+[node name="SettingsScreen" node_paths=PackedStringArray("master", "music", "ambient", "effects", "tabs", "controlsPage", "buttonsBox", "talkBox", "licenseLabel", "click") instance=ExtResource("1_modalscr")]
 layer = 3
 script = ExtResource("2_settings")
 master = NodePath("Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes/Master")
 music = NodePath("Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes/Music")
+ambient = NodePath("Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes/Ambient")
 effects = NodePath("Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes/Effects")
 tabs = NodePath("Root/Center/Panel/Rows/Content/Tabs")
 controlsPage = NodePath("Root/Center/Panel/Rows/Content/Tabs/Controls")
@@ -50,6 +51,14 @@ text = "Music"
 [node name="Music" parent="Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes" instance=ExtResource("3_volumesl")]
 layout_mode = 2
 busName = "Music"
+
+[node name="AmbientLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes"]
+layout_mode = 2
+text = "Ambient"
+
+[node name="Ambient" parent="Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes" instance=ExtResource("3_volumesl")]
+layout_mode = 2
+busName = "Ambient"
 
 [node name="EffectsLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Sound/Volumes"]
 layout_mode = 2

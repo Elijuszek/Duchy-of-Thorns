@@ -16,7 +16,7 @@ GoodsQuality = 2
 
 [sub_resource type="Resource" id="Level2"]
 script = ExtResource("level")
-Name = "Round house"
+Name = "Wizard's house"
 Cost = 200
 Stage = 2
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/WizardTower2.tscn")
@@ -34,7 +34,7 @@ GoodsQuality = 4
 
 [sub_resource type="Resource" id="Level4"]
 script = ExtResource("level")
-Name = "High tower"
+Name = "Archmage's tower"
 Cost = 1800
 Stage = 4
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/WizardTower4.tscn")
@@ -46,5 +46,5 @@ script = ExtResource("building")
 Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3"), SubResource("Level4")]
 Shop = ExtResource("shop")
 Name = "Wizard tower"
-Description = "Inside, the wizard sells staffs, robes and rings. The higher the tower, the more powerful they are."
+Description = "Inside, the wizard sells staffs, robes and rings. The bigger their home, the more powerful they are."
 Icon = ExtResource("icon")

@@ -14,7 +14,7 @@ bar = NodePath("Rows/Bar")
 experienceLabel = NodePath("Rows/Bar/Experience")
 
 [node name="Icon" type="TextureRect" parent="."]
-custom_minimum_size = Vector2(50, 50)
+custom_minimum_size = Vector2(40, 40)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -36,15 +36,17 @@ mouse_filter = 2
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"PopupLabel"
+theme_override_font_sizes/font_size = 18
 text = "Common 1"
 
 [node name="Points" type="Label" parent="Rows/Texts"]
 layout_mode = 2
 theme_type_variation = &"PointsLabel"
+theme_override_font_sizes/font_size = 18
 text = "0 points"
 
 [node name="Bar" type="ProgressBar" parent="Rows"]
-custom_minimum_size = Vector2(0, 32)
+custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 mouse_filter = 2
 theme_type_variation = &"CommonBar"
@@ -58,6 +60,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"PopupLabel"
+theme_override_font_sizes/font_size = 18
 text = "0/30 XP"
 horizontal_alignment = 1
 vertical_alignment = 1

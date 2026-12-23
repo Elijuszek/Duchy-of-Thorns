@@ -133,6 +133,7 @@ noticeDetailLabel = NodePath("SafeArea/Hud/Top/Notice/Detail")
 pointsLabel = NodePath("SafeArea/Hud/Status/Screens/SkillTree/SkillTreeButton/Points")
 
 [node name="SafeArea" parent="." unique_id=914308170 instance=ExtResource("2_safearea")]
+mouse_filter = 2
 
 [node name="Hud" type="Control" parent="SafeArea" unique_id=2066336485]
 layout_mode = 2

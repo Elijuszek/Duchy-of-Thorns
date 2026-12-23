@@ -1,9 +1,9 @@
 namespace DuchyOfThorns;
 
 /// <summary>
-/// The skill tree with the levels, and the points that are left. The game is paused for as long as it is open.
+/// The skill tree, with the levels and the points that are left next to it.
 /// </summary>
-public partial class SkillTreeScreen : CanvasLayer
+public partial class SkillsPage : BookPage
 {
     [Export] private SkillTree tree = null!;
     /// <summary>In the order of <see cref="DamageType"/>.</summary>
@@ -17,52 +17,29 @@ public partial class SkillTreeScreen : CanvasLayer
     [Export] private Label upgradeHeading = null!;
     [Export] private InfoView upgradeView = null!;
     [Export] private Button upgradeButton = null!;
-    [Export] private AudioStreamPlayer click = null!;
 
-    private Player player = null!;
     /// <summary>The skill the player is asked about.</summary>
     private SkillInfo? asked;
 
-    public void Initialize(Player player)
+    protected override void Prepare()
     {
-        this.player = player;
-        GetTree().Paused = true;
-        tree.Explain(Describe);
+        tree.Explain(popup, Describe);
         tree.SkillPressed += AskUpgrade;
         tree.LookAtStart((SkillBranch)(1 << (int)player.ActiveClass.Type));
         player.SkillBook.Changed += Refresh;
-        Refresh();
     }
 
-    public override void _ExitTree()
+    public override void _ExitTree() => player.SkillBook.Changed -= Refresh;
+
+    public override bool CloseQuestion()
     {
-        player.SkillBook.Changed -= Refresh;
+        bool asked = resetQuestion.Visible || upgradeQuestion.Visible;
+        resetQuestion.Hide();
+        upgradeQuestion.Hide();
+        return asked;
     }
 
-    /// <summary>The key that opened it also closes it.</summary>
-    public override void _UnhandledInput(InputEvent @event)
-    {
-        if (!Visible || !(@event.IsActionPressed(InputActions.SkillTree) || @event.IsActionPressed(InputActions.Pause)))
-        {
-            return;
-        }
-        GetViewport().SetInputAsHandled();
-        click.Play();
-        if (resetQuestion.Visible)
-        {
-            resetQuestion.Hide();
-        }
-        else if (upgradeQuestion.Visible)
-        {
-            upgradeQuestion.Hide();
-        }
-        else
-        {
-            Close();
-        }
-    }
-
-    private void Refresh()
+    public override void Refresh()
     {
         SkillBook book = player.SkillBook;
         tree.ShowState(book);
@@ -77,8 +54,8 @@ public partial class SkillTreeScreen : CanvasLayer
         resetLabel.Text = cost.ToString(CultureInfo.InvariantCulture);
     }
 
-    /// <summary>The keys move the tree, but not behind a question.</summary>
-    private void QuestionToggled() => tree.SetProcess(!resetQuestion.Visible && !upgradeQuestion.Visible);
+    /// <summary>The keys move the tree, but not behind a question or another page.</summary>
+    private void UpdateKeys() => tree.SetProcess(IsVisibleInTree() && !resetQuestion.Visible && !upgradeQuestion.Visible);
 
     /// <summary>Shows what the next level changes. Points are only spent after the player agrees.</summary>
     private void AskUpgrade(SkillInfo skill)
@@ -90,7 +67,7 @@ public partial class SkillTreeScreen : CanvasLayer
         SkillBook book = player.SkillBook;
         int level = book.LevelOf(skill);
         asked = skill;
-        tree.ClosePopup();
+        popup.Close();
         click.Play();
         upgradeHeading.Text = level == skill.MaxLevel ? "Fully upgraded" : level == 0 ? "Learn skill?" : "Upgrade skill?";
         upgradeView.Fill(content);
@@ -106,17 +83,16 @@ public partial class SkillTreeScreen : CanvasLayer
         player.SkillBook.Learn(asked!);
     }
 
+    private void AskReset()
+    {
+        click.Play();
+        resetQuestion.Show();
+    }
+
     private void ResetConfirmed()
     {
         resetQuestion.Hide();
         player.SkillBook.Reset();
-    }
-
-    private void Close()
-    {
-        GetTree().Paused = false;
-        Hide();
-        click.Finished += QueueFree;
     }
 
     /// <summary>Null for a skill the player doesn't know about yet.</summary>

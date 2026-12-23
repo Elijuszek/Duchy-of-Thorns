@@ -12,8 +12,7 @@
 [ext_resource type="PackedScene" uid="uid://b6qiuybjj7b2b" path="res://Scenes/Actors/Characters/Player/Player.tscn" id="107_playerts"]
 [ext_resource type="PackedScene" uid="uid://ivn6mc7scy1" path="res://Scenes/UI/Screens/PauseScreen.tscn" id="108_pausescr"]
 [ext_resource type="PackedScene" uid="uid://bkku34awgqhpm" path="res://Scenes/UI/Screens/DeathScreen.tscn" id="109_deathscr"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/Screens/SkillTreeScreen.tscn" id="117_skilltree"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/Screens/InventoryScreen.tscn" id="118_inventory"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Book/BookScreen.tscn" id="117_book"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Screens/ShopScreen.tscn" id="119_shop"]
 [ext_resource type="PackedScene" path="res://Scenes/Actors/Models/CharacterRenderer.tscn" id="113_characters"]
 [ext_resource type="Script" path="res://Scenes/World/Scenery/Scenery.cs" id="114_scenery"]
@@ -72,8 +71,7 @@ gui = NodePath("GUI")
 playerScene = ExtResource("107_playerts")
 pauseMenuScene = ExtResource("108_pausescr")
 deathScreenScene = ExtResource("109_deathscr")
-skillTreeScene = ExtResource("117_skilltree")
-inventoryScene = ExtResource("118_inventory")
+bookScene = ExtResource("117_book")
 shopScene = ExtResource("119_shop")
 
 [node name="PlayerSpawn" type="Marker2D" parent="." unique_id=2103608427]

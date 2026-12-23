@@ -154,7 +154,7 @@ public partial class City : Node2D
         namePlate.Visible = site is not null;
         if (site is not null)
         {
-            nameLabel.Text = site.Info.Name;
+            nameLabel.Text = site.DisplayName;
             namePlate.GlobalPosition = site.LabelPosition(position).Round();
             if (site != named)
             {

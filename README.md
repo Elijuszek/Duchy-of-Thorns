@@ -42,7 +42,7 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 - Each class level after the first gives 2 points for that class. The experience of all classes together gives the common level, and that 2 points for the middle. A skill between branches costs a point of each class. Points aren't saved: they follow from the class levels and the learned skills. The numbers are in `SkillBook`.
 - Resetting costs gold for every point that was spent.
 - A learned skill shines like a star (`Star.gdshader`). `SkillNode` gives it the part of its levels that is learned: each level makes it brighter, its rays longer, and adds a spark that circles it. The sparks are drawn by the shader, so there are no particle nodes.
-- The bar with the levels lies against the top and the sides of the screen. Only its content is in a `SafeArea`, so the notch of a phone moves the text and not the bar.
+- It is a page of the book (see "The book"). The popup that explains a skill belongs to the book, because the tree cuts off what goes over its own edge.
 - The sky, rune rings and stars behind it are made by `ArtSource/build_skill_tree.py`, in Blender. The ring is one quarter, turned four times. The shaders in `Material/Shaders/SkillTree` make all of it move: twinkling stars, drifting mist, light along the runes and the lines, and glowing skills. In the picture of the stars, red is not a colour but the moment each star twinkles.
 
 ## Items and shops
@@ -57,9 +57,17 @@ An `ItemInfo` in `Data/Items` is something to wear, a potion, or a bundle of arr
 
 The damage of a weapon is multiplied with the melee, arrow or magic multiplier of who holds it (`Weapon.AttackDamage`). That result is the attack damage in the inventory; the damage in the description of an item is without it.
 
-The screens are `InventoryScreen` and `ShopScreen`, built from the parts in `Scenes/UI/Items`. An `ItemButton` can be dragged to any `ItemButton` or `ItemGrid` whose `Accepts` says yes. In a shop that buys or sells one; a click asks first, with a slider for things that stack. What the player can't buy is grey and disabled. `ItemText` turns an item into an `InfoContent`, compared with what is worn in its place.
+`InventoryPage` (in the book) and `ShopScreen` are built from the parts in `Scenes/UI/Items`. An `ItemButton` can be dragged to any `ItemButton` or `ItemGrid` whose `Accepts` says yes. In a shop that buys or sells one; a click asks first, with a slider for things that stack. What the player can't buy is grey and disabled. `ItemText` turns an item into an `InfoContent`, compared with what is worn in its place.
 
 **Adding an item:** make a resource in `Data/Items`, make its icon with `build_icons.py` (see "Making icons and frames"), and put it in a shop or in the drops of a troop.
+
+## The book
+
+`BookScreen` in `Scenes/UI/Book` is one window with a bookmark for each page: inventory, skills, map and quests. The last two are still empty.
+
+- A page inherits `BookPage`. It is made when it is opened for the first time, and is hidden while another one is open. `Refresh` is called every time it is opened, because another page may have changed something.
+- The keys of the inventory and the skills turn to their page, or close the book when it is already open. While a page asks something (`CloseQuestion`), the keys only close that question.
+- To add a page: make its scene, add it to `BookPageType`, and add the scene and a bookmark to `BookScreen.tscn`, all in the same order. To fill the map or the quests, change `MapPage.tscn` or `QuestsPage.tscn`.
 
 ## Blocking
 
@@ -95,7 +103,7 @@ A `WaveInfo` is a list of `WaveGroup`s that arrive one after another and take tu
 ## Music and sounds
 
 - `Sounds/Music`: music, on the `Music` bus.
-- `Sounds/Ambience`: long background sounds, such as the night.
+- `Sounds/Ambience`: long background sounds, such as the night, on the `Ambient` bus. `NightSounds` makes the night slowly louder and softer.
 - `Sounds/SFX`: short sounds of things that happen, by what makes them, on the `Effects` bus.
 
 `AmbientMusic` in `World` plays a random track now and then. After each silence (`minSilence` to `maxSilence`) there is a chance of one (`playChance`). Tracks fade in and out, and fade away early when a wave starts or ends, or night falls or ends, unless they suit that too.
@@ -126,15 +134,17 @@ Buildings are saved by the name of their plot, and damage to the walls by the na
 - **`Scenery`** fades what hides the player (`ICover`) and makes plants rustle. The wind is in `Sway.gdshader`.
 
 `ArtSource/build_scenery.gd` packs the objects from the texture pack into one texture and writes their scenes. To add one, give it a line in that script and run it; the command is at the top. The tents are modelled and rendered by `build_tents.py`, with their shadows and flags; run `build_scenery.gd` afterwards. The flags wave with `FlagWave.gdshader`.
-- **Fires:** `Fireplace.tscn` is the open fire, and `CookingFire.tscn` is the same with a pot. Both light the ground, throw embers and set arrows on fire. Their light is a `FlickeringLight` (see "Speed"). Their particles have a `Preprocess`, so they already burn in the first picture of a map.
+- **Fires:** `Fireplace.tscn` is the open fire, and `CookingFire.tscn` is the same with a pot. Both light the ground, throw embers and set arrows on fire. `Torch.tscn` only gives light, and only at night: `DayNightCycle` tells the group `Torches`. The flames are 16 drawn frames (`Flames`), made by `ArtSource/build_fire.gd`; every fire starts at another one. Their light is a `FlickeringLight` (see "Speed"). Their particles have a `Preprocess`, so they already burn in the first picture of a map.
 
 ## The city
 
 The camp grows into a village, a town and a city. The level of the main building is the stage (`City.Stage`), and it decides what else can be built.
 
 - **Buildings are resources** in `Data/Buildings`. A `BuildingInfo` has a `BuildingLevel` for each level: its price, the stage it needs, its scenes and picture, and what it gives. That can be troops in every wave (`Garrison`), gold after a wave (`Income`), better goods (`GoodsQuality`), stats for the player (`Modifiers`), `Villagers`, and `Health` for walls. What the player reads about them is made from those numbers in `BuildingText`. Scenes and pictures are paths, so only what stands there takes memory.
+- **Names:** the player only sees the name of the level (`BuildSite.DisplayName`), such as "Commander's tent", and never the kind of building. So give every level a name that fits its picture.
+- **Inside:** while a building is see-through because the player is behind it, `EnterableBuilding.ShowsInside` is false, and a trader who lives there isn't drawn.
 - **Plots:** each `BuildingPlot` under `Plots` in the map is the place for one building. Its origin is the middle of the front, like that of a building. `Start Level` is what stands there in a new game, and `Look` picks one of the scenes of a level, so not every house is the same.
-- **Building:** close to a plot, F or the hammer button opens `BuildingScreen`, and so does a double click from any distance. `City` takes the gold, puts the building up, moves the player out of its way and looks for new paths.
+- **Building:** close to a plot, F or the hammer button opens `BuildingScreen`, and so does a double click from any distance (`DefendWorld.TryClick`). That counts two clicks on the same building within half a second itself, because Windows doesn't when the mouse moved in between. Over what can be clicked, the mouse is a hand. `City` takes the gold, puts the building up, moves the player out of its way and looks for new paths.
 - **Walls:** the children of `Walls` are the places for the pieces, corners and gates (`WallSite`). While there are none, pegs show where the gates come, and the player can build the walls there. They are built and upgraded together, but every piece has its own health. Damage stays until the walls are repaired or upgraded. Repairing costs half the price of the level when everything is broken, and less when less is. After that, new paths are made, like after building.
 - **Gates:** they are open in peace. During a wave they open for the people of the city while no enemy is near, and even a closed one doesn't stop the player or the troops. Enemies have to break the door. Every gate has a `NavigationLink2D` that leads through it, and so has every piece of wall once it is broken, so enemies always have a way in.
 - **Watchtowers** stand in the wall, next to the gates. Walking into the door brings the player on top, and staying on the hatch for a moment brings them back down. Every level adds an archer. Where those stand is set in the scene (`posts`).

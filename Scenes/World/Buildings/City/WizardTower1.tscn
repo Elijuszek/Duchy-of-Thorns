@@ -28,7 +28,7 @@ offset = Vector2(-28, -55)
 
 [node name="Inside" parent="."]
 texture = ExtResource("5")
-offset = Vector2(-93, -192)
+offset = Vector2(-94, -191)
 
 [node name="TraderSpot" parent="."]
 position = Vector2(7, -70)

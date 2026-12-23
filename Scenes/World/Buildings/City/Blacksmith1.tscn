@@ -18,7 +18,7 @@ offset = Vector2(-135, -171)
 
 [node name="Outside" parent="."]
 texture = ExtResource("3")
-offset = Vector2(-136, -196)
+offset = Vector2(-136, -242)
 
 [node name="Doorstep" parent="."]
 position = Vector2(-16, 25)
@@ -54,10 +54,7 @@ polygon = PackedVector2Array(41.4, -86, 69, -86, 69, -111.2, 41.4, -111.2)
 polygon = PackedVector2Array(-42.6, -0, -108.1, -0, -108.1, -118.3, 80.5, -118.3, 80.5, -0, 10.3, -0, 10.3, -4.1, 74.1, -4.1, 74.1, -114.1, -101.7, -114.1, -101.7, -4.1, -42.6, -4.1)
 
 [node name="Wall5" type="CollisionPolygon2D" parent="."]
-polygon = PackedVector2Array(84.6, -10.6, 119.6, -10.6, 119.6, -33.1, 84.6, -33.1)
-
-[node name="Wall6" type="CollisionPolygon2D" parent="."]
 polygon = PackedVector2Array(-92, 19.2, -69, 19.2, -69, 5.9, -92, 5.9)
 
 [node name="Smoke1" parent="Outside" instance=ExtResource("6")]
-position = Vector2(102, -50)
+position = Vector2(-57, -240)

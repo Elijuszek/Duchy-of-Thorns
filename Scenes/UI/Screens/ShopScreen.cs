@@ -79,8 +79,15 @@ public partial class ShopScreen : CanvasLayer
         InfoContent content = ItemText.Describe(player, item, ItemPlace.SHOP);
         return IsSold(item) ? content : content with
         {
-            Missing = [.. content.Missing, $"{building.Info.Name.ToLowerInvariant()} level {building.Info.LevelFor(item.Quality)}"],
+            Missing = [.. content.Missing, NeededFor(item)],
         };
+    }
+
+    /// <summary>The building as it has to be before this is for sale.</summary>
+    private string NeededFor(ItemInfo item)
+    {
+        int level = building.Info.LevelFor(item.Quality);
+        return $"{building.Info.Levels[level - 1].Name.ToLowerInvariant()} (level {level})";
     }
 
     private void Refresh()

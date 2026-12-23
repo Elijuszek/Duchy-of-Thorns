@@ -9,6 +9,9 @@ public partial class Trader : Actor
     [Export] private TroopLook look = null!;
     [Export] private Label nameLabel = null!;
 
+    /// <summary>Where they are now. Another one takes its place when it is upgraded.</summary>
+    private EnterableBuilding? house;
+
     public ShopInfo Shop => Home.Info.Shop!;
     /// <summary>True while the player is in the same room.</summary>
     public bool CanTalk => Home.Building is EnterableBuilding { HasPlayer: true };
@@ -27,12 +30,17 @@ public partial class Trader : Actor
 
     private void MoveIn()
     {
-        Visible = Home.Building is EnterableBuilding;
-        if (Home.Building is EnterableBuilding building)
+        house = Home.Building as EnterableBuilding;
+        if (house is not null)
         {
-            GlobalPosition = building.TraderSpot;
+            GlobalPosition = house.TraderSpot;
+            house.InsideChanged += ShowInside;
         }
+        ShowInside();
     }
+
+    /// <summary>Only seen together with the room.</summary>
+    private void ShowInside() => Visible = house is { ShowsInside: true };
 
     /// <summary>Above the head, for who comes near.</summary>
     public void ShowName(bool shown) => nameLabel.Visible = shown;

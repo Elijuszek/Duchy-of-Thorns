@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="Level1"]
 script = ExtResource("level")
-Name = "Field forge"
+Name = "Blacksmith's tent"
 Cost = 0
 Stage = 1
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Blacksmith1.tscn")

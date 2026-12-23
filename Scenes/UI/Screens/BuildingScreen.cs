@@ -60,7 +60,7 @@ public partial class BuildingScreen : CanvasLayer
     private void Refresh()
     {
         icon.Texture = site.Info.Icon;
-        nameLabel.Text = site.Info.Name;
+        nameLabel.Text = site.DisplayName;
         goldLabel.Text = player.Gold.ToString(CultureInfo.InvariantCulture);
         ShowLevel(site.CurrentLevel, now, nowPicture, nowLabel);
         ShowLevel(site.NextLevel, next, nextPicture, nextLabel);

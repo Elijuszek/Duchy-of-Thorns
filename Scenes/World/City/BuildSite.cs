@@ -24,6 +24,9 @@ public abstract partial class BuildSite : Node2D
     public BuildingLevel? CurrentLevel => Level > 0 ? Info.Levels[Level - 1] : null;
     public BuildingLevel? NextLevel => Level < Info.Levels.Length ? Info.Levels[Level] : null;
 
+    /// <summary>What it is now. An empty plot has the name of what can be built there.</summary>
+    public string DisplayName => CurrentLevel?.Name ?? Info.Name;
+
     /// <summary>The share of its health that is gone, from 0 to 1.</summary>
     public virtual float Damage => 0;
     public int RepairCost => Mathf.CeilToInt((CurrentLevel?.Cost ?? 0) * Damage * RepairShare);

@@ -1,0 +1,160 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/World/Decorations/Torch.cs" id="torch"]
+[ext_resource type="Script" path="res://Scenes/World/Decorations/Flames.cs" id="flames"]
+[ext_resource type="Script" path="res://Material/Particles/Lights/FlickeringLight.cs" id="flicker"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Fire/Fire.png" id="fire"]
+[ext_resource type="Texture2D" path="res://Material/Particles/Lights/AnimatedLight/light1.png" id="light1"]
+[ext_resource type="Texture2D" path="res://Material/Particles/Lights/AnimatedLight/light2.png" id="light2"]
+[ext_resource type="Texture2D" path="res://Material/Particles/Lights/AnimatedLight/light3.png" id="light3"]
+[ext_resource type="Texture2D" path="res://Material/Particles/Lights/AnimatedLight/light4.png" id="light4"]
+[ext_resource type="Texture2D" path="res://Material/Particles/Lights/AnimatedLight/light5.png" id="light5"]
+[ext_resource type="Texture2D" path="res://Material/Particles/Lights/AnimatedLight/light6.png" id="light6"]
+
+[sub_resource type="AtlasTexture" id="Flame0"]
+atlas = ExtResource("fire")
+region = Rect2(0, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame1"]
+atlas = ExtResource("fire")
+region = Rect2(16, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame2"]
+atlas = ExtResource("fire")
+region = Rect2(32, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame3"]
+atlas = ExtResource("fire")
+region = Rect2(48, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame4"]
+atlas = ExtResource("fire")
+region = Rect2(64, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame5"]
+atlas = ExtResource("fire")
+region = Rect2(80, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame6"]
+atlas = ExtResource("fire")
+region = Rect2(96, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame7"]
+atlas = ExtResource("fire")
+region = Rect2(112, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame8"]
+atlas = ExtResource("fire")
+region = Rect2(128, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame9"]
+atlas = ExtResource("fire")
+region = Rect2(144, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame10"]
+atlas = ExtResource("fire")
+region = Rect2(160, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame11"]
+atlas = ExtResource("fire")
+region = Rect2(176, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame12"]
+atlas = ExtResource("fire")
+region = Rect2(192, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame13"]
+atlas = ExtResource("fire")
+region = Rect2(208, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame14"]
+atlas = ExtResource("fire")
+region = Rect2(224, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame15"]
+atlas = ExtResource("fire")
+region = Rect2(240, 46, 16, 24)
+
+[sub_resource type="SpriteFrames" id="Flames"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Flame0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame7")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame8")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame9")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame10")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame11")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame12")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame13")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame14")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame15")
+}],
+"loop": true,
+"name": &"default",
+"speed": 14.0
+}]
+
+[node name="Torch" type="Node2D" node_paths=PackedStringArray("light") groups=["Torches"]]
+z_index = 2
+script = ExtResource("torch")
+light = NodePath("Light")
+
+[node name="Post" type="Sprite2D" parent="."]
+texture = ExtResource("fire")
+centered = false
+offset = Vector2(-8, -54)
+region_enabled = true
+region_rect = Rect2(256, 46, 16, 56)
+
+[node name="Flames" type="AnimatedSprite2D" parent="."]
+position = Vector2(0, -50)
+sprite_frames = SubResource("Flames")
+offset = Vector2(0, -10)
+script = ExtResource("flames")
+
+[node name="Light" type="PointLight2D" parent="."]
+position = Vector2(0, -30)
+color = Color(1, 0.8, 0.52, 1)
+blend_mode = 2
+texture = ExtResource("light1")
+texture_scale = 1.5
+height = 500.0
+script = ExtResource("flicker")
+pictures = [ExtResource("light1"), ExtResource("light2"), ExtResource("light3"), ExtResource("light4"), ExtResource("light5"), ExtResource("light6")]

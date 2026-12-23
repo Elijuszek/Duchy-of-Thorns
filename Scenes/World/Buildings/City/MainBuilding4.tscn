@@ -1,24 +1,47 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://Scenes/World/Buildings/CityBuilding.tscn" id="1"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Buildings/CityRoom.tscn" id="1"]
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/MainBuilding4Shadow.png" id="2"]
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/MainBuilding4.png" id="3"]
-[ext_resource type="Material" path="res://Material/Shaders/FlagWave.tres" id="4"]
-[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Pennant.png" id="5"]
-[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Flag.png" id="6"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/MainBuilding4Door.png" id="4"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/MainBuilding4Inside.png" id="5"]
+[ext_resource type="Material" path="res://Material/Shaders/FlagWave.tres" id="6"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Pennant.png" id="7"]
+[ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Flag.png" id="8"]
+
+[sub_resource type="RectangleShape2D" id="Part_1"]
+size = Vector2(69, 7.1)
 
 [node name="MainBuilding4" instance=ExtResource("1")]
 
 [node name="Shadow" parent="."]
 texture = ExtResource("2")
-offset = Vector2(-200, -325)
+offset = Vector2(-199, -325)
 
 [node name="Outside" parent="."]
 texture = ExtResource("3")
 offset = Vector2(-210, -462)
 
 [node name="Doorstep" parent="."]
-position = Vector2(0, 18)
+position = Vector2(0, 22)
+
+[node name="Door" parent="Outside"]
+texture = ExtResource("4")
+offset = Vector2(-39, -83)
+
+[node name="Inside" parent="."]
+texture = ExtResource("5")
+offset = Vector2(-197, -266)
+
+[node name="TraderSpot" parent="."]
+position = Vector2(46, -98)
+
+[node name="Doorway" parent="."]
+position = Vector2(0, -6.55)
+shape = SubResource("Part_1")
+
+[node name="Room" parent="InsideArea"]
+polygon = PackedVector2Array(-145.4, -24.2, 145.4, -24.2, 145.4, -152.6, -145.4, -152.6)
 
 [node name="Wall1" type="CollisionPolygon2D" parent="."]
 polygon = PackedVector2Array(-103.5, -29.6, -109.7, -44.4, -126.5, -55.2, -149.5, -59.1, -172.5, -55.2, -189.3, -44.4, -195.5, -29.6, -189.3, -14.8, -172.5, -4, -149.5, -0, -126.5, -4, -109.7, -14.8)
@@ -27,25 +50,52 @@ polygon = PackedVector2Array(-103.5, -29.6, -109.7, -44.4, -126.5, -55.2, -149.5
 polygon = PackedVector2Array(195.5, -29.6, 189.3, -44.4, 172.5, -55.2, 149.5, -59.1, 126.5, -55.2, 109.7, -44.4, 103.5, -29.6, 109.7, -14.8, 126.5, -4, 149.5, -0, 172.5, -4, 189.3, -14.8)
 
 [node name="Wall3" type="CollisionPolygon2D" parent="."]
-polygon = PackedVector2Array(-52.9, -3, 52.9, -3, 52.9, -23.7, -52.9, -23.7)
+polygon = PackedVector2Array(-25.8, -129.6, 25.8, -129.6, 25.8, -151.1, -25.8, -151.1)
 
 [node name="Wall4" type="CollisionPolygon2D" parent="."]
-polygon = PackedVector2Array(-156.4, -20.7, 156.4, -20.7, 156.4, -159.7, -156.4, -159.7)
+polygon = PackedVector2Array(-92, -126, -69, -126, -69, -137.8, -92, -137.8)
+
+[node name="Wall5" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(69, -126, 92, -126, 92, -137.8, 69, -137.8)
+
+[node name="Wall6" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-119.6, -76.9, -50.6, -76.9, -50.6, -103.5, -119.6, -103.5)
+
+[node name="Wall7" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(55.2, -75.4, 112.7, -75.4, 112.7, -83.1, 55.2, -83.1)
+
+[node name="Wall8" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(55.2, -96.1, 112.7, -96.1, 112.7, -103.8, 55.2, -103.8)
+
+[node name="Wall9" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-34.5, -20.7, -156.4, -20.7, -156.4, -159.7, 156.4, -159.7, 156.4, -20.7, 34.5, -20.7, 34.5, -27.8, 145.4, -27.8, 145.4, -152.6, -145.4, -152.6, -145.4, -27.8, -34.5, -27.8)
+
+[node name="Wall10" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-52.9, -3, -35.9, -3, -35.9, -23.7, -52.9, -23.7)
+
+[node name="Wall11" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(-105.8, -144.9, -111.7, -158.9, -127.6, -169.2, -149.5, -173, -171.3, -169.2, -187.3, -158.9, -193.2, -144.9, -187.3, -130.8, -171.4, -120.6, -149.5, -116.8, -127.6, -120.6, -111.7, -130.8)
+
+[node name="Wall12" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(35.9, -3, 52.9, -3, 52.9, -23.7, 35.9, -23.7)
+
+[node name="Wall13" type="CollisionPolygon2D" parent="."]
+polygon = PackedVector2Array(193.2, -144.9, 187.3, -158.9, 171.3, -169.2, 149.5, -173, 127.7, -169.2, 111.7, -158.9, 105.8, -144.9, 111.7, -130.8, 127.6, -120.6, 149.5, -116.8, 171.3, -120.6, 187.3, -130.8)
 
 [node name="Flag1" type="Sprite2D" parent="Outside"]
-material = ExtResource("4")
-texture = ExtResource("5")
+material = ExtResource("6")
+texture = ExtResource("7")
 centered = false
 offset = Vector2(-149, -314)
 
 [node name="Flag2" type="Sprite2D" parent="Outside"]
-material = ExtResource("4")
-texture = ExtResource("5")
+material = ExtResource("6")
+texture = ExtResource("7")
 centered = false
 offset = Vector2(151, -314)
 
 [node name="Flag3" type="Sprite2D" parent="Outside"]
-material = ExtResource("4")
-texture = ExtResource("6")
+material = ExtResource("6")
+texture = ExtResource("8")
 centered = false
 offset = Vector2(1, -458)

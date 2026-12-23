@@ -4,7 +4,6 @@
 [ext_resource type="Script" path="res://Scenes/UI/SkillTree/SkillBranchNodes.cs" id="2_branch"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/SkillTree/SkillNode.tscn" id="3_node"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/SkillTree/SkillLink.tscn" id="4_link"]
-[ext_resource type="PackedScene" path="res://Scenes/UI/Components/InfoPopup.tscn" id="5_popup"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/Sky.png" id="6_sky"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/Stars.png" id="7_stars"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/SkillTree/RuneRing.png" id="8_ring"]
@@ -86,7 +85,7 @@ shader_parameter/middle = Vector2(0.5, 0.5)
 shader_parameter/lights = 2.0
 shader_parameter/speed = -0.6
 
-[node name="SkillTree" type="Control" node_paths=PackedStringArray("map", "sky", "stars", "links", "popup")]
+[node name="SkillTree" type="Control" node_paths=PackedStringArray("map", "sky", "stars", "links")]
 clip_contents = true
 layout_mode = 3
 anchors_preset = 15
@@ -100,7 +99,6 @@ sky = NodePath("Sky")
 stars = [NodePath("FarStars"), NodePath("NearStars")]
 links = NodePath("Map/Links")
 linkScene = ExtResource("4_link")
-popup = NodePath("InfoPopup")
 
 [node name="Sky" type="Control" parent="."]
 layout_mode = 0
@@ -683,9 +681,5 @@ offset_top = 434.0
 offset_right = 46.0
 offset_bottom = 526.0
 Skill = ExtResource("CrownOfThorns")
-
-[node name="InfoPopup" parent="." instance=ExtResource("5_popup")]
-visible = false
-layout_mode = 1
 
 [connection signal="resized" from="." to="." method="UpdateView"]

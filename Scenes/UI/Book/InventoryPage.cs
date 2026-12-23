@@ -3,9 +3,9 @@ using System.Collections.Generic;
 namespace DuchyOfThorns;
 
 /// <summary>
-/// What the player wears and carries, with their stats. Items can be dragged between the bag and the character. The game is paused for as long as it is open.
+/// What the player wears and carries, with their stats. Items can be dragged between the bag and the character.
 /// </summary>
-public partial class InventoryScreen : CanvasLayer
+public partial class InventoryPage : BookPage
 {
     /// <summary>Always listed. The others only when something changes them.</summary>
     private static readonly StatType[] mainStats =
@@ -22,16 +22,10 @@ public partial class InventoryScreen : CanvasLayer
     [Export] private Label arrowsLabel = null!;
     [Export] private Label statNames = null!;
     [Export] private Label statValues = null!;
-    [Export] private InfoPopup popup = null!;
     [Export] private ItemQuestion question = null!;
-    [Export] private AudioStreamPlayer click = null!;
 
-    private Player player = null!;
-
-    public void Initialize(Player player)
+    protected override void Prepare()
     {
-        this.player = player;
-        GetTree().Paused = true;
         foreach (ItemButton slot in slots)
         {
             popup.Attach(slot, () => slot.Item is ItemInfo item ? ItemText.Describe(player, item, ItemPlace.WORN) : null);
@@ -44,28 +38,15 @@ public partial class InventoryScreen : CanvasLayer
         bag.Accepts = slots.Contains;
         bag.Dropped += from => player.Inventory.TakeOff(from.Slot);
         player.Inventory.Changed += Refresh;
-        Refresh();
     }
 
     public override void _ExitTree() => player.Inventory.Changed -= Refresh;
 
-    /// <summary>The key that opened it also closes it.</summary>
-    public override void _UnhandledInput(InputEvent @event)
+    public override bool CloseQuestion()
     {
-        if (!Visible || !(@event.IsActionPressed(InputActions.Inventory) || @event.IsActionPressed(InputActions.Pause)))
-        {
-            return;
-        }
-        GetViewport().SetInputAsHandled();
-        click.Play();
-        if (question.Visible)
-        {
-            question.Hide();
-        }
-        else
-        {
-            Close();
-        }
+        bool asked = question.Visible;
+        question.Hide();
+        return asked;
     }
 
     private void PutOn(ItemButton from, ItemSlot slot)
@@ -80,7 +61,7 @@ public partial class InventoryScreen : CanvasLayer
         }
     }
 
-    private void Refresh()
+    public override void Refresh()
     {
         Inventory inventory = player.Inventory;
         preview.Dress(player.Picture);
@@ -135,12 +116,5 @@ public partial class InventoryScreen : CanvasLayer
         {
             yield return new ItemAnswer("Wear", _ => inventory.Wear(item, item.Slot));
         }
-    }
-
-    private void Close()
-    {
-        GetTree().Paused = false;
-        Hide();
-        click.Finished += QueueFree;
     }
 }

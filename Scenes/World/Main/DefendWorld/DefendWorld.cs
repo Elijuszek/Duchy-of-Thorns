@@ -20,6 +20,9 @@ public partial class DefendWorld : World
     [Export] private City city = null!;
     [Export] private PackedScene buildingScreenScene = null!;
 
+    /// <summary>Two clicks on the same thing within this time are a double click, in milliseconds.</summary>
+    private const ulong DoubleClickTime = 500;
+
     public GamePhase Phase { get; private set; } = GamePhase.PEACE;
     private int safeGold;
     private int deathsInWave;
@@ -27,6 +30,9 @@ public partial class DefendWorld : World
     private Trader? trader;
     /// <summary>What the player can build or upgrade now.</summary>
     private BuildSite? site;
+    /// <summary>What the last click was on, and when.</summary>
+    private Node? lastClicked;
+    private ulong lastClickTime;
 
     public override void _Ready()
     {
@@ -76,42 +82,70 @@ public partial class DefendWorld : World
             site = nearSite;
             gui.Offer(trader is not null, site is not null);
         }
-        (Trader? pointedTrader, BuildSite? pointedSite) = FindUnderMouse();
-        tradersManager.ShowNames(trader, pointedTrader);
+        BuildSite? pointedSite = PointAt(GetViewport().GetMousePosition());
         city.ShowName(pointedSite ?? site, pointedSite is null ? feet : GetGlobalMousePosition());
     }
 
-    /// <summary>What the mouse points at in peace. Nothing for a finger, which covers it.</summary>
-    private (Trader? Trader, BuildSite? Site) FindUnderMouse()
+    public override void _Notification(int what)
+    {
+        base._Notification(what);
+        if (what == NotificationPaused || what == NotificationExitTree)
+        {
+            ShowHand(false);
+        }
+    }
+
+    /// <summary>Shows the names of traders, and a hand when there is something to click. Returns the building there.</summary>
+    private BuildSite? PointAt(Vector2 mouse)
+    {
+        (Trader? pointedTrader, BuildSite? pointedSite) = FindAt(mouse);
+        tradersManager.ShowNames(trader, pointedTrader);
+        ShowHand(pointedTrader is not null || pointedSite is not null);
+        return pointedSite;
+    }
+
+    /// <summary>Not for touch: Godot tells everybody that the mouse moved when this changes, and that is what the last input would be.</summary>
+    private static void ShowHand(bool shown)
+    {
+        if (!Controls.UsesTouch)
+        {
+            Input.SetDefaultCursorShape(shown ? Input.CursorShape.PointingHand : Input.CursorShape.Arrow);
+        }
+    }
+
+    /// <summary>What can be clicked at a place on the screen, in peace. Nothing for a finger, which covers it.</summary>
+    private (Trader? Trader, BuildSite? Site) FindAt(Vector2 screenPosition)
     {
         if (Phase != GamePhase.PEACE || Controls.UsesTouch)
         {
             return default;
         }
-        Vector2 mouse = GetGlobalMousePosition();
-        Trader? pointedAt = tradersManager.FindAt(mouse);
-        return (pointedAt, pointedAt is null ? city.FindAt(mouse) : null);
+        Vector2 position = GetCanvasTransform().AffineInverse() * screenPosition;
+        Trader? found = tradersManager.FindAt(position);
+        return (found, found is null ? city.FindAt(position) : null);
     }
 
-    public override bool TryClick(bool doubleClick)
+    /// <summary>
+    /// Opens what is clicked twice. Windows only says that it is a double click when the mouse stays within two pixels, and
+    /// somebody who walks follows the building with the mouse. So this looks at what is clicked instead of where.
+    /// </summary>
+    public override bool TryClick(Vector2 position, bool doubleClick)
     {
-        switch (FindUnderMouse())
+        (Trader? clickedTrader, BuildSite? clickedSite) = FindAt(position);
+        Node? clicked = (Node?)clickedTrader ?? clickedSite;
+        ulong now = Time.GetTicksMsec();
+        bool isSecond = clicked is not null && clicked == lastClicked && (doubleClick || now - lastClickTime <= DoubleClickTime);
+        lastClicked = isSecond ? null : clicked;
+        lastClickTime = now;
+        if (isSecond && clickedTrader is not null)
         {
-            case { Trader: Trader clicked }:
-                if (doubleClick)
-                {
-                    OpenShop(clicked.Home);
-                }
-                return true;
-            case { Site: BuildSite clicked }:
-                if (doubleClick)
-                {
-                    OpenBuilding(clicked);
-                }
-                return true;
-            default:
-                return false;
+            OpenShop(clickedTrader.Home);
         }
+        else if (isSecond)
+        {
+            OpenBuilding(clickedSite!);
+        }
+        return clicked is not null;
     }
 
     public void OpenBuilding(BuildSite place)
@@ -122,9 +156,9 @@ public partial class DefendWorld : World
         }
         BuildingScreen screen = buildingScreenScene.Instantiate<BuildingScreen>();
         AddChild(screen);
-        screen.Built += () => gui.Notify(place.CurrentLevel!.Name, place == city.MainBuilding
+        screen.Built += () => gui.Notify(place.DisplayName, place == city.MainBuilding
             ? $"Your people live in a {BuildingText.NameOf(city.Stage)} now"
-            : $"{place.Info.Name} level {place.Level}");
+            : $"Level {place.Level}");
         screen.Initialize(player!, city, place);
     }
 

@@ -20,7 +20,7 @@ public partial class DayNightCycle : CanvasModulate
     [Export] private int dayLength = 720; // 30s = 1h
     [Export] private bool active = true;
     [Export] private AnimationPlayer animationPlayer = null!;
-    [Export] private AudioStreamPlayer? nightSounds;
+    [Export] private NightSounds? nightSounds;
 
     public bool IsNight { get; private set; }
 
@@ -61,12 +61,13 @@ public partial class DayNightCycle : CanvasModulate
         IsNight = night;
         if (night)
         {
-            nightSounds?.Play();
+            nightSounds?.Begin();
         }
         else
         {
-            nightSounds?.Stop();
+            nightSounds?.End();
         }
+        GetTree().CallGroup(Torch.Group, nameof(Torch.SetLit), night);
         EmitSignalNightChanged();
     }
 }

@@ -1,0 +1,23 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/UI/Book/BookPage.cs" id="1_page"]
+
+[node name="QuestsPage" type="VBoxContainer"]
+size_flags_vertical = 3
+mouse_filter = 2
+script = ExtResource("1_page")
+
+[node name="Name" type="Label" parent="."]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme_type_variation = &"HeadingLabel"
+text = "Quests"
+vertical_alignment = 1
+
+[node name="Empty" type="Label" parent="."]
+layout_mode = 2
+size_flags_vertical = 3
+theme_type_variation = &"PopupLabel"
+text = "Nothing is written here yet."
+horizontal_alignment = 1
+vertical_alignment = 1

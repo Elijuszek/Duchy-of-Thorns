@@ -10,6 +10,7 @@ public partial class SettingsScreen : CanvasLayer
 
     [Export] private VolumeSlider master = null!;
     [Export] private VolumeSlider music = null!;
+    [Export] private VolumeSlider ambient = null!;
     [Export] private VolumeSlider effects = null!;
     [Export] private TabContainer tabs = null!;
     [Export] private Control controlsPage = null!;
@@ -66,6 +67,7 @@ public partial class SettingsScreen : CanvasLayer
         config.Load(SettingsPath);
         config.SetValue("Audio", "MasterVolume", master.Value);
         config.SetValue("Audio", "MusicVolume", music.Value);
+        config.SetValue("Audio", "AmbientVolume", ambient.Value);
         config.SetValue("Audio", "EffectsVolume", effects.Value);
         config.Save(SettingsPath);
     }
@@ -79,6 +81,8 @@ public partial class SettingsScreen : CanvasLayer
         }
         master.Value = (double)config.GetValue("Audio", "MasterVolume");
         music.Value = (double)config.GetValue("Audio", "MusicVolume");
+        // Newer than the others, so an older file doesn't have it.
+        ambient.Value = (double)config.GetValue("Audio", "AmbientVolume", ambient.Value);
         effects.Value = (double)config.GetValue("Audio", "EffectsVolume");
     }
 }

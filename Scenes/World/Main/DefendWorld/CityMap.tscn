@@ -67,6 +67,7 @@
 [ext_resource type="Resource" path="res://Data/Buildings/House.tres" id="60_House"]
 [ext_resource type="Resource" path="res://Data/Buildings/Watchtower.tres" id="60_Watchtower"]
 [ext_resource type="Resource" path="res://Data/Buildings/Walls.tres" id="60_Walls"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/Torch.tscn" id="torch"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_nmph4"]
 size = Vector2(1584, 144)
@@ -2306,6 +2307,54 @@ position = Vector2(2784, 1258)
 
 [node name="BridgeRail2" parent="Bridge" unique_id=1949147668 instance=ExtResource("47_yqxl2")]
 position = Vector2(2784, 1396)
+
+[node name="Torches" type="Node2D" parent="."]
+y_sort_enabled = true
+
+[node name="Torch1" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1650, 1380)
+
+[node name="Torch2" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1806, 1380)
+
+[node name="Torch3" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1682, 1580)
+
+[node name="Torch4" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1818, 1580)
+
+[node name="Torch5" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1682, 1850)
+
+[node name="Torch6" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1818, 1850)
+
+[node name="Torch7" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1682, 800)
+
+[node name="Torch8" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1818, 800)
+
+[node name="Torch9" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1440, 1400)
+
+[node name="Torch10" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1170, 1400)
+
+[node name="Torch11" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(2080, 1400)
+
+[node name="Torch12" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(2330, 1256)
+
+[node name="Torch13" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1905, 1720)
+
+[node name="Torch14" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(2020, 920)
+
+[node name="Torch15" parent="Torches" instance=ExtResource("torch")]
+position = Vector2(1400, 905)
 
 [node name="Plots" type="Node2D" parent="." unique_id=125303036]
 y_sort_enabled = true

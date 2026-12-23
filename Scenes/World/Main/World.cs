@@ -30,8 +30,7 @@ public partial class World : Node2D
     [Export] protected PackedScene playerScene = null!;
     [Export] protected PackedScene pauseMenuScene = null!;
     [Export] protected PackedScene deathScreenScene = null!;
-    [Export] private PackedScene skillTreeScene = null!;
-    [Export] private PackedScene inventoryScene = null!;
+    [Export] private PackedScene bookScene = null!;
     [Export] private PackedScene shopScene = null!;
     /// <summary>The least arrows a player with a bow has after respawning.</summary>
     [Export] private int respawnAmmo = 15;
@@ -266,7 +265,9 @@ public partial class World : Node2D
     }
 
     /// <summary>A click of the mouse on the map. True when it was on something, so the player doesn't attack.</summary>
-    public virtual bool TryClick(bool doubleClick) => false;
+    /// <param name="position">On the screen.</param>
+    /// <param name="doubleClick">What the system says. It doesn't count two clicks when the mouse moved in between.</param>
+    public virtual bool TryClick(Vector2 position, bool doubleClick) => false;
 
     public void Pause()
     {
@@ -277,15 +278,19 @@ public partial class World : Node2D
     /// <summary>True when the player is there and no other screen is open.</summary>
     protected bool CanOpenScreen => player is { IsDying: false } && !GetTree().Paused;
 
-    public void OpenInventory()
+    public void OpenInventory() => OpenBook(BookPageType.INVENTORY);
+
+    public void OpenSkillTree() => OpenBook(BookPageType.SKILLS);
+
+    private void OpenBook(BookPageType page)
     {
         if (!CanOpenScreen)
         {
             return;
         }
-        InventoryScreen screen = inventoryScene.Instantiate<InventoryScreen>();
+        BookScreen screen = bookScene.Instantiate<BookScreen>();
         AddChild(screen);
-        screen.Initialize(player!);
+        screen.Initialize(player!, page);
     }
 
     /// <param name="building">Where the trader lives.</param>
@@ -298,17 +303,6 @@ public partial class World : Node2D
         ShopScreen screen = shopScene.Instantiate<ShopScreen>();
         AddChild(screen);
         screen.Initialize(player!, building);
-    }
-
-    public void OpenSkillTree()
-    {
-        if (!CanOpenScreen)
-        {
-            return;
-        }
-        SkillTreeScreen screen = skillTreeScene.Instantiate<SkillTreeScreen>();
-        AddChild(screen);
-        screen.Initialize(player!);
     }
 
     protected void SetCameraLimits()
