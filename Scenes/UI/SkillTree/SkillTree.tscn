@@ -100,6 +100,16 @@ stars = [NodePath("FarStars"), NodePath("NearStars")]
 links = NodePath("Map/Links")
 linkScene = ExtResource("4_link")
 
+[node name="Night" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0392157, 0.0352941, 0.0705882, 1)
+
 [node name="Sky" type="Control" parent="."]
 layout_mode = 0
 mouse_filter = 2

@@ -304,20 +304,13 @@ texture_margin_bottom = 18.0
 expand_margin_left = 8.0
 
 [sub_resource type="StyleBoxFlat" id="LevelsPanel"]
-content_margin_left = 8.0
-content_margin_top = 6.0
-content_margin_right = 8.0
-content_margin_bottom = 8.0
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
+content_margin_left = 12.0
+content_margin_top = 24.0
+content_margin_right = 27.0
+content_margin_bottom = 24.0
+border_width_left = 2
 border_color = Color(0.62, 0.4, 0.15, 0.9)
-corner_radius_top_left = 7
-corner_radius_top_right = 7
-corner_radius_bottom_right = 7
-corner_radius_bottom_left = 7
-bg_color = Color(0.05, 0.03, 0.06, 0.74)
+bg_color = Color(0.05, 0.03, 0.06, 0.88)
 
 [sub_resource type="StyleBoxTexture" id="ItemFocus"]
 content_margin_left = 0.0

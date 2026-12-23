@@ -32,18 +32,18 @@ statTable = NodePath("Right/Columns/Stats/Scroll/Table")
 question = NodePath("ItemQuestion")
 
 [node name="Left" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(486, 0)
+custom_minimum_size = Vector2(488, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 8
 
 [node name="Header" type="HBoxContainer" parent="Left"]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="Icon" type="TextureRect" parent="Left/Header"]
-custom_minimum_size = Vector2(52, 52)
+custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -60,17 +60,19 @@ text = "Inventory"
 [node name="Armour" type="HBoxContainer" parent="Left"]
 layout_mode = 2
 size_flags_horizontal = 4
+size_flags_vertical = 3
 theme_override_constants/separation = 6
 
 [node name="Left" type="VBoxContainer" parent="Left/Armour"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 36
 
 [node name="Middle" type="VBoxContainer" parent="Left/Armour"]
 layout_mode = 2
 theme_override_constants/separation = 8
 
 [node name="Preview" parent="Left/Armour/Middle" instance=ExtResource("8_preview")]
+custom_minimum_size = Vector2(284, 400)
 layout_mode = 2
 size_flags_vertical = 3
 
@@ -81,7 +83,7 @@ alignment = 1
 
 [node name="Right" type="VBoxContainer" parent="Left/Armour"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 36
 
 [node name="Head" parent="Left/Armour/Left" instance=ExtResource("3_item")]
 layout_mode = 2
@@ -153,13 +155,13 @@ horizontal_alignment = 2
 vertical_alignment = 2
 
 [node name="Right" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(490, 0)
+custom_minimum_size = Vector2(492, 0)
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 8
 
 [node name="Header" type="HBoxContainer" parent="Right"]
-custom_minimum_size = Vector2(0, 56)
+custom_minimum_size = Vector2(0, 50)
 layout_mode = 2
 theme_override_constants/separation = 14
 
@@ -179,12 +181,12 @@ theme_type_variation = &"NumberLabel"
 text = "0"
 
 [node name="PlaceOfBackButton" type="Control" parent="Right/Header"]
-custom_minimum_size = Vector2(53, 0)
+custom_minimum_size = Vector2(54, 0)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Columns" type="HBoxContainer" parent="Right"]
-custom_minimum_size = Vector2(0, 412)
+custom_minimum_size = Vector2(0, 496)
 layout_mode = 2
 theme_override_constants/separation = 8
 
@@ -208,7 +210,7 @@ theme_override_constants/v_separation = 8
 columns = 3
 script = ExtResource("4_grid")
 buttonScene = ExtResource("3_item")
-leastPlaces = 15
+leastPlaces = 18
 
 [node name="Stats" type="VBoxContainer" parent="Right/Columns"]
 layout_mode = 2

@@ -16,6 +16,8 @@ public partial class SkillTree : Control
     [Export] private Control[] stars = [];
     [Export] private Node2D links = null!;
     [Export] private PackedScene linkScene = null!;
+    /// <summary>Lies over the right side of the tree, so what is looked at is in the middle of the rest.</summary>
+    [Export] private Control? covered;
     /// <summary>From the middle to the edge, in pixels.</summary>
     [Export] private float radius = 1640;
     [Export] private float startZoom = 0.62f;
@@ -206,21 +208,24 @@ public partial class SkillTree : Control
     /// <summary>Zooms so that the place in the tree under one point of the control ends up under another.</summary>
     private void Zoom(float factor, Vector2 from, Vector2 to)
     {
-        Vector2 place = center + (from - Size / 2) / zoom;
+        Vector2 place = center + (from - Middle) / zoom;
         zoom = Mathf.Clamp(zoom * factor, MinZoom, maxZoom);
-        center = place - (to - Size / 2) / zoom;
+        center = place - (to - Middle) / zoom;
         UpdateView();
     }
 
     /// <summary>With this the whole tree fits.</summary>
-    private float MinZoom => Mathf.Min(Mathf.Min(Size.X, Size.Y) / (radius * 2), startZoom);
+    private float MinZoom => Mathf.Min(Mathf.Min(Middle.X, Middle.Y) / radius, startZoom);
+
+    /// <summary>Of the part that nothing covers.</summary>
+    private Vector2 Middle => new Vector2(Size.X - (covered?.Size.X ?? 0), Size.Y) / 2;
 
     /// <summary>Called too when its size changes.</summary>
     private void UpdateView()
     {
         center = center.LimitLength(radius);
         map.Scale = Vector2.One * zoom;
-        map.Position = Size / 2 - center * zoom;
+        map.Position = Middle - center * zoom;
         sky.Scale = map.Scale;
         sky.Position = map.Position;
         for (int i = 0; i < stars.Length; i++)

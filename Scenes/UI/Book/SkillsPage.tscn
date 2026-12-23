@@ -18,19 +18,19 @@ shader = ExtResource("13_paper")
 
 [sub_resource type="AtlasTexture" id="PaperTop"]
 atlas = ExtResource("12_book")
-region = Rect2(172, 54, 2164, 80)
+region = Rect2(166, 22, 2232, 68)
 
 [sub_resource type="AtlasTexture" id="PaperBottom"]
 atlas = ExtResource("12_book")
-region = Rect2(172, 1010, 2164, 96)
+region = Rect2(166, 1180, 2232, 102)
 
 [sub_resource type="AtlasTexture" id="PaperLeft"]
 atlas = ExtResource("12_book")
-region = Rect2(172, 134, 80, 876)
+region = Rect2(166, 90, 60, 1090)
 
 [sub_resource type="AtlasTexture" id="PaperRight"]
 atlas = ExtResource("12_book")
-region = Rect2(2256, 134, 80, 876)
+region = Rect2(2338, 90, 60, 1090)
 
 [node name="SkillsPage" type="Control" node_paths=PackedStringArray("tree", "classBars", "commonBar", "goldLabel", "resetButton", "resetQuestion", "resetLabel", "upgradeQuestion", "upgradeHeading", "upgradeView", "upgradeButton")]
 size_flags_vertical = 3
@@ -48,74 +48,29 @@ upgradeHeading = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Heading")
 upgradeView = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Content/InfoView")
 upgradeButton = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton")
 
-[node name="SkillTree" parent="." instance=ExtResource("3_tree")]
+[node name="SkillTree" parent="." node_paths=PackedStringArray("covered") instance=ExtResource("3_tree")]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -19.0
-offset_top = -16.0
-offset_right = 11.0
-offset_bottom = 12.0
+offset_left = -31.0
+offset_top = -31.0
+offset_right = 27.0
+offset_bottom = 27.0
 grow_horizontal = 2
 grow_vertical = 2
-
-[node name="Paper" type="Control" parent="."]
-layout_mode = 0
-mouse_filter = 2
-
-[node name="Top" type="TextureRect" parent="Paper"]
-material = SubResource("Paper")
-layout_mode = 0
-offset_left = -27.0
-offset_top = -24.0
-offset_right = 1055.0
-offset_bottom = 16.0
-mouse_filter = 2
-texture = SubResource("PaperTop")
-expand_mode = 1
-
-[node name="Bottom" type="TextureRect" parent="Paper"]
-material = SubResource("Paper")
-layout_mode = 0
-offset_left = -27.0
-offset_top = 454.0
-offset_right = 1055.0
-offset_bottom = 502.0
-mouse_filter = 2
-texture = SubResource("PaperBottom")
-expand_mode = 1
-
-[node name="Left" type="TextureRect" parent="Paper"]
-material = SubResource("Paper")
-layout_mode = 0
-offset_left = -27.0
-offset_top = 16.0
-offset_right = 13.0
-offset_bottom = 454.0
-mouse_filter = 2
-texture = SubResource("PaperLeft")
-expand_mode = 1
-
-[node name="Right" type="TextureRect" parent="Paper"]
-material = SubResource("Paper")
-layout_mode = 0
-offset_left = 1015.0
-offset_top = 16.0
-offset_right = 1055.0
-offset_bottom = 454.0
-mouse_filter = 2
-texture = SubResource("PaperRight")
-expand_mode = 1
+covered = NodePath("../Levels")
 
 [node name="Levels" type="PanelContainer" parent="."]
 layout_mode = 1
-anchors_preset = 1
+anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -178.0
-offset_top = -6.0
-offset_right = 1.0
+anchor_bottom = 1.0
+offset_left = -170.0
+offset_top = -31.0
+offset_right = 27.0
+offset_bottom = 27.0
 grow_horizontal = 0
 theme = ExtResource("14_theme")
 theme_type_variation = &"LevelsPanel"
@@ -123,7 +78,7 @@ theme_type_variation = &"LevelsPanel"
 [node name="Side" type="VBoxContainer" parent="Levels"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 7
+theme_override_constants/separation = 12
 
 [node name="Name" type="Label" parent="Levels/Side"]
 custom_minimum_size = Vector2(0, 54)
@@ -168,6 +123,7 @@ title = "Common"
 
 [node name="Reset" type="HBoxContainer" parent="Levels/Side"]
 layout_mode = 2
+size_flags_vertical = 10
 mouse_filter = 2
 theme_override_constants/separation = 4
 
@@ -194,6 +150,54 @@ focus_mode = 0
 theme_type_variation = &"SmallButton"
 theme_override_font_sizes/font_size = 14
 text = "Reset"
+
+[node name="Paper" type="Control" parent="."]
+layout_mode = 0
+mouse_filter = 2
+
+[node name="Top" type="TextureRect" parent="Paper"]
+material = SubResource("Paper")
+layout_mode = 0
+offset_left = -40.0
+offset_top = -40.0
+offset_right = 1076.0
+offset_bottom = -6.0
+mouse_filter = 2
+texture = SubResource("PaperTop")
+expand_mode = 1
+
+[node name="Bottom" type="TextureRect" parent="Paper"]
+material = SubResource("Paper")
+layout_mode = 0
+offset_left = -40.0
+offset_top = 539.0
+offset_right = 1076.0
+offset_bottom = 590.0
+mouse_filter = 2
+texture = SubResource("PaperBottom")
+expand_mode = 1
+
+[node name="Left" type="TextureRect" parent="Paper"]
+material = SubResource("Paper")
+layout_mode = 0
+offset_left = -40.0
+offset_top = -6.0
+offset_right = -10.0
+offset_bottom = 539.0
+mouse_filter = 2
+texture = SubResource("PaperLeft")
+expand_mode = 1
+
+[node name="Right" type="TextureRect" parent="Paper"]
+material = SubResource("Paper")
+layout_mode = 0
+offset_left = 1046.0
+offset_top = -6.0
+offset_right = 1076.0
+offset_bottom = 539.0
+mouse_filter = 2
+texture = SubResource("PaperRight")
+expand_mode = 1
 
 [node name="ResetQuestion" parent="." instance=ExtResource("1_modalscr")]
 visible = false

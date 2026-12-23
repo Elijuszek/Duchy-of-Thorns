@@ -11,7 +11,7 @@ theme_override_constants/separation = 60
 script = ExtResource("1_page")
 
 [node name="Left" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(486, 0)
+custom_minimum_size = Vector2(488, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
@@ -41,7 +41,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Lines" type="TextureRect" parent="Left"]
-custom_minimum_size = Vector2(462, 350)
+custom_minimum_size = Vector2(462, 420)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 10
@@ -51,12 +51,12 @@ expand_mode = 1
 stretch_mode = 5
 
 [node name="Right" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(490, 0)
+custom_minimum_size = Vector2(492, 0)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Lines" type="TextureRect" parent="Right"]
-custom_minimum_size = Vector2(462, 350)
+custom_minimum_size = Vector2(462, 420)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 10

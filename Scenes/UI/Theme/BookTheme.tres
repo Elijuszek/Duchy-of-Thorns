@@ -1,6 +1,11 @@
 [gd_resource type="Theme" format=3]
 
 [ext_resource type="Texture2D" path="res://Sprites/UI/Book/Slot.svg" id="1_slot"]
+[ext_resource type="FontFile" path="res://Assets/Fonts/MedievalSharp-Regular.ttf" id="2_font"]
+
+[sub_resource type="FontVariation" id="Ink"]
+base_font = ExtResource("2_font")
+variation_embolden = 0.7
 
 [sub_resource type="StyleBoxTexture" id="Slot"]
 content_margin_left = 0.0
@@ -43,21 +48,22 @@ corner_radius_bottom_right = 5
 corner_radius_bottom_left = 5
 
 [resource]
-HeadingLabel/colors/font_color = Color(0.4, 0.05, 0.025, 1)
+default_font = SubResource("Ink")
+HeadingLabel/colors/font_color = Color(0.38, 0.025, 0.015, 1)
 HeadingLabel/constants/outline_size = 0
 ItemEmpty/styles/disabled = SubResource("Slot")
 ItemEmpty/styles/normal = SubResource("Slot")
 LightLabel/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
 LightLabel/constants/outline_size = 6
-NoticeLabel/colors/font_color = Color(0.4, 0.05, 0.025, 1)
+NoticeLabel/colors/font_color = Color(0.38, 0.025, 0.015, 1)
 NoticeLabel/constants/outline_size = 0
-NumberLabel/colors/font_color = Color(0.165, 0.08, 0.03, 1)
+NumberLabel/colors/font_color = Color(0.11, 0.045, 0.015, 1)
 NumberLabel/constants/outline_size = 0
-PointsLabel/colors/font_color = Color(0.4, 0.05, 0.025, 1)
+PointsLabel/colors/font_color = Color(0.38, 0.025, 0.015, 1)
 PointsLabel/constants/outline_size = 0
-PopupLabel/colors/font_color = Color(0.165, 0.08, 0.03, 1)
+PopupLabel/colors/font_color = Color(0.11, 0.045, 0.015, 1)
 PopupLabel/constants/outline_size = 0
-RichTextLabel/colors/default_color = Color(0.165, 0.08, 0.03, 1)
+RichTextLabel/colors/default_color = Color(0.11, 0.045, 0.015, 1)
 RichTextLabel/constants/table_h_separation = 6
 RichTextLabel/constants/table_v_separation = 2
 VScrollBar/styles/grabber = SubResource("Grip")

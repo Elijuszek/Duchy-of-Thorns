@@ -11,7 +11,7 @@ theme_override_constants/separation = 60
 script = ExtResource("1_page")
 
 [node name="Left" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(486, 0)
+custom_minimum_size = Vector2(488, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
@@ -33,7 +33,7 @@ texture = ExtResource("2_line")
 expand_mode = 1
 
 [node name="Empty" type="Label" parent="Left"]
-custom_minimum_size = Vector2(0, 300)
+custom_minimum_size = Vector2(0, 360)
 layout_mode = 2
 theme_type_variation = &"PopupLabel"
 text = "Nothing is drawn here yet."
@@ -41,12 +41,12 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Right" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(490, 0)
+custom_minimum_size = Vector2(492, 0)
 layout_mode = 2
 mouse_filter = 2
 
 [node name="Compass" type="TextureRect" parent="Right"]
-custom_minimum_size = Vector2(330, 330)
+custom_minimum_size = Vector2(400, 400)
 layout_mode = 2
 size_flags_horizontal = 4
 size_flags_vertical = 6
