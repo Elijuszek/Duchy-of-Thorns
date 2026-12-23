@@ -167,10 +167,10 @@ public partial class GUI : CanvasLayer
             GetViewport().SetInputAsHandled();
             TalkButtonPressed();
         }
-        else if (@event.IsActionPressed(InputActions.Inventory))
+        else if (InputActions.PageOf(@event) is BookPageType page)
         {
             GetViewport().SetInputAsHandled();
-            InventoryButtonPressed();
+            (GetParent() as World)?.OpenBook(page);
         }
         else if (@event.IsActionPressed(InputActions.SwapWeapon))
         {
@@ -179,11 +179,6 @@ public partial class GUI : CanvasLayer
         else if (@event.IsActionPressed(InputActions.PreviousWeapon))
         {
             player.ChangeWeapon(-1);
-        }
-        else if (@event.IsActionPressed(InputActions.SkillTree))
-        {
-            GetViewport().SetInputAsHandled();
-            SkillTreeButtonPressed();
         }
         else if (@event.IsActionPressed(InputActions.Pause))
         {

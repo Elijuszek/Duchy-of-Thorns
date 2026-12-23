@@ -7,7 +7,7 @@ public partial class BookScreen : CanvasLayer
 {
     /// <summary>In the order of <see cref="BookPageType"/>, as are the bookmarks.</summary>
     [Export] private PackedScene[] pageScenes = [];
-    [Export] private Button[] bookmarks = [];
+    [Export] private Bookmark[] bookmarks = [];
     [Export] private Control content = null!;
     [Export] private InfoPopup popup = null!;
     [Export] private AudioStreamPlayer click = null!;
@@ -28,10 +28,8 @@ public partial class BookScreen : CanvasLayer
     /// <summary>The key of a page turns to it, or closes the book when it is already open. A question goes first.</summary>
     public override void _UnhandledInput(InputEvent @event)
     {
-        BookPageType? page = @event.IsActionPressed(InputActions.Inventory) ? BookPageType.INVENTORY
-            : @event.IsActionPressed(InputActions.SkillTree) ? BookPageType.SKILLS
-            : null;
-        if (!Visible || (page is null && !@event.IsActionPressed(InputActions.Pause)))
+        BookPageType? page = InputActions.PageOf(@event);
+        if (!Visible || (page is null && !InputActions.GoesBack(@event)))
         {
             return;
         }
@@ -68,7 +66,10 @@ public partial class BookScreen : CanvasLayer
         }
         page.Refresh();
         page.Show();
-        bookmarks[index].ButtonPressed = true;
+        for (int i = 0; i < bookmarks.Length; i++)
+        {
+            bookmarks[i].SetPressedNoSignal(i == index);
+        }
     }
 
     private void BookmarkPressed(int index)

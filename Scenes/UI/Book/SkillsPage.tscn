@@ -9,26 +9,38 @@
 [ext_resource type="Texture2D" uid="uid://qutxk31tl2w4" path="res://Sprites/UI/Icons/Coin.svg" id="9_coin"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/SkillTree/LevelBar.tscn" id="10_bar"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Components/InfoView.tscn" id="11_view"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Book/Book.png" id="12_book"]
+[ext_resource type="Shader" path="res://Material/Shaders/SkillTree/Paper.gdshader" id="13_paper"]
+[ext_resource type="Theme" path="res://Scenes/UI/Theme/MainTheme.tres" id="14_theme"]
 
-[sub_resource type="Gradient" id="Gradient_fold"]
-offsets = PackedFloat32Array(0, 0.3, 0.44, 0.5, 0.56, 0.7, 1)
-colors = PackedColorArray(0.04, 0.02, 0.01, 0, 0.04, 0.02, 0.01, 0.16, 0.04, 0.02, 0.01, 0.5, 0.02, 0.01, 0, 0.92, 0.04, 0.02, 0.01, 0.5, 0.04, 0.02, 0.01, 0.16, 0.04, 0.02, 0.01, 0)
+[sub_resource type="ShaderMaterial" id="Paper"]
+shader = ExtResource("13_paper")
 
-[sub_resource type="GradientTexture2D" id="Texture_fold"]
-gradient = SubResource("Gradient_fold")
-width = 128
-height = 4
+[sub_resource type="AtlasTexture" id="PaperTop"]
+atlas = ExtResource("12_book")
+region = Rect2(172, 54, 2164, 80)
 
-[node name="SkillsPage" type="HBoxContainer" node_paths=PackedStringArray("tree", "classBars", "commonBar", "goldLabel", "resetButton", "resetQuestion", "resetLabel", "upgradeQuestion", "upgradeHeading", "upgradeView", "upgradeButton")]
+[sub_resource type="AtlasTexture" id="PaperBottom"]
+atlas = ExtResource("12_book")
+region = Rect2(172, 1010, 2164, 96)
+
+[sub_resource type="AtlasTexture" id="PaperLeft"]
+atlas = ExtResource("12_book")
+region = Rect2(172, 134, 80, 876)
+
+[sub_resource type="AtlasTexture" id="PaperRight"]
+atlas = ExtResource("12_book")
+region = Rect2(2256, 134, 80, 876)
+
+[node name="SkillsPage" type="Control" node_paths=PackedStringArray("tree", "classBars", "commonBar", "goldLabel", "resetButton", "resetQuestion", "resetLabel", "upgradeQuestion", "upgradeHeading", "upgradeView", "upgradeButton")]
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_constants/separation = 16
 script = ExtResource("2_screen")
-tree = NodePath("Sky/SkillTree")
-classBars = [NodePath("Side/Warrior"), NodePath("Side/Ranger"), NodePath("Side/Mage")]
-commonBar = NodePath("Side/Common")
-goldLabel = NodePath("Side/Reset/Count")
-resetButton = NodePath("Side/Reset/ResetButton")
+tree = NodePath("SkillTree")
+classBars = [NodePath("Levels/Side/Warrior"), NodePath("Levels/Side/Ranger"), NodePath("Levels/Side/Mage")]
+commonBar = NodePath("Levels/Side/Common")
+goldLabel = NodePath("Levels/Side/Reset/Count")
+resetButton = NodePath("Levels/Side/Reset/ResetButton")
 resetQuestion = NodePath("ResetQuestion")
 resetLabel = NodePath("ResetQuestion/Root/Center/Panel/Rows/Content/Price/Count")
 upgradeQuestion = NodePath("UpgradeQuestion")
@@ -36,83 +48,131 @@ upgradeHeading = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Heading")
 upgradeView = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Content/InfoView")
 upgradeButton = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton")
 
-[node name="Sky" type="PanelContainer" parent="."]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_type_variation = &"SkillTreeBack"
-
-[node name="SkillTree" parent="Sky" instance=ExtResource("3_tree")]
-layout_mode = 2
-
-[node name="Over" type="Control" parent="Sky"]
-layout_mode = 2
-mouse_filter = 2
-
-[node name="Fold" type="TextureRect" parent="Sky/Over"]
+[node name="SkillTree" parent="." instance=ExtResource("3_tree")]
 layout_mode = 1
-anchors_preset = 9
+anchors_preset = 15
+anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 420.0
-offset_right = 560.0
+offset_left = -19.0
+offset_top = -16.0
+offset_right = 11.0
+offset_bottom = 12.0
+grow_horizontal = 2
 grow_vertical = 2
+
+[node name="Paper" type="Control" parent="."]
+layout_mode = 0
 mouse_filter = 2
-texture = SubResource("Texture_fold")
+
+[node name="Top" type="TextureRect" parent="Paper"]
+material = SubResource("Paper")
+layout_mode = 0
+offset_left = -27.0
+offset_top = -24.0
+offset_right = 1055.0
+offset_bottom = 16.0
+mouse_filter = 2
+texture = SubResource("PaperTop")
 expand_mode = 1
 
-[node name="Side" type="VBoxContainer" parent="."]
+[node name="Bottom" type="TextureRect" parent="Paper"]
+material = SubResource("Paper")
+layout_mode = 0
+offset_left = -27.0
+offset_top = 454.0
+offset_right = 1055.0
+offset_bottom = 502.0
+mouse_filter = 2
+texture = SubResource("PaperBottom")
+expand_mode = 1
+
+[node name="Left" type="TextureRect" parent="Paper"]
+material = SubResource("Paper")
+layout_mode = 0
+offset_left = -27.0
+offset_top = 16.0
+offset_right = 13.0
+offset_bottom = 454.0
+mouse_filter = 2
+texture = SubResource("PaperLeft")
+expand_mode = 1
+
+[node name="Right" type="TextureRect" parent="Paper"]
+material = SubResource("Paper")
+layout_mode = 0
+offset_left = 1015.0
+offset_top = 16.0
+offset_right = 1055.0
+offset_bottom = 454.0
+mouse_filter = 2
+texture = SubResource("PaperRight")
+expand_mode = 1
+
+[node name="Levels" type="PanelContainer" parent="."]
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -178.0
+offset_top = -6.0
+offset_right = 1.0
+grow_horizontal = 0
+theme = ExtResource("14_theme")
+theme_type_variation = &"LevelsPanel"
+
+[node name="Side" type="VBoxContainer" parent="Levels"]
 layout_mode = 2
 mouse_filter = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 7
 
-[node name="Name" type="Label" parent="Side"]
-custom_minimum_size = Vector2(0, 56)
+[node name="Name" type="Label" parent="Levels/Side"]
+custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
-theme_type_variation = &"HeadingLabel"
+theme_type_variation = &"NoticeLabel"
 text = "Skills"
 vertical_alignment = 1
 
-[node name="Warrior" parent="Side" instance=ExtResource("10_bar")]
+[node name="Warrior" parent="Levels/Side" instance=ExtResource("10_bar")]
 layout_mode = 2
 title = "Warrior"
 
-[node name="Icon" parent="Side/Warrior" index="0"]
+[node name="Icon" parent="Levels/Side/Warrior" index="0"]
 texture = ExtResource("5_warrior")
 
-[node name="Bar" parent="Side/Warrior/Rows" index="1"]
+[node name="Bar" parent="Levels/Side/Warrior/Rows" index="1"]
 theme_type_variation = &"HealthBar"
 
-[node name="Ranger" parent="Side" instance=ExtResource("10_bar")]
+[node name="Ranger" parent="Levels/Side" instance=ExtResource("10_bar")]
 layout_mode = 2
 title = "Ranger"
 
-[node name="Icon" parent="Side/Ranger" index="0"]
+[node name="Icon" parent="Levels/Side/Ranger" index="0"]
 texture = ExtResource("6_ranger")
 
-[node name="Bar" parent="Side/Ranger/Rows" index="1"]
+[node name="Bar" parent="Levels/Side/Ranger/Rows" index="1"]
 theme_type_variation = &"ExperienceBar"
 
-[node name="Mage" parent="Side" instance=ExtResource("10_bar")]
+[node name="Mage" parent="Levels/Side" instance=ExtResource("10_bar")]
 layout_mode = 2
 title = "Mage"
 
-[node name="Icon" parent="Side/Mage" index="0"]
+[node name="Icon" parent="Levels/Side/Mage" index="0"]
 texture = ExtResource("7_mage")
 
-[node name="Bar" parent="Side/Mage/Rows" index="1"]
+[node name="Bar" parent="Levels/Side/Mage/Rows" index="1"]
 theme_type_variation = &"ManaBar"
 
-[node name="Common" parent="Side" instance=ExtResource("10_bar")]
+[node name="Common" parent="Levels/Side" instance=ExtResource("10_bar")]
 layout_mode = 2
 title = "Common"
 
-[node name="Reset" type="HBoxContainer" parent="Side"]
+[node name="Reset" type="HBoxContainer" parent="Levels/Side"]
 layout_mode = 2
-size_flags_vertical = 10
 mouse_filter = 2
-theme_override_constants/separation = 6
+theme_override_constants/separation = 4
 
-[node name="Coin" type="TextureRect" parent="Side/Reset"]
-custom_minimum_size = Vector2(28, 28)
+[node name="Coin" type="TextureRect" parent="Levels/Side/Reset"]
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
@@ -120,16 +180,19 @@ texture = ExtResource("9_coin")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Count" type="Label" parent="Side/Reset"]
+[node name="Count" type="Label" parent="Levels/Side/Reset"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_type_variation = &"PopupLabel"
+theme_override_constants/outline_size = 4
+theme_override_font_sizes/font_size = 14
 text = "0"
 
-[node name="ResetButton" type="Button" parent="Side/Reset"]
+[node name="ResetButton" type="Button" parent="Levels/Side/Reset"]
 layout_mode = 2
 focus_mode = 0
 theme_type_variation = &"SmallButton"
+theme_override_font_sizes/font_size = 14
 text = "Reset"
 
 [node name="ResetQuestion" parent="." instance=ExtResource("1_modalscr")]
@@ -204,7 +267,7 @@ visible = true
 [connection signal="visibility_changed" from="." to="." method="UpdateKeys"]
 [connection signal="visibility_changed" from="ResetQuestion" to="." method="UpdateKeys"]
 [connection signal="visibility_changed" from="UpgradeQuestion" to="." method="UpdateKeys"]
-[connection signal="pressed" from="Side/Reset/ResetButton" to="." method="AskReset"]
+[connection signal="pressed" from="Levels/Side/Reset/ResetButton" to="." method="AskReset"]
 [connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton" to="ResetQuestion/Click" method="play"]
 [connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/YesButton" to="." method="ResetConfirmed"]
 [connection signal="pressed" from="ResetQuestion/Root/Center/Panel/Rows/Content/Answers/NoButton" to="ResetQuestion/Click" method="play"]
@@ -214,8 +277,8 @@ visible = true
 [connection signal="pressed" from="UpgradeQuestion/Root/Center/Panel/Corner/BackButton" to="UpgradeQuestion/Click" method="play"]
 [connection signal="pressed" from="UpgradeQuestion/Root/Center/Panel/Corner/BackButton" to="UpgradeQuestion" method="hide"]
 
-[editable path="Side/Warrior"]
-[editable path="Side/Ranger"]
-[editable path="Side/Mage"]
+[editable path="Levels/Side/Warrior"]
+[editable path="Levels/Side/Ranger"]
+[editable path="Levels/Side/Mage"]
 [editable path="ResetQuestion"]
 [editable path="UpgradeQuestion"]

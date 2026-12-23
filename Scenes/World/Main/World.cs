@@ -282,7 +282,7 @@ public partial class World : Node2D
 
     public void OpenSkillTree() => OpenBook(BookPageType.SKILLS);
 
-    private void OpenBook(BookPageType page)
+    public void OpenBook(BookPageType page)
     {
         if (!CanOpenScreen)
         {

@@ -250,13 +250,40 @@ text = "Pause"
 layout_mode = 2
 action = &"PAUSE"
 
+[node name="MapLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Map"
+
+[node name="Map" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"MAP"
+
+[node name="QuestsLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Quests"
+
+[node name="Quests" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"QUESTS"
+
+[node name="BackLabel" type="Label" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys"]
+layout_mode = 2
+theme_type_variation = &"PopupLabel"
+text = "Go back"
+
+[node name="Back" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Keys" instance=ExtResource("4_key")]
+layout_mode = 2
+action = &"BACK"
+
 [node name="Bottom" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content/Tabs/Controls"]
 layout_mode = 2
 
-[node name="Boxes" type="VBoxContainer" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom"]
+[node name="Boxes" type="HBoxContainer" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 2
+theme_override_constants/separation = 24
 
 [node name="ShowButtons" type="CheckBox" parent="Root/Center/Panel/Rows/Content/Tabs/Controls/Bottom/Boxes"]
 layout_mode = 2

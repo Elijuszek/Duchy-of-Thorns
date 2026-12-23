@@ -66,8 +66,11 @@ The damage of a weapon is multiplied with the melee, arrow or magic multiplier o
 `BookScreen` in `Scenes/UI/Book` is an old book that lies open on the leather of the window, with a bookmark for each page: inventory, skills, map and quests. The last two are still empty.
 
 - A page inherits `BookPage`. It is made when it is opened for the first time, and is hidden while another one is open. `Refresh` is called every time it is opened, because another page may have changed something.
-- The keys of the inventory and the skills turn to their page, or close the book when it is already open. While a page asks something (`CloseQuestion`), the keys only close that question.
-- The book is one picture, `Sprites/UI/Book/Book.png`, made by `ArtSource/build_book.py`. What is on the pages lies in `Table/Pages`: 462 pixels on the left, 60 for the fold, 466 on the right. The places of the pages are written both in the script and in `BookScreen.tscn`, so change them together.
+- Every page has a key (`InputActions.BookPages`): I, K, M, and J for the quests. It turns to the page, or closes the book when that page is already open. While a page asks something (`CloseQuestion`), the keys only close that question.
+- The book is one picture, `Sprites/UI/Book/Book.png`, made by `ArtSource/build_book.py`. What is on the pages lies in `Table/Pages`: 486 pixels on the left, 60 for the fold, 490 on the right. The places of the pages are written both in the script and in `BookScreen.tscn`, so change them together.
+- Only the letter of a `Bookmark` sticks out. The name slides out under the mouse, or while a finger presses it. It may cover the frame of the window, but has to stay on the screen: at 16:9 there is room for a name as long as "Inventory".
+- The map of stars lies over both pages, without the fold. `Paper.gdshader` draws the paper of `Book.png` over its edges, up to the line of ink, so it looks painted on the page. The levels are a panel on the map.
+- The popup of the book is small, through `SmallTheme.tres`. The popups of the shops and the buildings keep their size.
 - The pages have their own theme, `BookTheme.tres`: dark ink instead of light text with an outline. `LightLabel` is for text on something dark, such as a bar. Popups and questions aren't on the paper and keep the look of leather.
 - Text must stay on its page, also with a full bag and high levels. That is why the stats are a table, in which a long name goes on in the next line.
 - To add a page: make its scene, add it to `BookPageType`, and add the scene and a bookmark to `BookScreen.tscn`, all in the same order. To fill the map or the quests, change `MapPage.tscn` or `QuestsPage.tscn`.
@@ -78,7 +81,7 @@ A shield is an item with `Block`: the share of a hit from the front that it stop
 
 ## Controls
 
-`Controls` knows whether the player uses touch or keyboard and mouse, and tells the HUD when that changes. The keys are input actions in the project settings; changed ones are saved in `user://settings.cfg`. To make a new action changeable, add it to `rebindable` in `Controls`, and a `KeyButton` for it to the Controls tab of `SettingsScreen`. An action can have more keys, such as Escape and P for pause; the player changes the first. Godot also makes a mouse click of every touch, so ignore mouse events whose device is `DeviceIdEmulation`.
+`Controls` knows whether the player uses touch or keyboard and mouse, and tells the HUD when that changes. The keys are input actions in the project settings; changed ones are saved in `user://settings.cfg`. To make a new action changeable, add it to `rebindable` in `Controls`, and a `KeyButton` for it to the Controls tab of `SettingsScreen`. An action can have more keys, such as Escape and P for pause; the player changes the first. A window that can be closed asks `InputActions.GoesBack`, which is Backspace or the pause key. Godot also makes a mouse click of every touch, so ignore mouse events whose device is `DeviceIdEmulation`.
 
 With keyboard and mouse, the player can turn the buttons of the HUD off (`Controls.ShowsButtons`). `InUse` then shows only the chosen skill, the weapon and the potions. A new HUD button that should go away too belongs in `buttons` of `GUI`.
 

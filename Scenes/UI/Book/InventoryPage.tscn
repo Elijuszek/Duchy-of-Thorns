@@ -32,7 +32,7 @@ statTable = NodePath("Right/Columns/Stats/Scroll/Table")
 question = NodePath("ItemQuestion")
 
 [node name="Left" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(462, 0)
+custom_minimum_size = Vector2(486, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
@@ -153,7 +153,7 @@ horizontal_alignment = 2
 vertical_alignment = 2
 
 [node name="Right" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(466, 0)
+custom_minimum_size = Vector2(490, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 14
@@ -179,7 +179,7 @@ theme_type_variation = &"NumberLabel"
 text = "0"
 
 [node name="PlaceOfBackButton" type="Control" parent="Right/Header"]
-custom_minimum_size = Vector2(70, 0)
+custom_minimum_size = Vector2(53, 0)
 layout_mode = 2
 mouse_filter = 2
 
@@ -221,7 +221,7 @@ theme_type_variation = &"NoticeLabel"
 text = "Stats"
 
 [node name="Scroll" type="ScrollContainer" parent="Right/Columns/Stats"]
-custom_minimum_size = Vector2(180, 0)
+custom_minimum_size = Vector2(226, 0)
 layout_mode = 2
 size_flags_vertical = 3
 follow_focus = true

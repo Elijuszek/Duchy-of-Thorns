@@ -29,7 +29,7 @@ public partial class PauseScreen : CanvasLayer
     /// <summary>The key that opened it also closes it.</summary>
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (Visible && !settings.Visible && @event.IsActionPressed(InputActions.Pause))
+        if (Visible && !settings.Visible && InputActions.GoesBack(@event))
         {
             GetViewport().SetInputAsHandled();
             click.Play();

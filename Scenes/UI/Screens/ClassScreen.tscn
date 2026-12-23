@@ -7,8 +7,9 @@
 [ext_resource type="Resource" path="res://Data/Classes/Ranger.tres" id="5_class"]
 [ext_resource type="Resource" path="res://Data/Classes/Mage.tres" id="6_class"]
 
-[node name="ClassScreen" instance=ExtResource("1_modalscr")]
+[node name="ClassScreen" node_paths=PackedStringArray("click") instance=ExtResource("1_modalscr")]
 script = ExtResource("2_class")
+click = NodePath("Click")
 
 [node name="Heading" parent="Root/Center/Panel/Rows" index="0"]
 text = "Choose your class"

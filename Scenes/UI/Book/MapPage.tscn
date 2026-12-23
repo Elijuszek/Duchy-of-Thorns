@@ -11,7 +11,7 @@ theme_override_constants/separation = 60
 script = ExtResource("1_page")
 
 [node name="Left" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(462, 0)
+custom_minimum_size = Vector2(486, 0)
 layout_mode = 2
 mouse_filter = 2
 theme_override_constants/separation = 2
@@ -41,7 +41,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="Right" type="VBoxContainer" parent="."]
-custom_minimum_size = Vector2(462, 0)
+custom_minimum_size = Vector2(490, 0)
 layout_mode = 2
 mouse_filter = 2
 

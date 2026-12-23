@@ -46,6 +46,21 @@ public static class InputActions
     public static readonly StringName Pause = "PAUSE";
     public static readonly StringName SkillTree = "SKILL_TREE";
     public static readonly StringName Inventory = "INVENTORY";
+    public static readonly StringName Map = "MAP";
+    public static readonly StringName Quests = "QUESTS";
+    /// <summary>In the order of <see cref="BookPageType"/>.</summary>
+    public static readonly StringName[] BookPages = [Inventory, SkillTree, Map, Quests];
+    /// <summary>Closes what is open. Use <see cref="GoesBack"/>, because the pause key does that too.</summary>
+    public static readonly StringName Back = "BACK";
+
+    public static bool GoesBack(InputEvent @event) => @event.IsActionPressed(Back) || @event.IsActionPressed(Pause);
+
+    /// <summary>The page of the book that a key belongs to; null for every other input.</summary>
+    public static BookPageType? PageOf(InputEvent @event)
+    {
+        int index = Array.FindIndex(BookPages, action => @event.IsActionPressed(action));
+        return index < 0 ? null : (BookPageType)index;
+    }
 }
 
 /// <summary>Scenes loaded by path. Uids keep working when a scene file is moved or renamed.</summary>

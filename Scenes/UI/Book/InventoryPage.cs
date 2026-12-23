@@ -81,7 +81,7 @@ public partial class InventoryPage : BookPage
         IEnumerable<StatType> changed = Enum.GetValues<StatType>().Where(stat => !mainStats.Contains(stat) && !Mathf.IsEqualApprox(stats[stat], stats.BaseOf(stat)));
         rows.AddRange(mainStats.Concat(changed).Select(stat => (StatText.NameOf(stat), StatText.Total(stat, stats[stat]))));
         // A table, so that a long name goes on in the next line and stays on the page.
-        statTable.Text = $"[table=2]{string.Concat(rows.Select(row => $"[cell expand=1]{row.Name}[/cell][cell][right]{row.Value}[/right][/cell]"))}[/table]";
+        statTable.Text = $"[table=2]{string.Concat(rows.Select(row => $"[cell expand=1 shrink=false]{row.Name}[/cell][cell][right]{row.Value}[/right][/cell]"))}[/table]";
     }
 
     private void AskAboutWorn(ItemButton slot)

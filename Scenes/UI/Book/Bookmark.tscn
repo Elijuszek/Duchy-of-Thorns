@@ -1,0 +1,39 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/UI/Book/Bookmark.cs" id="1_mark"]
+
+[node name="Bookmark" type="Button" node_paths=PackedStringArray("letterLabel", "titleLabel")]
+custom_minimum_size = Vector2(150, 54)
+offset_right = 150.0
+offset_bottom = 54.0
+focus_mode = 0
+theme_type_variation = &"Bookmark"
+toggle_mode = true
+script = ExtResource("1_mark")
+title = "Map"
+letterLabel = NodePath("Letter")
+titleLabel = NodePath("Title")
+
+[node name="Letter" type="Label" parent="."]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_right = 38.0
+grow_vertical = 2
+theme_type_variation = &"BookmarkLabel"
+theme_override_font_sizes/font_size = 23
+text = "M"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Title" type="Label" parent="."]
+modulate = Color(1, 1, 1, 0)
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 11.0
+offset_right = 120.0
+grow_vertical = 2
+theme_type_variation = &"BookmarkLabel"
+text = "Map"
+vertical_alignment = 1

@@ -1,10 +1,13 @@
 [gd_scene format=3]
 
+[ext_resource type="Script" path="res://Scenes/UI/Components/BackButton.cs" id="1_back"]
+
 [node name="BackButton" type="Button"]
-custom_minimum_size = Vector2(80, 80)
-offset_right = 80.0
-offset_bottom = 80.0
+custom_minimum_size = Vector2(54, 54)
+offset_right = 54.0
+offset_bottom = 54.0
 size_flags_horizontal = 4
 size_flags_vertical = 4
 focus_mode = 0
 theme_type_variation = &"BackButton"
+script = ExtResource("1_back")

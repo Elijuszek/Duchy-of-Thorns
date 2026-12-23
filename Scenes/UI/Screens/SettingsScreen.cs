@@ -32,7 +32,7 @@ public partial class SettingsScreen : CanvasLayer
     /// <summary>Handled here, so what is behind it stays open.</summary>
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (Visible && @event.IsActionPressed(InputActions.Pause))
+        if (Visible && InputActions.GoesBack(@event))
         {
             GetViewport().SetInputAsHandled();
             click.Play();

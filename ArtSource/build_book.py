@@ -23,9 +23,9 @@ from build_interface import P, px
 ROOT = os.environ.get("BOOK_TARGET") or os.path.join(art.HERE, "..", "Sprites", "UI", "Book")
 FONT = os.path.join(art.HERE, "..", "Assets", "Fonts", "MedievalSharp-Regular.ttf")
 DETAIL = 2
-COVER = (114, 6, 1192, 574)
-TOP, LOW, FOLD = 17, 563, 653  # The pages, and the line where they meet.
-LEFT, RIGHT = 127, 1179
+COVER = (66, 6, 1192, 574)
+TOP, LOW, FOLD = 17, 563, 629  # The pages, and the line where they meet.
+LEFT, RIGHT = 79, 1179
 INK = np.array((0.20, 0.105, 0.045))
 
 
@@ -278,7 +278,7 @@ def page_ink():
         sheet.ink[int((y1 - 10) * DETAIL):int((y1 + 5) * DETAIL), int((middle - 17) * DETAIL):int((middle + 17) * DETAIL)] = 0
     # Drops of a pen that was too full.
     rng = random.Random(8)
-    for cx, cy, many in ((575, 536, 9), (706, 66, 7)):
+    for cx, cy, many in ((551, 536, 9), (682, 66, 7)):
         sheet.dot(cx, cy, 3.0)
         for _ in range(many):
             far = rng.uniform(3, 20)
@@ -311,7 +311,7 @@ def book():
     fold = np.abs(x - FOLD)
     paper *= (1 - 0.80 * np.exp(-fold / 9) - 0.26 * np.exp(-fold / 42) + 0.09 * np.exp(-((fold - 74) / 34) ** 2))[..., None]
     # The ring of a mug that somebody put down.
-    far = np.hypot(x - 560, y - 452)
+    far = np.hypot(x - 536, y - 452)
     ring = np.exp(-((far - 41 - 1.5 * (rough - 0.5)) / 1.7) ** 2) * 0.30 + np.where(far < 41, 0.05, 0)
     ring *= np.clip(rough * 2.4 - 0.35, 0, 1)
     paper += (np.array((0.36, 0.20, 0.08)) - paper) * ring[..., None]
@@ -323,9 +323,9 @@ def book():
         page(side, 0, 0, painted(f"Paper {side}", np.clip(paper, 0, 1), bump=0.32), 90 + side, 1.0)
     faint = printed("Number", (0.060, 0.024, 0.010), 0.95, 0.6)
     for text, x in (("xii", (LEFT + FOLD - 1) / 2), ("xiii", (FOLD + RIGHT + 1) / 2)):
-        letter(text, x, LOW - 15.5, 15, faint, 0, px(lift(240) + 1.2))
+        letter(text, x, LOW - 15.5, 15, faint, 0, px(lift(275) + 1.5))
     stamp(1046, 438, 52, 14)
-    wax_seal(214, 544, 18, px(lift(420)) + 0.03)
+    wax_seal(166, 544, 18, px(lift(FOLD - 166)) + 0.03)
 
 
 def bookmark(chosen):

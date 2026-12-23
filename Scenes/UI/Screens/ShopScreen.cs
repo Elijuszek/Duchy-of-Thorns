@@ -55,7 +55,7 @@ public partial class ShopScreen : CanvasLayer
     /// <summary>The key that opened it also closes it.</summary>
     public override void _UnhandledInput(InputEvent @event)
     {
-        if (!Visible || !(@event.IsActionPressed(InputActions.Talk) || @event.IsActionPressed(InputActions.Pause)))
+        if (!Visible || !(@event.IsActionPressed(InputActions.Talk) || InputActions.GoesBack(@event)))
         {
             return;
         }
