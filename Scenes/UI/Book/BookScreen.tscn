@@ -41,7 +41,7 @@ mouse_filter = 2
 
 [node name="Bookmarks" type="Control" parent="Root/Center/Panel/Rows/Content/Table"]
 layout_mode = 0
-offset_left = 38.0
+offset_left = 28.0
 offset_top = 44.0
 offset_right = 76.0
 offset_bottom = 290.0
@@ -57,21 +57,18 @@ title = "Inventory"
 layout_mode = 0
 offset_top = 64.0
 offset_bottom = 118.0
-page = 1
 title = "Skills"
 
 [node name="Map" parent="Root/Center/Panel/Rows/Content/Table/Bookmarks" instance=ExtResource("10_mark")]
 layout_mode = 0
 offset_top = 128.0
 offset_bottom = 182.0
-page = 2
 title = "Map"
 
 [node name="Quests" parent="Root/Center/Panel/Rows/Content/Table/Bookmarks" instance=ExtResource("10_mark")]
 layout_mode = 0
 offset_top = 192.0
 offset_bottom = 246.0
-page = 3
 title = "Quests"
 
 [node name="Book" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Table"]
