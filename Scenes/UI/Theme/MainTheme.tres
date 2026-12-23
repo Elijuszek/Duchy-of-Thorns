@@ -25,8 +25,8 @@
 [ext_resource type="Texture2D" path="res://Sprites/UI/Bars/BarGold.svg" id="23_bargold"]
 
 [ext_resource type="Texture2D" path="res://Sprites/UI/Panels/InfoPanel.svg" id="22_infopane"]
-[ext_resource type="Texture2D" path="res://Sprites/UI/Buttons/Bookmark.svg" id="24_mark"]
-[ext_resource type="Texture2D" path="res://Sprites/UI/Buttons/BookmarkChosen.svg" id="25_mark_chosen"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Book/Bookmark.svg" id="24_mark"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Book/BookmarkChosen.svg" id="25_mark_chosen"]
 
 [ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Empty.svg" id="slot_Empty"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Slots/Common.svg" id="slot_Common"]
@@ -60,10 +60,10 @@ axis_stretch_horizontal = 2
 axis_stretch_vertical = 2
 
 [sub_resource type="StyleBoxTexture" id="BookPanel"]
-content_margin_left = 40.0
-content_margin_top = 40.0
-content_margin_right = 40.0
-content_margin_bottom = 44.0
+content_margin_left = 26.0
+content_margin_top = 26.0
+content_margin_right = 26.0
+content_margin_bottom = 26.0
 texture = ExtResource("1_mainpane")
 texture_margin_left = 72.0
 texture_margin_top = 72.0
@@ -269,39 +269,39 @@ texture_margin_right = 36.0
 texture_margin_bottom = 36.0
 
 [sub_resource type="StyleBoxTexture" id="Bookmark"]
-content_margin_left = 24.0
+content_margin_left = 15.0
 content_margin_top = 8.0
-content_margin_right = 26.0
+content_margin_right = 4.0
 content_margin_bottom = 8.0
 texture = ExtResource("24_mark")
-texture_margin_left = 26.0
+texture_margin_left = 20.0
 texture_margin_top = 18.0
 texture_margin_right = 4.0
 texture_margin_bottom = 18.0
 
 [sub_resource type="StyleBoxTexture" id="BookmarkHover"]
-content_margin_left = 24.0
+content_margin_left = 15.0
 content_margin_top = 8.0
-content_margin_right = 26.0
+content_margin_right = 4.0
 content_margin_bottom = 8.0
 texture = ExtResource("24_mark")
-texture_margin_left = 26.0
+texture_margin_left = 20.0
 texture_margin_top = 18.0
 texture_margin_right = 4.0
 texture_margin_bottom = 18.0
 modulate_color = Color(1.35, 1.3, 1.2, 1)
 
 [sub_resource type="StyleBoxTexture" id="BookmarkChosen"]
-content_margin_left = 24.0
+content_margin_left = 15.0
 content_margin_top = 8.0
-content_margin_right = 26.0
+content_margin_right = 4.0
 content_margin_bottom = 8.0
 texture = ExtResource("25_mark_chosen")
-texture_margin_left = 26.0
+texture_margin_left = 20.0
 texture_margin_top = 18.0
 texture_margin_right = 4.0
 texture_margin_bottom = 18.0
-expand_margin_left = 10.0
+expand_margin_left = 8.0
 
 [sub_resource type="StyleBoxFlat" id="SkillTreeBack"]
 content_margin_left = 2.0
@@ -312,7 +312,7 @@ border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
-border_color = Color(0.62, 0.38, 0.13, 1)
+border_color = Color(0.14, 0.07, 0.03, 1)
 bg_color = Color(0.0392157, 0.0352941, 0.0705882, 1)
 
 [sub_resource type="StyleBoxTexture" id="ItemFocus"]
@@ -714,6 +714,7 @@ NumberLabel/base_type = &"Label"
 NumberLabel/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
 NumberLabel/constants/outline_size = 8
 NumberLabel/font_sizes/font_size = 24
+LightLabel/base_type = &"PopupLabel"
 PointsLabel/base_type = &"PopupLabel"
 PointsLabel/colors/font_color = Color(0.968627, 0.72549, 0.184314, 1)
 InfoPanel/base_type = &"PanelContainer"
@@ -721,15 +722,15 @@ InfoPanel/styles/panel = SubResource("InfoPanel")
 BookPanel/base_type = &"PanelContainer"
 BookPanel/styles/panel = SubResource("BookPanel")
 Bookmark/base_type = &"Button"
-Bookmark/colors/font_color = Color(0.03, 0.012, 0.004, 1)
-Bookmark/colors/font_hover_color = Color(0.03, 0.012, 0.004, 1)
-Bookmark/colors/font_pressed_color = Color(0.09, 0.035, 0.008, 1)
-Bookmark/colors/font_hover_pressed_color = Color(0.09, 0.035, 0.008, 1)
-Bookmark/colors/font_shadow_color = Color(1, 0.8, 0.45, 0.45)
+Bookmark/colors/font_color = Color(0.96, 0.78, 0.45, 1)
+Bookmark/colors/font_hover_color = Color(1, 0.88, 0.6, 1)
+Bookmark/colors/font_pressed_color = Color(1, 0.80, 0.40, 1)
+Bookmark/colors/font_hover_pressed_color = Color(1, 0.80, 0.40, 1)
+Bookmark/colors/font_shadow_color = Color(0.03, 0.008, 0.003, 0.9)
 Bookmark/constants/outline_size = 0
-Bookmark/constants/shadow_offset_x = 1
-Bookmark/constants/shadow_offset_y = 1
-Bookmark/font_sizes/font_size = 24
+Bookmark/constants/shadow_offset_x = -1
+Bookmark/constants/shadow_offset_y = -1
+Bookmark/font_sizes/font_size = 19
 Bookmark/styles/normal = SubResource("Bookmark")
 Bookmark/styles/hover = SubResource("BookmarkHover")
 Bookmark/styles/pressed = SubResource("BookmarkChosen")

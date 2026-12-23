@@ -8,19 +8,19 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/Book/MapPage.tscn" id="6_map"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Book/QuestsPage.tscn" id="7_quests"]
 
+[ext_resource type="Texture2D" path="res://Sprites/UI/Book/Book.png" id="8_picture"]
+[ext_resource type="Theme" path="res://Scenes/UI/Theme/BookTheme.tres" id="9_theme"]
+
 [sub_resource type="ButtonGroup" id="ButtonGroup_marks"]
 
 [node name="BookScreen" node_paths=PackedStringArray("bookmarks", "content", "popup", "click") instance=ExtResource("1_modal")]
 layer = 4
 script = ExtResource("2_book")
 pageScenes = [ExtResource("4_inventory"), ExtResource("5_skills"), ExtResource("6_map"), ExtResource("7_quests")]
-bookmarks = [NodePath("Root/Center/Panel/Marks/Bookmarks/Inventory"), NodePath("Root/Center/Panel/Marks/Bookmarks/Skills"), NodePath("Root/Center/Panel/Marks/Bookmarks/Map"), NodePath("Root/Center/Panel/Marks/Bookmarks/Quests")]
-content = NodePath("Root/Center/Panel/Rows/Content")
+bookmarks = [NodePath("Root/Center/Panel/Rows/Content/Table/Bookmarks/Inventory"), NodePath("Root/Center/Panel/Rows/Content/Table/Bookmarks/Skills"), NodePath("Root/Center/Panel/Rows/Content/Table/Bookmarks/Map"), NodePath("Root/Center/Panel/Rows/Content/Table/Bookmarks/Quests")]
+content = NodePath("Root/Center/Panel/Rows/Content/Table/Pages")
 popup = NodePath("Root/InfoPopup")
 click = NodePath("Click")
-
-[node name="Center" parent="Root" index="1"]
-offset_left = 144.0
 
 [node name="Panel" parent="Root/Center" index="0"]
 theme_type_variation = &"BookPanel"
@@ -32,26 +32,23 @@ visible = false
 visible = false
 
 [node name="Content" parent="Root/Center/Panel/Rows" index="2"]
-custom_minimum_size = Vector2(1020, 482)
+custom_minimum_size = Vector2(1198, 580)
 
-[node name="Corner" parent="Root/Center/Panel" index="1"]
-visible = true
-
-[node name="Marks" type="Control" parent="Root/Center/Panel" index="2"]
-show_behind_parent = true
+[node name="Table" type="Control" parent="Root/Center/Panel/Rows/Content" index="0"]
+custom_minimum_size = Vector2(1198, 580)
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Bookmarks" type="VBoxContainer" parent="Root/Center/Panel/Marks"]
+[node name="Bookmarks" type="VBoxContainer" parent="Root/Center/Panel/Rows/Content/Table"]
 layout_mode = 0
-offset_left = -174.0
-offset_top = 14.0
-offset_right = -18.0
-offset_bottom = 260.0
+offset_left = 8.0
+offset_top = 40.0
+offset_right = 140.0
+offset_bottom = 286.0
 mouse_filter = 2
 theme_override_constants/separation = 10
 
-[node name="Inventory" type="Button" parent="Root/Center/Panel/Marks/Bookmarks"]
+[node name="Inventory" type="Button" parent="Root/Center/Panel/Rows/Content/Table/Bookmarks"]
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 focus_mode = 0
@@ -61,7 +58,7 @@ button_group = SubResource("ButtonGroup_marks")
 text = "Inventory"
 alignment = 0
 
-[node name="Skills" type="Button" parent="Root/Center/Panel/Marks/Bookmarks"]
+[node name="Skills" type="Button" parent="Root/Center/Panel/Rows/Content/Table/Bookmarks"]
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 focus_mode = 0
@@ -71,7 +68,7 @@ button_group = SubResource("ButtonGroup_marks")
 text = "Skills"
 alignment = 0
 
-[node name="Map" type="Button" parent="Root/Center/Panel/Marks/Bookmarks"]
+[node name="Map" type="Button" parent="Root/Center/Panel/Rows/Content/Table/Bookmarks"]
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 focus_mode = 0
@@ -81,7 +78,7 @@ button_group = SubResource("ButtonGroup_marks")
 text = "Map"
 alignment = 0
 
-[node name="Quests" type="Button" parent="Root/Center/Panel/Marks/Bookmarks"]
+[node name="Quests" type="Button" parent="Root/Center/Panel/Rows/Content/Table/Bookmarks"]
 custom_minimum_size = Vector2(0, 54)
 layout_mode = 2
 focus_mode = 0
@@ -91,12 +88,41 @@ button_group = SubResource("ButtonGroup_marks")
 text = "Quests"
 alignment = 0
 
+[node name="Book" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Table"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("8_picture")
+expand_mode = 1
+
+[node name="Pages" type="VBoxContainer" parent="Root/Center/Panel/Rows/Content/Table"]
+layout_mode = 0
+offset_left = 161.0
+offset_top = 51.0
+offset_right = 1149.0
+offset_bottom = 533.0
+mouse_filter = 2
+theme = ExtResource("9_theme")
+
+[node name="Corner" parent="Root/Center/Panel" index="1"]
+visible = true
+
+[node name="BackButton" parent="Root/Center/Panel/Corner" index="0"]
+offset_left = -126.0
+offset_top = 38.0
+offset_right = -46.0
+offset_bottom = 118.0
+
 [node name="InfoPopup" parent="Root" index="2" instance=ExtResource("3_popup")]
 layout_mode = 1
 
-[connection signal="pressed" from="Root/Center/Panel/Marks/Bookmarks/Inventory" to="." method="BookmarkPressed" binds= [0]]
-[connection signal="pressed" from="Root/Center/Panel/Marks/Bookmarks/Skills" to="." method="BookmarkPressed" binds= [1]]
-[connection signal="pressed" from="Root/Center/Panel/Marks/Bookmarks/Map" to="." method="BookmarkPressed" binds= [2]]
-[connection signal="pressed" from="Root/Center/Panel/Marks/Bookmarks/Quests" to="." method="BookmarkPressed" binds= [3]]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Table/Bookmarks/Inventory" to="." method="BookmarkPressed" binds= [0]]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Table/Bookmarks/Skills" to="." method="BookmarkPressed" binds= [1]]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Table/Bookmarks/Map" to="." method="BookmarkPressed" binds= [2]]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Table/Bookmarks/Quests" to="." method="BookmarkPressed" binds= [3]]
 [connection signal="pressed" from="Root/Center/Panel/Corner/BackButton" to="Click" method="play"]
 [connection signal="pressed" from="Root/Center/Panel/Corner/BackButton" to="." method="Close"]

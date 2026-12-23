@@ -1,0 +1,66 @@
+[gd_resource type="Theme" format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/UI/Book/Slot.svg" id="1_slot"]
+
+[sub_resource type="StyleBoxTexture" id="Slot"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+texture = ExtResource("1_slot")
+
+[sub_resource type="StyleBoxFlat" id="Track"]
+content_margin_left = 5.0
+content_margin_top = 0.0
+content_margin_right = 5.0
+content_margin_bottom = 0.0
+bg_color = Color(0.165, 0.08, 0.03, 0.25)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="Grip"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.36, 0.17, 0.06, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[sub_resource type="StyleBoxFlat" id="GripLit"]
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+bg_color = Color(0.55, 0.25, 0.08, 1)
+corner_radius_top_left = 5
+corner_radius_top_right = 5
+corner_radius_bottom_right = 5
+corner_radius_bottom_left = 5
+
+[resource]
+HeadingLabel/colors/font_color = Color(0.4, 0.05, 0.025, 1)
+HeadingLabel/constants/outline_size = 0
+ItemEmpty/styles/disabled = SubResource("Slot")
+ItemEmpty/styles/normal = SubResource("Slot")
+LightLabel/colors/font_color = Color(0.909804, 0.847059, 0.690196, 1)
+LightLabel/constants/outline_size = 6
+NoticeLabel/colors/font_color = Color(0.4, 0.05, 0.025, 1)
+NoticeLabel/constants/outline_size = 0
+NumberLabel/colors/font_color = Color(0.165, 0.08, 0.03, 1)
+NumberLabel/constants/outline_size = 0
+PointsLabel/colors/font_color = Color(0.4, 0.05, 0.025, 1)
+PointsLabel/constants/outline_size = 0
+PopupLabel/colors/font_color = Color(0.165, 0.08, 0.03, 1)
+PopupLabel/constants/outline_size = 0
+RichTextLabel/colors/default_color = Color(0.165, 0.08, 0.03, 1)
+RichTextLabel/constants/table_h_separation = 6
+RichTextLabel/constants/table_v_separation = 2
+VScrollBar/styles/grabber = SubResource("Grip")
+VScrollBar/styles/grabber_highlight = SubResource("GripLit")
+VScrollBar/styles/grabber_pressed = SubResource("GripLit")
+VScrollBar/styles/scroll = SubResource("Track")

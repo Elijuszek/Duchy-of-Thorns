@@ -20,8 +20,7 @@ public partial class InventoryPage : BookPage
     [Export] private ItemGrid bag = null!;
     [Export] private Label goldLabel = null!;
     [Export] private Label arrowsLabel = null!;
-    [Export] private Label statNames = null!;
-    [Export] private Label statValues = null!;
+    [Export] private RichTextLabel statTable = null!;
     [Export] private ItemQuestion question = null!;
 
     protected override void Prepare()
@@ -81,8 +80,8 @@ public partial class InventoryPage : BookPage
         List<(string Name, string Value)> rows = [("Attack damage", StatText.Number(player.WeaponsManager.CurrentWeapon.AttackDamage))];
         IEnumerable<StatType> changed = Enum.GetValues<StatType>().Where(stat => !mainStats.Contains(stat) && !Mathf.IsEqualApprox(stats[stat], stats.BaseOf(stat)));
         rows.AddRange(mainStats.Concat(changed).Select(stat => (StatText.NameOf(stat), StatText.Total(stat, stats[stat]))));
-        statNames.Text = string.Join('\n', rows.Select(row => row.Name));
-        statValues.Text = string.Join('\n', rows.Select(row => row.Value));
+        // A table, so that a long name goes on in the next line and stays on the page.
+        statTable.Text = $"[table=2]{string.Concat(rows.Select(row => $"[cell expand=1]{row.Name}[/cell][cell][right]{row.Value}[/right][/cell]"))}[/table]";
     }
 
     private void AskAboutWorn(ItemButton slot)

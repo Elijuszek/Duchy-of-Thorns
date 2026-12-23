@@ -10,10 +10,19 @@
 [ext_resource type="PackedScene" path="res://Scenes/UI/SkillTree/LevelBar.tscn" id="10_bar"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Components/InfoView.tscn" id="11_view"]
 
+[sub_resource type="Gradient" id="Gradient_fold"]
+offsets = PackedFloat32Array(0, 0.3, 0.44, 0.5, 0.56, 0.7, 1)
+colors = PackedColorArray(0.04, 0.02, 0.01, 0, 0.04, 0.02, 0.01, 0.16, 0.04, 0.02, 0.01, 0.5, 0.02, 0.01, 0, 0.92, 0.04, 0.02, 0.01, 0.5, 0.04, 0.02, 0.01, 0.16, 0.04, 0.02, 0.01, 0)
+
+[sub_resource type="GradientTexture2D" id="Texture_fold"]
+gradient = SubResource("Gradient_fold")
+width = 128
+height = 4
+
 [node name="SkillsPage" type="HBoxContainer" node_paths=PackedStringArray("tree", "classBars", "commonBar", "goldLabel", "resetButton", "resetQuestion", "resetLabel", "upgradeQuestion", "upgradeHeading", "upgradeView", "upgradeButton")]
 size_flags_vertical = 3
 mouse_filter = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 script = ExtResource("2_screen")
 tree = NodePath("Sky/SkillTree")
 classBars = [NodePath("Side/Warrior"), NodePath("Side/Ranger"), NodePath("Side/Mage")]
@@ -34,6 +43,21 @@ theme_type_variation = &"SkillTreeBack"
 
 [node name="SkillTree" parent="Sky" instance=ExtResource("3_tree")]
 layout_mode = 2
+
+[node name="Over" type="Control" parent="Sky"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Fold" type="TextureRect" parent="Sky/Over"]
+layout_mode = 1
+anchors_preset = 9
+anchor_bottom = 1.0
+offset_left = 420.0
+offset_right = 560.0
+grow_vertical = 2
+mouse_filter = 2
+texture = SubResource("Texture_fold")
+expand_mode = 1
 
 [node name="Side" type="VBoxContainer" parent="."]
 layout_mode = 2

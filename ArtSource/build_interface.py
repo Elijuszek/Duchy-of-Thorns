@@ -87,7 +87,6 @@ def dull(): return material("Dull", (0.20, 0.19, 0.24), 0.5, 1.0, dark=0.8)
 def leather(): return material("Tooled", (0.052, 0.0175, 0.0065), 0.85)
 def tooling(): return material("Tooling", (0.080, 0.029, 0.0105), 0.62)
 def silver(): return material("Silver", (0.30, 0.31, 0.33), 0.42, 1.0, dark=0.9)
-def dark_silver(): return material("DarkSilver", (0.13, 0.135, 0.15), 0.5, 1.0, dark=0.9)
 
 
 # -------------------------------------------------------------------------------------------------------------- shapes
@@ -395,19 +394,6 @@ def joined(data, detail):
     return data
 
 
-def bookmark(chosen):
-    """A plate that sticks out from between the pages on the left. Its right end is under the frame of the book."""
-    def draw():
-        shape = [P(x, y)[:2] for x, y in ((W + 12, 4), (18, 4), (10, 9), (4, H / 2), (10, H - 9), (18, H - 4), (W + 12, H - 4))]
-        inner = [P(x, y)[:2] for x, y in ((W + 12, 10.5), (21, 10.5), (16, 13.5), (11.5, H / 2), (16, H - 13.5), (21, H - 10.5), (W + 12, H - 10.5))]
-        top, low = ((0.62, 0.35, 0.095), (0.30, 0.145, 0.030)) if chosen else ((0.235, 0.118, 0.036), (0.098, 0.046, 0.014))
-        plate(shape[::-1], 0.1, enamel("Mark", top, low, 0, True), 0.01)
-        metal = bright_gold() if chosen else old_gold()
-        tube([(x, y, 0.04) for x, y in shape], px(2.5), metal)
-        tube([(x, y, 0.02) for x, y in inner], px(0.7), metal)
-    return draw
-
-
 def hud_panel():
     plate(rounded(3, 9), 0.1, leather(), 0.01)
     line(rounded, 3.4, 9, 1.9, old_gold(), 0.05)
@@ -606,24 +592,23 @@ def slot_focus():
 
 
 def emblem(draw, size=0.62, x=0.0, y=0.0):
-    """A plate of tarnished silver with the shape of what belongs there beaten out of it."""
+    """A square drawn on the page of the book, with the shape of what belongs there in brown ink."""
     def inside():
-        plate(rounded(3, 7), 0.05, material("Plate", (0.085, 0.083, 0.082), 0.55, 1.0, dark=0.8), 0.01)
-        frame(rounded, 1.5, 8, 4.4, silver(), 0.0, 6)
-        line(rounded, 8.4, 5, 0.6, dark_silver(), 0.02)
-        for a in (0, 1):
-            for b in (0, 1):
-                ball(*P(W - 6 if a else 6, H - 6 if b else 6, 0.07), px(2.2), silver())
+        pen = material("Pen", (0.050, 0.022, 0.009), 0.9)
+        sepia = material("Sepia", (0.105, 0.052, 0.020), 0.85, dark=0.8, creases=True)
+        plate(rounded(4, 5), 0.03, material("Worn", (0.33, 0.205, 0.090), 0.9, vary=0.22, scale=3), 0.004)
+        line(rounded, 3.6, 5, 1.0, pen)
+        line(rounded, 7.6, 3, 0.4, pen, 0.01)
         before = set(bpy.context.scene.objects)
         with at(px(x), px(y), 0, 0, size):
             draw()
-        # One metal for all of it, and nearly flat.
+        # One colour for all of it, and nearly flat.
         flat = Matrix.Translation((0, 0, 0.05)) @ Matrix.Diagonal((1, 1, 0.30, 1))
         for obj in set(bpy.context.scene.objects) - before:
             obj.matrix_world = flat @ obj.matrix_world
             if obj.data.materials[0].name != "Dark":
                 obj.data.materials.clear()
-                obj.data.materials.append(silver())
+                obj.data.materials.append(sepia)
     return inside
 
 
@@ -700,8 +685,6 @@ PIECES = {
     "Buttons/SmallNormal": (96, 44, 4, 1.2, 0, button(old_gold, n(0.080, 0.030, 0.014), n(0.030, 0.012, 0.006), "Umber", plain=True)),
     "Buttons/SmallHover": (96, 44, 4, 1.2, 0.5, button(bright_gold, n(0.180, 0.060, 0.024), n(0.060, 0.022, 0.010), "UmberLit", "gold", True)),
     "Buttons/SmallPressed": (96, 44, 4, 1.2, 0.5, button(old_gold, n(0.026, 0.010, 0.005), n(0.085, 0.032, 0.014), "UmberIn", "fire", True)),
-    "Buttons/Bookmark": (160, 58, 4, 1.4, 0, bookmark(False)),
-    "Buttons/BookmarkChosen": (160, 58, 4, 1.4, 0, bookmark(True)),
     "Panels/HudPanel": (64, 48, 4, 1.2, 0, hud_panel),
     "Panels/InfoPanel": (96, 96, 4, 1.2, 0, info_panel),
     "Panels/Divider": (160, 16, 4, 1.0, 0, divider),

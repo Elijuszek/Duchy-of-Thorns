@@ -63,10 +63,13 @@ The damage of a weapon is multiplied with the melee, arrow or magic multiplier o
 
 ## The book
 
-`BookScreen` in `Scenes/UI/Book` is one window with a bookmark for each page: inventory, skills, map and quests. The last two are still empty.
+`BookScreen` in `Scenes/UI/Book` is an old book that lies open on the leather of the window, with a bookmark for each page: inventory, skills, map and quests. The last two are still empty.
 
 - A page inherits `BookPage`. It is made when it is opened for the first time, and is hidden while another one is open. `Refresh` is called every time it is opened, because another page may have changed something.
 - The keys of the inventory and the skills turn to their page, or close the book when it is already open. While a page asks something (`CloseQuestion`), the keys only close that question.
+- The book is one picture, `Sprites/UI/Book/Book.png`, made by `ArtSource/build_book.py`. What is on the pages lies in `Table/Pages`: 462 pixels on the left, 60 for the fold, 466 on the right. The places of the pages are written both in the script and in `BookScreen.tscn`, so change them together.
+- The pages have their own theme, `BookTheme.tres`: dark ink instead of light text with an outline. `LightLabel` is for text on something dark, such as a bar. Popups and questions aren't on the paper and keep the look of leather.
+- Text must stay on its page, also with a full bag and high levels. That is why the stats are a table, in which a long name goes on in the next line.
 - To add a page: make its scene, add it to `BookPageType`, and add the scene and a bookmark to `BookScreen.tscn`, all in the same order. To fill the map or the quests, change `MapPage.tscn` or `QuestsPage.tscn`.
 
 ## Blocking
@@ -478,7 +481,8 @@ Both are modelled and rendered in Blender by scripts, which need a few seconds f
 
 - `ArtSource/build_icons.py` makes `Sprites/UI/Icons`. An icon is a function that puts props together, such as `sword`, `flame` or `shield`. The items in `Icons/Items` are pictures of their real models, from `build_characters.py`, and are named after their file in `Data/Items`. So after changing a model, make its icon again.
 - The icons of the buildings are their pictures made smaller: `ArtSource/build_buildings.py -- Icons`. Those of the troops are pictures of their model in the game. Both are ordinary PNG files.
-- `ArtSource/build_interface.py` makes the buttons, panels, bars, joysticks and the frames of the skills: leather with embossed roses and vines, dark red enamel with gold engraving, and silver plates for the empty slots of the inventory. The frames of the skills stay night blue, like the sky behind them. The borders that the theme doesn't stretch are set in `MainTheme.tres`; keep decoration inside them.
+- `ArtSource/build_book.py` makes `Sprites/UI/Book`: the old book, its bookmarks and the drawings on its pages. `BOOK_TARGET` makes it write somewhere else, to try something. The large pictures are compressed for the graphics card (see their `.import`), because the book stays in memory.
+- `ArtSource/build_interface.py` makes the buttons, panels, bars, joysticks and the frames of the skills: leather with embossed roses and vines, dark red enamel with gold engraving, and squares in brown ink for the empty slots of the inventory. The frames of the skills stay night blue, like the sky behind them. The borders that the theme doesn't stretch are set in `MainTheme.tres`; keep decoration inside them.
 - `ScrollText`, `NodeRing`, `NodeGlow` and the shades are drawn by hand.
 
 A new SVG is first imported as an ordinary texture: change it to `DPITexture`, or it gets blurry.

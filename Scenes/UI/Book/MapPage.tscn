@@ -1,23 +1,56 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://Scenes/UI/Book/BookPage.cs" id="1_page"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Book/TitleLine.png" id="2_line"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Book/Compass.png" id="3_drawing"]
 
-[node name="MapPage" type="VBoxContainer"]
+[node name="MapPage" type="HBoxContainer"]
 size_flags_vertical = 3
 mouse_filter = 2
+theme_override_constants/separation = 60
 script = ExtResource("1_page")
 
-[node name="Name" type="Label" parent="."]
-custom_minimum_size = Vector2(0, 56)
+[node name="Left" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(462, 0)
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Name" type="Label" parent="Left"]
+custom_minimum_size = Vector2(0, 52)
 layout_mode = 2
 theme_type_variation = &"HeadingLabel"
 text = "Map"
+horizontal_alignment = 1
 vertical_alignment = 1
 
-[node name="Empty" type="Label" parent="."]
+[node name="Line" type="TextureRect" parent="Left"]
+custom_minimum_size = Vector2(300, 24)
 layout_mode = 2
-size_flags_vertical = 3
+size_flags_horizontal = 4
+mouse_filter = 2
+texture = ExtResource("2_line")
+expand_mode = 1
+
+[node name="Empty" type="Label" parent="Left"]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
 theme_type_variation = &"PopupLabel"
 text = "Nothing is drawn here yet."
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Right" type="VBoxContainer" parent="."]
+custom_minimum_size = Vector2(462, 0)
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Compass" type="TextureRect" parent="Right"]
+custom_minimum_size = Vector2(330, 330)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 6
+mouse_filter = 2
+texture = ExtResource("3_drawing")
+expand_mode = 1
+stretch_mode = 5
