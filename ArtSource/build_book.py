@@ -241,10 +241,7 @@ def wax_seal(x, y, r, z):
         puff([(math.cos(t) * px(edge(t)), math.sin(t) * px(edge(t))) for t in np.linspace(0, math.tau, 97)[:-1]], px(7), wax, (0, 0), 0, 0.32, both=False)
         tube([(math.cos(t) * px(r * 0.76), math.sin(t) * px(r * 0.76), px(6.6)) for t in np.linspace(0, math.tau, 73)], px(1.5), wax, 8)
         with at(0, 0, px(5.4), 12, px(r * 0.60)):
-            ui.rose(())
-    for obj in bpy.context.scene.objects:
-        if obj.type == "MESH" and obj.data.materials and obj.data.materials[0] and obj.data.materials[0].name.startswith("Rose"):
-            obj.data.materials[0] = wax
+            art.rose((), wax)
 
 
 def brass_corner(sx, sy):

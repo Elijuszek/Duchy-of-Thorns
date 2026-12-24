@@ -93,6 +93,13 @@ public enum DamageType
     MAGIC
 }
 
+/// <summary>Why a weapon can't attack now.</summary>
+public enum AttackProblem
+{
+    NO_ARROWS,
+    NO_MANA
+}
+
 public enum StatType
 {
     MAX_HEALTH,

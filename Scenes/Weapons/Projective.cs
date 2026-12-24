@@ -66,5 +66,5 @@ public partial class Projective : Weapon
         attackSound.Stop();
     }
 
-    public override bool CanAttack() => base.CanAttack() && Quiver is not { Count: 0 };
+    public override AttackProblem? Problem => Quiver is { Count: 0 } ? AttackProblem.NO_ARROWS : null;
 }

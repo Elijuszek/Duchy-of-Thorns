@@ -159,9 +159,12 @@ public partial class DefendWorld : World
         return clicked is not null;
     }
 
+    /// <summary>A wave has no time for the book, the traders or building.</summary>
+    protected override bool CanOpenScreen => base.CanOpenScreen && Phase == GamePhase.PEACE;
+
     public void OpenBuilding(BuildSite place)
     {
-        if (!CanOpenScreen || Phase != GamePhase.PEACE)
+        if (!CanOpenScreen)
         {
             return;
         }
@@ -274,6 +277,7 @@ public partial class DefendWorld : World
         city.SetPeaceful(peaceful);
         villagersManager.SetHiding(!peaceful);
         ambientMusic.SetPeaceful(peaceful);
+        gui.AllowBook(peaceful);
     }
 
     private void NewWave()

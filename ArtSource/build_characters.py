@@ -17,9 +17,13 @@ Characters face -Y in Blender, which is +Z in Godot.
 """
 import math
 import os
+import sys
 
 import bpy
 from mathutils import Euler, Matrix, Quaternion, Vector
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from rose import petals
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MODELS = os.path.join(os.path.dirname(HERE), "Models")
@@ -768,14 +772,20 @@ def gem(b, centre, size, color, metal=None):
     b.ball(centre, (size * 1.35, size, size), color, NONE, sides=6, rows=4)
 
 
-def small_rose(b, centre, size, petal, deep):
-    """A rose on both sides of a weapon."""
+def small_rose(b, centre, size, petal, deep, sides=(-1, 1)):
+    """A rose on both sides of a weapon, or on the front of a shield. Its petals are dark at the stem."""
     x, y, z = centre
-    for side in (-1, 1):
-        for k in range(5):
-            a = math.tau * k / 5
-            b.ball((x + side * size * 0.45, y + math.sin(a) * size * 0.62, z + math.cos(a) * size * 0.62), (size * 0.40, size * 0.50, size * 0.50), petal, NONE, sides=6, rows=4)
-        b.ball((x + side * size * 0.75, y, z), (size * 0.42, size * 0.42, size * 0.42), deep, NONE, sides=6, rows=4)
+    across, along = 4, 2
+    for side in sides:
+        for _, where in petals():
+            points = [where(i / across, j / along) for j in range(along + 1) for i in range(across + 1)]
+            row = [b.vert((x + side * size * (0.2 + up), y + u * size * 1.25, z + v * size * 1.25), NONE) for u, v, up in points]
+            for j in range(along):
+                for i in range(across):
+                    k = j * (across + 1) + i
+                    corners = (row[k], row[k + 1], row[k + across + 2], row[k + across + 1])
+                    b.face(corners if side > 0 else corners[::-1], petal if j else deep)
+        b.ball((x + side * size * 0.3, y, z), (size * 0.35, size * 0.5, size * 0.5), deep, NONE, sides=6, rows=4)
 
 
 def blade(b, sections, flat, edge, groove, groove_to):
@@ -1099,10 +1109,7 @@ def thorn_shield(b):
     for k in range(5):
         a = math.tau * (k + 0.5) / 5
         b.ball(centre + Vector((0.004, -math.cos(a) * 0.125, math.sin(a) * 0.125)), (0.012, 0.030, 0.030), GREEN, NONE, sides=6, rows=4)
-    for size, turn, lift, color in ((0.080, 0, 0, ROSE), (0.046, 0.6, 0.020, ROSE), (0.018, 0, 0.036, ROSE_DEEP)):
-        for k in range(5):
-            a = turn + math.tau * k / 5
-            b.ball(centre + Vector((-lift, -math.cos(a) * size, math.sin(a) * size)), (0.026, size * 0.62, size * 0.62), color, NONE, sides=8, rows=5)
+    small_rose(b, centre, 0.098, ROSE, ROSE_DEEP, (-1,))
 
 
 # The best of each kind has the colours of the Duchy: black steel with thorns and roses.

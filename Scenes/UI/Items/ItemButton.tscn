@@ -4,12 +4,13 @@
 [ext_resource type="Shader" path="res://Material/Shaders/Grey.gdshader" id="2_grey"]
 [ext_resource type="PackedScene" path="res://Scenes/UI/Items/DragPicture.tscn" id="3_drag"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Coin.svg" id="4_coin"]
+[ext_resource type="PackedScene" path="res://Scenes/UI/Items/DragPictureTouch.tscn" id="5_drag"]
 
 [sub_resource type="ShaderMaterial" id="Locked"]
 shader = ExtResource("2_grey")
 shader_parameter/brightness = 0.5
 
-[node name="ItemButton" type="Button" node_paths=PackedStringArray("itemIcon", "ghost", "corner", "coin")]
+[node name="ItemButton" type="Button" node_paths=PackedStringArray("itemIcon", "ghost", "corner", "coin", "target")]
 custom_minimum_size = Vector2(76, 76)
 offset_right = 76.0
 offset_bottom = 76.0
@@ -21,7 +22,9 @@ ghost = NodePath("Ghost")
 corner = NodePath("Corner/Text")
 coin = NodePath("Corner/Coin")
 lockedMaterial = SubResource("Locked")
+target = NodePath("Target")
 dragScene = ExtResource("3_drag")
+touchDragScene = ExtResource("5_drag")
 
 [node name="Ghost" type="TextureRect" parent="."]
 layout_mode = 1
@@ -48,6 +51,17 @@ grow_vertical = 2
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 5
+
+[node name="Target" type="Panel" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_type_variation = &"DropTarget"
 
 [node name="Corner" type="HBoxContainer" parent="."]
 layout_mode = 1

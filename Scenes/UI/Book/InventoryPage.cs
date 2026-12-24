@@ -114,6 +114,7 @@ public partial class InventoryPage : BookPage
     private IEnumerable<ItemAnswer> AnswersFor(ItemInfo item)
     {
         Inventory inventory = player.Inventory;
+        bool canWear = inventory.CanWear(item);
         if (item.IsPotion)
         {
             yield return new ItemAnswer("Drink", _ => inventory.Drink(item), inventory.CanDrink(item));
@@ -121,12 +122,12 @@ public partial class InventoryPage : BookPage
         else if (item.IsWeapon)
         {
             // Both can be weapons, so the player says which one to replace.
-            yield return new ItemAnswer("Primary", _ => inventory.Wear(item, ItemSlot.PRIMARY_WEAPON));
-            yield return new ItemAnswer("Secondary", _ => inventory.Wear(item, ItemSlot.SECONDARY_WEAPON));
+            yield return new ItemAnswer("Primary", _ => inventory.Wear(item, ItemSlot.PRIMARY_WEAPON), canWear);
+            yield return new ItemAnswer("Secondary", _ => inventory.Wear(item, ItemSlot.SECONDARY_WEAPON), canWear);
         }
         else
         {
-            yield return new ItemAnswer("Wear", _ => inventory.Wear(item, item.Slot));
+            yield return new ItemAnswer("Wear", _ => inventory.Wear(item, item.Slot), canWear);
         }
     }
 }

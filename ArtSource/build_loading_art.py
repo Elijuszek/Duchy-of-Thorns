@@ -24,6 +24,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, HERE)
 import build_characters as people
 from build_characters import Pose
+from rose import petals
 
 ROOT = os.path.dirname(HERE)
 OUT = os.path.join(ROOT, "Sprites", "UI", "Loading")
@@ -611,14 +612,18 @@ def tents(spots, cloths, seed=3):
 
 # --- Banners, fire, thorns and roses --------------------------------------------------------------------------
 
-def rose_shape(x, y):
-    """How much of a rose is at a point, from 0 to 1, and how light its petals are."""
-    r, a = np.hypot(x, y), np.arctan2(y, x)
-    outer = r < 0.80 + 0.13 * np.abs(np.cos(a * 2.5))
-    inner = r < 0.44 + 0.09 * np.abs(np.cos(a * 2.5 + 0.8))
-    line = np.abs(np.cos(a * 2.5)) < 0.10
-    light = np.where(inner, 1.0, np.where(line | (r < 0.50), 0.35, 0.75))
-    return outer, light, r < 0.17
+def stitch_rose(out, x, y, r):
+    """A rose on cloth, seen from above. Petals are dark at the stem and light at the lip, so each one shows on the next."""
+    height = np.full(out.shape[:2], -1.0)
+    for _, where in petals():
+        for j in range(61):
+            for i in range(141):
+                v = j / 60
+                across, along, up = where(i / 140, v)
+                column, row = round(x + across * r), round(y + along * r)
+                if up > height[row, column]:
+                    height[row, column] = up
+                    out[row, column, :3] = (0.95, 0.10, 0.07) if v > 0.93 else [c * (0.15 + 0.85 * v) for c in (0.72, 0.045, 0.04)]
 
 
 def banner_picture(name, field, other):
@@ -632,18 +637,12 @@ def banner_picture(name, field, other):
     leaf_angle = np.arctan2(y, x)
     leaves = (np.hypot(x, y) < 0.80) & (np.abs(np.cos(leaf_angle * 2.5 + 1.57)) > 0.90)
     out[leaves, :3] = (0.07, 0.24, 0.06)
-    rose, light, heart = rose_shape(x / 0.62, y / 0.62)
-    out[rose, :3] = (light[..., None] * np.array((0.72, 0.045, 0.04)))[rose]
-    out[heart_of(x, y), :3] = (0.85, 0.55, 0.12)
+    stitch_rose(out, wide / 2, tall * 0.56, 0.54 * wide / 2)
     image = bpy.data.images.new(name, wide, tall)
     out[..., :3] = np.clip(out[..., :3], 0, 1) ** (1 / 2.2)
     image.pixels.foreach_set(out.ravel())
     image.pack()
     return image
-
-
-def heart_of(x, y):
-    return np.hypot(x, y) < 0.10
 
 
 class Banners:

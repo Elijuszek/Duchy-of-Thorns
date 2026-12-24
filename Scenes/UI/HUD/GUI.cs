@@ -19,7 +19,7 @@ public partial class GUI : CanvasLayer
     [Export] private Label healthLabel = null!;
     [Export] private Label goldLabel = null!;
     [Export] private Sprite2D weaponIcon = null!;
-    [Export] private Label ammoLabel = null!;
+    [Export] private AmmoLabel ammoLabel = null!;
     [Export] private Button newWaveButton = null!;
     /// <summary>One for each road.</summary>
     [Export] private AttackArrow[] attackArrows = [];
@@ -42,7 +42,7 @@ public partial class GUI : CanvasLayer
     /// <summary>Everything that <see cref="inUse"/> takes the place of.</summary>
     [Export] private CanvasItem[] buttons = [];
     [Export] private InUse inUse = null!;
-    /// <summary>The buttons of the skill tree and the inventory. A thumb on the joystick would cover them where they are for keys.</summary>
+    /// <summary>The buttons of the skill tree and the inventory, only there while the book can be opened. A thumb on the joystick would cover them where they are for keys.</summary>
     [Export] private Control screens = null!;
     [Export] private Control screensForTouch = null!;
     [Export] private Control screensForKeys = null!;
@@ -63,6 +63,12 @@ public partial class GUI : CanvasLayer
     /// <summary>True while a trader is near.</summary>
     private bool canTalk;
     private bool canBuild;
+    /// <summary>False in a wave.</summary>
+    private bool isBookAllowed = true;
+    private AttackProblem lastProblem;
+    /// <summary>When the player can be told the same problem again, in milliseconds.</summary>
+    private ulong nextProblemTime;
+    private const ulong ProblemPause = 3000;
     private int shownMana = -1;
     private float shownHealth;
 
@@ -94,6 +100,7 @@ public partial class GUI : CanvasLayer
         {
             button.Visible = Controls.ShowsButtons;
         }
+        screens.Visible = Controls.ShowsButtons && isBookAllowed;
         inUse.Visible = !Controls.ShowsButtons;
         ShowOffers();
     }
@@ -237,6 +244,7 @@ public partial class GUI : CanvasLayer
         player.WeaponsManager.WeaponChanged += SetWeapon;
         player.Quiver.Changed += ShowAmmo;
         player.Inventory.Found += ShowFound;
+        player.CouldNotAttack += ShowProblem;
         healthPotionButton.SetPlayer(player);
         manaPotionButton.SetPlayer(player);
         ShowAmmo();
@@ -248,6 +256,13 @@ public partial class GUI : CanvasLayer
         canTalk = talk;
         canBuild = build;
         ShowOffers();
+    }
+
+    /// <summary>Shows or hides the buttons that open the book.</summary>
+    public void AllowBook(bool allowed)
+    {
+        isBookAllowed = allowed;
+        ShowControls();
     }
 
     private void ShowOffers()
@@ -342,6 +357,27 @@ public partial class GUI : CanvasLayer
         Notify($"{name} level {level}", "New skill points");
     }
 
+    /// <summary>Tells why there was no attack. The player tries again and again while the button is held, so not every time.</summary>
+    private void ShowProblem(AttackProblem problem)
+    {
+        ulong now = Time.GetTicksMsec();
+        if (problem == lastProblem && now < nextProblemTime)
+        {
+            return;
+        }
+        lastProblem = problem;
+        nextProblemTime = now + ProblemPause;
+        switch (problem)
+        {
+            case AttackProblem.NO_ARROWS:
+                Notify("No arrows left", "Buy more from the bowmaster");
+                break;
+            case AttackProblem.NO_MANA:
+                Notify("Not enough mana", "It comes back by itself, or with a potion");
+                break;
+        }
+    }
+
     private void ShowFound(ItemInfo item) => Notify(item.Name, "Found, and put in your bag");
 
     /// <summary>Tells for some seconds what happened.</summary>
@@ -384,7 +420,16 @@ public partial class GUI : CanvasLayer
     private void ShowHealthText(float health) =>
         healthLabel.Text = string.Create(CultureInfo.InvariantCulture, $"{Mathf.CeilToInt(Mathf.Max(health, 0))}/{healthBar.MaxValue:0}");
     private void ShowGold(int gold) => goldLabel.Text = gold.ToString(CultureInfo.InvariantCulture);
-    private void ShowAmmo() => ammoLabel.Text = player!.Quiver.Count.ToString(CultureInfo.InvariantCulture);
+
+    private void ShowAmmo()
+    {
+        int before = ammoLabel.Count;
+        ammoLabel.Count = player!.Quiver.Count;
+        if (ammoLabel.Count == 0 && before > 0 && ammoLabel.Visible)
+        {
+            ShowProblem(AttackProblem.NO_ARROWS);
+        }
+    }
 
     private void AttackJoystickPressed() => player?.StartAttack();
     private void AttackJoystickReleased() => player?.ReleaseAttack();

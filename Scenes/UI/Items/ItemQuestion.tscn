@@ -78,6 +78,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 text = "Buy and wear"
 
+[node name="GoBack" type="Button" parent="Root/Center/Panel/Rows/Content/Answers" index="2"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Go back"
+
 [node name="Corner" parent="Root/Center/Panel" index="1"]
 visible = true
 
@@ -86,5 +91,7 @@ visible = true
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/Answer1" to="." method="AnswerPressed" binds= [0]]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/Answer2" to="Click" method="play"]
 [connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/Answer2" to="." method="AnswerPressed" binds= [1]]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/GoBack" to="Click" method="play"]
+[connection signal="pressed" from="Root/Center/Panel/Rows/Content/Answers/GoBack" to="." method="hide"]
 [connection signal="pressed" from="Root/Center/Panel/Corner/BackButton" to="Click" method="play"]
 [connection signal="pressed" from="Root/Center/Panel/Corner/BackButton" to="." method="hide"]

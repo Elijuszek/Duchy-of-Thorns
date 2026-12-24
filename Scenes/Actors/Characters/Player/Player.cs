@@ -25,6 +25,8 @@ public partial class Player : Actor
     /// <summary>Raised when experience was gained, and separately when that gave a class level.</summary>
     public event Action? ExperienceChanged;
     public event Action<string, int>? LeveledUp;
+    /// <summary>Raised when the player tries to attack with a weapon that misses something. Again and again while the attack is held.</summary>
+    public event Action<AttackProblem>? CouldNotAttack;
 
     public PlayerProgress Progress { get; private set; } = new();
     public PlayerSkills Skills { get; }
@@ -452,6 +454,10 @@ public partial class Player : Actor
         if (WeaponsManager.Attack())
         {
             character.PlayAttack(WeaponsManager.CurrentWeapon.AttackSeconds);
+        }
+        else if (WeaponsManager.CurrentWeapon is { IsAttacking: false, Problem: AttackProblem problem })
+        {
+            CouldNotAttack?.Invoke(problem);
         }
     }
 

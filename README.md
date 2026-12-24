@@ -50,14 +50,16 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 An `ItemInfo` in `Data/Items` is something to wear, a potion, or a bundle of arrows. `Slot` says where it goes, `Quality` (1 to 5) gives the colour of its frame, and `Branch` with `RequiredLevel` the class level it needs; without a branch that is the common level. A weapon has a `WeaponScene`, shared by all qualities of its kind, and `Model`, `Icon` and `Damage` in the item replace those of the scene. A weapon can go in the primary or the secondary slot.
 
 - `Player.Inventory` does everything with items: wear, take off, drink, buy, sell and pick up. `MissingFor` gives the class level that is still needed, as text, and `MostToBuy` how many the player can buy with their level, gold and room. `Player.Equip` only puts something on, without the bag; use it for tests.
-- `Player.Quiver` holds the arrows for every bow, at most 100. Troops have no quiver and never run out.
+- `Player.Quiver` holds the arrows for every bow, at most 100. Troops have no quiver and never run out. An `AmmoLabel` shows how many are left: yellow from `Quiver.Few`, red from `VeryFew`. When a weapon can't shoot, `Weapon.Problem` says why, the player raises `CouldNotAttack`, and the HUD tells it, at most once in 3 seconds for the same problem.
 - A `ShopInfo` in `Data/Shops` lists what a trader sells: `Supplies` on top, and `Items` in rows of five, so put the five qualities of a kind together. Selling gives 40% of the price.
 - **Traders** are the children of `Traders` in `DefendWorld`. Each has a look and a `Home`: the plot of the building they live in. That building says what they sell (`Shop` in its `BuildingInfo`), and its level says up to which quality (`GoodsQuality`). Better goods are grey, and their description says which level of the building they need. The player can only talk to them inside, so in peace. Close to one, or with the mouse on them, their name shows. F opens the shop, and so does a double click. On a touch screen there is a button; for keyboard and mouse it can be turned on in the settings.
 - **Drops:** a `TroopInfo` with `DropChance` and `Drops` sometimes leaves an item. The more expensive, the rarer. What is still on the ground after a wave is given to the player.
 
 The damage of a weapon is multiplied with the melee, arrow or magic multiplier of who holds it (`Weapon.AttackDamage`). That result is the attack damage in the inventory; the damage in the description of an item is without it.
 
-`InventoryPage` (in the book) and `ShopScreen` are built from the parts in `Scenes/UI/Items`. An `ItemButton` can be dragged to any `ItemButton` or `ItemGrid` whose `Accepts` says yes. In a shop that buys or sells one; a click asks first, with a slider for things that stack. What the player can't buy is grey and disabled.
+`InventoryPage` (in the book) and `ShopScreen` are built from the parts in `Scenes/UI/Items`. An `ItemButton` can be dragged to any `ItemButton` or `ItemGrid` whose `Accepts` says yes. In a shop that buys or sells one; a click asks first, with a slider for things that stack. What the player can't wear or buy yet is grey (the variations `ItemCommonLocked` and so on), but it opens too: the window says what is missing, and that answer is grey. Every window has a "Go back".
+
+While something is dragged, its own place fades and every place that takes it gets a golden frame (`DropTarget`). For a finger the picture is larger and hangs above it: `DragPictureTouch.tscn`.
 
 The bag is sorted by `ItemKind` until the player moves something. From then on every item keeps its own place (`PlayerProgress.BagPlaces`, which is saved), and something new takes the first free one. `Inventory.Bag` gives what lies in each place, with null for an empty one. Dropping an item on another swaps them, also between the bag and the character when both fit.
 
@@ -72,10 +74,11 @@ The bag is sorted by `ItemKind` until the player moves something. From then on e
 - A page inherits `BookPage`. It is made when it is opened for the first time, and is hidden while another one is open. `Refresh` is called every time it is opened, because another page may have changed something.
 - Every page has a key (`InputActions.BookPages`): I, K, M, and J for the quests. It turns to the page, or closes the book when that page is already open. While a page asks something (`CloseQuestion`), the keys only close that question.
 - The book is one picture, `Sprites/UI/Book/Book.png`, made by `ArtSource/build_book.py`. What is on the pages lies in `Table/Pages`: 488 pixels on the left, 60 for the fold, 492 on the right. The places of the pages are written both in the script and in `BookScreen.tscn`, so change them together.
-- Only the icon of a `Bookmark` sticks out. The name slides out under the mouse, or while a finger presses it. It may cover the frame of the window, but has to stay on the screen: at 16:9 there is room for a name as long as "Inventory".
+- Only the icon of a `Bookmark` sticks out. The name slides out under the mouse, or while a finger presses it. It may cover the frame of the window, but has to stay on the screen: at 16:9 there is room for a name as long as "Inventory". On a touch screen the bookmarks are larger and stick out further (`touchPlace` and `touchIcon`, in the scenes).
 - The map of stars fills both pages, without the fold. `Paper.gdshader` draws the worn edges of the paper from `Book.png` over it, so it looks painted on the pages. The mist is a picture that ends; behind it is `Night`, in the colour that the mist fades to, and the stars go on everywhere. The levels lie over the right side; `SkillTree` keeps what it looks at in the middle of the rest (`covered`).
 - The popup of the book is small, through `SmallTheme.tres`. The popups of the shops and the buildings keep their size.
 - The pages have their own theme, `BookTheme.tres`: dark and slightly bolder ink instead of light text with an outline. `LightLabel` is for text on something dark, such as a bar. Popups and questions aren't on the paper and keep the look of leather.
+- The book only opens in peace. `DefendWorld.CanOpenScreen` stops its keys in a wave, and `GUI.AllowBook` hides its buttons.
 - Text must stay on its page, also with a full bag and high levels. That is why the stats are a table, in which a long name goes on in the next line.
 - To add a page: make its scene, add it to `BookPageType`, and add the scene and a bookmark with an icon to `BookScreen.tscn`, all in the same order. To fill the map or the quests, change `MapPage.tscn` or `QuestsPage.tscn`.
 
@@ -87,7 +90,7 @@ A shield is an item with `Block`: the share of a hit from the front that it stop
 
 `Controls` knows whether the player uses touch or keyboard and mouse, and tells the HUD when that changes. The keys are input actions in the project settings; changed ones are saved in `user://settings.cfg`. To make a new action changeable, add it to `rebindable` in `Controls`, and a `KeyButton` for it to the Controls tab of `SettingsScreen`. An action can have more keys, such as Escape and P for pause; the player changes the first. A window that can be closed asks `InputActions.GoesBack`, which is Backspace or the pause key. Godot also makes a mouse click of every touch, so ignore mouse events whose device is `DeviceIdEmulation`.
 
-With keyboard and mouse, the player can turn the buttons of the HUD off (`Controls.ShowsButtons`). `InUse` then shows only the chosen skill, the weapon and the potions. A new HUD button that should go away too belongs in `buttons` of `GUI`.
+With keyboard and mouse, the player can turn the buttons of the HUD off (`Controls.ShowsButtons`). `InUse` then shows only the chosen skill, the weapon and the potions. A new HUD button that should go away too belongs in `buttons` of `GUI`; the two of the book are apart, because they are also away in a wave.
 
 ## Troops
 
@@ -470,7 +473,7 @@ A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it need
 # UI
 ______________________
 
-Everything is in `Scenes/UI`, with its textures in `Sprites/UI`. Menus inherit `Components/ModalScreen.tscn`, which also has their click sound and, in its `Corner`, a button to go back that a scene can switch on. Other windows use `Components/BackButton.tscn`; there is no button with the word "Close". The buttons of the title screen are `Components/SheathButton.tscn`, with a sword that comes out; connect what they do to `Drawn` instead of `pressed`, or the next screen covers it. Only the title screen has its own structure. Round touch buttons inherit `HUD/HudButton.tscn`.
+Everything is in `Scenes/UI`, with its textures in `Sprites/UI`. Menus inherit `Components/ModalScreen.tscn`, which also has their click sound and, in its `Corner`, a button to go back that a scene can switch on. Other windows use `Components/BackButton.tscn`; there is no button with the word "Close". On a touch screen it is drawn larger around its middle (`BackButtonTouch` in the theme), so no window moves. The buttons of the title screen are `Components/SheathButton.tscn`, with a sword that comes out; connect what they do to `Drawn` instead of `pressed`, or the next screen covers it. Only the title screen has its own structure. Round touch buttons inherit `HUD/HudButton.tscn`.
 
 1. **Looks live in the theme.** Colours, fonts and styles go in `Theme/MainTheme.tres`, the project theme. Scenes choose a theme type variation (such as `HeadingLabel`) instead of overriding styles. Spacing overrides on containers are fine.
 2. **Layout uses anchors and containers**, never fixed screen coordinates.
@@ -486,6 +489,7 @@ UI textures are SVGs drawn at their size on a 1280 x 720 screen, and imported as
 
 Both are modelled and rendered in Blender by scripts, which need a few seconds for each. The SVG files have the picture inside, so they work like drawn ones. Their first lines say how to make one again.
 
+- **Roses:** the petals of every red rose come from `ArtSource/rose.py`: in the icons and frames (`rose` in `build_icons.py`), on weapons and on the banners of the loading screen. The roses pressed into leather and printed on paper are flat and have a shape of their own.
 - `ArtSource/build_icons.py` makes `Sprites/UI/Icons`. An icon is a function that puts props together, such as `sword`, `flame` or `shield`. The items in `Icons/Items` are pictures of their real models, from `build_characters.py`, and are named after their file in `Data/Items`. So after changing a model, make its icon again.
 - The icons of the buildings are their pictures made smaller: `ArtSource/build_buildings.py -- Icons`. Those of the troops are pictures of their model in the game. Both are ordinary PNG files.
 - `ArtSource/build_book.py` makes `Sprites/UI/Book`: the old book, its bookmarks and the drawings on its pages. `BOOK_TARGET` makes it write somewhere else, to try something. The large pictures are compressed for the graphics card (see their `.import`), because the book stays in memory.

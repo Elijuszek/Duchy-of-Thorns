@@ -2,6 +2,7 @@
 
 [ext_resource type="PackedScene" uid="uid://bq3b7t5qmb2g7" path="res://Scenes/UI/HUD/HudButton.tscn" id="1_hudbutto"]
 [ext_resource type="Texture2D" uid="uid://hrotqimbq5cb" path="res://Sprites/UI/Icons/Fist.svg" id="2_fist"]
+[ext_resource type="Script" path="res://Scenes/UI/HUD/AmmoLabel.cs" id="3_ammo"]
 
 [node name="WeaponButton" unique_id=1301420880 instance=ExtResource("1_hudbutto")]
 
@@ -17,3 +18,4 @@ theme_type_variation = &"NumberLabel"
 text = "12"
 horizontal_alignment = 2
 vertical_alignment = 1
+script = ExtResource("3_ammo")

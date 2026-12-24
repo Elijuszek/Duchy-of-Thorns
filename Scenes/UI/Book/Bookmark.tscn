@@ -15,6 +15,8 @@ title = "Map"
 picture = ExtResource("2_map")
 iconRect = NodePath("Icon")
 titleLabel = NodePath("Title")
+touchPlace = Rect2(0, 0, 168, 72)
+touchIcon = Rect2(9, 14, 57, 44)
 
 [node name="Icon" type="TextureRect" parent="."]
 layout_mode = 1

@@ -58,7 +58,10 @@ public partial class Weapon : Node2D
         team = wielder.Team;
     }
 
-    public virtual bool CanAttack() => !IsAttacking && attackCooldown.IsStopped();
+    /// <summary>What is missing for an attack; null when nothing is.</summary>
+    public virtual AttackProblem? Problem => null;
+
+    public bool CanAttack() => !IsAttacking && attackCooldown.IsStopped() && Problem is null;
 
     public virtual void Attack()
     {

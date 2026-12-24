@@ -108,18 +108,20 @@ public partial class ShopScreen : CanvasLayer
         click.Play();
         Inventory inventory = player.Inventory;
         InfoContent content = Describe(item);
+        // Only what can be worn can be bought.
+        bool canBuy = IsSold(item) && inventory.CanBuy(item);
         if (item.Slot == ItemSlot.NONE)
         {
-            question.Ask(content, inventory.MostToBuy(item), Math.Max(item.Arrows, 1), new ItemAnswer("Buy", count => Buy(item, count)));
+            question.Ask(content, inventory.MostToBuy(item), Math.Max(item.Arrows, 1), new ItemAnswer("Buy", count => Buy(item, count), canBuy));
             return;
         }
         // Nobody needs two of the same sword.
-        question.Ask(content, new ItemAnswer("Buy", _ => Buy(item, 1)), new ItemAnswer("Buy and wear", _ =>
+        question.Ask(content, new ItemAnswer("Buy", _ => Buy(item, 1), canBuy), new ItemAnswer("Buy and wear", _ =>
         {
             ItemSlot slot = inventory.SlotFor(item);
             Buy(item, 1);
             inventory.Wear(item, slot);
-        }));
+        }, canBuy));
     }
 
     private void Buy(ItemInfo item, int count)

@@ -9,6 +9,9 @@ public partial class ItemButton : Button
     private static readonly StringName emptyFrame = "ItemEmpty";
     /// <summary>In the theme, for each quality.</summary>
     private static readonly StringName[] frames = ["ItemCommon", "ItemFine", "ItemSuperior", "ItemMaster", "ItemLegendary"];
+    private static readonly StringName[] lockedFrames = ["ItemCommonLocked", "ItemFineLocked", "ItemSuperiorLocked", "ItemMasterLocked", "ItemLegendaryLocked"];
+    /// <summary>What is left of it here while it is dragged.</summary>
+    private static readonly Color dragged = new(1, 1, 1, 0.35f);
 
     /// <summary>Not "icon": every button of Godot has that already.</summary>
     [Export] private TextureRect itemIcon = null!;
@@ -20,13 +23,17 @@ public partial class ItemButton : Button
     [Export] private CanvasItem coin = null!;
     /// <summary>Takes the colour out of something the player can't have yet.</summary>
     [Export] private Material lockedMaterial = null!;
-    /// <summary>What hangs on the mouse or finger. Its first child is the picture.</summary>
+    /// <summary>A frame, shown while something is dragged that can be dropped here.</summary>
+    [Export] private CanvasItem target = null!;
+    /// <summary>What hangs on the mouse. Its first child is the picture.</summary>
     [Export] private PackedScene dragScene = null!;
+    /// <summary>The same for a finger, which would cover it: larger, and above the finger.</summary>
+    [Export] private PackedScene touchDragScene = null!;
     /// <summary>For a button on the character.</summary>
     [Export] public ItemSlot Slot { get; private set; }
 
     public ItemInfo? Item { get; private set; }
-    /// <summary>The player can't have or wear it yet.</summary>
+    /// <summary>The player can't have or wear it yet. It is grey, but can be pressed to see what is missing.</summary>
     public bool Locked { get; private set; }
     /// <summary>For a grid in which the player can move things.</summary>
     public bool DragsLocked { get; set; }
@@ -50,6 +57,21 @@ public partial class ItemButton : Button
 
     public override void _Ready() => ghost.Texture = ghostIcon;
 
+    /// <summary>Godot tells everybody when a drag begins and ends, also when it is cancelled.</summary>
+    public override void _Notification(int what)
+    {
+        if (what == NotificationDragBegin && GetViewport().GuiGetDragData().AsGodotObject() is ItemButton from)
+        {
+            Modulate = from == this ? dragged : Colors.White;
+            target.Visible = from != this && Accepts?.Invoke(from) == true;
+        }
+        else if (what == NotificationDragEnd)
+        {
+            Modulate = Colors.White;
+            target.Hide();
+        }
+    }
+
     /// <summary>Shows an empty place without an item.</summary>
     public void ShowItem(ItemEntry? entry)
     {
@@ -60,8 +82,8 @@ public partial class ItemButton : Button
         ghost.Visible = Item is null;
         corner.Text = entry?.Text ?? "";
         coin.Visible = entry is { IsPrice: true };
-        ThemeTypeVariation = Item is null ? emptyFrame : frames[Item.Quality - 1];
-        Disabled = Item is null || Locked;
+        ThemeTypeVariation = Item is null ? emptyFrame : (Locked ? lockedFrames : frames)[Item.Quality - 1];
+        Disabled = Item is null;
         FocusMode = Disabled ? FocusModeEnum.None : FocusModeEnum.All;
     }
 
@@ -74,7 +96,7 @@ public partial class ItemButton : Button
         {
             return default;
         }
-        Control picture = dragScene.Instantiate<Control>();
+        Control picture = (Controls.UsesTouch ? touchDragScene : dragScene).Instantiate<Control>();
         picture.GetChild<TextureRect>(0).Texture = Item.Icon;
         SetDragPreview(picture);
         return this;

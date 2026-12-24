@@ -285,44 +285,30 @@ BAND = 24  # How wide the frame of the main panel is.
 STEP = PATTERN / 5  # Its carving repeats after this.
 
 
-def petal(turn, start, long, wide, low, high, curl, mat, rim):
-    """A petal that stands in a ring around the heart of a rose: it rises from the middle and bends outwards at its lip."""
-    def where(u, v):
-        side = (u - 0.5) * 2
-        out = start + long * v * (1 - 0.16 * side * side)
-        way = side * wide * math.sin(math.pi * (0.20 + 0.42 * v)) / max(out, 0.12)
-        up = low + (high - low) * math.sin(min(v * 1.25, 1) * math.pi / 2) - curl * max(v - 0.72, 0) ** 2 * 9
-        # One side lies over the next petal, the other under the one before.
-        return out * math.cos(turn + way), out * math.sin(turn + way), up + 0.05 * side + 0.03 * side * side
-    art.grid(where, 22, 14, mat, angle=60)
-    tube([Vector(where(k / 22, 1.0)) for k in range(23)], lambda t: 0.024 * math.sin(math.pi * (0.06 + 0.88 * t)), rim, 6)
+def laurel(place, turn, half, step, leaves, metal=None):
+    """A branch that winds along a groove. place(along, aside, z) is a point in it, counted in pixels from its middle, and
+    turn(along) its direction. half: how far the branch goes to both sides. leaves: how many, at both sides in turn."""
+    tube([place(u, 1.5 * math.sin(math.tau * u / step), 0.08) for u in range(-int(half), int(half) + 1)], px(0.62), bright_gold(), 6)
+    for k in range(leaves):
+        u, up = (k - (leaves - 1) / 2) * step / 2, 1 if (k - leaves // 2) % 2 else -1
+        with at(*place(u, up * 1.1, 0.09), turn(u) + up * 32):
+            puff([(px(2.0) * a, px(5.2) * b) for a, b in ((0, 1), (0.7, 0.35), (0.85, -0.2), (0.5, -0.8), (0, -1), (-0.5, -0.8), (-0.85, -0.2), (-0.7, 0.35))], px(2.2), metal or old_gold(), (0, 0), ridge=True)
 
 
-def rose(leaves=(100, 205, 330)):
-    """A rose in bloom, seen from above: rings of petals that lie over each other, around a heart that is still closed."""
-    shade = lambda k, c: material(f"Rose {k}", c, 0.62, coat=0.12, dark=0.94, creases=True)
-    rings = ((5, 0.50, 0.50, 0.50, 0.00, 0.30, 0.55, (0.33, 0.002, 0.010)), (5, 0.32, 0.46, 0.42, 0.14, 0.50, 0.42, (0.40, 0.003, 0.012)),
-             (4, 0.17, 0.38, 0.34, 0.30, 0.68, 0.26, (0.34, 0.002, 0.010)), (3, 0.06, 0.24, 0.24, 0.46, 0.82, 0.10, (0.24, 0.001, 0.007)))
-    for degrees in leaves:
-        a = math.radians(degrees)
-        with at(math.cos(a) * 1.02, math.sin(a) * 1.02, -0.02, degrees - 90, 0.44):
-            puff([(0, 1.1), (0.30, 0.55), (0.44, 0.05), (0.30, -0.6), (0, -1), (-0.30, -0.6), (-0.44, 0.05), (-0.30, 0.55)], 0.22, leaf(), (0, 0), ridge=True)
-    ball(0, 0, 0.0, 0.52, shade("deep", (0.10, 0.001, 0.004)), 0.5)
-    for ring, (count, start, long, wide, low, high, curl, colour) in enumerate(rings):
-        rim = material(f"Rose rim {ring}", tuple(min(c * 1.9 + 0.02, 1) for c in colour), 0.5, coat=0.2)
-        for k in range(count):
-            petal(k * math.tau / count + ring * 0.68 + 0.3, start, long, wide, low, high, curl, shade(ring, colour), rim)
-    # The heart: a petal rolled up.
-    tube([(math.cos(t * 9.5) * 0.115 * (1 - t), math.sin(t * 9.5) * 0.115 * (1 - t), 0.84 + 0.05 * t) for t in (k / 40 for k in range(41))], 0.028, material("Rose rim 1", (0.9, 0.05, 0.06), 0.5), 6)
+def carved_ring(r, metal):
+    """The band of the windows, bent into a ring around the middle. r: its outer rail."""
+    circle = lambda size: [(px(size) * math.cos(a), px(size) * math.sin(a)) for a in (k * math.tau / 96 for k in range(96))]
+    plate(circle(r - 0.5), 0.02, dark_wood(), 0.004, [circle(r - 15)[::-1]], 0.06)
+    for inset, thin, z in ((0, 3.0, 0.06), (4.0, 0.8, 0.10), (11.4, 0.8, 0.10), (15.2, 2.1, 0.08)):
+        ring(r - inset, thin, metal, z)
+    middle = r - 7.7
+    around = math.tau * middle
+    waves = round(around / STEP)
 
-
-def acanthus(x, y, turn, long, wide, z=0.10, metal=None):
-    """A carved leaf with lobes and a rib, from its stem at x, y. turn: 0 is up, and it goes against the clock."""
-    lobes = [(0.0, 0.10), (0.16, 0.30), (0.10, 0.34), (0.34, 0.50), (0.24, 0.52), (0.40, 0.72), (0.26, 0.72), (0.24, 0.86), (0.0, 1.0)]
-    outline = [(-u * wide, v) for u, v in lobes[:-1]] + [(u * wide, v) for u, v in lobes[::-1]]
-    with at(*P(x, y, z), turn, px(long)):
-        puff(outline[::-1], 0.20, metal or old_gold(), (0, 0.5), power=0.8)
-        tube([(0, 0.0, 0.10), (0, 0.45, 0.24), (0, 0.95, 0.06)], lambda t: 0.055 * (1 - 0.7 * t), metal or old_gold(), 6)
+    def place(along, aside, z):
+        a = along / middle
+        return px(middle + aside) * math.cos(a), px(middle + aside) * math.sin(a), z + 0.01
+    laurel(place, lambda along: math.degrees(along / middle), around / 2, around / waves, waves * 2, metal)
 
 
 def carved_band():
@@ -332,20 +318,13 @@ def carved_band():
         line(rounded, inset, radius, thin, old_gold(), z)
     middle = BAND / 2 + 2.1
     for side in range(4):
-        long, deep = (W, H) if side % 2 == 0 else (H, W)
+        long = W if side % 2 == 0 else H
 
-        def place(along, down, z=0.08):
+        def place(along, aside, z):
+            along, down = along + long / 2, aside + middle
             x, y = (along, down) if side == 0 else (W - down, along) if side == 1 else (W - along, H - down) if side == 2 else (down, H - along)
             return P(x, y, z)
-        wave = lambda u: math.sin(math.tau * (u - long / 2) / STEP)
-        path = [place(u, middle + 1.5 * wave(u)) for u in range(26, long - 25)]
-        tube(path, px(0.62), bright_gold(), 6)
-        for k in range(-20, 21):
-            u = long / 2 + (k + 0.5) * STEP / 2
-            if 30 < u < long - 30:
-                up = 1 if k % 2 else -1
-                with at(*place(u, middle + up * 1.1, 0.09), -90 * side - 90 + up * 32):
-                    puff([(px(2.0) * a, px(5.2) * b) for a, b in ((0, 1), (0.7, 0.35), (0.85, -0.2), (0.5, -0.8), (0, -1), (-0.5, -0.8), (-0.85, -0.2), (-0.7, 0.35))], px(2.2), old_gold(), (0, 0), ridge=True)
+        laurel(place, lambda along: -90 * side - 90, long / 2 - 26, STEP, 2 * int((long / 2 - 30) / (STEP / 2) + 0.5))
 
 
 def main_panel():
@@ -358,9 +337,9 @@ def main_panel():
                 # Leaves of gold hold the rose, and cover where the branches of two sides meet.
                 for turn, long, wide in ((-90, 50, 0.52), (180, 50, 0.52), (-135, 37, 0.86), (-106, 40, 0.5), (-164, 40, 0.5)):
                     a = math.radians(turn + 90)
-                    acanthus(18 + math.cos(a) * 6, 18 - math.sin(a) * 6, turn, long - 6, wide, 0.11 if turn in (-90, 180) else 0.09)
+                    art.acanthus(*P(18 + math.cos(a) * 6, 18 - math.sin(a) * 6, 0.11 if turn in (-90, 180) else 0.09), turn, px(long - 6), wide, old_gold())
                 with at(*P(19.5, 19.5, 0.17), sx * 40 + sy * 75, px(17.5)):
-                    rose(())
+                    art.rose(())
 
 
 @contextmanager
@@ -409,7 +388,7 @@ def info_panel():
         for sy in (0, 1):
             with corner(sx, sy):
                 for turn, long, wide in ((-90, 25, 0.44), (180, 25, 0.44), (-135, 19, 0.72)):
-                    acanthus(9, 9, turn, long, wide, 0.08)
+                    art.acanthus(*P(9, 9, 0.08), turn, px(long), wide, old_gold())
                 ball(*P(9, 9, 0.12), px(4.2), old_gold())
 
 
@@ -504,9 +483,7 @@ def hud_selected():
 def joystick_base(metal, lit, clear):
     def draw():
         plate([(px(90) * math.cos(a), px(90) * math.sin(a)) for a in (k * math.tau / 96 for k in range(96))], 0.05, enamel(f"Base{clear}", (0.070, 0.032, 0.017), (0.026, 0.011, 0.007), clear, True), 0.01)
-        ring(91, 2.4, metal(), 0.05)
-        ring(76, 0.8, metal(), 0.05)
-        ticks(77, 80, 72, 0.5, metal(), 0.05, 6, 6)
+        carved_ring(92, metal())
         with at(0, 0, 0.05):
             art.thorn_ring(px(66), 9, px(1.3), 30, 0.0, mat=None)
         for k in range(4):
@@ -526,7 +503,7 @@ def joystick_tip(metal, lit):
         ring(42, 3.4, metal(), 0.06)
         ring(34, 0.8, light(lit, 2.4) if lit else metal(), 0.16)
         ticks(35, 38, 36, 0.5, metal(), 0.14)
-        with at(0, 0, 0.30, 0, px(19)):
+        with at(0, 0, 0.20, 0, px(21)):
             art.rose()
     return draw
 
@@ -649,7 +626,7 @@ def check(chosen):
         plate(rounded(3, 5), 0.05, enamel("Well", (0.010, 0.0045, 0.003), (0.045, 0.021, 0.012), 0.0, True), 0.01)
         frame(rounded, 1.6, 6, 3.4, old_gold(), 0.0, 4.6)
         if chosen:
-            rose_at(W / 2, H / 2, 12.5, 0.12)
+            rose_at(W / 2, H / 2, 9.5, 0.12)
     return draw
 
 

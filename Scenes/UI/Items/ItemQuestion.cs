@@ -5,6 +5,7 @@ public sealed record ItemAnswer(string Text, Action<int> Do, bool Enabled = true
 
 /// <summary>
 /// Shows an item with everything that can be done with it, and lets the player choose how many when there can be more than one.
+/// There is always a way back, also when nothing can be done yet.
 /// </summary>
 public partial class ItemQuestion : CanvasLayer
 {
@@ -32,7 +33,7 @@ public partial class ItemQuestion : CanvasLayer
         amount.Visible = most > 1;
         // The total is next to the slider then.
         view.Fill(amount.Visible ? content with { Price = 0 } : content);
-        slider.MaxValue = most;
+        slider.MaxValue = Math.Max(most, 1);
         slider.Value = 1;
         ShowAmount();
         for (int i = 0; i < buttons.Length; i++)

@@ -15,7 +15,7 @@ public partial class InUse : HBoxContainer
     /// <summary>Over the skill while there is too little mana for it.</summary>
     [Export] private CanvasItem noMana = null!;
     [Export] private TextureRect weaponIcon = null!;
-    [Export] private Label ammoLabel = null!;
+    [Export] private AmmoLabel ammoLabel = null!;
     [Export] private ItemInfo healthPotion = null!;
     [Export] private ItemInfo manaPotion = null!;
     /// <summary>Each is only there while the player has such a potion.</summary>
@@ -61,7 +61,7 @@ public partial class InUse : HBoxContainer
         Weapon weapon = player.WeaponsManager.CurrentWeapon;
         weaponIcon.Texture = weapon.Icon;
         ammoLabel.Visible = weapon is Projective { Quiver: not null };
-        SetNumber(ammoLabel, player.Quiver.Count);
+        ammoLabel.Count = player.Quiver.Count;
         ShowPotions(healthPotions, healthCount, healthPotion);
         ShowPotions(manaPotions, manaCount, manaPotion);
     }

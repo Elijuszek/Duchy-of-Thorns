@@ -6,6 +6,9 @@ namespace DuchyOfThorns;
 public sealed class Quiver(Player player)
 {
     public const int Capacity = 100;
+    /// <summary>From here the number of arrows warns, and from <see cref="VeryFew"/> even more.</summary>
+    public const int Few = 5;
+    public const int VeryFew = 2;
 
     public event Action? Changed;
 

@@ -22,6 +22,7 @@ import numpy as np
 from mathutils import Matrix, Vector, noise
 
 import build_characters as models
+from rose import petals
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TARGET = os.path.join(HERE, "..", "Sprites", "UI", "Icons")
@@ -393,19 +394,33 @@ def shield(field=None, mark="rose", rim=None):
         mark()
 
 
-def rose(petals=None, leaves=True):
-    petals = petals or material("Petal", (0.62, 0.004, 0.016), 0.4, coat=0.3, dark=0.92, creases=True)
-    if leaves:
-        for k in range(5):
-            a = k * math.tau / 5 - math.pi / 2 + math.pi / 5
-            with at(math.cos(a) * 0.78, math.sin(a) * 0.78, -0.06, math.degrees(a) - 90, 0.36):
-                puff([(0, 1), (0.36, 0.25), (0.30, -0.5), (0, -1), (-0.30, -0.5), (-0.36, 0.25)], 0.22, leaf(), (0, 0), ridge=True)
-    for ring, (count, r, size, up) in enumerate(((5, 0.52, 0.50, 0.0), (5, 0.30, 0.40, 0.16), (4, 0.14, 0.26, 0.30))):
-        for k in range(count):
-            a = k * math.tau / count + ring * 0.55 + math.pi / 2
-            with at(math.cos(a) * r, math.sin(a) * r, up, math.degrees(a) - 90, size, tip=-24):
-                puff([(math.cos(b) * (1.0 + 0.06 * math.cos(3 * b)), math.sin(b) * 0.86) for b in (i * math.tau / 24 for i in range(24))], 0.30, petals, (0, -0.2), power=0.7)
-    ball(0, 0, 0.44, 0.13, petals)
+ROSE = ((0.33, 0.002, 0.010), (0.40, 0.003, 0.012), (0.34, 0.002, 0.010), (0.24, 0.001, 0.007))  # Its petals, from the outside.
+
+
+def rose(leaves=(100, 205, 330), mat=None):
+    """A rose in bloom, seen from above: rings of petals that lie over each other, around a heart that is still closed.
+    leaves: where they are, in degrees. mat: makes all of it of one thing, such as wax."""
+    shade = lambda k, colour: mat or material(f"Rose {k}", colour, 0.62, coat=0.12, dark=0.94, creases=True)
+    lip = lambda k: mat or material(f"Rose rim {k}", tuple(min(c * 1.9 + 0.02, 1) for c in ROSE[k]), 0.5, coat=0.2)
+    for degrees in leaves:
+        a = math.radians(degrees)
+        with at(math.cos(a) * 1.02, math.sin(a) * 1.02, -0.02, degrees - 90, 0.44):
+            puff([(0, 1.1), (0.30, 0.55), (0.44, 0.05), (0.30, -0.6), (0, -1), (-0.30, -0.6), (-0.44, 0.05), (-0.30, 0.55)], 0.22, leaf(), (0, 0), ridge=True)
+    ball(0, 0, 0.0, 0.52, shade("deep", (0.10, 0.001, 0.004)), 0.5)
+    for ring, where in petals():
+        grid(where, 22, 14, shade(ring, ROSE[ring]), angle=60)
+        tube([Vector(where(k / 22, 1.0)) for k in range(23)], lambda t: 0.024 * math.sin(math.pi * (0.06 + 0.88 * t)), lip(ring), 6)
+    # The heart: a petal rolled up.
+    tube([(math.cos(t * 9.5) * 0.115 * (1 - t), math.sin(t * 9.5) * 0.115 * (1 - t), 0.84 + 0.05 * t) for t in (k / 40 for k in range(41))], 0.028, lip(1), 6)
+
+
+def acanthus(x, y, z, turn, long, wide, metal):
+    """A carved leaf with lobes and a rib, from its stem. turn: 0 is up, and it goes against the clock."""
+    lobes = [(0.0, 0.10), (0.16, 0.30), (0.10, 0.34), (0.34, 0.50), (0.24, 0.52), (0.40, 0.72), (0.26, 0.72), (0.24, 0.86), (0.0, 1.0)]
+    outline = [(-u * wide, v) for u, v in lobes[:-1]] + [(u * wide, v) for u, v in lobes[::-1]]
+    with at(x, y, z, turn, long):
+        puff(outline[::-1], 0.20, metal, (0, 0.5), power=0.8)
+        tube([(0, 0.0, 0.10), (0, 0.45, 0.24), (0, 0.95, 0.06)], lambda t: 0.055 * (1 - 0.7 * t), metal, 6)
 
 
 def heart_outline(s=1.0):
@@ -799,7 +814,7 @@ def wax_seal():
          0.24, red(), (0, 0), power=0.35)
     tube(circle(0.60, z=0.24), 0.05, red())
     with at(0, 0, 0.18, size=0.50):
-        rose(red(), False)
+        rose((), red())
 
 
 def quill():
@@ -1319,7 +1334,7 @@ def springs_ring():
 def thorns_ring():
     with at(0, -0.24, 0, 0, 1.0, tip=-16):
         thorn_ring(0.60, 5, 0.06, 11)
-    with at(0, 0.52, 0.22, 0, 0.50):
+    with at(0, 0.46, 0.22, 0, 0.43):
         rose()
 
 

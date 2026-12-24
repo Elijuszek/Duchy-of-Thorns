@@ -275,8 +275,8 @@ public partial class World : Node2D
         AddChild(pauseScreen);
     }
 
-    /// <summary>True when the player is there and no other screen is open.</summary>
-    protected bool CanOpenScreen => player is { IsDying: false } && !GetTree().Paused;
+    /// <summary>True when the player is there and no other screen is open. Not asked for the pause screen, which can always be opened.</summary>
+    protected virtual bool CanOpenScreen => player is { IsDying: false } && !GetTree().Paused;
 
     public void OpenInventory() => OpenBook(BookPageType.INVENTORY);
 
