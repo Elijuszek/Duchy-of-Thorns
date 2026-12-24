@@ -18,6 +18,8 @@ public sealed record CharacterLook
     public string Head { get; init; } = "";
     public string Shoulders { get; init; } = "";
     public string Chest { get; init; } = "PlainChest";
+    /// <summary>In the colour of the side, over whatever is worn on the chest.</summary>
+    public string Coat { get; init; } = "";
     public string Gloves { get; init; } = "PlainGloves";
     public string Legs { get; init; } = "PlainLegs";
     public string Boots { get; init; } = "PlainBoots";

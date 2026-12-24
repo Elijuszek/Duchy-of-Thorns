@@ -49,6 +49,7 @@ STEEL_LIGHT = (0.78, 0.82, 0.87, 0.9)
 STEEL_DARK = (0.36, 0.40, 0.48, 0.9)
 IRON = (0.42, 0.43, 0.46, 0.9)
 GOLD = (0.88, 0.62, 0.20, 0.9)
+GOLD_LIGHT = (1.0, 0.76, 0.16, 1)
 WOOD = (0.44, 0.28, 0.16, 1)
 WOOD_DARK = (0.29, 0.18, 0.11, 1)
 FEATHER = (0.86, 0.84, 0.78, 1)
@@ -410,6 +411,19 @@ def tabard(b, size, low):
                 b.face(quad if side < 0 else reversed(quad), CLOTH_DARK if i == 0 else CLOTH)
 
 
+def surcoat(b):
+    """A sleeveless coat of the team colour, worn over any armour, so it is wider than all of them. The belt keeps it close."""
+    b.tube(skirt_rings([0.62, 0.66, 0.72, 0.78, 0.84, 0.91, 0.95, 0.98], [CLOTH_DARK] + [CLOTH] * 7, 1.16), sides=16, caps=(False, False))
+    b.tube([((0, 0, 0.955), 0.208, 0.160, LEATHER_DARK, HIPS), ((0, 0, 1.020), 0.206, 0.158, LEATHER_DARK, HIPS)], sides=16)
+    b.tube([((0, 0, 1.00), 0.196, 0.152, CLOTH, HIPS),
+            ((0, 0, 1.055), 0.200, 0.154, CLOTH, WAIST),
+            ((0, -0.006, 1.22), 0.250, 0.186, CLOTH, CHEST),
+            ((0, 0.002, 1.35), 0.258, 0.170, CLOTH, CHEST),
+            ((0, 0.01, 1.425), 0.190, 0.142, CLOTH_DARK, CHEST),
+            ((0, 0.01, 1.450), 0.160, 0.126, CLOTH_DARK, CHEST)], sides=14, caps=(False, False))
+    b.box((0, -0.162, 0.988), (0.07, 0.03, 0.07), GOLD, HIPS)
+
+
 def plain_chest(b):
     torso(b, CLOTH, CLOTH_DARK, LEATHER, CLOTH, CLOTH_DARK)
     sleeves(b, CLOTH)
@@ -726,6 +740,9 @@ PARTS = {
     "PlateHead": plate_head, "PlateShoulders": plate_shoulders, "PlateChest": plate_chest,
     "PlateGloves": plate_gloves, "PlateLegs": plate_legs, "PlateBoots": plate_boots,
     "RobeHead": robe_head, "RobeChest": robe_chest,
+    # Over the armour of the footmen, and the robe of the enemy's best, with gold that shows on their black at night too.
+    "Surcoat": surcoat, "EliteHead": recoloured(robe_head, {CLOTH_DARK: GOLD_LIGHT}),
+    "EliteShoulders": recoloured(robe_shoulders, {CLOTH_DARK: CLOTH, GOLD: GOLD_LIGHT}), "EliteChest": recoloured(robe_chest, {GOLD: GOLD_LIGHT}),
     **SETS,
 }
 

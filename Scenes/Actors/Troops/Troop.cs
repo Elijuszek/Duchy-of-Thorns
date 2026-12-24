@@ -125,7 +125,7 @@ public partial class Troop : Actor, IPoolable
     {
         Kind = kind;
         this.gear = gear;
-        CharacterLook dressed = (gear?.Look ?? kind.Look).Create();
+        CharacterLook dressed = (gear?.Look ?? kind.Look).Create() with { Coat = kind.Look.Coat };
         string held = gear?.Weapon ?? weapon.Model;
         character.Style = weapon.Style;
         character.TeamColor = kind.Look.TeamColor;

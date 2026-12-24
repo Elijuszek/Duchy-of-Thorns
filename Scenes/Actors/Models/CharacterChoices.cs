@@ -43,10 +43,10 @@ public static class CharacterChoices
         ["Red"] = new(0.58f, 0.24f, 0.10f), ["Grey"] = new(0.56f, 0.55f, 0.54f),
     };
 
-    /// <summary>The cloth on armour and clothes. Red is left out, because enemies wear it.</summary>
+    /// <summary>The cloth on armour and clothes. Blue is left out, because enemies wear it. Who chose it in an older save gets the first one.</summary>
     public static readonly IReadOnlyDictionary<string, Color> ClothColors = new Dictionary<string, Color>
     {
-        ["Blue"] = new(0.16f, 0.27f, 0.55f), ["Green"] = new(0.15f, 0.38f, 0.18f), ["Purple"] = new(0.36f, 0.18f, 0.48f),
+        ["Red"] = new(0.55f, 0.13f, 0.12f), ["Green"] = new(0.15f, 0.38f, 0.18f), ["Purple"] = new(0.36f, 0.18f, 0.48f),
         ["Yellow"] = new(0.66f, 0.48f, 0.12f), ["White"] = new(0.68f, 0.68f, 0.66f),
     };
 

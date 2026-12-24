@@ -85,7 +85,7 @@ public partial class CharacterSprite : Node2D
             dressed &= field == value;
             field = value;
         }
-    } = CharacterChoices.ClothColors["Blue"];
+    } = CharacterChoices.ClothColors["Red"];
 
     /// <summary>What is held, which decides how it stands, walks and attacks.</summary>
     public WeaponStyle Style

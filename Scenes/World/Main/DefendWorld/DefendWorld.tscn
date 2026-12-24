@@ -50,7 +50,7 @@ Boots = "NoviceBoots"
 
 [sub_resource type="Resource" id="Look_Wizard"]
 script = ExtResource("42_look")
-TeamColor = Color(0.2, 0.24, 0.58, 1)
+TeamColor = Color(0.36, 0.18, 0.48, 1)
 Head = "SorcererHead"
 Chest = "SorcererChest"
 Shoulders = "SorcererShoulders"

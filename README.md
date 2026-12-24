@@ -99,7 +99,7 @@ Troops decide what to do in `Troop.Think`, five times per second, each starting 
 
 - **Walls:** an enemy who finds a closed gate or a piece of wall on its way breaks it first. The troops of the city stay behind the walls while those hold, until they go after the last enemies. `Battlefield` knows every piece, so nobody needs a physics ray to look for walls.
 - **Gear:** a building gives everyone of a kind better clothes, a better weapon and other stats with a `TroopGear` in its `BuildingLevel.Gear`: the blacksmith the footmen, the archery the archers, the wizard tower the wizards. The building points to the troop and never the other way round, because Godot can't load resources that point at each other. `City.GearOf` says what a troop gets now. `DefendWorldAI.PrepareGarrison` passes it to `TroopsManager.Equip`, which dresses everyone in the pool again, and who is made later. The weapon is only a look: how it fights stays in the scene of the troop, and the damage in the multipliers of the gear's `Stats`.
-- **The two sides** have the colour `TroopLook.TeamColor` for their cloth. There is no edge or glow around the figures.
+- **The two sides** have the colour `TroopLook.TeamColor` for their cloth: red for the Duchy, blue for the enemy, and black with gold for the best of the enemy. There is no edge or glow around the figures. Footmen wear a `Coat` over their armour, because armour alone shows little cloth, and they keep it when the blacksmith gives them better armour. Cloth of the player and the villagers is never blue (`CharacterChoices.ClothColors`).
 - **Towers:** somebody on a watchtower is `IsHighUp`. Swords don't reach them, and their shots fly over walls and trees. Archers there also see and shoot further.
 
 ## The game cycle
@@ -539,7 +539,7 @@ Controls used during play are `TouchScreenButton` or `VirtualJoystick` nodes: a 
 - `RandomPainting.tscn` picks one. The title screen uses it too.
 - Each painting also has the colours and the emblem of the loading bar (`Transitions/LoadingBar.tscn`): see `Loading bar` in the inspector of its root. The emblems are in `Sprites/UI/Loading/Emblems` and `Sprites/UI/Icons`.
 - The particles are `CPUParticles2D`: the shader of GPU particles takes seconds to compile the first time, which froze the screen.
-- The Duchy is blue and rebels against the fallen kingdom, which is red.
+- The paintings are from before the two sides changed colours: in them the Duchy is blue, and the fallen kingdom red.
 
 ### Making paintings
 

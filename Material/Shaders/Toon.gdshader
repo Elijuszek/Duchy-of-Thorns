@@ -6,7 +6,7 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 global uniform float daylight;
 
 // Vertex colours are sRGB. Alpha 0 marks cloth, which is tinted with this colour, and 0.9 marks metal, which shines.
-instance uniform vec4 team_color : source_color = vec4(0.16, 0.27, 0.55, 1.0);
+instance uniform vec4 team_color : source_color = vec4(0.55, 0.13, 0.12, 1.0);
 
 // From the upper left, in view space, like the light in the texture pack.
 const vec3 LIGHT_DIRECTION = vec3(-0.45, 0.72, 0.53);

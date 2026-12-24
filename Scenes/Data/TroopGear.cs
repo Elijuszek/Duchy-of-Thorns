@@ -10,7 +10,7 @@ public partial class TroopGear : Resource
     /// <summary>What it is called on the building screen, such as Steel.</summary>
     [Export] public string Name { get; set; } = "";
     [Export] public TroopInfo Troop { get; set; } = null!;
-    /// <summary>The colour of the side still comes from the troop itself.</summary>
+    /// <summary>The colour of the side and the coat still come from the troop itself.</summary>
     [Export] public TroopLook Look { get; set; } = null!;
     /// <summary>The mesh in Weapons.glb. Only the look: how it fights is in the scene and in <see cref="Stats"/>.</summary>
     [Export] public string Weapon { get; set; } = "";

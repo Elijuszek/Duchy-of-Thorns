@@ -78,7 +78,7 @@ public sealed class CharacterMeshes
     {
         (string Name, string? Grip)[] wanted =
         [
-            (FaceName, null), (look.Head.Length > 0 ? look.Head : look.Hair, null), (look.Beard, null), (look.Shoulders, null), (look.Chest, null),
+            (FaceName, null), (look.Head.Length > 0 ? look.Head : look.Hair, null), (look.Beard, null), (look.Shoulders, null), (look.Chest, null), (look.Coat, null),
             (look.Gloves, null), (look.Legs, null), (look.Boots, null), (look.RightHand, RightGrip), (look.LeftHand, LeftGrip),
         ];
         List<(Part Part, string? Grip)> worn = [];

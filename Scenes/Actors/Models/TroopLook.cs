@@ -7,10 +7,12 @@ namespace DuchyOfThorns;
 [GlobalClass]
 public partial class TroopLook : Resource
 {
-    [Export] public Color TeamColor { get; set; } = new(0.16f, 0.27f, 0.55f);
+    [Export] public Color TeamColor { get; set; } = new(0.69f, 0.14f, 0.11f);
     [Export] public string Head { get; set; } = "";
     [Export] public string Shoulders { get; set; } = "";
     [Export] public string Chest { get; set; } = "PlainChest";
+    /// <summary>Over the chest. A troop keeps its own when a building gives it other clothes.</summary>
+    [Export] public string Coat { get; set; } = "";
     [Export] public string Gloves { get; set; } = "PlainGloves";
     [Export] public string Legs { get; set; } = "PlainLegs";
     [Export] public string Boots { get; set; } = "PlainBoots";
@@ -26,6 +28,7 @@ public partial class TroopLook : Resource
         Head = Head,
         Shoulders = Shoulders,
         Chest = Chest,
+        Coat = Coat,
         Gloves = Gloves,
         Legs = Legs,
         Boots = Boots,
