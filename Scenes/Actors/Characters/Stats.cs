@@ -22,6 +22,14 @@ public partial class Stats : Resource
     [Export] public float RangedDamage { get; set; } = 1;
     [Export] public float MagicDamage { get; set; } = 1;
 
+    /// <summary>The multiplier for damage of a kind.</summary>
+    public static StatType DamageOf(DamageType type) => type switch
+    {
+        DamageType.PHYSICAL => StatType.PHYSICAL_DAMAGE,
+        DamageType.RANGED => StatType.RANGED_DAMAGE,
+        _ => StatType.MAGIC_DAMAGE,
+    };
+
     public float Get(StatType stat) => stat switch
     {
         StatType.MAX_HEALTH => MaxHealth,

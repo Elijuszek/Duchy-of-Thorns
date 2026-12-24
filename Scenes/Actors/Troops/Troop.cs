@@ -43,7 +43,7 @@ public partial class Troop : Actor, IPoolable
     [Export] protected Timer patrolTimer = null!;
 
     /// <summary>For the player to read.</summary>
-    public float WeaponDamage => weapon.Damage;
+    public float DamageWith(Stats stats) => weapon.Damage * stats.Get(DuchyOfThorns.Stats.DamageOf(weapon.DamageType));
     public float SecondsBetweenAttacks => weapon.SecondsBetweenAttacks;
     public float AttackRange => attackRange;
 
@@ -74,8 +74,9 @@ public partial class Troop : Actor, IPoolable
     private Vector2 Target => Wall?.ClosestPoint(GlobalPosition) ?? enemy!.GlobalPosition;
     public override bool ShootsOver => base.ShootsOver || (Wall is null && enemy is { IsHighUp: true });
     private readonly Func<Actor, bool> canGoFor;
-    /// <summary>What it is now; set by <see cref="Spawn"/>.</summary>
-    private TroopInfo? kind;
+    /// <summary>Set by <see cref="Dress"/>, like what it wears.</summary>
+    public TroopInfo Kind { get; private set; } = null!;
+    private TroopGear? gear;
     private int ticksToThink;
     /// <summary>Away from actors that are too close; updated by <see cref="Think"/>.</summary>
     private Vector2 separation;
@@ -101,20 +102,24 @@ public partial class Troop : Actor, IPoolable
 
     protected override void TurnWeapon(float angle) => weapon.Rotation = angle;
 
-    /// <summary>Called once for every troop in a pool.</summary>
-    public void Dress(TroopLook look)
+    /// <summary>Called for every troop in a pool when it is made, and when the city gives them something else.</summary>
+    /// <param name="gear">What the city gives them, or null for what they wear of their own.</param>
+    public void Dress(TroopInfo kind, TroopGear? gear)
     {
-        CharacterLook dressed = look.Create();
+        Kind = kind;
+        this.gear = gear;
+        CharacterLook dressed = (gear?.Look ?? kind.Look).Create();
+        string held = gear?.Weapon ?? weapon.Model;
         character.Style = weapon.Style;
-        character.TeamColor = look.TeamColor;
-        character.Look = weapon.IsLeftHanded ? dressed with { LeftHand = weapon.Model } : dressed with { RightHand = weapon.Model };
+        character.TeamColor = kind.Look.TeamColor;
+        character.Accent = 1;
+        character.ChangeInto(weapon.IsLeftHanded ? dressed with { LeftHand = held } : dressed with { RightHand = held });
     }
 
     /// <summary>Places a troop taken from the pool and sends it to <paramref name="origin"/>.</summary>
-    public void Spawn(TroopInfo info, Vector2 position, Vector2 origin)
+    public void Spawn(Vector2 position, Vector2 origin)
     {
-        Stats.Reset(info.Stats);
-        kind = info;
+        Stats.Reset(gear?.Stats ?? Kind.Stats);
         GlobalPosition = position;
         ResetPhysicsInterpolation();
         Origin = origin;
@@ -393,7 +398,7 @@ public partial class Troop : Actor, IPoolable
         if (hit.Attacker is Player player && IsInstanceValid(player))
         {
             float taken = healthBefore - Stats.Health;
-            player.GainExperience(hit.Type, kind!.Experience * taken / Stats.MaxHealth);
+            player.GainExperience(hit.Type, Kind.Experience * taken / Stats.MaxHealth);
             player.StealLife(hit, taken);
         }
         if (Stats.Health <= 0)
@@ -416,11 +421,11 @@ public partial class Troop : Actor, IPoolable
 
     public override void Die()
     {
-        if (kind!.Gold > 0)
+        if (Kind.Gold > 0)
         {
-            Globals.Instance.DropCoins(kind.Gold, GlobalPosition, true);
+            Globals.Instance.DropCoins(Kind.Gold, GlobalPosition, true);
         }
-        if (kind.RollDrop() is ItemInfo item)
+        if (Kind.RollDrop() is ItemInfo item)
         {
             Globals.Instance.DropItem(item, GlobalPosition);
         }

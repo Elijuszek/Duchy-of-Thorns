@@ -4,6 +4,10 @@
 [ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="level"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Buildings/Blacksmith.png" id="icon"]
 [ext_resource type="Resource" path="res://Data/Shops/Blacksmith.tres" id="shop"]
+[ext_resource type="Resource" path="res://Data/Troops/AllyFootman.tres" id="footman"]
+[ext_resource type="Script" path="res://Scenes/Data/TroopGear.cs" id="gear"]
+[ext_resource type="Script" path="res://Scenes/Actors/Models/TroopLook.cs" id="look"]
+[ext_resource type="Script" path="res://Scenes/Actors/Characters/Stats.cs" id="stats"]
 
 [sub_resource type="Resource" id="Level1"]
 script = ExtResource("level")
@@ -14,6 +18,30 @@ Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Blacksmith1.tscn")
 Picture = "res://Sprites/World/Buildings/Blacksmith1.png"
 GoodsQuality = 2
 
+[sub_resource type="Resource" id="Level2_look"]
+script = ExtResource("look")
+Head = "MailHead"
+Shoulders = "MailShoulders"
+Chest = "MailChest"
+Gloves = "MailGloves"
+Legs = "MailLegs"
+Boots = "MailBoots"
+Shield = "BandedShield"
+
+[sub_resource type="Resource" id="Level2_stats"]
+script = ExtResource("stats")
+Armour = 45.0
+Speed = 75.0
+PhysicalDamage = 1.1
+
+[sub_resource type="Resource" id="Level2_gear"]
+script = ExtResource("gear")
+Name = "Mail"
+Troop = ExtResource("footman")
+Look = SubResource("Level2_look")
+Weapon = "ArmingSword"
+Stats = SubResource("Level2_stats")
+
 [sub_resource type="Resource" id="Level2"]
 script = ExtResource("level")
 Name = "Smithy"
@@ -22,6 +50,31 @@ Stage = 2
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Blacksmith2.tscn")
 Picture = "res://Sprites/World/Buildings/Blacksmith2.png"
 GoodsQuality = 3
+Gear = [SubResource("Level2_gear")]
+
+[sub_resource type="Resource" id="Level3_look"]
+script = ExtResource("look")
+Head = "SteelHead"
+Shoulders = "SteelShoulders"
+Chest = "SteelChest"
+Gloves = "SteelGloves"
+Legs = "SteelLegs"
+Boots = "SteelBoots"
+Shield = "KiteShield"
+
+[sub_resource type="Resource" id="Level3_stats"]
+script = ExtResource("stats")
+Armour = 70.0
+Speed = 75.0
+PhysicalDamage = 1.25
+
+[sub_resource type="Resource" id="Level3_gear"]
+script = ExtResource("gear")
+Name = "Steel"
+Troop = ExtResource("footman")
+Look = SubResource("Level3_look")
+Weapon = "LongSword"
+Stats = SubResource("Level3_stats")
 
 [sub_resource type="Resource" id="Level3"]
 script = ExtResource("level")
@@ -31,6 +84,31 @@ Stage = 3
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Blacksmith3.tscn")
 Picture = "res://Sprites/World/Buildings/Blacksmith3.png"
 GoodsQuality = 4
+Gear = [SubResource("Level3_gear")]
+
+[sub_resource type="Resource" id="Level4_look"]
+script = ExtResource("look")
+Head = "PlateHead"
+Shoulders = "PlateShoulders"
+Chest = "PlateChest"
+Gloves = "PlateGloves"
+Legs = "PlateLegs"
+Boots = "PlateBoots"
+Shield = "KnightShield"
+
+[sub_resource type="Resource" id="Level4_stats"]
+script = ExtResource("stats")
+Armour = 100.0
+Speed = 75.0
+PhysicalDamage = 1.4
+
+[sub_resource type="Resource" id="Level4_gear"]
+script = ExtResource("gear")
+Name = "Plate"
+Troop = ExtResource("footman")
+Look = SubResource("Level4_look")
+Weapon = "KnightSword"
+Stats = SubResource("Level4_stats")
 
 [sub_resource type="Resource" id="Level4"]
 script = ExtResource("level")
@@ -40,11 +118,12 @@ Stage = 4
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Blacksmith4.tscn")
 Picture = "res://Sprites/World/Buildings/Blacksmith4.png"
 GoodsQuality = 5
+Gear = [SubResource("Level4_gear")]
 
 [resource]
 script = ExtResource("building")
 Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3"), SubResource("Level4")]
 Shop = ExtResource("shop")
 Name = "Blacksmith"
-Description = "Inside, the blacksmith sells weapons, shields and heavy armour. A better forge has better goods."
+Description = "Inside, the blacksmith sells weapons, shields and heavy armour. A better forge has better goods, and arms your footmen."
 Icon = ExtResource("icon")

@@ -75,12 +75,7 @@ public sealed class CharacterStats
     public void RegenerateHealth(float seconds) => SetHealth(Health + this[StatType.HEALTH_REGENERATION] * seconds);
 
     /// <summary>The damage this character deals with an attack of <paramref name="amount"/>.</summary>
-    public float ScaleDamage(float amount, DamageType type) => amount * this[type switch
-    {
-        DamageType.PHYSICAL => StatType.PHYSICAL_DAMAGE,
-        DamageType.RANGED => StatType.RANGED_DAMAGE,
-        _ => StatType.MAGIC_DAMAGE,
-    }];
+    public float ScaleDamage(float amount, DamageType type) => amount * this[Stats.DamageOf(type)];
 
     /// <summary>How fast attacks of a kind are; 1 is the normal speed of the weapon.</summary>
     public float AttackSpeed(DamageType type) => this[type switch

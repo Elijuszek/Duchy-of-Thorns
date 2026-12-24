@@ -4,6 +4,11 @@
 [ext_resource type="Script" path="res://Scenes/Data/BuildingLevel.cs" id="level"]
 [ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Buildings/WizardTower.png" id="icon"]
 [ext_resource type="Resource" path="res://Data/Shops/Wizard.tres" id="shop"]
+[ext_resource type="Resource" path="res://Data/Troops/AllyWizard.tres" id="wizard"]
+[ext_resource type="Script" path="res://Scenes/World/WorldAI/UnitInfo.cs" id="unit"]
+[ext_resource type="Script" path="res://Scenes/Data/TroopGear.cs" id="gear"]
+[ext_resource type="Script" path="res://Scenes/Actors/Models/TroopLook.cs" id="look"]
+[ext_resource type="Script" path="res://Scenes/Actors/Characters/Stats.cs" id="stats"]
 
 [sub_resource type="Resource" id="Level1"]
 script = ExtResource("level")
@@ -14,6 +19,34 @@ Scenes = PackedStringArray("res://Scenes/World/Buildings/City/WizardTower1.tscn"
 Picture = "res://Sprites/World/Buildings/WizardTower1.png"
 GoodsQuality = 2
 
+[sub_resource type="Resource" id="Level2_look"]
+script = ExtResource("look")
+Head = "AdeptHead"
+Shoulders = "AdeptShoulders"
+Chest = "AdeptChest"
+Gloves = "AdeptGloves"
+Legs = "AdeptLegs"
+Boots = "AdeptBoots"
+
+[sub_resource type="Resource" id="Level2_stats"]
+script = ExtResource("stats")
+MaxHealth = 80.0
+Armour = 10.0
+MagicResistance = 30.0
+Speed = 90.0
+
+[sub_resource type="Resource" id="Level2_gear"]
+script = ExtResource("gear")
+Name = "Adept"
+Troop = ExtResource("wizard")
+Look = SubResource("Level2_look")
+Weapon = "EmeraldStaff"
+Stats = SubResource("Level2_stats")
+
+[sub_resource type="Resource" id="Level2_wizard"]
+script = ExtResource("unit")
+Troop = ExtResource("wizard")
+
 [sub_resource type="Resource" id="Level2"]
 script = ExtResource("level")
 Name = "Wizard's house"
@@ -22,6 +55,38 @@ Stage = 2
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/WizardTower2.tscn")
 Picture = "res://Sprites/World/Buildings/WizardTower2.png"
 GoodsQuality = 3
+Garrison = [SubResource("Level2_wizard")]
+Gear = [SubResource("Level2_gear")]
+
+[sub_resource type="Resource" id="Level3_look"]
+script = ExtResource("look")
+Head = "SorcererHead"
+Shoulders = "SorcererShoulders"
+Chest = "SorcererChest"
+Gloves = "SorcererGloves"
+Legs = "SorcererLegs"
+Boots = "SorcererBoots"
+
+[sub_resource type="Resource" id="Level3_stats"]
+script = ExtResource("stats")
+MaxHealth = 80.0
+Armour = 10.0
+MagicResistance = 30.0
+Speed = 90.0
+MagicDamage = 1.25
+
+[sub_resource type="Resource" id="Level3_gear"]
+script = ExtResource("gear")
+Name = "Sorcerer"
+Troop = ExtResource("wizard")
+Look = SubResource("Level3_look")
+Weapon = "FrostStaff"
+Stats = SubResource("Level3_stats")
+
+[sub_resource type="Resource" id="Level3_wizard"]
+script = ExtResource("unit")
+Troop = ExtResource("wizard")
+Count = 2
 
 [sub_resource type="Resource" id="Level3"]
 script = ExtResource("level")
@@ -31,6 +96,38 @@ Stage = 3
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/WizardTower3.tscn")
 Picture = "res://Sprites/World/Buildings/WizardTower3.png"
 GoodsQuality = 4
+Garrison = [SubResource("Level3_wizard")]
+Gear = [SubResource("Level3_gear")]
+
+[sub_resource type="Resource" id="Level4_look"]
+script = ExtResource("look")
+Head = "ArchmageHead"
+Shoulders = "ArchmageShoulders"
+Chest = "ArchmageChest"
+Gloves = "ArchmageGloves"
+Legs = "ArchmageLegs"
+Boots = "ArchmageBoots"
+
+[sub_resource type="Resource" id="Level4_stats"]
+script = ExtResource("stats")
+MaxHealth = 80.0
+Armour = 10.0
+MagicResistance = 30.0
+Speed = 90.0
+MagicDamage = 1.5
+
+[sub_resource type="Resource" id="Level4_gear"]
+script = ExtResource("gear")
+Name = "Archmage"
+Troop = ExtResource("wizard")
+Look = SubResource("Level4_look")
+Weapon = "ThornStaff"
+Stats = SubResource("Level4_stats")
+
+[sub_resource type="Resource" id="Level4_wizard"]
+script = ExtResource("unit")
+Troop = ExtResource("wizard")
+Count = 3
 
 [sub_resource type="Resource" id="Level4"]
 script = ExtResource("level")
@@ -40,11 +137,13 @@ Stage = 4
 Scenes = PackedStringArray("res://Scenes/World/Buildings/City/WizardTower4.tscn")
 Picture = "res://Sprites/World/Buildings/WizardTower4.png"
 GoodsQuality = 5
+Garrison = [SubResource("Level4_wizard")]
+Gear = [SubResource("Level4_gear")]
 
 [resource]
 script = ExtResource("building")
 Levels = [SubResource("Level1"), SubResource("Level2"), SubResource("Level3"), SubResource("Level4")]
 Shop = ExtResource("shop")
 Name = "Wizard tower"
-Description = "Inside, the wizard sells staffs, robes and rings. The bigger their home, the more powerful they are."
+Description = "Inside, the wizard sells staffs, robes and rings. From a house on, wizards fight for you too."
 Icon = ExtResource("icon")

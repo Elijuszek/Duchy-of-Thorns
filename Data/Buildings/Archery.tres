@@ -6,6 +6,9 @@
 [ext_resource type="Script" path="res://Scenes/World/WorldAI/UnitInfo.cs" id="unit"]
 [ext_resource type="Resource" path="res://Data/Troops/AllyArcher.tres" id="archer"]
 [ext_resource type="Resource" path="res://Data/Shops/Bowmaster.tres" id="shop"]
+[ext_resource type="Script" path="res://Scenes/Data/TroopGear.cs" id="gear"]
+[ext_resource type="Script" path="res://Scenes/Actors/Models/TroopLook.cs" id="look"]
+[ext_resource type="Script" path="res://Scenes/Actors/Characters/Stats.cs" id="stats"]
 
 [sub_resource type="Resource" id="Level1_archer"]
 script = ExtResource("unit")
@@ -27,6 +30,29 @@ script = ExtResource("unit")
 Troop = ExtResource("archer")
 Count = 4
 
+[sub_resource type="Resource" id="Level2_look"]
+script = ExtResource("look")
+Head = "StuddedHead"
+Shoulders = "StuddedShoulders"
+Chest = "StuddedChest"
+Gloves = "StuddedGloves"
+Legs = "StuddedLegs"
+Boots = "StuddedBoots"
+
+[sub_resource type="Resource" id="Level2_stats"]
+script = ExtResource("stats")
+Armour = 35.0
+Speed = 100.0
+RangedDamage = 1.15
+
+[sub_resource type="Resource" id="Level2_gear"]
+script = ExtResource("gear")
+Name = "Studded leather"
+Troop = ExtResource("archer")
+Look = SubResource("Level2_look")
+Weapon = "HuntingBow"
+Stats = SubResource("Level2_stats")
+
 [sub_resource type="Resource" id="Level2"]
 script = ExtResource("level")
 Name = "Archery lodge"
@@ -36,11 +62,35 @@ Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Archery2.tscn")
 Picture = "res://Sprites/World/Buildings/Archery2.png"
 Garrison = [SubResource("Level2_archer")]
 GoodsQuality = 3
+Gear = [SubResource("Level2_gear")]
 
 [sub_resource type="Resource" id="Level3_archer"]
 script = ExtResource("unit")
 Troop = ExtResource("archer")
 Count = 5
+
+[sub_resource type="Resource" id="Level3_look"]
+script = ExtResource("look")
+Head = "ScoutHead"
+Shoulders = "ScoutShoulders"
+Chest = "ScoutChest"
+Gloves = "ScoutGloves"
+Legs = "ScoutLegs"
+Boots = "ScoutBoots"
+
+[sub_resource type="Resource" id="Level3_stats"]
+script = ExtResource("stats")
+Armour = 45.0
+Speed = 100.0
+RangedDamage = 1.3
+
+[sub_resource type="Resource" id="Level3_gear"]
+script = ExtResource("gear")
+Name = "Scout"
+Troop = ExtResource("archer")
+Look = SubResource("Level3_look")
+Weapon = "WarBow"
+Stats = SubResource("Level3_stats")
 
 [sub_resource type="Resource" id="Level3"]
 script = ExtResource("level")
@@ -51,11 +101,35 @@ Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Archery3.tscn")
 Picture = "res://Sprites/World/Buildings/Archery3.png"
 Garrison = [SubResource("Level3_archer")]
 GoodsQuality = 4
+Gear = [SubResource("Level3_gear")]
 
 [sub_resource type="Resource" id="Level4_archer"]
 script = ExtResource("unit")
 Troop = ExtResource("archer")
 Count = 6
+
+[sub_resource type="Resource" id="Level4_look"]
+script = ExtResource("look")
+Head = "HunterHead"
+Shoulders = "HunterShoulders"
+Chest = "HunterChest"
+Gloves = "HunterGloves"
+Legs = "HunterLegs"
+Boots = "HunterBoots"
+
+[sub_resource type="Resource" id="Level4_stats"]
+script = ExtResource("stats")
+Armour = 60.0
+Speed = 100.0
+RangedDamage = 1.5
+
+[sub_resource type="Resource" id="Level4_gear"]
+script = ExtResource("gear")
+Name = "Hunter"
+Troop = ExtResource("archer")
+Look = SubResource("Level4_look")
+Weapon = "LongBow"
+Stats = SubResource("Level4_stats")
 
 [sub_resource type="Resource" id="Level4"]
 script = ExtResource("level")
@@ -66,6 +140,7 @@ Scenes = PackedStringArray("res://Scenes/World/Buildings/City/Archery4.tscn")
 Picture = "res://Sprites/World/Buildings/Archery4.png"
 Garrison = [SubResource("Level4_archer")]
 GoodsQuality = 5
+Gear = [SubResource("Level4_gear")]
 
 [resource]
 script = ExtResource("building")

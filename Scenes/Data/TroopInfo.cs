@@ -6,6 +6,8 @@ namespace DuchyOfThorns;
 [GlobalClass]
 public partial class TroopInfo : GameInfo
 {
+    /// <summary>Several of them, such as Footmen.</summary>
+    [Export] public string Plural { get; set; } = "";
     /// <summary>The same team as in its scene.</summary>
     [Export] public Team Team { get; set; }
     [Export] public PackedScene Scene { get; set; } = null!;

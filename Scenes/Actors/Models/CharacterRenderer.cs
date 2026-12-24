@@ -83,8 +83,11 @@ public partial class CharacterRenderer : SubViewport
     public void Add(CharacterSprite character)
     {
         characters.Add(character);
-        undressed.Enqueue(character);
+        Prepare(character);
     }
+
+    /// <summary>Has <see cref="PrepareNext"/> make the outfit of somebody who wears something new.</summary>
+    public void Prepare(CharacterSprite character) => undressed.Enqueue(character);
 
     /// <summary>Makes a figure, or an outfit for somebody in the map, before it is needed. Returns how many may be left.</summary>
     public int PrepareNext()

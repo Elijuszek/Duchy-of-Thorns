@@ -28,8 +28,16 @@ public partial class DefendWorldAI : Node2D
 	private Vector2[] guardPositions = [];
 	private int nextGuard;
 
-	/// <summary>Has the garrison made in peace, before a wave starts.</summary>
-	public void PrepareGarrison() => troopsManager.Expect(city.Plots.SelectMany(plot => plot.CurrentLevel?.Garrison ?? []));
+	/// <summary>Has the garrison made in peace, before a wave starts, in what the city gives them to wear.</summary>
+	public void PrepareGarrison()
+	{
+		UnitInfo[] units = [.. city.Plots.SelectMany(plot => plot.CurrentLevel?.Garrison ?? [])];
+		foreach (TroopInfo troop in units.Select(unit => unit.Troop).Distinct())
+		{
+			troopsManager.Equip(troop, city.GearOf(troop));
+		}
+		troopsManager.Expect(units);
+	}
 
 	/// <param name="roads">Those the enemies come from. The troops wait behind their gates.</param>
 	public void SpawnAllGarrison(IEnumerable<int> roads)

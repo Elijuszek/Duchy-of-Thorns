@@ -1,0 +1,34 @@
+[gd_resource type="Resource" script_class="TroopInfo" format=3]
+
+[ext_resource type="Script" path="res://Scenes/Data/TroopInfo.cs" id="1_troop"]
+[ext_resource type="Script" path="res://Scenes/Actors/Characters/Stats.cs" id="2_stats"]
+[ext_resource type="PackedScene" path="res://Scenes/Actors/Troops/Ranged/WizardAlly.tscn" id="3_scene"]
+[ext_resource type="Script" path="res://Scenes/Actors/Models/TroopLook.cs" id="4_look"]
+[ext_resource type="Texture2D" path="res://Sprites/UI/Icons/Troops/Wizard.png" id="5_icon"]
+
+[sub_resource type="Resource" id="Look"]
+script = ExtResource("4_look")
+TeamColor = Color(0.22, 0.46, 0.98, 1)
+Head = "AdeptHead"
+Shoulders = "AdeptShoulders"
+Chest = "AdeptChest"
+Gloves = "AdeptGloves"
+Legs = "AdeptLegs"
+Boots = "AdeptBoots"
+
+[sub_resource type="Resource" id="Stats"]
+script = ExtResource("2_stats")
+MaxHealth = 80.0
+Armour = 10.0
+MagicResistance = 30.0
+Speed = 90.0
+
+[resource]
+script = ExtResource("1_troop")
+Plural = "Wizards"
+Scene = ExtResource("3_scene")
+Look = SubResource("Look")
+Stats = SubResource("Stats")
+Name = "Wizard"
+Icon = ExtResource("5_icon")
+Description = "Shoots bolts of magic, which armour doesn't stop. Can't take many hits."

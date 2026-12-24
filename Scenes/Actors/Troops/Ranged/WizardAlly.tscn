@@ -1,0 +1,15 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" uid="uid://6q7se4t41stl" path="res://Scenes/Actors/Troops/Ranged.tscn" id="1"]
+[ext_resource type="PackedScene" uid="uid://b42clxxqwblqy" path="res://Scenes/Weapons/Cast/Magic.tscn" id="2"]
+
+[node name="WizardAlly" node_paths=PackedStringArray("weapon") instance=ExtResource("1")]
+collision_layer = 2
+collision_mask = 136
+weapon = NodePath("Magic")
+Team = 0
+
+[node name="Magic" parent="." instance=ExtResource("2")]
+Model = "EmeraldStaff"
+AttackDuration = 0.8
+Damage = 35.0

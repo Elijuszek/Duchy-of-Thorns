@@ -21,6 +21,8 @@ public partial class BuildingLevel : Resource
     [Export(PropertyHint.File, "*.png")] public string Picture { get; set; } = "";
     /// <summary>The troops it keeps in the field during a wave.</summary>
     [Export] public UnitInfo[] Garrison { get; set; } = [];
+    /// <summary>What troops of the city wear while the building has this level, wherever they come from.</summary>
+    [Export] public TroopGear[] Gear { get; set; } = [];
     /// <summary>Applied to the player while the building has this level.</summary>
     [Export] public StatModifier[] Modifiers { get; set; } = [];
     /// <summary>Gold after every wave, won or lost.</summary>

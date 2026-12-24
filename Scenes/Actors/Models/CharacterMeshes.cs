@@ -59,6 +59,9 @@ public sealed class CharacterMeshes
         return mesh;
     }
 
+    /// <summary>For an outfit that nobody will wear again. If somebody still does, it is made once more when they are drawn anew.</summary>
+    public void Forget(CharacterLook look) => meshes.Remove(look);
+
     private static Part Read(Mesh mesh)
     {
         GodotArray arrays = mesh.SurfaceGetArrays(0);

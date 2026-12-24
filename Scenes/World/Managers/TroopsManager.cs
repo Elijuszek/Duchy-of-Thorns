@@ -12,6 +12,8 @@ public partial class TroopsManager : Node2D
     [Export] public TroopInfo[] Troops { get; private set; } = [];
 
     private readonly Dictionary<TroopInfo, ObjectPool<Troop>> pools = [];
+    /// <summary>What everyone of a kind wears instead of their own clothes.</summary>
+    private readonly Dictionary<TroopInfo, TroopGear?> worn = [];
     /// <summary>How many of a kind will soon be in the map at once, as long as some of them still have to be made.</summary>
     private readonly Dictionary<TroopInfo, int> expected = [];
 
@@ -26,8 +28,22 @@ public partial class TroopsManager : Node2D
     public Troop HandleTroopSpawned(TroopInfo info, Vector2 spawnPosition, Vector2 origin)
     {
         Troop troop = GetPool(info).Take();
-        troop.Spawn(info, spawnPosition, origin);
+        troop.Spawn(spawnPosition, origin);
         return troop;
+    }
+
+    /// <summary>Gives everyone of a kind something else to wear, also those who are made later. Null is what they wear of their own.</summary>
+    public void Equip(TroopInfo troop, TroopGear? gear)
+    {
+        if (worn.GetValueOrDefault(troop) == gear)
+        {
+            return;
+        }
+        worn[troop] = gear;
+        foreach (Troop one in GetChildren().OfType<Troop>().Where(one => one.Kind == troop))
+        {
+            one.Dress(troop, gear);
+        }
     }
 
     /// <summary>
@@ -85,7 +101,7 @@ public partial class TroopsManager : Node2D
     {
         if (!pools.TryGetValue(info, out ObjectPool<Troop>? pool))
         {
-            pool = new ObjectPool<Troop>(this, info.Scene, startingCount, troop => troop.Dress(info.Look));
+            pool = new ObjectPool<Troop>(this, info.Scene, startingCount, troop => troop.Dress(info, worn.GetValueOrDefault(info)));
             pools.Add(info, pool);
         }
         return pool;

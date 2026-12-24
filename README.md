@@ -98,6 +98,8 @@ With keyboard and mouse, the player can turn the buttons of the HUD off (`Contro
 Troops decide what to do in `Troop.Think`, five times per second, each starting at a random moment. That is where targets, paths and distances between troops are worked out. Keep new troop logic there instead of in every physics tick, and use `Battlefield` to find others instead of an `Area2D`.
 
 - **Walls:** an enemy who finds a closed gate or a piece of wall on its way breaks it first. The troops of the city stay behind the walls while those hold, until they go after the last enemies. `Battlefield` knows every piece, so nobody needs a physics ray to look for walls.
+- **Gear:** a building gives everyone of a kind better clothes, a better weapon and other stats with a `TroopGear` in its `BuildingLevel.Gear`: the blacksmith the footmen, the archery the archers, the wizard tower the wizards. The building points to the troop and never the other way round, because Godot can't load resources that point at each other. `City.GearOf` says what a troop gets now. `DefendWorldAI.PrepareGarrison` passes it to `TroopsManager.Equip`, which dresses everyone in the pool again, and who is made later. The weapon is only a look: how it fights stays in the scene of the troop, and the damage in the multipliers of the gear's `Stats`.
+- **The two sides** have the colour `TroopLook.TeamColor`, for their cloth and for an edge around the figure (`accent` in `Toon.gdshader`), which only troops have. The night leaves a fifth of all red, so `NightRed.gdshader` gives characters their clear red back.
 - **Towers:** somebody on a watchtower is `IsHighUp`. Swords don't reach them, and their shots fly over walls and trees. Archers there also see and shoot further.
 
 ## The game cycle
@@ -154,7 +156,7 @@ Buildings are saved by the name of their plot, and damage to the walls by the na
 
 The camp grows into a village, a town and a city. The level of the main building is the stage (`City.Stage`), and it decides what else can be built.
 
-- **Buildings are resources** in `Data/Buildings`. A `BuildingInfo` has a `BuildingLevel` for each level: its price, the stage it needs, its scenes and picture, and what it gives. That can be troops in every wave (`Garrison`), gold after a wave (`Income`), better goods (`GoodsQuality`), stats for the player (`Modifiers`), `Villagers`, and `Health` for walls. What the player reads about them is made from those numbers in `BuildingText`. Scenes and pictures are paths, so only what stands there takes memory.
+- **Buildings are resources** in `Data/Buildings`. A `BuildingInfo` has a `BuildingLevel` for each level: its price, the stage it needs, its scenes and picture, and what it gives. That can be troops in every wave (`Garrison`), what troops wear (`Gear`), gold after a wave (`Income`), better goods (`GoodsQuality`), stats for the player (`Modifiers`), `Villagers`, and `Health` for walls. What the player reads about them is made from those numbers in `BuildingText`. Scenes and pictures are paths, so only what stands there takes memory.
 - **Names:** the player only sees the name of the level (`BuildSite.DisplayName`), such as "Commander's tent", and never the kind of building. So give every level a name that fits its picture.
 - **Inside:** while a building is see-through because the player is behind it, `EnterableBuilding.ShowsInside` is false, and a trader who lives there isn't drawn.
 - **Plots:** each `BuildingPlot` under `Plots` in the map is the place for one building. Its origin is the middle of the front, like that of a building. `Start Level` is what stands there in a new game, and `Look` picks one of the scenes of a level, so not every house is the same.
@@ -186,7 +188,7 @@ The camp grows into a village, a town and a city. The level of the main building
 Every person in the game is a live 3D model shown as a 2D sprite. The code is in `Scenes/Actors/Models`:
 
 - `CharacterLook` says what somebody looks like: body, colours, armour parts and what is in each hand. Set `CharacterSprite.Look` and the change shows at the next draw.
-- `CharacterMeshes` joins those parts into one mesh, so a character is one draw call. Equal looks share a mesh.
+- `CharacterMeshes` joins those parts into one mesh, so a character is one draw call. Equal looks share a mesh. `CharacterSprite.ChangeInto` throws the old mesh away, for who changes clothes for good.
 - `CharacterRenderer` is a node in `World.tscn`. It draws everybody on the screen into one texture, 30 times per second, each in its own cell. Figures and outfits are made ahead of time, and otherwise at most one per draw, so arriving troops don't cause a stutter. The texture has room for 80 characters. It grows when more are on the screen, but that costs time and memory: raise `Starting Rows` when that becomes normal. Physics interpolation is off for its viewport and camera, or everybody is drawn in the wrong place when the texture grows. A viewport doesn't take that setting over from its parent.
 - `CharacterSprite` shows one cell and plays the animations. Its origin is at the feet.
 - `CharacterChoices` lists the hair, beards, bodies and colours. Saves keep the chosen names in `PlayerProgress.Appearance`, so renaming one needs a save upgrade step.
@@ -249,7 +251,8 @@ classDiagram
         - float detectionRange
         - float attackRange
         # Weapon weapon
-        + Spawn(TroopInfo info, Vector2 position, Vector2 origin)
+        + Dress(TroopInfo kind, TroopGear? gear)
+        + Spawn(Vector2 position, Vector2 origin)
         + AddToScene()
         + RemoveFromScene()
         - Think()
@@ -325,6 +328,7 @@ classDiagram
         + TroopInfo[] Troops
         - Dictionary<TroopInfo, ObjectPool<Troop>> pools
         + Troop HandleTroopSpawned(TroopInfo info, Vector2 spawnPosition, origin)
+        + Equip(TroopInfo troop, TroopGear? gear)
         + RemoveTeam(Team team)
     }
 ```

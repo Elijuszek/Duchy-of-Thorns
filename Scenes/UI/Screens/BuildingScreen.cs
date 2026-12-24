@@ -100,7 +100,9 @@ public partial class BuildingScreen : CanvasLayer
         {
             int count = before.GetValueOrDefault(troop);
             int? nextCount = nextLevel is null ? null : after.GetValueOrDefault(troop);
-            troops.Add(popup, troop.Icon, $"{nextCount ?? count}", () => BuildingText.Describe(troop, count, nextCount));
+            TroopGear? wears = city.GearOf(troop);
+            TroopGear? willWear = nextLevel?.Gear.FirstOrDefault(gear => gear.Troop == troop) ?? wears;
+            troops.Add(popup, troop.Icon, $"{nextCount ?? count}", () => BuildingText.Describe(troop, count, nextCount, wears, willWear));
         }
 
         if (nextLevel is null)

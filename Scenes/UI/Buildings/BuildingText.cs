@@ -41,20 +41,25 @@ public static class BuildingText
 
     /// <param name="now">How many of them a building sends out.</param>
     /// <param name="next">The same for its next level; null when there is none.</param>
-    public static InfoContent Describe(TroopInfo troop, int now, int? next)
+    /// <param name="wears">What the city gives them now, or null.</param>
+    /// <param name="willWear">What it gives them with the next level.</param>
+    public static InfoContent Describe(TroopInfo troop, int now, int? next, TroopGear? wears, TroopGear? willWear)
     {
         // How it fights is in its scene.
         Troop example = troop.Scene.Instantiate<Troop>();
-        (string Name, string Text)[] traits =
+        (string Name, string Text)[] TraitsWith(Stats stats) =>
         [
-            ("Health", StatText.Number(troop.Stats.MaxHealth)),
-            ("Damage", StatText.Number(example.WeaponDamage)),
+            ("Health", StatText.Number(stats.MaxHealth)),
+            (StatText.NameOf(StatType.ARMOUR), StatText.Number(stats.Armour)),
+            ("Damage", StatText.Number(example.DamageWith(stats))),
             ("Seconds between attacks", StatText.Number(example.SecondsBetweenAttacks)),
             ("Reach", StatText.Number(example.AttackRange)),
-            (StatText.NameOf(StatType.SPEED), StatText.Number(troop.Stats.Speed)),
+            (StatText.NameOf(StatType.SPEED), StatText.Number(stats.Speed)),
         ];
-        example.Free();
         bool compares = now > 0 && next is not null;
+        (string Name, string Text)[] traits = TraitsWith((now > 0 ? wears : willWear)?.Stats ?? troop.Stats);
+        (string Name, string Text)[] later = TraitsWith(willWear?.Stats ?? troop.Stats);
+        example.Free();
         string Count(int count) => count.ToString(CultureInfo.InvariantCulture);
         return new InfoContent(troop.Name)
         {
@@ -65,7 +70,7 @@ public static class BuildingText
             Rows =
             [
                 new InfoRow("Sent into battle", Count(now > 0 ? now : next!.Value), compares ? Count(next!.Value) : "", next < now),
-                .. traits.Select(trait => new InfoRow(trait.Name, trait.Text, compares ? trait.Text : "")),
+                .. traits.Zip(later, (trait, then) => new InfoRow(trait.Name, trait.Text, compares ? then.Text : "")),
             ],
         };
     }
@@ -85,6 +90,14 @@ public static class BuildingText
         if (level.Garrison.Length > 0)
         {
             yield return ("Troops in every wave", StatText.Number(level.Garrison.Sum(unit => unit.Count)));
+        }
+        foreach (TroopGear gear in level.Gear)
+        {
+            yield return ($"{gear.Troop.Plural} wear", $"{gear.Name}, armour {StatText.Number(gear.Stats.Armour)}");
+            if (gear.Damage > 1)
+            {
+                yield return ($"Damage of {gear.Troop.Plural.ToLowerInvariant()}", $"+{StatText.Percent(gear.Damage - 1)}");
+            }
         }
         // The alchemist only has common goods.
         if (level.GoodsQuality > 1)

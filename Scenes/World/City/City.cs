@@ -144,6 +144,11 @@ public partial class City : Node2D
         Changed?.Invoke();
     }
 
+    /// <summary>What the buildings give everyone of a kind now, or null.</summary>
+    public TroopGear? GearOf(TroopInfo troop) => sites
+        .SelectMany(site => site.CurrentLevel?.Gear ?? [])
+        .FirstOrDefault(gear => gear.Troop == troop);
+
     /// <summary>What the player can build or upgrade from here, or null.</summary>
     public BuildSite? FindNear(Vector2 position) => sites
         .Where(site => site.DistanceTo(position) <= ReachDistance)

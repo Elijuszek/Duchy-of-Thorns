@@ -8,7 +8,7 @@
 
 [sub_resource type="Resource" id="Look"]
 script = ExtResource("4_look")
-TeamColor = Color(0.16, 0.27, 0.55, 1)
+TeamColor = Color(0.22, 0.46, 0.98, 1)
 Head = "LeatherHead"
 Chest = "LeatherChest"
 Gloves = "LeatherGloves"
@@ -25,5 +25,6 @@ Scene = ExtResource("3_scene")
 Look = SubResource("Look")
 Stats = SubResource("Stats")
 Name = "Archer"
+Plural = "Archers"
 Icon = ExtResource("5_icon")
 Description = "Shoots from a distance, and stays behind the others."
