@@ -10,6 +10,8 @@ public partial class CityWalls : BuildSite
 {
     /// <summary>How far inside a gate its guards stand.</summary>
     private const float GuardDistance = 120;
+    /// <summary>How far the towers of a gate reach from the middle of the wall: to the sides, and up and down on the map.</summary>
+    private static readonly Vector2 halfThickness = new(40, 25);
 
     /// <summary>In the order of the roads.</summary>
     [Export] private WallSite[] gates = [];
@@ -54,8 +56,21 @@ public partial class CityWalls : BuildSite
         }
     }
 
-    /// <summary>True where nobody can stand because of a piece of wall.</summary>
-    public bool IsInTheWay(Vector2 position, float margin) => Pieces.Any(piece => piece.Ground.Grow(margin).HasPoint(position));
+    /// <summary>
+    /// True when no wall is between who stands at <paramref name="from"/> and another place. Somebody on the line of the walls
+    /// belongs inside.
+    /// </summary>
+    public bool IsSameSide(Vector2 from, Vector2 place)
+    {
+        Vector2[] middles = [.. gates.Select(gate => gate.Piece).OfType<WallPiece>().Select(gate => gate.Ground.GetCenter())];
+        if (middles.Length == 0)
+        {
+            return true;
+        }
+        Rect2 city = middles.Aggregate(new Rect2(center.GlobalPosition, Vector2.Zero), (area, middle) => area.Expand(middle));
+        Rect2 withWalls = city.GrowIndividual(halfThickness.X, halfThickness.Y, halfThickness.X, halfThickness.Y);
+        return withWalls.HasPoint(from) ? city.HasPoint(place) : !withWalls.HasPoint(place);
+    }
 
     /// <summary>Where the troops wait for who comes over a road: inside its gate, or null when there is none.</summary>
     public Vector2? GuardPoint(int road) => gates[road].Piece is null ? null

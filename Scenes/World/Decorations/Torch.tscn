@@ -1,8 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="Script" path="res://Scenes/World/Decorations/Torch.cs" id="torch"]
 [ext_resource type="Script" path="res://Scenes/World/Decorations/Flames.cs" id="flames"]
-[ext_resource type="Script" path="res://Material/Particles/Lights/FlickeringLight.cs" id="flicker"]
+[ext_resource type="Script" path="res://Material/Particles/Lights/NightLight.cs" id="flicker"]
 [ext_resource type="Texture2D" path="res://Sprites/World/Fire/Fire.png" id="fire"]
 [ext_resource type="Texture2D" path="res://Material/Particles/Lights/AnimatedLight/light1.png" id="light1"]
 [ext_resource type="Texture2D" path="res://Material/Particles/Lights/AnimatedLight/light2.png" id="light2"]
@@ -131,10 +130,8 @@ animations = [{
 "speed": 14.0
 }]
 
-[node name="Torch" type="Node2D" node_paths=PackedStringArray("light") groups=["Torches"]]
+[node name="Torch" type="Node2D"]
 z_index = 2
-script = ExtResource("torch")
-light = NodePath("Light")
 
 [node name="Post" type="Sprite2D" parent="."]
 texture = ExtResource("fire")
@@ -149,10 +146,10 @@ sprite_frames = SubResource("Flames")
 offset = Vector2(0, -10)
 script = ExtResource("flames")
 
-[node name="Light" type="PointLight2D" parent="."]
+[node name="Light" type="PointLight2D" parent="." groups=["NightLights"]]
 position = Vector2(0, -30)
-color = Color(1, 0.8, 0.52, 1)
-blend_mode = 2
+color = Color(1, 0.72, 0.4, 1)
+energy = 0.6
 texture = ExtResource("light1")
 texture_scale = 1.5
 height = 500.0

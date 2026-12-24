@@ -15,9 +15,12 @@ public partial class City : Node2D
     /// somebody in front of that wants the tower.
     /// </summary>
     private const float WallHandicap = 16;
-    /// <summary>Around a new piece of wall, where nobody can stand.</summary>
-    private const float WallMargin = 14;
-    private const float StepAside = 70;
+    /// <summary>How far away the player can be put when they stand where something was built, and how close together the tries are.</summary>
+    private const float RoomDistance = 240;
+    private const float RoomStep = 8;
+    private const int RoomDirections = 16;
+    /// <summary>A path that ends this close to the main building leads to it.</summary>
+    private const float ArrivalDistance = 48;
     /// <summary>In the tile set, the kinds of road lie next to each other and are this wide, with the same tiles at the same place.</summary>
     private const int RoadColumns = 13;
 
@@ -120,6 +123,7 @@ public partial class City : Node2D
         site.Upgrade();
         MakeRoom(site, player);
         FinishBuilding();
+        Free(player);
         buildSound.GlobalPosition = player.GlobalPosition;
         buildSound.Play();
     }
@@ -133,6 +137,7 @@ public partial class City : Node2D
         player.SetGold(player.Gold - site.RepairCost);
         site.Repair();
         // Deferred, because what was broken only stands in the way again after this frame.
+        Callable.From(() => Free(player)).CallDeferred();
         Callable.From(FindPaths).CallDeferred();
         buildSound.GlobalPosition = player.GlobalPosition;
         buildSound.Play();
@@ -165,7 +170,7 @@ public partial class City : Node2D
         named = site;
     }
 
-    /// <summary>Opens the doors and gates, or moves everyone out and closes them.</summary>
+    /// <summary>Opens the doors and gates, or moves everyone out and closes them. The paths go through open doors only.</summary>
     public void SetPeaceful(bool peaceful)
     {
         foreach (EnterableBuilding building in Plots.Select(plot => plot.Building).OfType<EnterableBuilding>())
@@ -173,6 +178,8 @@ public partial class City : Node2D
             building.SetDoorOpen(peaceful);
         }
         Walls.SetPeaceful(peaceful);
+        // Deferred, as the doorways are closed after this frame.
+        Callable.From(FindPaths).CallDeferred();
     }
 
     /// <summary>Gives the player what the buildings add to their stats.</summary>
@@ -184,33 +191,62 @@ public partial class City : Node2D
         }
     }
 
-    /// <summary>Moves the player away from where something was just built.</summary>
-    private void MakeRoom(BuildSite site, Player player)
+    /// <summary>Moves the player out of the building that was just put up around them, to its door.</summary>
+    private static void MakeRoom(BuildSite site, Player player)
     {
-        Vector2 feet = player.GlobalPosition;
-        if (site is BuildingPlot { Building: Building building } plot && plot.Area.HasPoint(feet))
+        if (site is BuildingPlot { Building: Building building } plot && plot.Area.HasPoint(player.GlobalPosition))
         {
-            feet = building.Doorstep;
-        }
-        else if (site == Walls && Walls.IsInTheWay(feet, WallMargin))
-        {
-            feet = feet.MoveToward(mainBuilding.GlobalPosition, StepAside);
-        }
-        if (feet != player.GlobalPosition)
-        {
-            player.GlobalPosition = feet;
+            player.GlobalPosition = building.Doorstep;
             player.ResetPhysicsInterpolation();
         }
     }
 
-    /// <summary>Moves the player out of something solid, such as a building that wasn't there when an older game was saved.</summary>
+    /// <summary>Moves the player out of something solid, such as a new wall, or a building that wasn't there when an older game was saved.</summary>
     public void Free(Player? player)
     {
-        if (player is { IsHighUp: false } && player.TestMove(player.GlobalTransform, Vector2.Zero, recoveryAsCollision: true))
+        if (IsInstanceValid(player) && player is { IsHighUp: false } && FindRoom(player) is Vector2 room && room != player.GlobalPosition)
         {
-            player.GlobalPosition = NavigationServer2D.MapGetClosestPoint(paths.GetNavigationMap(), player.GlobalPosition);
+            player.GlobalPosition = room;
             player.ResetPhysicsInterpolation();
         }
+    }
+
+    /// <summary>The nearest place where the player touches nothing, or null. It is on their side of the walls.</summary>
+    private Vector2? FindRoom(Player player)
+    {
+        Vector2 from = player.GlobalPosition;
+        if (HasRoom(player, from))
+        {
+            return from;
+        }
+        for (float distance = RoomStep; distance <= RoomDistance; distance += RoomStep)
+        {
+            for (int direction = 0; direction < RoomDirections; direction++)
+            {
+                Vector2 place = from + Vector2.FromAngle(direction * Mathf.Tau / RoomDirections) * distance;
+                if (Walls.IsSameSide(from, place) && HasRoom(player, place))
+                {
+                    return place;
+                }
+            }
+        }
+        return null;
+    }
+
+    private static bool HasRoom(Player player, Vector2 place) => !player.TestMove(new Transform2D(0, place), Vector2.Zero, null, 1, true);
+
+    /// <summary>The number of the paths in use. It changes when new ones are.</summary>
+    public uint PathsVersion => NavigationServer2D.MapGetIterationId(paths.GetNavigationMap());
+
+    /// <summary>
+    /// Whether somebody can walk from there to the main building. Only right for paths that are in use: in a map that just
+    /// started there are none, and then nobody can.
+    /// </summary>
+    public bool CanReachCentre(Vector2 from)
+    {
+        Vector2 door = mainBuilding.Building!.Doorstep;
+        Vector2[] way = NavigationServer2D.MapGetPath(paths.GetNavigationMap(), from, door, true);
+        return way.Length > 0 && way[^1].DistanceTo(door) < ArrivalDistance;
     }
 
     private void FinishBuilding()

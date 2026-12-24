@@ -5,7 +5,7 @@ namespace DuchyOfThorns;
 /// <summary>
 /// Autoload that changes scenes behind a <see cref="LoadingScreen"/>. The next scene loads on a background
 /// thread, so the loading screen keeps moving. A map also makes everybody in it before the loading screen
-/// goes away. It then appears in large pixels that get sharp.
+/// goes away.
 /// The previous scene is gone before the next one starts: a phone has too little memory for both.
 /// </summary>
 public partial class SceneChanger : Node
@@ -242,11 +242,6 @@ public partial class SceneChanger : Node
 		FadeMusic();
 		// Also when loading failed: the menu that asked for it had paused the game.
 		GetTree().Paused = false;
-		if (GetTree().CurrentScene is World)
-		{
-			// Below the loading screen, so that fades away to large pixels.
-			GetTree().Root.AddChild(ResourceLoader.Load<PackedScene>(ScenePaths.PixelationTransition).Instantiate());
-		}
 		loadingScreen?.Leave();
 		loadingScreen = null;
 		SetProcess(false);

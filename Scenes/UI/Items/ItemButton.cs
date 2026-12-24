@@ -10,7 +10,8 @@ public partial class ItemButton : Button
     /// <summary>In the theme, for each quality.</summary>
     private static readonly StringName[] frames = ["ItemCommon", "ItemFine", "ItemSuperior", "ItemMaster", "ItemLegendary"];
 
-    [Export] private TextureRect icon = null!;
+    /// <summary>Not "icon": every button of Godot has that already.</summary>
+    [Export] private TextureRect itemIcon = null!;
     /// <summary>In place of the whole button when the slot is empty: a plate with the shape of what belongs there.</summary>
     [Export] private TextureRect ghost = null!;
     [Export] private Texture2D? ghostIcon;
@@ -54,8 +55,8 @@ public partial class ItemButton : Button
     {
         Item = entry?.Item;
         Locked = entry is { Locked: true };
-        icon.Texture = Item?.Icon;
-        icon.Material = Locked ? lockedMaterial : null;
+        itemIcon.Texture = Item?.Icon;
+        itemIcon.Material = Locked ? lockedMaterial : null;
         ghost.Visible = Item is null;
         corner.Text = entry?.Text ?? "";
         coin.Visible = entry is { IsPrice: true };

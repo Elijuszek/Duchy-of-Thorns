@@ -55,14 +55,14 @@ layout_mode = 0
 offset_top = 0.0
 offset_bottom = 54.0
 title = "Inventory"
-icon = ExtResource("12_bag")
+picture = ExtResource("12_bag")
 
 [node name="Skills" parent="Root/Center/Panel/Rows/Content/Table/Bookmarks" instance=ExtResource("10_mark")]
 layout_mode = 0
 offset_top = 64.0
 offset_bottom = 118.0
 title = "Skills"
-icon = ExtResource("13_skills")
+picture = ExtResource("13_skills")
 
 [node name="Map" parent="Root/Center/Panel/Rows/Content/Table/Bookmarks" instance=ExtResource("10_mark")]
 layout_mode = 0
@@ -75,7 +75,7 @@ layout_mode = 0
 offset_top = 192.0
 offset_bottom = 246.0
 title = "Quests"
-icon = ExtResource("14_quests")
+picture = ExtResource("14_quests")
 
 [node name="Book" type="TextureRect" parent="Root/Center/Panel/Rows/Content/Table"]
 layout_mode = 1

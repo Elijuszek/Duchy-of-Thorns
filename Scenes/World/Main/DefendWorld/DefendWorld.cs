@@ -33,6 +33,13 @@ public partial class DefendWorld : World
     /// <summary>What the last click was on, and when.</summary>
     private Node? lastClicked;
     private ulong lastClickTime;
+    /// <summary>After loading, until it is known that the player can walk to the city from where they are.</summary>
+    private bool isPlaceUnsure;
+    /// <summary>The paths in use when it was last asked; null until the first new ones are made.</summary>
+    private uint? askedPaths;
+    /// <summary>The loading screen waits for that answer, but not longer than until this time, in milliseconds.</summary>
+    private ulong placeDeadline;
+    private const ulong PlaceWait = 3000;
 
     public override void _Ready()
     {
@@ -47,7 +54,11 @@ public partial class DefendWorld : World
             defendWorldAI.PrepareGarrison();
             Autosave();
         };
-        city.PathsFound += () => city.Free(player);
+        city.PathsFound += () =>
+        {
+            city.Free(player);
+            askedPaths ??= city.PathsVersion;
+        };
         // TODO Signal is still emitted
         //capturableBaseManager.PlayerCapturedAllBases += HandlePlayerVictory;
 
@@ -162,7 +173,44 @@ public partial class DefendWorld : World
         screen.Initialize(player!, city, place);
     }
 
-    public override int PrepareNext() => troopsManager.PrepareNext() + base.PrepareNext();
+    public override int PrepareNext()
+    {
+        CheckPlace();
+        return troopsManager.PrepareNext() + base.PrepareNext() + (isPlaceUnsure ? 1 : 0);
+    }
+
+    /// <summary>
+    /// Brings a player who can't walk to the city to the start, after loading. Older versions could save a game with the player
+    /// locked up in the corner of the map. The paths are only used some time after they are made, and before that nobody can
+    /// walk anywhere: so this waits until there are other ones, and they lead from the start to the city.
+    /// </summary>
+    private void CheckPlace()
+    {
+        if (!isPlaceUnsure)
+        {
+            return;
+        }
+        if (Time.GetTicksMsec() > placeDeadline)
+        {
+            isPlaceUnsure = false;
+            return;
+        }
+        if (askedPaths is not uint asked || city.PathsVersion == asked)
+        {
+            return;
+        }
+        askedPaths = city.PathsVersion;
+        if (!city.CanReachCentre(playerSpawn.GlobalPosition))
+        {
+            return;
+        }
+        isPlaceUnsure = false;
+        if (player is { IsHighUp: false } && !city.CanReachCentre(player.GlobalPosition))
+        {
+            player.GlobalPosition = playerSpawn.GlobalPosition;
+            player.ResetPhysicsInterpolation();
+        }
+    }
 
     /// <summary>During a wave the save from its start is kept.</summary>
     protected override bool CanSave => Phase != GamePhase.WAVE;
@@ -306,5 +354,7 @@ public partial class DefendWorld : World
         assaultWorldAI.CurrentWaveIndex = Math.Clamp(save.World.Wave, 0, assaultWorldAI.WaveCount - 1);
         city.Restore(save.World);
         base.Load(save);
+        isPlaceUnsure = true;
+        placeDeadline = Time.GetTicksMsec() + PlaceWait;
     }
 }

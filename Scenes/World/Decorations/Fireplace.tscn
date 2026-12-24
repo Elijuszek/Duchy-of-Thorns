@@ -12,7 +12,7 @@
 [ext_resource type="Texture2D" uid="uid://ol7ymxanx3ms" path="res://Material/Particles/Lights/AnimatedLight/light4.png" id="7_yjjfn"]
 [ext_resource type="Texture2D" uid="uid://dxx33h8i0xlia" path="res://Material/Particles/Lights/AnimatedLight/light5.png" id="8_b5gxm"]
 [ext_resource type="Texture2D" uid="uid://5wcy38vo2cy4" path="res://Material/Particles/Lights/AnimatedLight/light6.png" id="9_67ja8"]
-[ext_resource type="Script" path="res://Material/Particles/Lights/FlickeringLight.cs" id="flicker"]
+[ext_resource type="Script" path="res://Material/Particles/Lights/NightLight.cs" id="flicker"]
 
 [sub_resource type="CanvasItemMaterial" id="CanvasItemMaterial_hmfkf"]
 blend_mode = 1
@@ -200,14 +200,15 @@ sprite_frames = SubResource("Flames")
 offset = Vector2(0, -10)
 script = ExtResource("flames")
 
-[node name="PointLight2d" type="PointLight2D" parent="." unique_id=1332838890]
+[node name="PointLight2d" type="PointLight2D" parent="." unique_id=1332838890 groups=["NightLights"]]
 position = Vector2(0, -20)
 color = Color(0.956863, 0.933333, 0.752941, 1)
-blend_mode = 2
+energy = 0.65
 texture = ExtResource("4_v8y8i")
 texture_scale = 2.0
 height = 500.0
 script = ExtResource("flicker")
+dayEnergy = 0.06
 pictures = [ExtResource("4_v8y8i"), ExtResource("5_2nhmc"), ExtResource("6_2dcwk"), ExtResource("7_yjjfn"), ExtResource("8_b5gxm"), ExtResource("9_67ja8")]
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=1732901646]

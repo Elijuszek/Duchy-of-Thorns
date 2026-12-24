@@ -12,7 +12,7 @@ theme_type_variation = &"Bookmark"
 toggle_mode = true
 script = ExtResource("1_mark")
 title = "Map"
-icon = ExtResource("2_map")
+picture = ExtResource("2_map")
 iconRect = NodePath("Icon")
 titleLabel = NodePath("Title")
 

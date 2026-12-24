@@ -7,7 +7,8 @@ namespace DuchyOfThorns;
 public partial class Bookmark : Button
 {
     [Export] private string title = "";
-    [Export] private Texture2D icon = null!;
+    /// <summary>Not "icon": every button of Godot has that already, and in an exported game the value would end up there.</summary>
+    [Export] private Texture2D picture = null!;
     /// <summary>Ends where the book begins.</summary>
     [Export] private TextureRect iconRect = null!;
     [Export] private Label titleLabel = null!;
@@ -21,7 +22,7 @@ public partial class Bookmark : Button
 
     public override void _Ready()
     {
-        iconRect.Texture = icon;
+        iconRect.Texture = picture;
         titleLabel.Text = title;
         rest = Position.X;
         MouseEntered += () => Slide(!Controls.UsesTouch);

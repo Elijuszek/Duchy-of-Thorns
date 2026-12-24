@@ -22,6 +22,9 @@ public partial class DayNightCycle : CanvasModulate
     [Export] private AnimationPlayer animationPlayer = null!;
     [Export] private NightSounds? nightSounds;
 
+    /// <summary>That of the map, or null in a menu.</summary>
+    public static DayNightCycle? Current { get; private set; }
+
     public bool IsNight { get; private set; }
 
     /// <summary>Seconds into the day, from 0 to the day length.</summary>
@@ -37,11 +40,26 @@ public partial class DayNightCycle : CanvasModulate
         }
     }
 
+    public override void _EnterTree() => Current = this;
+
+    public override void _ExitTree()
+    {
+        if (Current == this)
+        {
+            Current = null;
+        }
+    }
+
     public override void _Ready()
     {
         animationPlayer.Play(AnimationNames.DayNightCycle, customSpeed: active ? HoursPerDay / dayLength : 0);
         Time = startTime;
+        // A map that starts at night has everything lit in its first picture.
+        LightFires(true);
     }
+
+    /// <summary>Those that enter the map later look at <see cref="IsNight"/> themselves.</summary>
+    private void LightFires(bool atOnce) => GetTree().CallGroup(NightLight.Group, nameof(NightLight.SetLit), IsNight, atOnce);
 
     /// <summary>
     /// Tells the shaders how bright the day is, for the reflections on metal. Called by a timer, as it changes slowly.
@@ -53,7 +71,7 @@ public partial class DayNightCycle : CanvasModulate
     public void UpdateNight()
     {
         double hour = animationPlayer.CurrentAnimationPosition;
-        bool night = hour >= NightStartHour || hour <= NightEndHour;
+        bool night = hour >= NightStartHour || hour < NightEndHour;
         if (night == IsNight)
         {
             return;
@@ -67,7 +85,7 @@ public partial class DayNightCycle : CanvasModulate
         {
             nightSounds?.End();
         }
-        GetTree().CallGroup(Torch.Group, nameof(Torch.SetLit), night);
+        LightFires(false);
         EmitSignalNightChanged();
     }
 }
