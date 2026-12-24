@@ -20,6 +20,7 @@ Cooldown = 8.0
 Branch = 1
 RequiredLevel = 3
 LevelStep = 2
+Power = 2
 Requires = [ExtResource("BattleCry")]
 EffectColor = Color(1, 0.95, 0.8, 0.8)
 Name = "Shield bash"

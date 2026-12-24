@@ -80,6 +80,10 @@ public static class ItemText
         {
             yield return new Trait("Damage", StatText.Number(item.Damage), item.Damage);
         }
+        if (item.ManaCost > 0)
+        {
+            yield return new Trait("Mana per shot", StatText.Number(item.ManaCost), item.ManaCost, IsBetterLow: true);
+        }
         if (item.Block > 0)
         {
             yield return new Trait("Stopped by blocking", StatText.Percent(item.Block), item.Block);

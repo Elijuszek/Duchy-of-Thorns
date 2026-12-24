@@ -15,6 +15,8 @@ public partial class GUI : CanvasLayer
     [Export] private AnimationPlayer animationPlayer = null!;
     /// <summary>Apart from the other, so a hit doesn't cut off a message.</summary>
     [Export] private AnimationPlayer flashPlayer = null!;
+    /// <summary>One of its own, because both bars can flash at the same time.</summary>
+    [Export] private AnimationPlayer manaFlashPlayer = null!;
     [Export] private ProgressBar healthBar = null!;
     [Export] private Label healthLabel = null!;
     [Export] private Label goldLabel = null!;
@@ -351,10 +353,10 @@ public partial class GUI : CanvasLayer
         }
     }
 
-    private void ShowLevelUp(string name, int level)
+    private void ShowLevelUp(string name, int level, int points)
     {
         ShowPoints();
-        Notify($"{name} level {level}", "New skill points");
+        Notify($"{name} level {level}", points == 1 ? "New skill point" : $"{points} new skill points");
     }
 
     /// <summary>Tells why there was no attack. The player tries again and again while the button is held, so not every time.</summary>
@@ -374,6 +376,8 @@ public partial class GUI : CanvasLayer
                 break;
             case AttackProblem.NO_MANA:
                 Notify("Not enough mana", "It comes back by itself, or with a potion");
+                manaFlashPlayer.Stop();
+                manaFlashPlayer.Play(AnimationNames.ManaFlash);
                 break;
         }
     }

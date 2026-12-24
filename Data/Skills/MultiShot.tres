@@ -6,12 +6,13 @@
 [resource]
 script = ExtResource("1_skill")
 Counts = PackedInt32Array(2, 2, 3, 3, 4)
-ManaCost = 15.0
+ManaCost = 20.0
 Cooldown = 6.0
 Branch = 2
 FreeLevels = 1
-LevelStep = 2
 EffectColor = Color(1, 0.95, 0.8, 0.8)
+LevelStep = 2
+Power = 2
 Name = "Multi-shot"
 Description = "Shoots 2 arrows at once, 3 from skill level 3 and 4 at level 5."
 Icon = ExtResource("2_icon")

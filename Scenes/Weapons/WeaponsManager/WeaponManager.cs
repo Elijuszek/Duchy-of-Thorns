@@ -45,9 +45,10 @@ public partial class WeaponManager : Node2D
         {
             weapon.Model = item.Model;
         }
-        if (weapon is Projective { DamageType: DamageType.RANGED } bow)
+        if (weapon is Projective shooter)
         {
-            bow.Quiver = wielder.Quiver;
+            shooter.Quiver = weapon.DamageType == DamageType.RANGED ? wielder.Quiver : null;
+            shooter.ManaCost = item.ManaCost;
         }
         hands.AddChild(weapon);
         weapon.Initialize(wielder);

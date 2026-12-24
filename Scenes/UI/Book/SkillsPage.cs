@@ -12,7 +12,6 @@ public partial class SkillsPage : BookPage
     [Export] private Label goldLabel = null!;
     [Export] private Button resetButton = null!;
     [Export] private CanvasLayer resetQuestion = null!;
-    [Export] private Label resetLabel = null!;
     [Export] private CanvasLayer upgradeQuestion = null!;
     [Export] private Label upgradeHeading = null!;
     [Export] private InfoView upgradeView = null!;
@@ -49,15 +48,13 @@ public partial class SkillsPage : BookPage
         }
         commonBar.ShowLevel(player.CommonExperience, book.PointsFor(SkillBranch.GENERAL));
         goldLabel.Text = player.Gold.ToString(CultureInfo.InvariantCulture);
-        int cost = book.ResetCost;
-        resetButton.Disabled = cost == 0 || player.Gold < cost;
-        resetLabel.Text = cost.ToString(CultureInfo.InvariantCulture);
+        resetButton.Disabled = !book.CanReset;
     }
 
     /// <summary>The keys move the tree, but not behind a question or another page.</summary>
     private void UpdateKeys() => tree.SetProcess(IsVisibleInTree() && !resetQuestion.Visible && !upgradeQuestion.Visible);
 
-    /// <summary>Shows what the next level changes. Points are only spent after the player agrees.</summary>
+    /// <summary>Shows what the next level changes. Points and gold are only spent after the player agrees.</summary>
     private void AskUpgrade(SkillInfo skill)
     {
         if (Describe(skill) is not InfoContent content)

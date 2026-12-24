@@ -14,6 +14,8 @@ IsPercentage = true
 [resource]
 script = ExtResource("1_skill")
 Branch = 4
+LevelStep = 2
+Power = 1
 Requires = [ExtResource("StunSpell")]
 Modifiers = [SubResource("Modifier_1")]
 Name = "Mana pool"

@@ -18,8 +18,8 @@ Armour = 10.0
 MagicResistance = 30.0
 Speed = 94.0
 MagicDamage = 1.4
-MaxMana = 140.0
-ManaRegeneration = 5.0
+MaxMana = 100.0
+ManaRegeneration = 2.5
 
 [resource]
 script = ExtResource("1_class")

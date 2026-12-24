@@ -26,6 +26,8 @@ public partial class ItemInfo : GameInfo
     [ExportGroup("Weapon")]
     [Export] public PackedScene? WeaponScene { get; set; }
     [Export] public float Damage { get; set; }
+    /// <summary>What each normal shot of a staff takes.</summary>
+    [Export] public float ManaCost { get; set; }
     [ExportGroup("Potion")]
     [Export] public float Health { get; set; }
     [Export] public float Mana { get; set; }

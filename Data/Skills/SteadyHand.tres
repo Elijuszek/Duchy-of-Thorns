@@ -14,6 +14,8 @@ IsPercentage = true
 [resource]
 script = ExtResource("1_skill")
 Branch = 2
+LevelStep = 2
+Power = 1
 Requires = [ExtResource("MultiShot")]
 Modifiers = [SubResource("Modifier_1")]
 Name = "Steady hand"

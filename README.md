@@ -38,16 +38,17 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 
 - Every skill is a `SkillInfo`. One that only gives stats needs no code: list them in `Modifiers`, as given by each level. What only the highest level gives goes in `LastLevelModifiers`. `Branch` says which classes it belongs to (none for the middle), `Requires` which skills come first, and `RequiredLevel` and `LevelStep` the class level for the first and each next level. `FreeLevels` are known from the start.
 - To add one, make the resource in `Data/Skills` and put a `SkillNode` with it under its branch in `SkillTree/SkillTree.tscn`. The lines are drawn from `Requires`; the branch gives the colour.
-- The first skill of a class is at the edge, and its branch grows towards the middle. The player only sees what is learned and what comes right after it (`SkillBook.IsRevealed`); the rest are faint stars. Pressing a skill asks before it spends points.
-- Each class level after the first gives 2 points for that class. The experience of all classes together gives the common level, and that 2 points for the middle. A skill between branches costs a point of each class. Points aren't saved: they follow from the class levels and the learned skills. The numbers are in `SkillBook`.
-- Resetting costs gold for every point that was spent.
+- The first skill of a class is at the edge, and its branch grows towards the middle. The player only sees what is learned and what comes right after it (`SkillBook.IsRevealed`); the rest are faint stars. Pressing a skill asks before it spends points and gold.
+- Each class level after the first gives a point for that class, and every third level one more (`SkillBook.PointsAt`). The experience of all classes together gives the common level, and that gives points for the middle in the same way. A skill between branches costs a point of each class. Points aren't saved: they follow from the class levels and the learned skills. The numbers are in `SkillBook`.
+- An upgrade also costs gold: the price of the first level, which follows from `Power` (1 to 4), times the new level (`SkillInfo.PriceOf`). A reset is free and gives all points back, but not the gold.
+- After changing `Power`, `LevelStep` or `RequiredLevel`, make sure that there is always something to spend points on: at every level at least 2 skills of the class and 1 common one.
 - A learned skill shines like a star (`Star.gdshader`). `SkillNode` gives it the part of its levels that is learned: each level makes it brighter, its rays longer, and adds a spark that circles it. The sparks are drawn by the shader, so there are no particle nodes.
 - It is a page of the book (see "The book"). The popup that explains a skill belongs to the book, because the tree cuts off what goes over its own edge.
 - The sky, rune rings and stars behind it are made by `ArtSource/build_skill_tree.py`, in Blender. The ring is one quarter, turned four times. The shaders in `Material/Shaders/SkillTree` make all of it move: twinkling stars, drifting mist, light along the runes and the lines, and glowing skills. In the picture of the stars, red is not a colour but the moment each star twinkles.
 
 ## Items and shops
 
-An `ItemInfo` in `Data/Items` is something to wear, a potion, or a bundle of arrows. `Slot` says where it goes, `Quality` (1 to 5) gives the colour of its frame, and `Branch` with `RequiredLevel` the class level it needs; without a branch that is the common level. A weapon has a `WeaponScene`, shared by all qualities of its kind, and `Model`, `Icon` and `Damage` in the item replace those of the scene. A weapon can go in the primary or the secondary slot.
+An `ItemInfo` in `Data/Items` is something to wear, a potion, or a bundle of arrows. `Slot` says where it goes, `Quality` (1 to 5) gives the colour of its frame, and `Branch` with `RequiredLevel` the class level it needs; without a branch that is the common level. A weapon has a `WeaponScene`, shared by all qualities of its kind, and `Model`, `Icon` and `Damage` in the item replace those of the scene. A weapon can go in the primary or the secondary slot. Each normal shot of a staff takes `ManaCost`; a skill takes only its own. Troops have no mana and shoot without.
 
 - `Player.Inventory` does everything with items: wear, take off, drink, buy, sell and pick up. `MissingFor` gives the class level that is still needed, as text, and `MostToBuy` how many the player can buy with their level, gold and room. `Player.Equip` only puts something on, without the bag; use it for tests.
 - `Player.Quiver` holds the arrows for every bow, at most 100. Troops have no quiver and never run out. An `AmmoLabel` shows how many are left: yellow from `Quiver.Few`, red from `VeryFew`. When a weapon can't shoot, `Weapon.Problem` says why, the player raises `CouldNotAttack`, and the HUD tells it, at most once in 3 seconds for the same problem.
@@ -483,7 +484,7 @@ classDiagram
     }
 ```
 
-A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it needs no script. `Style` chooses its animations. A melee attack always finishes once started, and hits between `hitStart` and `hitEnd`, given as parts of `AttackDuration`. It hits the nearest enemy that its area reaches, or as many as `StatType.MELEE_TARGETS` says, and a wall only when it reaches nobody else. Skills such as Shield bash hit everybody. Bows and staffs shoot on release. A `Projective` without a `Quiver`, such as a staff, never runs out.
+A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it needs no script. `Style` chooses its animations. A melee attack always finishes once started, and hits between `hitStart` and `hitEnd`, given as parts of `AttackDuration`. It hits the nearest enemy that its area reaches, or as many as `StatType.MELEE_TARGETS` says, and a wall only when it reaches nobody else. Skills such as Shield bash hit everybody. Bows and staffs shoot on release. The player's bows take arrows from the `Quiver`, and staffs take `ManaCost`; the weapons of troops have neither, so they never run out.
 
 # UI
 ______________________

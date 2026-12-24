@@ -10,6 +10,8 @@ public partial class Projective : Weapon
 
     /// <summary>Where the arrows come from. Null for a weapon that never runs out, such as a staff or the bow of a troop.</summary>
     public Quiver? Quiver { get; set; }
+    /// <summary>The mana that a normal shot takes. 0 for bows, and for troops, who have none.</summary>
+    public float ManaCost { get; set; }
     [Export] protected ProjectileType projectileType;
 
     /// <summary>Radians between two arrows of one shot.</summary>
@@ -57,6 +59,11 @@ public partial class Projective : Weapon
         {
             Quiver.Count -= used;
         }
+        // A skill has already taken its own.
+        if (special is null)
+        {
+            stats.SetMana(stats.Mana - ManaCost);
+        }
         Finish();
     }
 
@@ -66,5 +73,8 @@ public partial class Projective : Weapon
         attackSound.Stop();
     }
 
-    public override AttackProblem? Problem => Quiver is { Count: 0 } ? AttackProblem.NO_ARROWS : null;
+    public override AttackProblem? Problem =>
+        Quiver is { Count: 0 } ? AttackProblem.NO_ARROWS
+        : ManaCost > 0 && Wielder!.Stats.Mana < ManaCost ? AttackProblem.NO_MANA
+        : null;
 }

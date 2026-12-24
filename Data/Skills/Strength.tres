@@ -14,6 +14,8 @@ IsPercentage = true
 [resource]
 script = ExtResource("1_skill")
 Branch = 1
+LevelStep = 2
+Power = 1
 Requires = [ExtResource("BattleCry")]
 Modifiers = [SubResource("Modifier_1")]
 Name = "Strength"

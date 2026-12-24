@@ -32,7 +32,7 @@ region = Rect2(166, 90, 60, 1090)
 atlas = ExtResource("12_book")
 region = Rect2(2338, 90, 60, 1090)
 
-[node name="SkillsPage" type="Control" node_paths=PackedStringArray("tree", "classBars", "commonBar", "goldLabel", "resetButton", "resetQuestion", "resetLabel", "upgradeQuestion", "upgradeHeading", "upgradeView", "upgradeButton")]
+[node name="SkillsPage" type="Control" node_paths=PackedStringArray("tree", "classBars", "commonBar", "goldLabel", "resetButton", "resetQuestion", "upgradeQuestion", "upgradeHeading", "upgradeView", "upgradeButton")]
 size_flags_vertical = 3
 mouse_filter = 2
 script = ExtResource("2_screen")
@@ -42,7 +42,6 @@ commonBar = NodePath("Levels/Side/Common")
 goldLabel = NodePath("Levels/Side/Reset/Count")
 resetButton = NodePath("Levels/Side/Reset/ResetButton")
 resetQuestion = NodePath("ResetQuestion")
-resetLabel = NodePath("ResetQuestion/Root/Center/Panel/Rows/Content/Price/Count")
 upgradeQuestion = NodePath("UpgradeQuestion")
 upgradeHeading = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Heading")
 upgradeView = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Content/InfoView")
@@ -208,28 +207,11 @@ text = "Reset all skills?"
 
 [node name="Question" type="Label" parent="ResetQuestion/Root/Center/Panel/Rows/Content" index="0"]
 layout_mode = 2
-text = "You get all points back."
+text = "You get all points back,
+but not the gold you paid."
 horizontal_alignment = 1
 
-[node name="Price" type="HBoxContainer" parent="ResetQuestion/Root/Center/Panel/Rows/Content" index="1"]
-layout_mode = 2
-theme_override_constants/separation = 8
-alignment = 1
-
-[node name="Coin" type="TextureRect" parent="ResetQuestion/Root/Center/Panel/Rows/Content/Price"]
-custom_minimum_size = Vector2(36, 36)
-layout_mode = 2
-size_flags_vertical = 4
-texture = ExtResource("9_coin")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Count" type="Label" parent="ResetQuestion/Root/Center/Panel/Rows/Content/Price"]
-layout_mode = 2
-theme_type_variation = &"NumberLabel"
-text = "0"
-
-[node name="Answers" type="HBoxContainer" parent="ResetQuestion/Root/Center/Panel/Rows/Content" index="2"]
+[node name="Answers" type="HBoxContainer" parent="ResetQuestion/Root/Center/Panel/Rows/Content" index="1"]
 layout_mode = 2
 theme_override_constants/separation = 16
 

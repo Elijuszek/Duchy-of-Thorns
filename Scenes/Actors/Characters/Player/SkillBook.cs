@@ -4,16 +4,16 @@ namespace DuchyOfThorns;
 
 /// <summary>
 /// What the player has learned in the skill tree, and the points for it. Each class level gives points for the
-/// skills of that class, and each common level for the middle of the tree. <see cref="PlayerSkills"/> is for using skills.
+/// skills of that class, and each common level for the middle of the tree. An upgrade also costs gold.
+/// <see cref="PlayerSkills"/> is for using skills.
 /// </summary>
 public sealed class SkillBook(Player player)
 {
     /// <summary>The branches that have points of their own, in the order of <see cref="DamageType"/>.</summary>
     private static readonly SkillBranch[] classBranches = [SkillBranch.WARRIOR, SkillBranch.RANGER, SkillBranch.MAGE];
 
-    private const int PointsPerLevel = 2;
-    /// <summary>Gold for each point that a reset gives back.</summary>
-    private const int GoldPerPoint = 20;
+    /// <summary>One more point at every so many levels.</summary>
+    private const int ExtraPointEvery = 3;
 
     /// <summary>Raised when a skill was learned, and when all were reset.</summary>
     public event Action? Changed;
@@ -23,18 +23,22 @@ public sealed class SkillBook(Player player)
 
     public int LevelOf(SkillInfo skill) => levels.GetValueOrDefault(skill, skill.FreeLevels);
 
+    /// <summary>All the points that a class, or the common level, has given by a level.</summary>
+    public static int PointsAt(int level) => level - 1 + level / ExtraPointEvery;
+
     /// <summary>The points left for one branch.</summary>
     public int PointsFor(SkillBranch branch)
     {
         // Never below 0, also when a later version gives fewer points.
         int spent = levels.Sum(entry => Takes(entry.Key, branch) ? entry.Value - entry.Key.FreeLevels : 0);
-        return Math.Max(PointsPerLevel * (LevelIn(branch) - 1) - spent, 0);
+        return Math.Max(PointsAt(LevelIn(branch)) - spent, 0);
     }
 
     /// <summary>All points that are left.</summary>
     public int PointsLeft => PointsFor(SkillBranch.GENERAL) + classBranches.Sum(PointsFor);
 
-    public int ResetCost => GoldPerPoint * levels.Sum(entry => (entry.Value - entry.Key.FreeLevels) * BranchesOf(entry.Key).Count());
+    /// <summary>True when something was learned with points, which a reset gives back.</summary>
+    public bool CanReset => levels.Count > 0;
 
     /// <summary>The player only sees what is learned and what comes right after that. The rest is a surprise.</summary>
     public bool IsRevealed(SkillInfo skill) =>
@@ -68,18 +72,26 @@ public sealed class SkillBook(Player player)
                 yield return PointOf(branch);
             }
         }
+        int price = NextPrice(skill);
+        if (player.Gold < price)
+        {
+            yield return $"{price - player.Gold} more gold";
+        }
     }
 
-    /// <summary>What a level of a skill takes, as text.</summary>
-    public string CostOf(SkillInfo skill) => string.Join(", ", BranchesOf(skill).Select(PointOf));
+    private int NextPrice(SkillInfo skill) => skill.PriceOf(LevelOf(skill) + 1);
 
-    /// <summary>Spends the points for one level. Returns false when that isn't possible.</summary>
+    /// <summary>What the next level of a skill takes, as text.</summary>
+    public string CostOf(SkillInfo skill) => string.Join(", ", BranchesOf(skill).Select(PointOf).Append($"{NextPrice(skill)} gold"));
+
+    /// <summary>Spends the points and the gold for one level. Returns false when that isn't possible.</summary>
     public bool Learn(SkillInfo skill)
     {
         if (!CanLearn(skill))
         {
             return false;
         }
+        player.SetGold(player.Gold - NextPrice(skill));
         int level = LevelOf(skill) + 1;
         levels[skill] = level;
         player.Progress.Skills[skill.Id] = level;
@@ -88,15 +100,9 @@ public sealed class SkillBook(Player player)
         return true;
     }
 
-    /// <summary>Gives all points back, for gold. Returns false when there is nothing to reset or too little gold.</summary>
-    public bool Reset()
+    /// <summary>Gives all points back, but not the gold that was paid.</summary>
+    public void Reset()
     {
-        int cost = ResetCost;
-        if (cost == 0 || player.Gold < cost)
-        {
-            return false;
-        }
-        player.SetGold(player.Gold - cost);
         foreach (SkillInfo skill in levels.Keys)
         {
             Apply(skill, 0);
@@ -105,7 +111,6 @@ public sealed class SkillBook(Player player)
         player.Progress.Skills.Clear();
         player.Skills.ForgetUnlearned();
         Changed?.Invoke();
-        return true;
     }
 
     /// <summary>Takes the levels from the progress of a player who was just loaded.</summary>

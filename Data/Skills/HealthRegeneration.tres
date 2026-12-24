@@ -13,6 +13,8 @@ Amount = 0.4
 [resource]
 script = ExtResource("1_skill")
 RequiredLevel = 2
+LevelStep = 2
+Power = 1
 Requires = [ExtResource("Heal")]
 Modifiers = [SubResource("Modifier_1")]
 Name = "Recovery"

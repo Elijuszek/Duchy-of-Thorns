@@ -59,6 +59,44 @@ _data = {
 &"RESET": SubResource("Animation_reset")
 }
 
+[sub_resource type="Animation" id="Animation_manareset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SafeArea/Hud/Status/Mana/ManaBar:self_modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="Animation" id="Animation_manaflash"]
+resource_name = "ManaFlash"
+length = 0.9
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("SafeArea/Hud/Status/Mana/ManaBar:self_modulate")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.1, 0.4, 0.55, 0.9),
+"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"update": 0,
+"values": [Color(1, 1, 1, 1), Color(1.9, 1.9, 2.4, 1), Color(1, 1, 1, 1), Color(1.9, 1.9, 2.4, 1), Color(1, 1, 1, 1)]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_manaflash"]
+_data = {
+&"ManaFlash": SubResource("Animation_manaflash"),
+&"RESET": SubResource("Animation_manareset")
+}
+
 [sub_resource type="Animation" id="Animation_resetlevel"]
 resource_name = "RESET"
 length = 0.001
@@ -97,11 +135,12 @@ _data = {
 &"RESET": SubResource("Animation_resetlevel")
 }
 
-[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "flashPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "attackArrows", "cancelButton", "moveJoystick", "attackJoystick", "manaBar", "manaLabel", "classIcon", "experienceBar", "classLabel", "skillButtons", "blockButton", "healthPotionButton", "manaPotionButton", "talk", "build", "buttons", "inUse", "screens", "screensForTouch", "screensForKeys", "noticeLabel", "noticeDetailLabel", "pointsLabel")]
+[node name="GUI" type="CanvasLayer" unique_id=1011702226 node_paths=PackedStringArray("animationPlayer", "flashPlayer", "manaFlashPlayer", "healthBar", "healthLabel", "goldLabel", "weaponIcon", "ammoLabel", "newWaveButton", "attackArrows", "cancelButton", "moveJoystick", "attackJoystick", "manaBar", "manaLabel", "classIcon", "experienceBar", "classLabel", "skillButtons", "blockButton", "healthPotionButton", "manaPotionButton", "talk", "build", "buttons", "inUse", "screens", "screensForTouch", "screensForKeys", "noticeLabel", "noticeDetailLabel", "pointsLabel")]
 physics_interpolation_mode = 2
 script = ExtResource("1_gui")
 animationPlayer = NodePath("AnimationPlayer")
 flashPlayer = NodePath("FlashPlayer")
+manaFlashPlayer = NodePath("ManaFlashPlayer")
 healthBar = NodePath("SafeArea/Hud/Status/Health/HealthBar")
 healthLabel = NodePath("SafeArea/Hud/Status/Health/HealthBar/HealthLabel")
 goldLabel = NodePath("SafeArea/Hud/Status/Health/GoldLabel")
@@ -587,6 +626,9 @@ libraries/ = SubResource("AnimationLibrary_gui")
 
 [node name="FlashPlayer" type="AnimationPlayer" parent="."]
 libraries/ = SubResource("AnimationLibrary_flash")
+
+[node name="ManaFlashPlayer" type="AnimationPlayer" parent="."]
+libraries/ = SubResource("AnimationLibrary_manaflash")
 
 [connection signal="visibility_changed" from="." to="." method="ResetControls"]
 [connection signal="pressed" from="SafeArea/Hud/Top/NewWaveButton" to="." method="NewWaveButtonPressed"]
