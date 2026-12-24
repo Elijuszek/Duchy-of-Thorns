@@ -7,7 +7,7 @@
 
 [sub_resource type="Resource" id="Look"]
 script = ExtResource("4_look")
-TeamColor = Color(0.92, 0.18, 0.14, 1)
+TeamColor = Color(0.69, 0.14, 0.11, 1)
 Head = "RobeHead"
 Chest = "PlainChest"
 Gloves = "LeatherGloves"
