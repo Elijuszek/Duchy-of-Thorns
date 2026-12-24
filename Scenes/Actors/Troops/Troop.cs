@@ -129,7 +129,6 @@ public partial class Troop : Actor, IPoolable
         string held = gear?.Weapon ?? weapon.Model;
         character.Style = weapon.Style;
         character.TeamColor = kind.Look.TeamColor;
-        character.Accent = 1;
         character.ChangeInto(weapon.IsLeftHanded ? dressed with { LeftHand = held } : dressed with { RightHand = held });
     }
 

@@ -9,7 +9,6 @@ namespace DuchyOfThorns;
 public partial class CharacterModel : Node3D
 {
     private static readonly StringName teamColorParameter = "team_color";
-    private static readonly StringName accentParameter = "accent";
     private static readonly StringName upperBodyLibrary = "Upper";
     private const string HipsName = "Hips";
     private const string ChestName = "Chest";
@@ -44,12 +43,10 @@ public partial class CharacterModel : Node3D
         thighs = [.. Enumerable.Range(0, skeleton.GetBoneCount()).Where(bone => skeleton.GetBoneName(bone).StartsWith("Thigh", StringComparison.Ordinal))];
     }
 
-    /// <param name="accent">How clear the edge in the team colour is, from 0 to 1.</param>
-    public void Dress(ArrayMesh mesh, Color teamColor, float accent = 0)
+    public void Dress(ArrayMesh mesh, Color teamColor)
     {
         body.Mesh = mesh;
         body.SetInstanceShaderParameter(teamColorParameter, teamColor);
-        body.SetInstanceShaderParameter(accentParameter, accent);
     }
 
     /// <summary>Turns the figure to a direction on the screen.</summary>

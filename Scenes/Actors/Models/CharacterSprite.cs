@@ -87,17 +87,6 @@ public partial class CharacterSprite : Node2D
         }
     } = CharacterChoices.ClothColors["Blue"];
 
-    /// <summary>How clear the edge in the team colour is, from 0 to 1. Only troops have one, to tell the two sides apart in a battle.</summary>
-    public float Accent
-    {
-        get;
-        set
-        {
-            dressed &= field == value;
-            field = value;
-        }
-    }
-
     /// <summary>What is held, which decides how it stands, walks and attacks.</summary>
     public WeaponStyle Style
     {
@@ -240,7 +229,7 @@ public partial class CharacterSprite : Node2D
         if (dressing)
         {
             dressed = true;
-            model.Dress(renderer!.Meshes.Get(Look), TeamColor, Accent);
+            model.Dress(renderer!.Meshes.Get(Look), TeamColor);
         }
         if (action is null && movement == Movement.IDLE && !turning && !dressing && idleStep++ % IdleSteps != 0)
         {
