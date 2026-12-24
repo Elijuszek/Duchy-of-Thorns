@@ -7,7 +7,8 @@
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Alchemist4Inside.png" id="5"]
 [ext_resource type="Material" path="res://Material/Shaders/FlagWave.tres" id="6"]
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Pennant.png" id="7"]
-[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/ChimneySmoke.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/GreenSteam.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/Glow.tscn" id="9"]
 
 [sub_resource type="RectangleShape2D" id="Part_1"]
 size = Vector2(48.3, 7.1)
@@ -64,5 +65,11 @@ texture = ExtResource("7")
 centered = false
 offset = Vector2(-39, -236)
 
-[node name="Smoke1" parent="Outside" instance=ExtResource("8")]
+[node name="GreenSteam1" parent="Outside" instance=ExtResource("8")]
 position = Vector2(-80, -285)
+
+[node name="Glow1" parent="Outside" instance=ExtResource("9")]
+position = Vector2(-80, -292)
+modulate = Color(0.3, 1, 0.16, 1)
+scale = Vector2(1.44, 1.44)
+instance_shader_parameters/day = 0.3

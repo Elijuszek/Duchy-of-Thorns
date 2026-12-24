@@ -150,7 +150,7 @@ Buildings are saved by the name of their plot, and damage to the walls by the na
 - **`Scenery`** fades what hides the player (`ICover`) and makes plants rustle. The wind is in `Sway.gdshader`.
 
 `ArtSource/build_scenery.gd` packs the objects from the texture pack into one texture and writes their scenes. To add one, give it a line in that script and run it; the command is at the top. The tents are modelled and rendered by `build_tents.py`, with their shadows and flags; run `build_scenery.gd` afterwards. The flags wave with `FlagWave.gdshader`.
-- **Fires:** `Fireplace.tscn` is the open fire, and `CookingFire.tscn` is the same with a pot: wide flames behind it and low ones in front. Both light the ground, throw embers and set arrows on fire. `Torch.tscn` only gives light, and only at night. The light of all of them is a `NightLight`: `DayNightCycle` tells the group `NightLights` when night falls or ends, and by day they have their `Day Energy`. These lights add (`Blend Mode`): one that mixes makes the ground black while it fades. The flames are 16 drawn frames (`Flames`), made by `ArtSource/build_fire.gd`; every fire starts at another one. It also flickers (see "Speed"). Their particles have a `Preprocess`, so they already burn in the first picture of a map.
+- **Fires:** `Fireplace.tscn` is the open fire, and `CookingFire.tscn` is the same with a pot: wide flames behind it and low ones in front. Both light the ground, throw embers and set arrows on fire. `Torch.tscn` only gives light, and only at night. The light of all of them is a `NightLight`: `DayNightCycle` tells the group `NightLights` when night falls or ends, and by day they have their `Day Energy`. These lights add (`Blend Mode`): one that mixes makes the ground black while it fades. The flames are 16 drawn frames (`Flames`), made by `ArtSource/build_fire.gd`; every fire starts at another one. Flames in the group `NightLights` only burn at night, such as those of `FireBowl.tscn`. The light also flickers (see "Speed"). Their particles have a `Preprocess`, so they already burn in the first picture of a map.
 
 ## The city
 
@@ -161,6 +161,8 @@ The camp grows into a village, a town and a city. The level of the main building
 - **Inside:** while a building is see-through because the player is behind it, `EnterableBuilding.ShowsInside` is false, and a trader who lives there isn't drawn.
 - **Plots:** each `BuildingPlot` under `Plots` in the map is the place for one building. Its origin is the middle of the front, like that of a building. `Start Level` is what stands there in a new game, and `Look` picks one of the scenes of a level, so not every house is the same.
 - **Building:** close to a plot, F or the hammer button opens `BuildingScreen`, and so does a double click from any distance (`DefendWorld.TryClick`). That counts two clicks on the same building within half a second itself, because Windows doesn't when the mouse moved in between. Over what can be clicked, the mouse is a hand. `City` takes the gold, puts the building up, moves the player out of its way (`Free` finds the nearest place where they touch nothing, on their side of the walls) and looks for new paths.
+- **Something happens when you build:** the building comes up out of the ground (`Building.RiseUp`, the animation `Build`) in a cloud of dust. `City.Built` says where, for everything that the player builds, upgrades or repairs, and `EffectsManager.HandleBuilt` takes a `BuildDust` from its pool for what is on the screen. Nothing of this happens while a game loads.
+- **The highest level of a building has something special:** lit windows, golden weather vanes, a crystal with sparks, embers, green steam or a fire on the watchtower. The scripts below put it there: `shine()` in `building_kit.py` marks a place, for light (`Glow.tscn`), gold that glints (`Glint.tscn`) or any other scene in `Scenes/World/Decorations`. All of it is drawn by shaders, so it costs no code per frame. A `Glow` shines most at night, because it reads `daylight`, which `DayNightCycle` sets.
 - **Walls:** the children of `Walls` are the places for the pieces, corners and gates (`WallSite`). While there are none, pegs show where the gates come, and the player can build the walls there. They are built and upgraded together, but every piece has its own health. Damage stays until the walls are repaired or upgraded. Repairing costs half the price of the level when everything is broken, and less when less is. After that, new paths are made, like after building.
 - **Gates:** they are open in peace. During a wave they open for the people of the city while no enemy is near, and even a closed one doesn't stop the player or the troops. Enemies have to break the door. Every gate has a `NavigationLink2D` that leads through it, and so has every piece of wall once it is broken, so enemies always have a way in.
 - **Watchtowers** stand in the wall, next to the gates. Walking into the door brings the player on top, and staying on the hatch for a moment brings them back down. Every level adds an archer. Where those stand is set in the scene (`posts`).
@@ -393,10 +395,13 @@ classDiagram
     class EffectsManager {
         - int mostStuckArrows
         + HandleArrowStopped(ProjectileType type, Vector2 position, float rotation, Node body)
+        + HandleBuilt(Rect2 ground)
         - DropLooseArrows()
     }
     EffectsManager o-- StuckArrow
     EffectsManager o-- BrokenArrow
+    EffectsManager o-- BuildDust
+    IPoolable <|.. BuildDust
     IPoolable <|.. StuckArrow
     IPoolable <|.. BrokenArrow
 

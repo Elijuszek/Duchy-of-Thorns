@@ -8,6 +8,8 @@
 [ext_resource type="Material" path="res://Material/Shaders/FlagWave.tres" id="6"]
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Pennant.png" id="7"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Decorations/ChimneySmoke.tscn" id="8"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/Glow.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/Embers.tscn" id="10"]
 
 [sub_resource type="RectangleShape2D" id="Part_1"]
 size = Vector2(52.9, 7.1)
@@ -62,4 +64,13 @@ centered = false
 offset = Vector2(1, -248)
 
 [node name="Smoke1" parent="Outside" instance=ExtResource("8")]
+position = Vector2(60, -363)
+
+[node name="Glow1" parent="Outside" instance=ExtResource("9")]
+position = Vector2(46, -38)
+modulate = Color(1, 0.36, 0.06, 1)
+scale = Vector2(2.44, 2.44)
+instance_shader_parameters/day = 0.45
+
+[node name="Embers1" parent="Outside" instance=ExtResource("10")]
 position = Vector2(60, -363)

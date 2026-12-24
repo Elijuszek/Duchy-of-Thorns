@@ -12,6 +12,8 @@ public partial class EffectsManager : Node2D
     [Export] private PackedScene damagePopupScene = null!;
     [Export] private PackedScene skillRingScene = null!;
     [Export] private int startingRings = 3;
+    [Export] private PackedScene buildDustScene = null!;
+    [Export] private int startingDust = 6;
     [ExportGroup("Arrows")]
     [Export] private PackedScene stuckArrowScene = null!;
     [Export] private PackedScene brokenArrowScene = null!;
@@ -22,10 +24,14 @@ public partial class EffectsManager : Node2D
 
     /// <summary>What breaks an arrow, instead of holding it. The scripts that write the scenes put bodies in it.</summary>
     private static readonly StringName StoneGroup = "Stone";
+    /// <summary>In pixels: between two clouds along a wall, and how high they come.</summary>
+    private const float DustDistance = 64;
+    private const float DustHeight = 80;
 
     private ObjectPool<Blood> bloodPool = null!;
     private ObjectPool<DamagePopup> damagePopupPool = null!;
     private ObjectPool<SkillRing> skillRingPool = null!;
+    private ObjectPool<BuildDust> buildDustPool = null!;
     private ObjectPool<StuckArrow> stuckArrowPool = null!;
     private ObjectPool<BrokenArrow> brokenArrowPool = null!;
     /// <summary>The oldest first.</summary>
@@ -36,6 +42,7 @@ public partial class EffectsManager : Node2D
         bloodPool = new ObjectPool<Blood>(this, bloodScene, startingCount);
         damagePopupPool = new ObjectPool<DamagePopup>(this, damagePopupScene, startingCount);
         skillRingPool = new ObjectPool<SkillRing>(this, skillRingScene, startingRings);
+        buildDustPool = new ObjectPool<BuildDust>(this, buildDustScene, startingDust);
         stuckArrowPool = new ObjectPool<StuckArrow>(arrows, stuckArrowScene, startingCount, arrow => arrow.RemovedFromScene += _ => stuckArrows.Remove(arrow));
         brokenArrowPool = new ObjectPool<BrokenArrow>(arrows, brokenArrowScene, startingCount / 2);
     }
@@ -45,6 +52,24 @@ public partial class EffectsManager : Node2D
     public void HandleDamageShown(int amount, DamagePopupType type, Node2D target) => damagePopupPool.Take().Display(amount, type, target);
 
     public void HandleSkillShown(Vector2 position, float range, Color color) => skillRingPool.Take().Spread(position, range, color);
+
+    /// <summary>Dust along the front of what was built, where it can be seen.</summary>
+    /// <param name="ground">What it stands on.</param>
+    public void HandleBuilt(Rect2 ground)
+    {
+        Rect2 view = GetCanvasTransform().AffineInverse() * GetViewportRect();
+        // A wall that runs away from the camera has a cloud here and there along its length.
+        bool isAlong = ground.Size.Y > ground.Size.X * 2;
+        int clouds = isAlong ? Mathf.CeilToInt(ground.Size.Y / DustDistance) : 1;
+        for (int i = 0; i < clouds; i++)
+        {
+            Vector2 front = new(ground.GetCenter().X, ground.End.Y - i * DustDistance);
+            if (view.GrowIndividual(ground.Size.X / 2, 0, ground.Size.X / 2, DustHeight).HasPoint(front))
+            {
+                buildDustPool.Take().Spread(front, ground.Size.X);
+            }
+        }
+    }
 
     /// <param name="position">On the ground below the arrow.</param>
     /// <param name="body">What it hit: stone breaks it, and all the rest holds it.</param>

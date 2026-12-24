@@ -54,6 +54,7 @@ public partial class DefendWorld : World
             defendWorldAI.PrepareGarrison();
             Autosave();
         };
+        city.Built += effectsManager.HandleBuilt;
         city.PathsFound += () =>
         {
             city.Free(player);

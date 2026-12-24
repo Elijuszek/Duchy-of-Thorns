@@ -1,0 +1,21 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/World/Managers/BuildDust.cs" id="1"]
+[ext_resource type="Shader" path="res://Material/Shaders/BuildDust.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="Dust"]
+shader = ExtResource("2")
+
+[sub_resource type="Gradient" id="White"]
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 1)
+
+[sub_resource type="GradientTexture2D" id="Picture"]
+gradient = SubResource("White")
+width = 56
+height = 144
+
+[node name="BuildDust" type="Sprite2D"]
+z_index = 4
+material = SubResource("Dust")
+texture = SubResource("Picture")
+script = ExtResource("1")

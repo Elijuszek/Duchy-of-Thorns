@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace DuchyOfThorns;
 
 /// <summary>
@@ -32,6 +34,7 @@ public partial class BuildingPlot : BuildSite
 
     /// <summary>Null on an empty plot.</summary>
     public Building? Building { get; private set; }
+    public override IEnumerable<Building> Buildings => Building is null ? [] : [Building];
     public Rect2 Area => new(GlobalPosition - new Vector2(size.X / 2, size.Y), size);
 
     public override void _Ready()

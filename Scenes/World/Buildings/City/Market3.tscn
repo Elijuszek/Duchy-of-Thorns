@@ -3,6 +3,7 @@
 [ext_resource type="PackedScene" path="res://Scenes/World/Buildings/CityBuilding.tscn" id="1"]
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Market3Shadow.png" id="2"]
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Market3.png" id="3"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/Glow.tscn" id="4"]
 
 [node name="Market3" instance=ExtResource("1")]
 
@@ -25,3 +26,21 @@ polygon = PackedVector2Array(-138, -26.6, -36.8, -26.6, -36.8, -66.5, -138, -66.
 
 [node name="Wall3" type="CollisionPolygon2D" parent="."]
 polygon = PackedVector2Array(36.8, -26.6, 138, -26.6, 138, -66.5, 36.8, -66.5)
+
+[node name="Glow1" parent="Outside" instance=ExtResource("4")]
+position = Vector2(-23, -101)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.08, 1.08)
+instance_shader_parameters/day = 0.25
+
+[node name="Glow2" parent="Outside" instance=ExtResource("4")]
+position = Vector2(0, -96)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.08, 1.08)
+instance_shader_parameters/day = 0.25
+
+[node name="Glow3" parent="Outside" instance=ExtResource("4")]
+position = Vector2(23, -101)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.08, 1.08)
+instance_shader_parameters/day = 0.25

@@ -8,6 +8,8 @@
 [ext_resource type="Material" path="res://Material/Shaders/FlagWave.tres" id="6"]
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Pennant.png" id="7"]
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Flag.png" id="8"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/Glint.tscn" id="9"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/Glow.tscn" id="10"]
 
 [sub_resource type="RectangleShape2D" id="Part_1"]
 size = Vector2(69, 7.1)
@@ -16,7 +18,7 @@ size = Vector2(69, 7.1)
 
 [node name="Shadow" parent="."]
 texture = ExtResource("2")
-offset = Vector2(-199, -325)
+offset = Vector2(-199, -326)
 
 [node name="Outside" parent="."]
 texture = ExtResource("3")
@@ -99,3 +101,103 @@ material = ExtResource("6")
 texture = ExtResource("8")
 centered = false
 offset = Vector2(1, -458)
+
+[node name="Glint1" parent="Outside" instance=ExtResource("9")]
+position = Vector2(-151, -414)
+modulate = Color(1, 0.88, 0.55, 1)
+scale = Vector2(0.64, 0.64)
+
+[node name="Glint2" parent="Outside" instance=ExtResource("9")]
+position = Vector2(148, -414)
+modulate = Color(1, 0.88, 0.55, 1)
+scale = Vector2(0.64, 0.64)
+
+[node name="Glow1" parent="Outside" instance=ExtResource("10")]
+position = Vector2(-53, -234)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.22, 1.22)
+
+[node name="Glow2" parent="Outside" instance=ExtResource("10")]
+position = Vector2(0, -234)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.22, 1.22)
+
+[node name="Glow3" parent="Outside" instance=ExtResource("10")]
+position = Vector2(53, -234)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.22, 1.22)
+
+[node name="Glow4" parent="Outside" instance=ExtResource("10")]
+position = Vector2(-28, -277)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.06, 1.06)
+
+[node name="Glow5" parent="Outside" instance=ExtResource("10")]
+position = Vector2(28, -277)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.06, 1.06)
+
+[node name="Glow6" parent="Outside" instance=ExtResource("10")]
+position = Vector2(-80, -290)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(0.84, 0.84)
+
+[node name="Glint3" parent="Outside" instance=ExtResource("9")]
+position = Vector2(-82, -371)
+modulate = Color(1, 0.88, 0.55, 1)
+scale = Vector2(0.64, 0.64)
+
+[node name="Glow7" parent="Outside" instance=ExtResource("10")]
+position = Vector2(80, -290)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(0.84, 0.84)
+
+[node name="Glint4" parent="Outside" instance=ExtResource("9")]
+position = Vector2(79, -371)
+modulate = Color(1, 0.88, 0.55, 1)
+scale = Vector2(0.64, 0.64)
+
+[node name="Glow8" parent="Outside" instance=ExtResource("10")]
+position = Vector2(-28, -122)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(0.95, 0.95)
+
+[node name="Glow9" parent="Outside" instance=ExtResource("10")]
+position = Vector2(28, -122)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(0.95, 0.95)
+
+[node name="Glow10" parent="Outside" instance=ExtResource("10")]
+position = Vector2(-150, -67)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.22, 1.22)
+
+[node name="Glow11" parent="Outside" instance=ExtResource("10")]
+position = Vector2(-150, -132)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.11, 1.11)
+
+[node name="Glint5" parent="Outside" instance=ExtResource("9")]
+position = Vector2(-151, -278)
+modulate = Color(1, 0.88, 0.55, 1)
+scale = Vector2(0.64, 0.64)
+
+[node name="Glow12" parent="Outside" instance=ExtResource("10")]
+position = Vector2(150, -67)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.22, 1.22)
+
+[node name="Glow13" parent="Outside" instance=ExtResource("10")]
+position = Vector2(150, -132)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.11, 1.11)
+
+[node name="Glint6" parent="Outside" instance=ExtResource("9")]
+position = Vector2(148, -278)
+modulate = Color(1, 0.88, 0.55, 1)
+scale = Vector2(0.64, 0.64)
+
+[node name="Glint7" parent="Outside" instance=ExtResource("9")]
+position = Vector2(-2, -413)
+modulate = Color(1, 0.88, 0.55, 1)
+scale = Vector2(0.64, 0.64)

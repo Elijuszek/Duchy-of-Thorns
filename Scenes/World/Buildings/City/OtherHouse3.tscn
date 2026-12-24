@@ -4,6 +4,8 @@
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/OtherHouse3Shadow.png" id="2"]
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/OtherHouse3.png" id="3"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Decorations/ChimneySmoke.tscn" id="4"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/Glow.tscn" id="5"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/Glint.tscn" id="6"]
 
 [node name="OtherHouse3" groups=["Stone"] instance=ExtResource("1")]
 
@@ -23,3 +25,43 @@ polygon = PackedVector2Array(-103.5, -0, 103.5, -0, 103.5, -124.2, -103.5, -124.
 
 [node name="Smoke1" parent="Outside" instance=ExtResource("4")]
 position = Vector2(78, -331)
+
+[node name="Glow1" parent="Outside" instance=ExtResource("5")]
+position = Vector2(18, -44)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.17, 1.17)
+
+[node name="Glow2" parent="Outside" instance=ExtResource("5")]
+position = Vector2(67, -44)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.17, 1.17)
+
+[node name="Glow3" parent="Outside" instance=ExtResource("5")]
+position = Vector2(-68, -112)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.22, 1.22)
+
+[node name="Glow4" parent="Outside" instance=ExtResource("5")]
+position = Vector2(0, -112)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.22, 1.22)
+
+[node name="Glow5" parent="Outside" instance=ExtResource("5")]
+position = Vector2(68, -112)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(1.22, 1.22)
+
+[node name="Glow6" parent="Outside" instance=ExtResource("5")]
+position = Vector2(-51, -166)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(0.84, 0.84)
+
+[node name="Glow7" parent="Outside" instance=ExtResource("5")]
+position = Vector2(58, -205)
+modulate = Color(1, 0.62, 0.22, 1)
+scale = Vector2(0.84, 0.84)
+
+[node name="Glint1" parent="Outside" instance=ExtResource("6")]
+position = Vector2(17, -322)
+modulate = Color(1, 0.88, 0.55, 1)
+scale = Vector2(0.64, 0.64)

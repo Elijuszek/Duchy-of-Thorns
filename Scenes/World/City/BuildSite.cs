@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace DuchyOfThorns;
 
 /// <summary>
@@ -41,6 +43,9 @@ public abstract partial class BuildSite : Node2D
         Restore(Level + 1);
         Build();
     }
+
+    /// <summary>Everything that stands there now.</summary>
+    public abstract IEnumerable<Building> Buildings { get; }
 
     /// <summary>Puts what belongs to the level in its place.</summary>
     public void Build()

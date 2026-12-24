@@ -10,6 +10,7 @@ public static class AnimationNames
     public static readonly StringName LoadingLeave = "Leave";
     public static readonly StringName HealthFlash = "HealthFlash";
     public static readonly StringName ManaFlash = "ManaFlash";
+    public static readonly StringName Build = "Build";
     public static readonly StringName Notice = "Notice";
     public static readonly StringName Learned = "Learned";
 }

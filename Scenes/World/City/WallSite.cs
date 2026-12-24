@@ -15,10 +15,11 @@ public partial class WallSite : Node2D
     /// <summary>All of the marker, with the road between its towers. From the origin of the gate.</summary>
     [Export] private Rect2 markerArea;
 
-    private Building? placed;
     private BuildingLevel? level;
 
-    public WallPiece? Piece => placed as WallPiece;
+    /// <summary>What stands here now: a piece, a gate or a corner.</summary>
+    public Building? Placed { get; private set; }
+    public WallPiece? Piece => Placed as WallPiece;
     private Rect2 MarkerArea => new(GlobalPosition + markerArea.Position, markerArea.Size);
 
     public override void _Ready()
@@ -33,19 +34,19 @@ public partial class WallSite : Node2D
     public void Place(BuildingLevel? newLevel, float damage)
     {
         level = newLevel;
-        if (placed is not null)
+        if (Placed is not null)
         {
             // At once, so that the new paths don't go around it.
-            RemoveChild(placed);
-            placed.QueueFree();
-            placed = null;
+            RemoveChild(Placed);
+            Placed.QueueFree();
+            Placed = null;
         }
         marker?.Visible = level is null;
         if (level is null || tower is { Level: > 0 })
         {
             return;
         }
-        placed = ResourceLoader.Load<PackedScene>(level.Scenes[(int)Shape]).Instantiate<Building>();
+        Placed = ResourceLoader.Load<PackedScene>(level.Scenes[(int)Shape]).Instantiate<Building>();
         if (Piece is WallPiece piece)
         {
             piece.SetHealth(level.Health, damage);
@@ -54,7 +55,7 @@ public partial class WallSite : Node2D
                 piece.SetLength(length);
             }
         }
-        AddChild(placed);
+        AddChild(Placed);
     }
 
     public Vector2 ClosestPoint(Vector2 position) => Piece?.ClosestPoint(position) ?? position.Clamp(MarkerArea.Position, MarkerArea.End);

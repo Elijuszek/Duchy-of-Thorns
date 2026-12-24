@@ -22,7 +22,9 @@ public partial class CityWalls : BuildSite
     /// <summary>From a saved game, until the walls are there.</summary>
     private Dictionary<string, float> savedDamage = [];
 
-    private IEnumerable<WallPiece> Pieces => sites.Select(site => site.Piece).OfType<WallPiece>();
+    /// <summary>The pieces, and the corners between them.</summary>
+    public override IEnumerable<Building> Buildings => sites.Select(site => site.Placed).OfType<Building>();
+    private IEnumerable<WallPiece> Pieces => Buildings.OfType<WallPiece>();
     public override float Damage => Pieces.Any() ? Pieces.Average(piece => piece.Damage) : 0;
 
     public override void _Ready()

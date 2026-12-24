@@ -8,11 +8,14 @@ public partial class Building : StaticBody2D, ICover
 {
     private const float SeeThroughAlpha = 0.4f;
     protected const float FadeSeconds = 0.4f;
+    private const float SecondsToLoad = 0.05f;
 
     /// <summary>What is in front of someone who is inside or behind it: pictures, or layers of tiles.</summary>
     [Export] private CanvasItem[] upperLayers = [];
     /// <summary>Outside, in front of the door, where people come out.</summary>
     [Export] private Marker2D? doorstep;
+    /// <summary>Has the animation that brings it up out of the ground.</summary>
+    [Export] private AnimationPlayer? buildPlayer;
 
     private bool somebodyBehind;
     private Tween? fade;
@@ -30,6 +33,48 @@ public partial class Building : StaticBody2D, ICover
     }
 
     public override void _ExitTree() => Scenery.RemoveCover(this);
+
+    /// <summary>All the ground that it stands on, on the map.</summary>
+    public Rect2 Footprint => GetChildren()
+        .Select(child => child switch
+        {
+            CollisionPolygon2D wall => wall.GlobalTransform * wall.Polygon.Aggregate(new Rect2(wall.Polygon[0], Vector2.Zero), (area, corner) => area.Expand(corner)),
+            CollisionShape2D { Disabled: false, Shape: RectangleShape2D shape } block => new Rect2(block.GlobalPosition - shape.Size / 2, shape.Size),
+            _ => default,
+        })
+        .Where(area => area.HasArea())
+        .Aggregate((all, area) => all.Merge(area));
+
+    /// <summary>How high its pictures are, as a share of their full height. For the animation that builds it.</summary>
+    private float Height
+    {
+        get;
+        set
+        {
+            field = value;
+            foreach (Sprite2D picture in GetChildren().OfType<Sprite2D>())
+            {
+                picture.Scale = new Vector2(1, value);
+            }
+        }
+    } = 1;
+
+    /// <summary>Comes up out of the ground, when the player has built it.</summary>
+    public void RiseUp()
+    {
+        if (buildPlayer is null)
+        {
+            return;
+        }
+        buildPlayer.Play(AnimationNames.Build);
+        buildPlayer.Advance(0);
+        buildPlayer.Pause();
+        ResetPhysicsInterpolation();
+        // Loading its pictures can make one frame so long that most of the animation would be over in it.
+        Tween start = CreateTween();
+        start.TweenInterval(SecondsToLoad);
+        start.TweenCallback(Callable.From(() => buildPlayer.Play()));
+    }
 
     /// <summary>True where it can be seen, not where its pictures are transparent.</summary>
     public bool IsSeenAt(Vector2 position) => CoverArea.HasPoint(position) && upperLayers.OfType<Sprite2D>()

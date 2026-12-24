@@ -19,7 +19,7 @@ offset = Vector2(-187, -235)
 
 [node name="Outside" parent="."]
 texture = ExtResource("3")
-offset = Vector2(-191, -288)
+offset = Vector2(-191, -327)
 
 [node name="Doorstep" parent="."]
 position = Vector2(-60, 25)
@@ -74,3 +74,9 @@ material = ExtResource("6")
 texture = ExtResource("7")
 centered = false
 offset = Vector2(-149, -260)
+
+[node name="Flag2" type="Sprite2D" parent="Outside"]
+material = ExtResource("6")
+texture = ExtResource("7")
+centered = false
+offset = Vector2(3, -320)

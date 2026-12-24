@@ -17,6 +17,8 @@ TARGET = "Scenes/World/Buildings/City"
 DEEP = {"Across": 30, "Along": {1: 30, 2: 46, 3: 46}}
 WAY = 22
 WALL_HEIGHTS = {1: 77, 2: 88, 3: 102}
+# How wide the pictures in Glow.tscn and Glint.tscn are.
+GLOW = 64
 # What has walls of stone at the height of an arrow. It breaks on these, and sticks in the others. The door of a gate is always of wood.
 STONE = {"Alchemist3", "Alchemist4", "Archery3", "Archery4", "Barracks3", "Barracks4", "Blacksmith3", "Blacksmith4", "House2", "House3", "MainBuilding3", "MainBuilding4",
          "OtherHouse3", "Stables3", "Watchtower2", "Watchtower3", "WizardTower2", "WizardTower3", "WizardTower4", "GateAcross2", "GateAcross3", "GateAlong2", "GateAlong3",
@@ -95,6 +97,19 @@ def smoke(scene, data):
         scene.node(f"Smoke{n + 1}", f"position = {vector(round(x), round(y))}", parent="Outside", kind=scene.file("PackedScene", "res://Scenes/World/Decorations/ChimneySmoke.tscn"))
 
 
+def glows(scene, data):
+    """What the best level of a building has: light at its windows, lamps and crystals, sparks, a fire at night."""
+    kinds = [glow["kind"] for glow in data.get("glows", [])]
+    for n, glow in enumerate(data.get("glows", [])):
+        kind = glow["kind"]
+        lines = [f"position = {vector(*map(round, glow['at']))}"]
+        if glow["wide"]:
+            lines += [f"modulate = Color({', '.join(f'{c:g}' for c in glow['colour'])}, 1)", f"scale = {vector(*[round(glow['wide'] / GLOW, 2)] * 2)}"]
+        if glow["day"]:
+            lines.append(f"instance_shader_parameters/day = {glow['day']:g}")
+        scene.node(f"{kind}{kinds[:n].count(kind) + 1}", *lines, parent="Outside", kind=scene.file("PackedScene", f"res://Scenes/World/Decorations/{kind}.tscn"))
+
+
 def rectangle(scene, width, height, local=False):
     return scene.part("RectangleShape2D", *(["resource_local_to_scene = true"] if local else []), f"size = {vector(width, height)}")
 
@@ -118,6 +133,7 @@ def building(data):
     walls(scene, data["walls"])
     flags(scene, data)
     smoke(scene, data)
+    glows(scene, data)
     return scene
 
 
@@ -149,6 +165,7 @@ def watchtower(data):
     walls(scene, [[(left, 0), (-wide, 0), (-wide, -niche), (wide, -niche), (wide, 0), (right, 0), (right, -deep), (left, -deep)]])
     scene.node("CollisionShape2D", f"position = {vector(0, -niche + 5)}", f"shape = {rectangle(scene, wide * 2, 8)}", parent="Door")
     flags(scene, data)
+    glows(scene, data)
     return scene
 
 

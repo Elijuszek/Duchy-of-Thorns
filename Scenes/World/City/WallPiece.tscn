@@ -5,7 +5,45 @@
 [ext_resource type="Texture2D" uid="uid://cw2jeoqfotak6" path="res://Sprites/UI/Bars/CaptureFill.svg" id="3"]
 [ext_resource type="AudioStream" path="res://Sounds/Buildings/Break.wav" id="4"]
 
-[node name="WallPiece" type="StaticBody2D" node_paths=PackedStringArray("shadow", "whole", "damaged", "broken", "healthBar", "barrier", "barrierShape", "way", "breakSound", "stretched", "upperLayers") groups=["Obstacles"]]
+[sub_resource type="Animation" id="Animation_reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:Height")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="Animation_build"]
+resource_name = "Build"
+length = 0.35
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:Height")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.22, 0.35),
+"transitions": PackedFloat32Array(0.5, 1, 1),
+"update": 0,
+"values": [0.6, 1.06, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="Library_build"]
+_data = {
+&"Build": SubResource("Animation_build"),
+&"RESET": SubResource("Animation_reset")
+}
+
+[node name="WallPiece" type="StaticBody2D" node_paths=PackedStringArray("shadow", "whole", "damaged", "broken", "healthBar", "barrier", "barrierShape", "way", "breakSound", "stretched", "upperLayers", "buildPlayer") groups=["Obstacles"]]
 collision_layer = 72
 collision_mask = 0
 script = ExtResource("1")
@@ -20,6 +58,7 @@ way = NodePath("Way")
 breakSound = NodePath("BreakSound")
 stretched = [NodePath("Shadow"), NodePath("Whole"), NodePath("Damaged"), NodePath("Broken")]
 upperLayers = [NodePath("Whole"), NodePath("Damaged")]
+buildPlayer = NodePath("BuildPlayer")
 
 [node name="Shadow" type="Sprite2D" parent="."]
 z_index = 1
@@ -66,3 +105,7 @@ tint_progress = Color(0.72, 0.09, 0.07, 1)
 stream = ExtResource("4")
 max_distance = 1400.0
 bus = &"Effects"
+
+[node name="BuildPlayer" type="AnimationPlayer" parent="."]
+callback_mode_process = 0
+libraries/ = SubResource("Library_build")

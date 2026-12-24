@@ -1,0 +1,12 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://Scenes/World/Decorations/ChimneySmoke.tscn" id="1"]
+[ext_resource type="Shader" path="res://Material/Shaders/ChimneySmoke.gdshader" id="2"]
+
+[sub_resource type="ShaderMaterial" id="Steam"]
+shader = ExtResource("2")
+shader_parameter/tint = Color(0.55, 1, 0.38, 1)
+shader_parameter/strength = 1.2
+
+[node name="GreenSteam" instance=ExtResource("1")]
+material = SubResource("Steam")

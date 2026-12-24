@@ -1,0 +1,123 @@
+[gd_resource type="SpriteFrames" format=3]
+
+[ext_resource type="Texture2D" path="res://Sprites/World/Fire/Fire.png" id="fire"]
+
+[sub_resource type="AtlasTexture" id="Flame0"]
+atlas = ExtResource("fire")
+region = Rect2(0, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame1"]
+atlas = ExtResource("fire")
+region = Rect2(16, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame2"]
+atlas = ExtResource("fire")
+region = Rect2(32, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame3"]
+atlas = ExtResource("fire")
+region = Rect2(48, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame4"]
+atlas = ExtResource("fire")
+region = Rect2(64, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame5"]
+atlas = ExtResource("fire")
+region = Rect2(80, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame6"]
+atlas = ExtResource("fire")
+region = Rect2(96, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame7"]
+atlas = ExtResource("fire")
+region = Rect2(112, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame8"]
+atlas = ExtResource("fire")
+region = Rect2(128, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame9"]
+atlas = ExtResource("fire")
+region = Rect2(144, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame10"]
+atlas = ExtResource("fire")
+region = Rect2(160, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame11"]
+atlas = ExtResource("fire")
+region = Rect2(176, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame12"]
+atlas = ExtResource("fire")
+region = Rect2(192, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame13"]
+atlas = ExtResource("fire")
+region = Rect2(208, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame14"]
+atlas = ExtResource("fire")
+region = Rect2(224, 46, 16, 24)
+
+[sub_resource type="AtlasTexture" id="Flame15"]
+atlas = ExtResource("fire")
+region = Rect2(240, 46, 16, 24)
+
+[resource]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("Flame0")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame1")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame2")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame3")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame4")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame5")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame6")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame7")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame8")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame9")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame10")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame11")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame12")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame13")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame14")
+}, {
+"duration": 1.0,
+"texture": SubResource("Flame15")
+}],
+"loop": true,
+"name": &"default",
+"speed": 14.0
+}]

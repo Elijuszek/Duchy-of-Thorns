@@ -249,6 +249,8 @@ def blacksmith(level):
         gable(-0.95, 0.95, -0.2, 2.0, 4.35, 5.6, "rust", "y", over=0.2)
         round_shield(0, -0.32, 4.72, 0.28, GOLD)
         chimney(FORGES[4], 3.65, 4.6, 7.1, 0.84)
+        shine((x0 + mouth.centre, -0.1, 1.15), wide=3.4, colour=(1.0, 0.36, 0.06), day=0.45)
+        shine((FORGES[4], 3.65, 7.25), "Embers")
         torch(-2.05, -0.1, 1.55)
         sign(-0.02, -0.02, 1.62, "hammer")
         stairs(x0 + door.centre, 0, 1.2)
@@ -364,6 +366,7 @@ def archery(level):
         dormer(-1.1, 0.75, 4.75, kind="green")
         banner(x0 + 0.78, -0.33, 5.05, 0.6, 0.95, GREEN_LIGHT)
         flag((x0 + 0.78, 0.7, 5.6), True)
+        flag((x1 - 0.15, y1 / 2, 6.1), True)
         sign(-2.05, 0, 1.55, "bow")
         stairs(x0 + door.centre, 0, 1.3)
         torch(-0.6 + 0.02, -0.1, 1.95)
@@ -461,7 +464,10 @@ def alchemist(level):
             rod((g0, y, z), (g1, y, z), 0.03, (0.30, 0.36, 0.32))
         for _ in range(16):
             ball((random.uniform(g0 + 0.15, g1 - 0.15), 0.0, random.uniform(0.55, 0.85)), 0.09, random.choice([LEAF, GREEN_LIGHT, (0.7, 0.2, 0.4)]))
-        chimney(-1.75, 2.2, 4.2, 6.1, 0.52, (0.20, 0.23, 0.22))
+        chimney(-1.75, 2.2, 4.2, 6.1, 0.52, (0.20, 0.23, 0.22), level == 3)
+        if level == 4:
+            shine((-1.75, 2.2, 6.25), "GreenSteam")
+            shine((-1.75, 2.2, 6.45), wide=2.0, colour=LIME, day=0.3)
         sign(0.52, 0.02, 1.95, "flask")
         slope((g0 - 0.1, 2.2, 2.7), (g1 + 0.2, 2.2, 2.7), (g1 + 0.2, y1 + 0.2, 4.0), (g0 - 0.1, y1 + 0.2, 4.0), "purple")
         stairs(x0 + door.centre, 0, 1.15)
@@ -536,7 +542,7 @@ def wizard_tower(level):
         stairs(0, 0, 1.3)
         for s in (-1, 1):
             rod((s * 1.2, -0.3, 0), (s * 1.2, -0.3, 0.95), 0.13, STONE_LIGHT, end=0.09, sides=8)
-            crystal(s * 1.2, -0.3, 1.25, 0.2, VIOLET if s < 0 else CYAN, 1.5)
+            crystal(s * 1.2, -0.3, 1.25, 0.2, VIOLET if s < 0 else CYAN, 1.5, level == 4)
         light((0, -0.5, 1.5), 9, VIOLET)
         solid(-1.4, -1.0, -0.45, -0.1)
         solid(1.0, 1.4, -0.45, -0.1)
@@ -546,7 +552,9 @@ def wizard_tower(level):
                 round_tower(0, r, 0.62, 5.3, STONE, [Hole(math.pi * 0.31, 0.32, 1.2, 1.9, True)], lit=CYAN, z0=3.0)
                 rod((0, r, 2.4), (0, r, 3.05), 0.15, STONE_DARK, end=0.62)
                 cone(0, r, 0.85, 5.25, 7.2, "blue", bell=0.15)
-            crystal(0, r, tall + 4.55, 0.36, CYAN, 1.7)
+            crystal(0, r, tall + 4.55, 0.36, CYAN, 1.7, True)
+            shine((0, r, tall + 4.65), "Sparks")
+            shine((0, -0.6, 0), "CrystalLight")
             for k in range(2):
                 a = 0.6 + k * 0.5
                 sheet("Ring", lambda u, v, a=a, k=k: Vector((math.cos(u * math.tau) * (0.62 + v * 0.06), r + math.sin(u * math.tau) * (0.62 + v * 0.06) * math.cos(a), tall + 4.6 + math.sin(u * math.tau) * 0.62 * math.sin(a) * (1 if k else -1))), lambda u, v: GOLD, 60, 1, glow(0.8))
@@ -648,6 +656,7 @@ def stables(level):
     coats = [(0.20, 0.085, 0.035), (0.42, 0.36, 0.30), (0.07, 0.045, 0.035), (0.30, 0.15, 0.06)]
     stalls = [Hole(u, 1.2, 0, 1.95 if level < 3 else 2.1, level == 3) for u in ((1.0, 2.6, 4.2) if level < 3 else (0.9, 2.35, 4.45, 5.9))]
     dark = (0.05, 0.03, 0.02)
+    facts["lit"] = level == 3
     if level == 1:
         planks(flat(x0, y0), x1 - x0, 2.3, [*stalls, Hole(5.85, 0.7, 0.9, 1.6)], (0.24, 0.13, 0.06))
         window(flat(x0, y0), Hole(5.85, 0.7, 0.9, 1.6))
@@ -672,6 +681,7 @@ def stables(level):
         square_tower(-0.5, 0.5, middle - 0.5, middle + 0.5, 5.7, STONE_LIGHT, [Hole(0.5, 0.36, 5.05, 5.5, True)], teeth=False)
         pyramid(-0.5, 0.5, middle - 0.5, middle + 0.5, 5.65, 6.9, "copper")
         flag((-3.1, middle, 4.85))
+        vane(0, middle, 6.95)
     for k, hole in enumerate(stalls):
         frame(flat(x0, y0), hole, WOOD if level < 3 else STONE, 0.12, 0.10)
         box((x0 + hole.centre - hole.half, y0 + 0.5, 0), (x0 + hole.centre + hole.half, y0 + 0.55, 2.2), dark)
@@ -790,6 +800,17 @@ def market(level):
     solid(x0, x1, y0, y1)
     stall(-1.9, 0.9, 2.1, BLUE_LIGHT, LINEN, "cloth")
     stall(1.9, 0.9, 2.1, (0.45, 0.05, 0.04), LINEN, "pumpkins")
+    # Lanterns on a rope between the stalls.
+    def rope(x):
+        return Vector((x, 1.0, 2.35 + 0.35 * (x / 0.85) ** 2))
+    for s in (-1, 1):
+        rod((s * 0.85, 1.0, 1.7), (s * 0.85, 1.0, 2.75), 0.05, WOOD_LIGHT)
+    for k in range(10):
+        rod(rope(-0.85 + k * 0.17), rope(-0.68 + k * 0.17), 0.018, ROPE)
+    for x in (-0.5, 0, 0.5):
+        with moved(*rope(x), size=1.5):
+            lantern((0, 0, 0))
+        shine(rope(x) - Vector((0, 0.1, 0.37)), wide=1.5, colour=LAMPLIGHT, day=0.25)
 
 
 def house(level, other=False):
@@ -838,6 +859,7 @@ def house(level, other=False):
         solid(x0, x1, 0, y1)
         return
     x0, x1, y1 = -2.25, 2.25, 4.2
+    facts["lit"] = True
     door = Hole(2.25 if not other else 1.2, 1.05, 0, 2.1, True)
     windows = [Hole(0.8, 0.6, 0.85, 1.7, True), Hole(3.7, 0.6, 0.85, 1.7, True)] if not other else [Hole(2.65, 0.6, 0.85, 1.7, True), Hole(3.7, 0.6, 0.85, 1.7, True)]
     tint = STONE_LIGHT if not other else (0.40, 0.29, 0.22)
@@ -861,6 +883,7 @@ def house(level, other=False):
         window(flat(-2.33, -0.15), Hole(1.22, 0.5, 4.6, 5.15))
         dormer(1.25, 0.7, 4.85, kind="blue")
         chimney(1.7, 2.8, 5.5, 6.9, 0.52)
+    vane(0 if not other else 0.25, y1 / 2, 6.45)
     stairs(x0 + door.centre, 0, 1.15)
     solid(x0, x1, 0, y1)
 
@@ -1084,9 +1107,11 @@ def main_building(level):
         return
     # A castle: round towers around a great keep.
     x0, x1, y0, y1 = -3.4, 3.4, 0.7, 5.4
+    facts["lit"] = True
     for s in (-1, 1):
         round_tower(s * 3.25, y1 - 0.5, 0.95, 5.6, STONE_LIGHT)
         cone(s * 3.25, y1 - 0.5, 1.2, 5.5, 7.8, "blue", bell=0.14)
+        gold_top(s * 3.25, y1 - 0.5, 7.8)
     # The keep.
     k0, k1 = -1.75, 1.75
     with moved(0, 2.3, 0):
@@ -1101,8 +1126,9 @@ def main_building(level):
         for s in (-1, 1):
             with moved(s * 1.75, 0.05):
                 rod((0, 0, 4.9), (0, 0, 5.6), 0.12, STONE_DARK, end=0.46)
-                round_tower(0, 0, 0.46, 7.3, STONE_LIGHT, [Hole(math.pi * 0.23, 0.22, 0.8, 1.35, True)], z0=5.6)
+                round_tower(0, 0, 0.46, 7.3, STONE_LIGHT, [Hole(math.pi * 0.23, 0.22, 0.8, 1.35, True)], z0=5.6, core=0.84)
                 cone(0, 0, 0.64, 7.25, 8.7, "blue", bell=0.12)
+                gold_top(0, 0, 8.7, 0.24, 0.4)
     # The front, with its gate between two towers.
     stones(flat(x0, y0), x1 - x0, 3.6, [Hole(3.4, 1.7, -1, 2.4)], STONE_LIGHT)
     shell(x0, x1, y0, y1, 3.6)
@@ -1117,14 +1143,16 @@ def main_building(level):
     battlements(-1.22, 1.22, 0.04, 1.5, 4.4, STONE_LIGHT)
     shield(0, 0.0, 2.95, 0.30)
     for s in (-1, 1):
-        round_tower(s * 3.25, 1.0, 1.0, 4.9, STONE_LIGHT, [Hole(math.pi * 0.5, 0.36, 1.5, 2.4, True), Hole(math.pi * 0.5, 0.36, 3.4, 4.2, True)], stone=STONE)
+        round_tower(s * 3.25, 1.0, 1.0, 4.9, STONE_LIGHT, [Hole(math.pi * 0.5, 0.36, 1.5, 2.4, True), Hole(math.pi * 0.5, 0.36, 3.4, 4.2, True)], stone=STONE, core=0.9)
         cone(s * 3.25, 1.0, 1.26, 4.8, 7.2, "blue", bell=0.14)
+        gold_top(s * 3.25, 1.0, 7.2)
         banner(s * 1.85, y0 - 0.04, 3.4, 0.5, 1.5)
         solid_round(s * 3.25, 1.0, 1.0)
         facts["flags"].append({"at": (s * 3.25, 1.0, 8.1), "big": False})
         rod((s * 3.25, 1.0, 7.2), (s * 3.25, 1.0, 8.15), 0.028, WOOD_LIGHT)
     facts["flags"].append({"at": (0, 3.72, 9.9), "big": True})
     rod((0, 3.72, 8.7), (0, 3.72, 9.95), 0.032, WOOD_LIGHT)
+    gold_top(0, 3.72, 8.75, 0.45, 0.55)
     stairs(0, 0.1, 1.8, 2)
     rug(0, -0.75, 1.1, 0.9, RED)
     hall = Hole(3.4, 1.5, 0, 2.3)
@@ -1202,6 +1230,14 @@ def watchtower(level):
             battlements(-half, half, front, deep, high, colour, tall=0.40, sides="f")
         flag((-half + 0.15, deep - 0.15, high + 0.5), level == 3)
         torch(0.78, -0.1, 1.75) if level == 2 else None
+        if level == 3:
+            # A bowl on a post in the corner, for a fire at night.
+            x, y = half - 0.15, deep - 0.15
+            rod((x, y, high + 0.4), (x, y, high + 1.0), 0.04, IRON)
+            rod((x, y, high + 0.95), (x, y, high + 1.2), 0.10, IRON, metal(), end=0.27, sides=16)
+            for k in range(9):
+                ball((x + math.cos(k * 2.4) * 0.05 * k ** 0.5, y + math.sin(k * 2.4) * 0.05 * k ** 0.5, high + 1.2), 0.06, WOOD)
+            shine((x, y, high + 1.22), "FireBowl")
         stairs(0, 0, 1.1, 1)
     facts["platform"] = (-half + 0.30, half - 0.30, 0.42, deep - 0.40, high)
     facts["tower"] = (-half, half, 0, deep, high)
@@ -1570,6 +1606,9 @@ def make(name):
     where["walls"] = [[pixels(p) for p in polygon] for polygon in facts["walls"]]
     where["smoke"] = [pixels(p) for p in facts["smoke"]]
     where["flags"] = [{"at": pixels(f["at"]), "big": f["big"]} for f in facts["flags"]]
+    bpy.context.view_layer.update()
+    where["glows"] = [{"at": pixels(glow["place"].matrix_world.translation), "wide": round(glow["wide"] * glow["place"].matrix_world.to_scale().x * tents.PIXELS_PER_METRE),
+                       "colour": glow["colour"], "kind": glow["kind"], "day": glow["day"]} for glow in facts["glows"] if glow["place"].get("part") == "outside"]
     for key in ("trader", "doorstep"):
         if key in facts:
             where[key] = pixels(facts[key])

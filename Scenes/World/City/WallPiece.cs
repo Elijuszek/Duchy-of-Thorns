@@ -101,6 +101,10 @@ public partial class WallPiece : Building
 
     public void Repair()
     {
+        if (!IsStanding)
+        {
+            RiseUp();
+        }
         Health = maxHealth;
         ShowState();
     }

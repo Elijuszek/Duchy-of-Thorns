@@ -33,6 +33,8 @@ EMBER = (1.0, 0.19, 0.02)
 VIOLET = (0.42, 0.16, 1.0)
 CYAN = (0.12, 0.62, 1.0)
 LIME = (0.30, 1.0, 0.16)
+LAMPLIGHT = (1.0, 0.62, 0.22)
+SUNLIGHT = (1.0, 0.88, 0.55)
 
 # How wide a tile is, how far apart the rows are, how thick it is, how ragged the edge is, and the colour.
 ROOFS = {
@@ -53,7 +55,20 @@ facts = {}
 
 def start():
     facts.clear()
-    facts.update(walls=[], smoke=[], flags=[])
+    facts.update(walls=[], smoke=[], flags=[], glows=[], lit=False)
+
+
+def shine(p, kind="Glow", wide=0, colour=(1, 1, 1), day=0.0):
+    """
+    A place where the game shows something that a picture can't. The best level of a building has some: a Glow at its crystals,
+    lamps and windows, a Glint on gold, or another scene of Scenes/World/Decorations. wide is in metres, and day is the share of
+    a glow that is left by day.
+    """
+    # An object, so that it moves along with what is made around it.
+    place = bpy.data.objects.new("Glow", None)
+    place.location, place.empty_display_size = p, wide / 2
+    bpy.context.scene.collection.objects.link(place)
+    facts["glows"].append({"place": place, "wide": wide, "colour": colour, "kind": kind, "day": day})
 
 
 @contextmanager
@@ -279,6 +294,8 @@ def frame(at, hole, colour=WOOD, wide=0.12, out=0.10):
 
 
 def window(at, hole, lit=AMBER, wood=WOOD, shutters=None, stone=None, flowers=False):
+    if facts["lit"]:
+        shine(at(hole.centre, (hole.low + hole.high) / 2, 0.05), wide=(hole.high - hole.low) * 1.5 + 0.35, colour=LAMPLIGHT)
     glass, bars = Pile(), Pile()
     rows = 6
     for r in range(rows):
@@ -557,15 +574,15 @@ def square_tower(x0, x1, y0, y1, height, colour=STONE, windows=(), door=None, te
         battlements(x0 - 0.06, x1 + 0.06, y0 - 0.06, y1 + 0.06, height, vary(colour, 0.05), missing=missing)
 
 
-def round_tower(cx, cy, radius, height, colour=STONE, windows=(), door=None, lit=AMBER, z0=0.0, stone=STONE_LIGHT):
-    """Windows and doors count from the left: the front is at math.pi / 2 * radius."""
+def round_tower(cx, cy, radius, height, colour=STONE, windows=(), door=None, lit=AMBER, z0=0.0, stone=STONE_LIGHT, core=0.97):
+    """Windows and doors count from the left: the front is at math.pi / 2 * radius. The glass is only seen with a thinner core."""
     if door:
         for k in range(28):
             a0, a1 = math.tau * k / 28, math.tau * (k + 1) / 28
             if math.sin((a0 + a1) / 2) > -0.25:
                 rod_wall(cx, cy, radius - 0.1, a0, a1, z0, height, tuple(c * 0.5 for c in colour))
     else:
-        rod((cx, cy, z0), (cx, cy, height), radius * 0.97, tuple(c * 0.5 for c in colour), sides=40)
+        rod((cx, cy, z0), (cx, cy, height), radius * core, tuple(c * 0.5 for c in colour), sides=40)
     wall("stone", bend(cx, cy, radius, z0), math.pi * radius, height - z0, door, windows, colour, lit=lit, stone=stone)
 
 
@@ -585,6 +602,31 @@ def flag(at, big=False):
     rod((x, y, z - 0.1), (x, y, z + tall), 0.03, WOOD_LIGHT)
     ball((x, y, z + tall + 0.03), 0.055, GOLD, gold())
     facts["flags"].append({"at": (x, y, z + tall - 0.04), "big": big})
+
+
+def vane(x, y, z):
+    """A weather vane of gold: a cock on an arrow."""
+    rod((x, y, z - 0.1), (x, y, z + 0.62), 0.035, GOLD, gold())
+    ball((x, y, z + 0.12), 0.09, GOLD, gold())
+    rod((x - 0.42, y, z + 0.42), (x + 0.36, y, z + 0.42), 0.032, GOLD, gold())
+    rod((x + 0.36, y, z + 0.42), (x + 0.56, y, z + 0.42), 0.10, GOLD, gold(), end=0.005)
+    for s in (-1, 1):
+        rod((x - 0.34, y, z + 0.42), (x - 0.50, y, z + 0.42 + s * 0.12), 0.03, GOLD, gold())
+    # From the feet over the tail, the back and the comb to the beak and the breast.
+    outline = [(-0.05, 0.0), (-0.12, 0.10), (-0.34, 0.12), (-0.42, 0.30), (-0.36, 0.44), (-0.24, 0.42), (-0.16, 0.28), (0.02, 0.26), (0.10, 0.40),
+               (0.09, 0.54), (0.16, 0.50), (0.20, 0.55), (0.25, 0.47), (0.36, 0.38), (0.25, 0.35), (0.24, 0.18), (0.14, 0.06), (0.05, 0.0)]
+    n = len(outline)
+    points = [Vector((x + u, y + side, z + 0.60 + v)) for side in (-0.03, 0.03) for u, v in outline]
+    faces = [tuple(range(n)), tuple(reversed(range(n, n * 2)))] + [(k, (k + 1) % n, (k + 1) % n + n, k + n) for k in range(n)]
+    mesh("Cock", points, faces, [GOLD] * len(faces), gold(), smooth=False)
+    shine((x + 0.12, y - 0.05, z + 0.98), "Glint", 0.9, SUNLIGHT)
+
+
+def gold_top(x, y, z, wide=0.33, tall=0.55):
+    """A cap of gold on the point of a roof, whose top is at height z. It has to be wider than the roof is there."""
+    rod((x, y, z - tall), (x, y, z + 0.06), wide, GOLD, gold(), end=0.03, sides=16)
+    ball((x, y, z + 0.08), 0.12, GOLD, gold())
+    shine((x - 0.04, y - 0.12, z - 0.05), "Glint", 0.9, SUNLIGHT)
 
 
 def banner(x, y, z, wide=0.55, tall=1.3, colour=BLUE_LIGHT, trim=GOLD):
@@ -832,7 +874,9 @@ def anvil(x, y):
     solid(x - 0.25, x + 0.3, y - 0.15, y + 0.15)
 
 
-def crystal(x, y, z, size=0.3, colour=VIOLET, power=1.3):
+def crystal(x, y, z, size=0.3, colour=VIOLET, power=1.3, shines=False):
+    if shines:
+        shine((x, y, z + size * 0.3), wide=size * 6, colour=colour, day=0.6)
     points = [Vector((x, y, z + size * 1.5)), Vector((x, y, z - size * 0.9))]
     n = 6
     points += [Vector((x + math.cos(k * math.tau / n) * size * 0.5, y + math.sin(k * math.tau / n) * size * 0.5, z + size * 0.35)) for k in range(n)]

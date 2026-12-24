@@ -1,0 +1,13 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Material/Particles/Lights/NightLight.cs" id="1"]
+[ext_resource type="Texture2D" path="res://Material/Particles/Lights/AnimatedLight/light1.png" id="2"]
+
+[node name="CrystalLight" type="PointLight2D" groups=["NightLights"]]
+color = Color(0.45, 0.8, 1, 1)
+energy = 0.65
+texture = ExtResource("2")
+texture_scale = 2.5
+height = 500.0
+script = ExtResource("1")
+pictures = [ExtResource("2")]

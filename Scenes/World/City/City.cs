@@ -52,6 +52,11 @@ public partial class City : Node2D
 
     /// <summary>Raised after something is built, upgraded or repaired, and at the start.</summary>
     public event Action? Changed;
+    /// <summary>
+    /// Raised for every building, gate and piece of wall that the player builds, upgrades or repairs, with the ground it
+    /// stands on. Not while a game loads.
+    /// </summary>
+    public event Action<Rect2>? Built;
     /// <summary>Raised when the paths around what was built are ready.</summary>
     public event Action? PathsFound;
 
@@ -124,6 +129,11 @@ public partial class City : Node2D
         MakeRoom(site, player);
         FinishBuilding();
         Free(player);
+        foreach (Building building in site.Buildings)
+        {
+            building.RiseUp();
+            Built?.Invoke(building.Footprint);
+        }
         buildSound.GlobalPosition = player.GlobalPosition;
         buildSound.Play();
     }
@@ -135,7 +145,12 @@ public partial class City : Node2D
             return;
         }
         player.SetGold(player.Gold - site.RepairCost);
+        Rect2[] damaged = [.. site.Buildings.OfType<WallPiece>().Where(piece => piece.Damage > 0).Select(piece => piece.Footprint)];
         site.Repair();
+        foreach (Rect2 ground in damaged)
+        {
+            Built?.Invoke(ground);
+        }
         // Deferred, because what was broken only stands in the way again after this frame.
         Callable.From(() => Free(player)).CallDeferred();
         Callable.From(FindPaths).CallDeferred();

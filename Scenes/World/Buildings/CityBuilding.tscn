@@ -2,12 +2,51 @@
 
 [ext_resource type="Script" path="res://Scenes/World/Buildings/Building.cs" id="1"]
 
-[node name="CityBuilding" type="StaticBody2D" node_paths=PackedStringArray("upperLayers", "doorstep") groups=["Obstacles"]]
+[sub_resource type="Animation" id="Animation_reset"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:Height")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
+
+[sub_resource type="Animation" id="Animation_build"]
+resource_name = "Build"
+length = 0.35
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".:Height")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0, 0.22, 0.35),
+"transitions": PackedFloat32Array(0.5, 1, 1),
+"update": 0,
+"values": [0.6, 1.06, 1.0]
+}
+
+[sub_resource type="AnimationLibrary" id="Library_build"]
+_data = {
+&"Build": SubResource("Animation_build"),
+&"RESET": SubResource("Animation_reset")
+}
+
+[node name="CityBuilding" type="StaticBody2D" node_paths=PackedStringArray("upperLayers", "doorstep", "buildPlayer") groups=["Obstacles"]]
 collision_layer = 8
 collision_mask = 0
 script = ExtResource("1")
 upperLayers = [NodePath("Outside")]
 doorstep = NodePath("Doorstep")
+buildPlayer = NodePath("BuildPlayer")
 
 [node name="Shadow" type="Sprite2D" parent="."]
 z_index = 1
@@ -20,3 +59,7 @@ centered = false
 
 [node name="Doorstep" type="Marker2D" parent="."]
 position = Vector2(0, 26)
+
+[node name="BuildPlayer" type="AnimationPlayer" parent="."]
+callback_mode_process = 0
+libraries/ = SubResource("Library_build")

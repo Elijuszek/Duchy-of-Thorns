@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" uid="uid://c4s7dgxnt7sj5" path="res://Material/Particles/Impact/Blood.tscn" id="111_bloodtsc"]
 [ext_resource type="PackedScene" uid="uid://dsalsjm34g4y6" path="res://Scenes/UI/Popups/DamagePopup.tscn" id="112_damagepo"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Managers/SkillRing.tscn" id="116_ring"]
+[ext_resource type="PackedScene" path="res://Scenes/World/Managers/BuildDust.tscn" id="123_dust"]
 [ext_resource type="PackedScene" uid="uid://b6qiuybjj7b2b" path="res://Scenes/Actors/Characters/Player/Player.tscn" id="107_playerts"]
 [ext_resource type="PackedScene" uid="uid://ivn6mc7scy1" path="res://Scenes/UI/Screens/PauseScreen.tscn" id="108_pausescr"]
 [ext_resource type="PackedScene" uid="uid://bkku34awgqhpm" path="res://Scenes/UI/Screens/DeathScreen.tscn" id="109_deathscr"]
@@ -93,6 +94,7 @@ script = ExtResource("110_effects")
 bloodScene = ExtResource("111_bloodtsc")
 damagePopupScene = ExtResource("112_damagepo")
 skillRingScene = ExtResource("116_ring")
+buildDustScene = ExtResource("123_dust")
 stuckArrowScene = ExtResource("121_stuck")
 brokenArrowScene = ExtResource("122_broken")
 arrows = NodePath("../StuckArrows")
