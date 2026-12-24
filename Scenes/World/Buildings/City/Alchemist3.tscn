@@ -10,7 +10,7 @@
 [sub_resource type="RectangleShape2D" id="Part_1"]
 size = Vector2(48.3, 7.1)
 
-[node name="Alchemist3" instance=ExtResource("1")]
+[node name="Alchemist3" groups=["Stone"] instance=ExtResource("1")]
 
 [node name="Shadow" parent="."]
 texture = ExtResource("2")

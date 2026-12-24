@@ -21,10 +21,17 @@ public partial class SkillInfo : GameInfo
     [Export] public SkillInfo[] Requires { get; set; } = [];
     /// <summary>Applied once per level.</summary>
     [Export] public StatModifier[] Modifiers { get; set; } = [];
+    /// <summary>Applied once, at the highest level. Only for stats that start the same for everyone (<see cref="Stats.ForEveryone"/>).</summary>
+    [Export] public StatModifier[] LastLevelModifiers { get; set; } = [];
 
     /// <summary>The class level needed for one of its levels, from 1.</summary>
     public int RequiredLevelFor(int level) => RequiredLevel + LevelStep * (level - 1);
 
     /// <summary>What it does at a level, for the info popup: a name and a value. Every level gives the same names, in the same order.</summary>
-    public virtual IEnumerable<(string Name, string Value)> EffectsAt(int level) => StatText.Describe(Modifiers, level);
+    public virtual IEnumerable<(string Name, string Value)> EffectsAt(int level) =>
+    [
+        .. StatText.Describe(Modifiers, level),
+        .. LastLevelModifiers.Select(modifier => (StatText.NameOf(modifier.Stat),
+            StatText.Total(modifier.Stat, Stats.ForEveryone(modifier.Stat) + (level >= MaxLevel ? modifier.Amount : 0)))),
+    ];
 }

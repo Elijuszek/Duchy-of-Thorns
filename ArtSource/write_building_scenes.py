@@ -17,6 +17,10 @@ TARGET = "Scenes/World/Buildings/City"
 DEEP = {"Across": 30, "Along": {1: 30, 2: 46, 3: 46}}
 WAY = 22
 WALL_HEIGHTS = {1: 77, 2: 88, 3: 102}
+# What has walls of stone at the height of an arrow. It breaks on these, and sticks in the others. The door of a gate is always of wood.
+STONE = {"Alchemist3", "Alchemist4", "Archery3", "Archery4", "Barracks3", "Barracks4", "Blacksmith3", "Blacksmith4", "House2", "House3", "MainBuilding3", "MainBuilding4",
+         "OtherHouse3", "Stables3", "Watchtower2", "Watchtower3", "WizardTower2", "WizardTower3", "WizardTower4", "GateAcross2", "GateAcross3", "GateAlong2", "GateAlong3",
+         "WallAcross2", "WallAcross3", "WallAlong2", "WallAlong3", "WallCorner2", "WallCorner3"}
 
 
 def size_of(picture):
@@ -62,7 +66,8 @@ class Scene:
             text += f'[ext_resource type="{kind}" path="{path}" id="{n + 1}"]\n'
         for n, (kind, lines) in enumerate(self.parts):
             text += f'\n[sub_resource type="{kind}" id="Part_{n + 1}"]\n' + "".join(line + "\n" for line in lines)
-        text += f'\n[node name="{self.name}" instance={self.base}]\n' + "".join(line + "\n" for line in self.root)
+        groups = ' groups=["Stone"]' if self.name in STONE else ""
+        text += f'\n[node name="{self.name}"{groups} instance={self.base}]\n' + "".join(line + "\n" for line in self.root)
         for name, kind, parent, lines in self.nodes:
             scene = kind is not None and kind.startswith("ExtResource")
             text += f'\n[node name="{name}"' + (f' type="{kind}"' if kind and not scene else "") + f' parent="{parent}"' + (f" instance={kind}" if scene else "") + "]\n"

@@ -6,6 +6,8 @@
 [ext_resource type="PackedScene" uid="uid://dirql8l87esjw" path="res://Scenes/UI/HUD/GUI.tscn" id="8_k7brn"]
 [ext_resource type="PackedScene" uid="uid://buhofwgb2d8i4" path="res://Scenes/World/Managers/ProjectileManager.tscn" id="29_5qyy4"]
 [ext_resource type="Script" path="res://Scenes/World/Managers/EffectsManager.cs" id="110_effects"]
+[ext_resource type="PackedScene" path="res://Scenes/Projectiles/Arrows/StuckArrow.tscn" id="121_stuck"]
+[ext_resource type="PackedScene" path="res://Scenes/Projectiles/Arrows/BrokenArrow.tscn" id="122_broken"]
 [ext_resource type="PackedScene" uid="uid://c4s7dgxnt7sj5" path="res://Material/Particles/Impact/Blood.tscn" id="111_bloodtsc"]
 [ext_resource type="PackedScene" uid="uid://dsalsjm34g4y6" path="res://Scenes/UI/Popups/DamagePopup.tscn" id="112_damagepo"]
 [ext_resource type="PackedScene" path="res://Scenes/World/Managers/SkillRing.tscn" id="116_ring"]
@@ -86,11 +88,21 @@ position_smoothing_enabled = true
 
 [node name="LootManager" parent="." unique_id=2063487007 instance=ExtResource("2_xngab")]
 
-[node name="EffectsManager" type="Node2D" parent="." unique_id=1960342817]
+[node name="EffectsManager" type="Node2D" parent="." unique_id=1960342817 node_paths=PackedStringArray("arrows")]
 script = ExtResource("110_effects")
 bloodScene = ExtResource("111_bloodtsc")
 damagePopupScene = ExtResource("112_damagepo")
 skillRingScene = ExtResource("116_ring")
+stuckArrowScene = ExtResource("121_stuck")
+brokenArrowScene = ExtResource("122_broken")
+arrows = NodePath("../StuckArrows")
+
+[node name="LooseArrows" type="Timer" parent="EffectsManager"]
+wait_time = 0.5
+autostart = true
+
+[node name="StuckArrows" type="Node2D" parent="."]
+y_sort_enabled = true
 
 [node name="AmbientMusic" parent="." unique_id=427711005 node_paths=PackedStringArray("dayNightCycle") instance=ExtResource("120_ambient")]
 dayNightCycle = NodePath("../CanvasModulate")
@@ -117,3 +129,4 @@ script = ExtResource("114_scenery")
 [node name="SaveIndicator" parent="." instance=ExtResource("115_save")]
 
 [connection signal="timeout" from="CanvasModulate/DaylightTimer" to="CanvasModulate" method="UpdateDaylight"]
+[connection signal="timeout" from="EffectsManager/LooseArrows" to="EffectsManager" method="DropLooseArrows"]

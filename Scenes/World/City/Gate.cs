@@ -21,6 +21,8 @@ public partial class Gate : WallPiece
 
     protected override bool LeadsThrough => true;
 
+    public override bool IsInPlace(Node body) => base.IsInPlace(body) && !(body == barrier && isOpen);
+
     public void SetPeaceful(bool peaceful)
     {
         isPeaceful = peaceful;

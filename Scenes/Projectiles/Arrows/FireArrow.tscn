@@ -34,9 +34,13 @@ catchesFire = false
 trailParticles = [NodePath("Fire"), NodePath("Embers")]
 Type = 1
 
+[node name="Sprite2D" parent="." index="2"]
+frame = 2
+
 [node name="Fire" parent="." index="3" unique_id=1608750990 instance=ExtResource("6_gdsf8")]
 local_coords = true
 process_material = SubResource("ParticleProcessMaterial_bodrv")
+position = Vector2(5, 0)
 
 [node name="PointLight2D" type="PointLight2D" parent="." index="4" unique_id=1368539316]
 energy = 0.3

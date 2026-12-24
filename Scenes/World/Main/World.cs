@@ -47,6 +47,7 @@ public partial class World : Node2D
         globals.BloodSpilled += effectsManager.HandleBloodSpilled;
         globals.DamageShown += effectsManager.HandleDamageShown;
         globals.SkillShown += effectsManager.HandleSkillShown;
+        globals.ArrowStopped += effectsManager.HandleArrowStopped;
         globals.ItemDropped += lootManager.HandleItemDropped;
 
         switch (SceneChanger.Instance.TakeWorldStart())
@@ -81,6 +82,7 @@ public partial class World : Node2D
         globals.BloodSpilled -= effectsManager.HandleBloodSpilled;
         globals.DamageShown -= effectsManager.HandleDamageShown;
         globals.SkillShown -= effectsManager.HandleSkillShown;
+        globals.ArrowStopped -= effectsManager.HandleArrowStopped;
         globals.ItemDropped -= lootManager.HandleItemDropped;
     }
 

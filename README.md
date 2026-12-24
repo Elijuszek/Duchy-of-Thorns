@@ -36,7 +36,7 @@ The file name is the id that saves refer to. Renaming a file needs a save upgrad
 
 ## Skill tree
 
-- Every skill is a `SkillInfo`. One that only gives stats needs no code: list them in `Modifiers`, as given by each level. `Branch` says which classes it belongs to (none for the middle), `Requires` which skills come first, and `RequiredLevel` and `LevelStep` the class level for the first and each next level. `FreeLevels` are known from the start.
+- Every skill is a `SkillInfo`. One that only gives stats needs no code: list them in `Modifiers`, as given by each level. What only the highest level gives goes in `LastLevelModifiers`. `Branch` says which classes it belongs to (none for the middle), `Requires` which skills come first, and `RequiredLevel` and `LevelStep` the class level for the first and each next level. `FreeLevels` are known from the start.
 - To add one, make the resource in `Data/Skills` and put a `SkillNode` with it under its branch in `SkillTree/SkillTree.tscn`. The lines are drawn from `Requires`; the branch gives the colour.
 - The first skill of a class is at the edge, and its branch grows towards the middle. The player only sees what is learned and what comes right after it (`SkillBook.IsRevealed`); the rest are faint stars. Pressing a skill asks before it spends points.
 - Each class level after the first gives 2 points for that class. The experience of all classes together gives the common level, and that 2 points for the middle. A skill between branches costs a point of each class. Points aren't saved: they follow from the class levels and the learned skills. The numbers are in `SkillBook`.
@@ -195,6 +195,8 @@ An actor never rotates. `Facing` turns the picture and the weapon's hit area. Pr
 **Attacking on the move:** the player slows down (`AttackingSpeed`), and `CharacterModel.PoseWalking` joins two clips: the legs of `Step`, turned to where somebody walks, and everything above the hips from the attack. The legs step backwards when that is behind them. The upper body never follows the hips, so a drawn bow stays on the line of the aim. `BOW_AIM` in the Blender script and `CharacterSprite.ChestHeight` must describe the same height.
 
 **Adding armour or a weapon:** model it in `ArtSource/build_characters.py`, then use its name as `Model` in the item, or in the scene of a weapon for troops. Another quality of the same piece only needs other colours: add it to `SETS` in that script. Run the script with `blender --background --factory-startup --python ArtSource/build_characters.py`; it writes `Skeleton.glb`, `Parts.glb` and `Weapons.glb` in `Models`. Colours are vertex colours, and their alpha says what the game may recolour: 0 team cloth, 0.25 skin, 0.5 hair, 0.75 moves with the bow string, 0.9 metal that shines, 1 fixed. Shining metal shows the sky, flashes in the sun and gleams now and then (`Toon.gdshader`). `DayNightCycle` sets the shader global `daylight`, so it is dull at night. Keep `Remove Immutable Tracks` off in the import settings, or a pose from one animation leaks into the next.
+
+**Walking:** the steps are made from the path of the feet (`Gait` in the same script), and the legs follow. On the ground a foot goes straight back at one speed, so it doesn't slide when the character moves as fast as the clip was made for. `CharacterSprite` has the same speeds and seconds, and plays a clip faster or slower to fit: walking below 92 pixels per second, jogging from there, running from 125, and `Step` while attacking. Change a number in both places. Up and down the screen the same speed is further on the ground; there the steps are only a part of that faster, or the legs would look too busy.
 
 What hangs from the belt uses the `skirt` weights of that script, so it goes with the leg under it, and what lies over the shoulders uses `mantle`. Leave at least 6 mm between layers, or the lower one shows through.
 
@@ -383,12 +385,24 @@ classDiagram
         # SpellBodyEntered(Node body)
     }
 
+    class EffectsManager {
+        - int mostStuckArrows
+        + HandleArrowStopped(ProjectileType type, Vector2 position, float rotation, Node body)
+        - DropLooseArrows()
+    }
+    EffectsManager o-- StuckArrow
+    EffectsManager o-- BrokenArrow
+    IPoolable <|.. StuckArrow
+    IPoolable <|.. BrokenArrow
+
     class ProjectileManager {
         - int startingCount
         - Dictionary<ProjectileType, ObjectPool<Projectile>> projectilePool
         + HandleProjectileFired(Shot shot)
     }
 ```
+
+An arrow that hits a tree, a wall or a building sticks in it for 30 seconds (`StuckArrow`), or breaks when that is of stone (`BrokenArrow`). Stone is every body in the group `Stone`; the scripts that write the scenes put them in it (`STONE` in `write_building_scenes.py` and `build_scenery.gd`). An arrow that flies down the screen only disappears, because it hits a side that nobody sees. `EffectsManager` looks twice a second whether what an arrow sticks in is still there. The pictures come from `ArtSource/build_arrows.py`; what an arrow hits is smaller than its picture.
 
 
 ## Loot
@@ -458,6 +472,7 @@ classDiagram
         - float hitStart
         - float hitEnd
         - float knockBack
+        - HitReached()
     }
 
     class Projective {
@@ -468,7 +483,7 @@ classDiagram
     }
 ```
 
-A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it needs no script. `Style` chooses its animations. A melee attack always finishes once started, and hits between `hitStart` and `hitEnd`, given as parts of `AttackDuration`. Bows and staffs shoot on release. A `Projective` without a `Quiver`, such as a staff, never runs out.
+A new weapon is a scene that inherits `Melee.tscn` or `Projective.tscn`; it needs no script. `Style` chooses its animations. A melee attack always finishes once started, and hits between `hitStart` and `hitEnd`, given as parts of `AttackDuration`. It hits the nearest enemy that its area reaches, or as many as `StatType.MELEE_TARGETS` says, and a wall only when it reaches nobody else. Skills such as Shield bash hit everybody. Bows and staffs shoot on release. A `Projective` without a `Quiver`, such as a staff, never runs out.
 
 # UI
 ______________________

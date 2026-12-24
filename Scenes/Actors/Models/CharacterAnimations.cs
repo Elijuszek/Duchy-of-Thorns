@@ -15,6 +15,8 @@ public enum Movement
 {
     IDLE,
     WALK,
+    /// <summary>A slow run with low feet, for who is only a little faster than walking.</summary>
+    JOG,
     RUN
 }
 
@@ -30,9 +32,9 @@ public static class CharacterAnimations
     public static readonly StringName Step = "Step";
 
     /// <summary>Indexed by <see cref="Movement"/>.</summary>
-    private static readonly StringName[] oneHanded = ["Idle", "Walk", "Run"];
-    private static readonly StringName[] withPole = ["IdlePole", "WalkPole", "RunPole"];
-    private static readonly StringName[] withBow = ["IdleBow", "WalkBow", "RunBow"];
+    private static readonly StringName[] oneHanded = ["Idle", "Walk", "Jog", "Run"];
+    private static readonly StringName[] withPole = ["IdlePole", "WalkPole", "JogPole", "RunPole"];
+    private static readonly StringName[] withBow = ["IdleBow", "WalkBow", "JogBow", "RunBow"];
 
     private static readonly StringName[] punches = ["PunchRight", "PunchLeft"];
     private static readonly StringName[] swings = ["SwordSwing", "SwordChop", "SwordBackhand"];

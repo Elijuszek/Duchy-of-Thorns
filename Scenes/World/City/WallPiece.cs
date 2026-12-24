@@ -20,7 +20,7 @@ public partial class WallPiece : Building
     [Export] private Sprite2D broken = null!;
     [Export] private TextureProgressBar healthBar = null!;
     /// <summary>What stands in the way until it is broken: this itself, or the door between the towers of a gate.</summary>
-    [Export] private CollisionObject2D barrier = null!;
+    [Export] protected CollisionObject2D barrier = null!;
     [Export] private CollisionShape2D barrierShape = null!;
     /// <summary>Leads enemies through it once it is broken.</summary>
     [Export] private NavigationLink2D way = null!;
@@ -118,6 +118,9 @@ public partial class WallPiece : Building
             breakSound.Play();
         }
     }
+
+    /// <summary>Whether a body of this piece is still where it was: a broken wall and an open door aren't.</summary>
+    public virtual bool IsInPlace(Node body) => body != barrier || IsStanding;
 
     /// <summary>Where somebody at <paramref name="position"/> hits it.</summary>
     public Vector2 ClosestPoint(Vector2 position) => position.Clamp(Ground.Position, Ground.End);

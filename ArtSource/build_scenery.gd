@@ -14,6 +14,7 @@ const FIRES := "Objects/!Decoration.png"
 const TENTS := "res://ArtSource/Tents/"  # Made by build_tents.py
 const TARGET := "res://Sprites/World/Scenery/Scenery.png"
 const SCENES := "res://Scenes/World/Scenery/"
+const STONE := ["BigRock", "Well"]  # An arrow breaks on these, and sticks in the others.
 const WIDTH := 1024
 const GAP := 2
 
@@ -225,6 +226,7 @@ func write_scene(piece: String, images: Array, texture: Texture2D) -> void:
 	if blocked != Vector2.ZERO:
 		var body := StaticBody2D.new(); body.name = "Body"; body.collision_layer = 128 if kind == LOW else 8; body.collision_mask = 0
 		body.add_to_group("Obstacles", true)
+		if piece in STONE: body.add_to_group("Stone", true)
 		var shape := CollisionShape2D.new(); shape.name = "Shape"; shape.shape = RectangleShape2D.new()
 		shape.shape.size = blocked; shape.position.y = -blocked.y / 2 + 2
 		root.add_child(body); body.add_child(shape); body.owner = root; shape.owner = root

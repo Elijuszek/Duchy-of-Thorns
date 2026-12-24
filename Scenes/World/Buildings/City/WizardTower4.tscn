@@ -9,7 +9,7 @@
 [sub_resource type="RectangleShape2D" id="Part_1"]
 size = Vector2(48.4, 8.6)
 
-[node name="WizardTower4" instance=ExtResource("1")]
+[node name="WizardTower4" groups=["Stone"] instance=ExtResource("1")]
 
 [node name="Shadow" parent="."]
 texture = ExtResource("2")

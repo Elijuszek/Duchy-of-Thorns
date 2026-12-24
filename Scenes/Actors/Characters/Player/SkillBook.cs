@@ -129,6 +129,10 @@ public sealed class SkillBook(Player player)
         {
             player.Stats.SetModifiers(skill, skill.Modifiers, level);
         }
+        if (skill.LastLevelModifiers.Length > 0)
+        {
+            player.Stats.SetModifiers(skill.LastLevelModifiers, skill.LastLevelModifiers, level >= skill.MaxLevel ? 1 : 0);
+        }
     }
 
     /// <summary>The level of a class, or the common level.</summary>

@@ -1259,13 +1259,14 @@ def animate_backhand(rig):
 class Pose:
     """fk: turns like in pose(). right, left: (hand position, direction of the grip, which way its Z axis points).
     pull: how far the string is behind the bow hand; the right hand then holds it. arrow: 1 when one is on the string.
-    aside: how far the chest is moved, above the hips. elbow: the way the right elbow points."""
+    aside: how far the chest is moved, above the hips. elbow: the way the right elbow points.
+    feet: side -> (place of the ankle, how far the heel is up in degrees); the legs then follow."""
 
-    def __init__(self, fk=None, lift=0.0, right=None, left=None, pull=None, arrow=0, aside=(0, 0, 0), elbow=(-0.55, 0.35, -0.75)):
+    def __init__(self, fk=None, lift=0.0, right=None, left=None, pull=None, arrow=0, aside=(0, 0, 0), elbow=(-0.55, 0.35, -0.75), feet=None):
         self.fk = dict(ARMS)
         self.fk.update({name.replace("_", "."): value for name, value in (fk or {}).items()})
         self.lift, self.right, self.left, self.pull, self.arrow = lift, right, left, pull, arrow
-        self.aside, self.elbow = Vector(aside), Vector(elbow)
+        self.aside, self.elbow, self.feet = Vector(aside), Vector(elbow), feet or {}
 
 
 def turn_of(value):
@@ -1314,6 +1315,27 @@ def reach(rig, side, target, elbow_way):
     bpy.context.view_layer.update()
 
 
+def stand(rig, side, ankle, heel_up):
+    """Bends the leg so that the ankle is at a place, with the knee to the front."""
+    thigh, shin, foot = (rig.pose.bones[f"{name}.{side}"] for name in ("Thigh", "Shin", "Foot"))
+    hip, a, b = thigh.head.copy(), thigh.bone.length, shin.bone.length
+    way = ankle - hip
+    far = way.length
+    assert abs(a - b) + 0.01 < far < a + b, f"{side} foot at {tuple(ankle)} is {far:.3f} m from the hip, and the leg is {a + b:.3f} m long"
+    way.normalize()
+    out = Vector((0, -1, 0))
+    out = (out - way * out.dot(way)).normalized()
+    along = (a * a - b * b + far * far) / (2 * far)
+    knee = hip + way * along + out * math.sqrt(a * a - along * along)
+    for bone, start, stop in ((thigh, hip, knee), (shin, knee, ankle)):
+        now = bone.matrix.to_quaternion()
+        bone.matrix = Matrix.LocRotScale(start, (now @ Vector((0, 1, 0))).rotation_difference(stop - start) @ now, None)
+        bpy.context.view_layer.update()
+    turn = Euler((math.radians(heel_up), 0, 0)).to_quaternion()
+    foot.matrix = Matrix.LocRotScale(ankle, turn @ foot.bone.matrix_local.to_quaternion(), None)
+    bpy.context.view_layer.update()
+
+
 def across(way):
     """Up, as far as that is square to a direction."""
     way = Vector(way).normalized()
@@ -1341,6 +1363,8 @@ def apply(rig, p, frame=None):
     chest.location = chest.bone.matrix_local.to_3x3().inverted() @ (hips_turn(p).inverted() @ p.aside)
     string.scale = (1, 1, 1) if p.arrow else (HIDDEN, HIDDEN, HIDDEN)
     bpy.context.view_layer.update()
+    for side, foot in p.feet.items():
+        stand(rig, side, *foot)
     if p.left:
         reach(rig, "L", p.left, (0.55, 0.35, -0.75))
     right = p.right
@@ -1426,43 +1450,88 @@ def idle(hold=None):
     return animate
 
 
-WALK = ([(-32, 6, -8, 26, 18, 10, -0.045), (-24, 22, 2, 14, 52, 14, -0.060), (-4, 8, -2, -14, 62, 6, -0.010), (14, 6, -4, -34, 34, -6, 0.000)], 24, 5, 14)
+class Gait:
+    """Two steps, made from the path of the feet. On the ground a foot goes straight back at one speed, so it doesn't slide
+    when the character moves at that speed. CharacterSprite.cs has the same speeds and seconds."""
+
+    def __init__(self, speed, seconds, ground, land, lift, hips, bob, lean, twist, arm, elbow, heel, toe):
+        """speed: in pixels per second. ground: the part of the time that each foot is on the ground. land: how far in front
+        of the body it lands. lift: how much higher than standing the ankle comes. hips: how much lower than standing they are,
+        and bob: how far they go up and down, highest above a straight leg, or with a negative number in the air.
+        lean, twist: of the chest. arm, elbow: how far the arms swing, and how far they are bent. heel, toe: how far the heel is
+        up when a foot leaves the ground, and the toes when it lands. All angles in degrees."""
+        self.speed, self.frames, self.ground, self.land, self.lift = speed / PIXELS, round(seconds * FPS), ground, land, lift
+        self.hips, self.bob, self.lean, self.twist, self.arm, self.elbow, self.heel, self.toe = hips, bob, lean, twist, arm, elbow, heel, toe
+
+    def on_ground(self, t):
+        """The ankle (forward, up) and the turn of a foot, t of the way through its time on the ground."""
+        flat = self.land - self.speed * self.frames / FPS * self.ground * t
+        up = self.heel * step(0.45, 1.25, t) / step(0.45, 1.25, 1) - self.toe * (1 - step(-0.25, 0.25, t)) * 2
+        # It rolls over the heel first and over the toes at the end, and that point goes back with the ground.
+        over = SOLE_TOE if up > 0 else SOLE_HEEL
+        s, c = math.sin(math.radians(up)), math.cos(math.radians(up))
+        return flat + over - over * c + STANDING * s, over * s + STANDING * c, up
+
+    def foot(self, t):
+        """The same at a moment of the two steps, from when this foot lands."""
+        if t <= self.ground:
+            return self.on_ground(t / self.ground)
+        # Through the air. It still goes back a little when it leaves, and already when it lands.
+        (y0, z0, up0), (y1, z1, up1) = self.on_ground(1), self.on_ground(0)
+        air = 1 - self.ground
+        s = (t - self.ground) / air
+        back = -self.speed * self.frames / FPS * air
+        y = (2 * s ** 3 - 3 * s ** 2 + 1) * y0 + (s ** 3 - 2 * s ** 2 + s) * back * 0.45 + (3 * s ** 2 - 2 * s ** 3) * y1 + (s ** 3 - s ** 2) * back * 0.8
+        z = z0 + (z1 - z0) * step(0, 1, s)
+        top = STANDING + self.lift
+        z += (top - z) * math.sin(math.pi * s ** 0.8)
+        # The toes come up at once, so they don't drag over the ground.
+        return y, z, up0 + (up1 - up0) * (1 - (1 - s) ** 2.2)
+
+    def hips_height(self, t):
+        return self.hips + self.bob * math.cos(2 * math.tau * (t - self.ground / 2))
+
+
+# From the ankle, along the foot.
+SOLE_HEEL, SOLE_TOE, STANDING = -0.09, 0.19, ANKLE.z
+# Pixels of the game's map per metre.
+PIXELS = 46
+FEET_APART = 0.115
+
+WALK = Gait(90, 0.8, 0.55, land=0.28, lift=0.15, hips=-0.028, bob=0.010, lean=5, twist=12, arm=30, elbow=-36, heel=52, toe=16)
+# Between walking and running: a slow run with low feet, for those who are only a bit faster.
+JOG = Gait(105, 0.9, 0.36, land=0.20, lift=0.25, hips=-0.045, bob=-0.022, lean=9, twist=14, arm=34, elbow=-62, heel=48, toe=8)
+RUN = Gait(150, 20 / FPS, 0.30, land=0.17, lift=0.40, hips=-0.050, bob=-0.026, lean=15, twist=20, arm=44, elbow=-78, heel=50, toe=4)
 # Walking while attacking: low and even, so the weapon stays steady. The game turns these legs to where somebody walks,
 # plays them backwards when that is behind them, and takes everything above the hips from the attack.
-STEP = ([(-28, 14, -4, 22, 24, 6, -0.050), (-20, 28, 0, 10, 48, 10, -0.056), (-4, 18, -6, -14, 54, 4, -0.046), (10, 14, -8, -30, 34, -6, -0.044)], 24, 3, 0)
-RUN = ([(-46, 16, -6, 34, 42, 14, -0.040), (-32, 42, 2, 8, 88, 16, -0.085), (-4, 16, -4, -30, 96, 8, -0.030), (20, 12, 4, -50, 64, -4, 0.030)], 20, 15, 20)
+STEP = Gait(75, 0.8, 0.60, land=0.26, lift=0.12, hips=-0.042, bob=0.004, lean=3, twist=0, arm=34, elbow=-38, heel=36, toe=8)
 
 
 def move(gait, hold=None):
-    """One step in four key poses: contact, down, passing, up. The other step mirrors it."""
-    steps, length, lean, twist = gait
-    running = gait is RUN
-
+    """Two steps, the left foot first. hold is None for a one-handed weapon, else POLE or BOW."""
     def animate(rig):
         keys = []
-        for i in range(9):
-            ft, fs, ff, bt, bs, bf, lift = steps[i % 4]
-            front, back = ("L", "R") if (i // 4) % 2 == 0 else ("R", "L")
-            swing = math.cos(math.pi * i / 4)  # 1 when the left leg is in front
-            arm = 44 if running else 34
-            bend = -78 if running else -38
-            fk = {f"Thigh_{front}": (ft, 0, 0), f"Shin_{front}": (fs, 0, 0), f"Foot_{front}": (ff, 0, 0),
-                  f"Thigh_{back}": (bt, 0, 0), f"Shin_{back}": (bs, 0, 0), f"Foot_{back}": (bf, 0, 0),
-                  "Hips": (lean * 0.45, 0, -6 * swing), "Chest": (lean * 0.55, 0, twist * swing), "Head": (-lean * 0.8, 0, -8 * swing),
-                  "UpperArm_R": (-arm * 0.65 * swing, 4, 0), "Forearm_R": (-36 - 8 * swing - (16 if running else 0), 0, 0),
-                  "UpperArm_L": (arm * swing, -4, 0), "Forearm_L": (bend + 12 * swing, 0, 0)}
+        for frame in range(gait.frames + 1):
+            t = frame / gait.frames
+            swing = math.cos(math.tau * t)  # 1 when the left leg is in front
+            lift = gait.hips_height(t)
+            feet = {}
+            for side, x, moment in (("L", FEET_APART, t % 1), ("R", -FEET_APART, (t + 0.5) % 1)):
+                forward, up, heel_up = gait.foot(moment)
+                feet[side] = Vector((x, -forward, up)), heel_up
+            fk = {"Hips": (gait.lean * 0.45, 0, -6 * swing), "Chest": (gait.lean * 0.55, 0, gait.twist * swing), "Head": (-gait.lean * 0.8, 0, -8 * swing),
+                  "UpperArm_R": (-gait.arm * 0.65 * swing, 4, 0), "Forearm_R": (-36 - 8 * swing - (-gait.elbow - 38) * 0.4, 0, 0),
+                  "UpperArm_L": (gait.arm * swing, -4, 0), "Forearm_L": (gait.elbow + 12 * swing, 0, 0)}
             if hold is BOW:
-                fk.update(UpperArm_R=(-arm * swing, 4, 0), Forearm_R=(bend - 12 * swing, 0, 0), Hand_R=(0, 0, 0))
-            forward = -0.02 * lean * 0.6
-            right = carried(POLE, y=forward - 0.05 * swing, z=lift) if hold is POLE else None
+                fk.update(UpperArm_R=(-gait.arm * swing, 4, 0), Forearm_R=(gait.elbow - 12 * swing, 0, 0), Hand_R=(0, 0, 0))
+            ahead = -0.012 * gait.lean
+            right = carried(POLE, y=ahead - 0.05 * swing, z=lift) if hold is POLE else None
             if hold is None:
                 # The hand swings with the step, but the blade points where they go instead of out to the side.
                 (place, *_), _ = hands(rig, Pose(fk, lift))
                 right = (place, BLADE_AHEAD, Vector((0, 0.3, 1)))
-            keys.append((1 + i * length // 8, Pose(
-                fk, lift,
-                right=right,
-                left=carried(BOW, y=forward + 0.06 * swing, z=lift) if hold is BOW else None)))
+            # From frame 0: the clip would otherwise stand still for a moment at its start.
+            keys.append((frame, Pose(fk, lift, right=right, left=carried(BOW, y=ahead + 0.06 * swing, z=lift) if hold is BOW else None, feet=feet)))
         return play(rig, keys)
     return animate
 
@@ -1626,6 +1695,7 @@ def animate_spin(rig):
 ANIMATIONS = {
     "Idle": idle(), "IdlePole": idle(POLE), "IdleBow": idle(BOW),
     "Walk": move(WALK), "WalkPole": move(WALK, POLE), "WalkBow": move(WALK, BOW),
+    "Jog": move(JOG), "JogPole": move(JOG, POLE), "JogBow": move(JOG, BOW),
     "Run": move(RUN), "RunPole": move(RUN, POLE), "RunBow": move(RUN, BOW),
     "Step": move(STEP),
     "Hit": animate_hit, "Stunned": animate_stunned, "Death": animate_death,

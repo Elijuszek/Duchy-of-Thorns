@@ -10,12 +10,18 @@ script = ExtResource("3_modifier")
 Stat = 12
 Amount = 0.05
 
+[sub_resource type="Resource" id="Modifier_2"]
+script = ExtResource("3_modifier")
+Stat = 34
+Amount = 2.0
+
 [resource]
 script = ExtResource("1_skill")
 Branch = 1
 RequiredLevel = 2
 Requires = [ExtResource("Strength")]
 Modifiers = [SubResource("Modifier_1")]
+LastLevelModifiers = [SubResource("Modifier_2")]
 Name = "Critical hits"
-Description = "Melee hits have a chance to do extra damage."
+Description = "Melee hits have a chance to do extra damage. At its last level, a swing hits more enemies."
 Icon = ExtResource("2_icon")

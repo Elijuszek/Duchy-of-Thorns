@@ -50,7 +50,7 @@ _data = {
 &"RESET": SubResource("Part_2")
 }
 
-[node name="GateAlong2" instance=ExtResource("1")]
+[node name="GateAlong2" groups=["Stone"] instance=ExtResource("1")]
 
 [node name="Shadow" parent="."]
 texture = ExtResource("2")

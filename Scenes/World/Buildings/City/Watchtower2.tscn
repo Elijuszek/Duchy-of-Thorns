@@ -10,7 +10,7 @@
 [sub_resource type="RectangleShape2D" id="Part_1"]
 size = Vector2(34, 8)
 
-[node name="Watchtower2" instance=ExtResource("1")]
+[node name="Watchtower2" groups=["Stone"] instance=ExtResource("1")]
 platform = Rect2(-51.8, -201.2, 103.6, 56.4)
 hatch = Rect2(-16.6, -208.7, 33.2, 17.7)
 arrival = Vector2(0, -199.85)

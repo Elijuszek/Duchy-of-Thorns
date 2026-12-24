@@ -1,8 +1,10 @@
+using System.Collections.Generic;
+
 namespace DuchyOfThorns;
 
 /// <summary>
-/// Fists, swords, axes and spears. Everyone who is in the hit area during the middle of the swing is hit.
-/// Each kind is a scene with different exports.
+/// Fists, swords, axes and spears. A swing hits the nearest enemy in the hit area during its middle part, or more of them
+/// with <see cref="StatType.MELEE_TARGETS"/>. Each kind is a scene with different exports.
 /// </summary>
 public partial class Melee : Weapon
 {
@@ -15,8 +17,13 @@ public partial class Melee : Weapon
     [Export] private AudioStream[] hitSounds = [];
 
     private bool hitting;
-    /// <summary>The piece of wall that this swing has hit. The towers of a gate and its door are separate bodies.</summary>
-    private WallPiece? hitWall;
+    /// <summary>How many more enemies this swing can hit.</summary>
+    private int hitsLeft;
+    private bool hasHit;
+    /// <summary>Who came into the hit area since the last physics tick. All who stand there at the start come at once.</summary>
+    private readonly List<Actor> reached = [];
+    /// <summary>The towers of a gate and its door are separate bodies, but one piece.</summary>
+    private WallPiece? reachedWall;
 
     public override void Initialize(Actor wielder)
     {
@@ -36,6 +43,7 @@ public partial class Melee : Weapon
     public override void _PhysicsProcess(double delta)
     {
         base._PhysicsProcess(delta);
+        HitReached();
         SetHitting(AttackProgress >= hitStart && AttackProgress < hitEnd);
         if (AttackProgress >= 1)
         {
@@ -56,7 +64,10 @@ public partial class Melee : Weapon
             return;
         }
         hitting = value;
-        hitWall = null;
+        hitsLeft = value ? Mathf.RoundToInt(Wielder!.Stats[StatType.MELEE_TARGETS]) : 0;
+        hasHit = false;
+        reached.Clear();
+        reachedWall = null;
         // Deferred: an attack can be cancelled from a physics callback, where shapes can't change.
         collisionShape.SetDeferred(CollisionShape2D.PropertyName.Disabled, !value);
     }
@@ -65,24 +76,41 @@ public partial class Melee : Weapon
     {
         if (WallPiece.Of(body) is WallPiece wall)
         {
-            if (wall != hitWall)
-            {
-                hitWall = wall;
-                wall.TakeHit(Wielder!.CreateHit(AttackDamage, DamageType));
-                PlayHit();
-            }
-            return;
+            reachedWall = wall;
         }
-        if (body is not Actor actor || actor.Team == team || actor.IsHighUp != Wielder!.IsHighUp)
+        else if (body is Actor actor && actor.Team != team && actor.IsHighUp == Wielder!.IsHighUp)
         {
-            return;
+            reached.Add(actor);
         }
+    }
+
+    /// <summary>Hits the nearest of those who were reached, or a wall when nobody else was.</summary>
+    private void HitReached()
+    {
+        while (hitsLeft > 0 && reached.Count > 0)
+        {
+            Actor nearest = reached.MinBy(actor => GlobalPosition.DistanceSquaredTo(actor.GlobalPosition))!;
+            reached.Remove(nearest);
+            hitsLeft--;
+            hasHit = true;
+            Hit(nearest);
+        }
+        if (reachedWall is WallPiece wall && !hasHit && hitsLeft > 0)
+        {
+            hitsLeft = 0;
+            wall.TakeHit(Wielder!.CreateHit(AttackDamage, DamageType));
+            PlayHit();
+        }
+    }
+
+    private void Hit(Actor actor)
+    {
         // Before the hit: a troop that dies from it no longer moves.
         if (knockBack > 0 && actor.InBattle)
         {
             actor.HandleKnockback(knockBack, GlobalPosition);
         }
-        actor.HandleHit(Wielder.CreateHit(AttackDamage, DamageType), GlobalPosition);
+        actor.HandleHit(Wielder!.CreateHit(AttackDamage, DamageType), GlobalPosition);
         PlayHit();
     }
 

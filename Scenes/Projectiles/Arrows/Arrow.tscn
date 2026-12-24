@@ -1,7 +1,7 @@
 [gd_scene format=3 uid="uid://doygcoiioxhl1"]
 
 [ext_resource type="PackedScene" uid="uid://ba136stixmhry" path="res://Scenes/Projectiles/Projectile.tscn" id="1"]
-[ext_resource type="Texture2D" uid="uid://bar1dpgbf0mk0" path="res://Sprites/Projectiles/Bow and Arrows.png" id="2"]
+[ext_resource type="Texture2D" path="res://Sprites/Projectiles/Arrows.png" id="2"]
 [ext_resource type="AudioStream" uid="uid://by1wy3i7vrh8e" path="res://Sounds/SFX/Projectiles/Arrow/ArrowHowling.wav" id="2_p65rt"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_xqeue"]
@@ -25,9 +25,8 @@ position = Vector2(0.021, -0.013)
 shape = SubResource("RectangleShape2D_xqeue")
 
 [node name="Sprite2D" parent="." index="2" unique_id=1649036985]
-position = Vector2(0.021, 0.25)
-scale = Vector2(0.5, 0.5)
+texture_filter = 2
+scale = Vector2(0.285, 0.475)
 texture = ExtResource("2")
-hframes = 3
-vframes = 3
-frame = 5
+hframes = 2
+vframes = 4

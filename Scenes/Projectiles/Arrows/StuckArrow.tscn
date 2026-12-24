@@ -1,0 +1,27 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://Scenes/Projectiles/Arrows/StuckArrow.cs" id="1_script"]
+[ext_resource type="Texture2D" path="res://Sprites/Projectiles/Arrows.png" id="2_arrows"]
+[ext_resource type="AudioStream" path="res://Sounds/SFX/Bush/ArrowImpactWood2.wav" id="3_sound"]
+
+[node name="StuckArrow" type="Node2D" node_paths=PackedStringArray("picture", "sound")]
+z_index = 2
+physics_interpolation_mode = 2
+script = ExtResource("1_script")
+picture = NodePath("Picture")
+sound = NodePath("Sound")
+
+[node name="Picture" type="Sprite2D" parent="."]
+texture_filter = 2
+position = Vector2(0, -48)
+scale = Vector2(0.57, 0.57)
+texture = ExtResource("2_arrows")
+offset = Vector2(-28, 0)
+hframes = 2
+vframes = 4
+frame = 1
+
+[node name="Sound" type="AudioStreamPlayer2D" parent="."]
+stream = ExtResource("3_sound")
+max_distance = 900.0
+bus = &"Effects"

@@ -24,11 +24,14 @@ public partial class Globals : Node
 	public event Action<ItemInfo, Vector2>? ItemDropped;
 	/// <summary>A ring that spreads over the ground from a skill: the place, the reach in pixels and the colour.</summary>
 	public event Action<Vector2, float, Color>? SkillShown;
+	/// <summary>An arrow hit a tree, a wall or a building: its kind, the place on the ground below it, its angle, and what it hit.</summary>
+	public event Action<ProjectileType, Vector2, float, Node>? ArrowStopped;
 
 	public override void _EnterTree() => Instance = this;
 
 	public void FireProjectile(Shot shot) => ProjectileFired?.Invoke(shot);
 	public void ShowSkill(Vector2 position, float range, Color color) => SkillShown?.Invoke(position, range, color);
+	public void StopArrow(ProjectileType type, Vector2 position, float rotation, Node body) => ArrowStopped?.Invoke(type, position, rotation, body);
 	public void DropItem(ItemInfo item, Vector2 position) => ItemDropped?.Invoke(item, position);
 	public void DropCoins(int coins, Vector2 position, bool explosive) => EmitSignalCoinsDropped(coins, position, explosive);
 	public void SpillBlood(Vector2 position, float rotation) => EmitSignalBloodSpilled(position, rotation);

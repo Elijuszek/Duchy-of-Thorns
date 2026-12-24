@@ -23,7 +23,7 @@ offset = Vector2(-39, -37)
 region_enabled = true
 region_rect = Rect2(680, 788, 86, 42)
 
-[node name="Body" type="StaticBody2D" parent="." unique_id=273106420 groups=["Obstacles"]]
+[node name="Body" type="StaticBody2D" parent="." unique_id=273106420 groups=["Obstacles", "Stone"]]
 collision_layer = 8
 collision_mask = 0
 

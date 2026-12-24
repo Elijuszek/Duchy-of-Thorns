@@ -29,6 +29,8 @@ public partial class Projectile : Area2D, IPoolable
     private Vector2 normalScale;
     /// <summary>What stops it. Enemies also hit gates, which people of the city shoot through.</summary>
     private uint obstacles;
+    /// <summary>What flies down the screen more than this hits the back of a tree or wall, which can't be seen.</summary>
+    private const float MostDown = 0.35f;
 
     public override void _Ready()
     {
@@ -107,6 +109,10 @@ public partial class Projectile : Area2D, IPoolable
         if (shot.Hit.Team == Team.ENEMY)
         {
             WallPiece.Of(body)?.TakeHit(shot.Hit);
+        }
+        if (Type is ProjectileType.ARROW or ProjectileType.FIRE_ARROW or ProjectileType.STUN_ARROW && direction.Y <= MostDown)
+        {
+            Globals.Instance.StopArrow(Type, GroundPosition, Rotation, body);
         }
         RemoveFromScene();
     }

@@ -153,7 +153,9 @@ public enum StatType
     GOLD_FOUND,
     EXPERIENCE_GAIN,
     /// <summary>The share of melee damage that is done back to the attacker.</summary>
-    THORNS
+    THORNS,
+    /// <summary>How many enemies a swing can hit.</summary>
+    MELEE_TARGETS
 }
 
 /// <summary>

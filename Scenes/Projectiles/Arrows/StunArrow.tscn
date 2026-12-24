@@ -20,8 +20,11 @@ fill_to = Vector2(1, 0.5)
 catchesFire = false
 Type = 4
 
+[node name="Sprite2D" parent="." index="2"]
+frame = 4
+
 [node name="Glow" type="Sprite2D" parent="." index="3"]
-position = Vector2(4, 0)
+position = Vector2(6.5, 0)
 texture = SubResource("Texture_glow")
 
 [node name="StunStars" type="Node2D" parent="."]

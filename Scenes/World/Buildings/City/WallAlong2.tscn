@@ -11,7 +11,7 @@
 resource_local_to_scene = true
 size = Vector2(46, 100)
 
-[node name="WallAlong2" instance=ExtResource("1")]
+[node name="WallAlong2" groups=["Stone"] instance=ExtResource("1")]
 isAlong = true
 
 [node name="Whole" parent="."]

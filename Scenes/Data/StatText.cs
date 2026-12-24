@@ -35,7 +35,7 @@ public static class StatText
 
     /// <summary>True for stats where 1 means all, always or normal.</summary>
     private static bool IsShare(StatType stat) => stat is not (StatType.MAX_HEALTH or StatType.ARMOUR or StatType.MAGIC_RESISTANCE
-        or StatType.SPEED or StatType.MAX_MANA or StatType.MANA_REGENERATION or StatType.HEALTH_REGENERATION);
+        or StatType.SPEED or StatType.MAX_MANA or StatType.MANA_REGENERATION or StatType.HEALTH_REGENERATION or StatType.MELEE_TARGETS);
 
     public static string NameOf(StatType stat) => stat switch
     {
@@ -73,6 +73,7 @@ public static class StatText
         StatType.GOLD_FOUND => "Gold found",
         StatType.EXPERIENCE_GAIN => "Experience",
         StatType.THORNS => "Melee damage returned",
+        StatType.MELEE_TARGETS => "Enemies per swing",
         _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, null),
     };
 }

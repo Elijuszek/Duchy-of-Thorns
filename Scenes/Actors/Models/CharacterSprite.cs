@@ -13,12 +13,17 @@ public partial class CharacterSprite : Node2D
     /// <summary>World pixels from the feet to just above the head.</summary>
     public const float FullHeight = 72;
 
-    /// <summary>The speed in pixels per second that the steps of each clip were made for.</summary>
+    /// <summary>
+    /// The speed in pixels per second that the feet of each clip go back over the ground. The gaits in
+    /// ArtSource/build_characters.py have the same numbers, so that no foot slides.
+    /// </summary>
     private const float WalkSpeed = 90;
-    private const float RunSpeed = 135;
+    private const float JogSpeed = 105;
+    private const float RunSpeed = 150;
     private const float StepSpeed = 75;
-    /// <summary>From this speed a character runs.</summary>
-    private const float RunFrom = 92;
+    /// <summary>From these speeds a character jogs and runs.</summary>
+    private const float JogFrom = 92;
+    private const float RunFrom = 125;
     /// <summary>How fast the figure turns to a new direction, and how fast it does with a weapon that is being aimed.</summary>
     private const float TurnSpeed = 14;
     private const float AimTurnSpeed = 45;
@@ -34,7 +39,8 @@ public partial class CharacterSprite : Node2D
     /// <summary>Someone who stands still is only posed every so many draws.</summary>
     private const int IdleSteps = 3;
 
-    private static readonly float[] cycleSeconds = [1.57f, 0.8f, 0.667f];
+    /// <summary>How long two steps take at the speed of the clip. Indexed by <see cref="Movement"/>.</summary>
+    private static readonly float[] cycleSeconds = [1.57f, 0.8f, 0.9f, 0.667f];
 
     [Export] private Sprite2D sprite = null!;
     /// <summary>Only there together with the figure, which can have to wait for its outfit.</summary>
@@ -132,13 +138,19 @@ public partial class CharacterSprite : Node2D
         shadow.Hide();
     }
 
-    /// <summary>Stands still, walks or runs, depending on the speed in pixels per second.</summary>
+    /// <summary>Stands still, walks, jogs or runs, depending on the speed in pixels per second.</summary>
     /// <param name="direction">Where it goes, on the screen. During an attack that can be another way than it faces.</param>
     public void Move(float pixelsPerSecond, Vector2 direction = default)
     {
         speed = pixelsPerSecond;
         heading = direction == Vector2.Zero ? Facing : direction;
-        Movement next = speed < 1 ? Movement.IDLE : speed < RunFrom ? Movement.WALK : Movement.RUN;
+        Movement next = speed switch
+        {
+            < 1 => Movement.IDLE,
+            < JogFrom => Movement.WALK,
+            < RunFrom => Movement.JOG,
+            _ => Movement.RUN,
+        };
         if (next != movement)
         {
             movement = next;
@@ -178,9 +190,10 @@ public partial class CharacterSprite : Node2D
         float rate = movement switch
         {
             Movement.WALK => speed / (walksInAction ? StepSpeed : WalkSpeed),
+            Movement.JOG => speed / JogSpeed,
             Movement.RUN => speed / RunSpeed,
             _ => 1,
-        };
+        } * Hurry;
         movementProgress = Mathf.PosMod(movementProgress + seconds * (walksInAction && stepsBack ? -rate : rate) / cycleSeconds[(int)movement], 1);
         if (action is not null)
         {
@@ -219,7 +232,7 @@ public partial class CharacterSprite : Node2D
         float progress = Mathf.Min(actionTime / actionDuration, 1);
         if (walksInAction)
         {
-            StringName steps = movement == Movement.RUN ? CharacterAnimations.Of(Style, movement) : CharacterAnimations.Step;
+            StringName steps = movement == Movement.WALK ? CharacterAnimations.Step : CharacterAnimations.Of(Style, movement);
             model.PoseWalking(steps, movementProgress, legsTurn, action, progress);
         }
         else
@@ -228,6 +241,12 @@ public partial class CharacterSprite : Node2D
         }
         return true;
     }
+
+    /// <summary>
+    /// How much faster the steps are up and down the screen, where the same speed is further on the ground. Only the root
+    /// of that: with all of it no foot would slide there either, but the legs would go half as fast again.
+    /// </summary>
+    private float Hurry => movement == Movement.IDLE ? 1 : Mathf.Sqrt((heading.Normalized() / new Vector2(1, CharacterRenderer.GroundScale)).Length());
 
     /// <summary>True while a drawn bow or raised staff waits for the shot.</summary>
     private bool IsAiming => action is not null && actionHeld && Style is WeaponStyle.BOW or WeaponStyle.STAFF;

@@ -6,7 +6,7 @@
 [ext_resource type="Material" path="res://Material/Shaders/FlagWave.tres" id="4"]
 [ext_resource type="Texture2D" path="res://Sprites/World/Buildings/Flag.png" id="5"]
 
-[node name="Barracks3" instance=ExtResource("1")]
+[node name="Barracks3" groups=["Stone"] instance=ExtResource("1")]
 
 [node name="Shadow" parent="."]
 texture = ExtResource("2")
