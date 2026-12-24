@@ -353,10 +353,10 @@ public partial class GUI : CanvasLayer
         }
     }
 
-    private void ShowLevelUp(string name, int level, int points)
+    private void ShowLevelUp(LevelUp up)
     {
         ShowPoints();
-        Notify($"{name} level {level}", points == 1 ? "New skill point" : $"{points} new skill points");
+        Notify(up.Points > 0 ? $"{up.Class} level {up.Level}" : $"Common level {up.CommonLevel}", up.Describe());
     }
 
     /// <summary>Tells why there was no attack. The player tries again and again while the button is held, so not every time.</summary>

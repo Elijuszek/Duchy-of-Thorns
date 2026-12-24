@@ -24,7 +24,7 @@ public partial class Player : Actor
 
     /// <summary>Raised when experience was gained, and separately when that gave a class level.</summary>
     public event Action? ExperienceChanged;
-    public event Action<string, int, int>? LeveledUp;
+    public event Action<LevelUp>? LeveledUp;
     /// <summary>Raised when the player tries to attack with a weapon that misses something. Again and again while the attack is held.</summary>
     public event Action<AttackProblem>? CouldNotAttack;
 
@@ -419,13 +419,11 @@ public partial class Player : Actor
         Progress.AddExperience(type, whole);
         ExperienceChanged?.Invoke();
         int level = LevelOf(info);
-        if (level > levelBefore)
+        if (level > levelBefore || CommonLevel > commonBefore)
         {
-            LeveledUp?.Invoke(info.Name, level, SkillBook.PointsAt(level) - SkillBook.PointsAt(levelBefore));
-        }
-        else if (CommonLevel > commonBefore)
-        {
-            LeveledUp?.Invoke("Common", CommonLevel, SkillBook.PointsAt(CommonLevel) - SkillBook.PointsAt(commonBefore));
+            // The common level counts what all classes learn, so both often rise together.
+            LeveledUp?.Invoke(new LevelUp(info.Name, level, SkillBook.PointsAt(level) - SkillBook.PointsAt(levelBefore),
+                CommonLevel, SkillBook.PointsAt(CommonLevel) - SkillBook.PointsAt(commonBefore)));
         }
     }
 

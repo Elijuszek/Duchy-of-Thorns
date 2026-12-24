@@ -19,6 +19,10 @@ public partial class City : Node2D
     private const float RoomDistance = 240;
     private const float RoomStep = 8;
     private const int RoomDirections = 16;
+    /// <summary>How much space there has to be around a new place.</summary>
+    private const float RoomMargin = 1;
+    /// <summary>Who is less deep in something only leans on it, and the next step brings them out.</summary>
+    private const float LeaningDepth = 1;
     /// <summary>A path that ends this close to the main building leads to it.</summary>
     private const float ArrivalDistance = 48;
     /// <summary>In the tile set, the kinds of road lie next to each other and are this wide, with the same tiles at the same place.</summary>
@@ -125,10 +129,12 @@ public partial class City : Node2D
             return;
         }
         player.SetGold(player.Gold - site.NextLevel!.Cost);
+        // Before the new walls are there: they can be thicker, and then who leaned on the old ones stands in them.
+        bool wasOutside = Walls.IsOutside(player.GlobalPosition);
         site.Upgrade();
         MakeRoom(site, player);
         FinishBuilding();
-        Free(player);
+        Free(player, wasOutside);
         foreach (Building building in site.Buildings)
         {
             building.RiseUp();
@@ -221,10 +227,15 @@ public partial class City : Node2D
         }
     }
 
-    /// <summary>Moves the player out of something solid, such as a new wall, or a building that wasn't there when an older game was saved.</summary>
-    public void Free(Player? player)
+    /// <summary>
+    /// Moves the player out of something solid, such as a new wall, or a building that wasn't there when an older game was saved.
+    /// Who only leans on it stays where they are.
+    /// </summary>
+    /// <param name="wasOutside">Whether they stood outside the walls before something changed. Without it, where they are now counts.</param>
+    public void Free(Player? player, bool? wasOutside = null)
     {
-        if (IsInstanceValid(player) && player is { IsHighUp: false } && FindRoom(player) is Vector2 room && room != player.GlobalPosition)
+        if (IsInstanceValid(player) && player is { IsHighUp: false }
+            && FindRoom(player, wasOutside ?? Walls.IsOutside(player.GlobalPosition)) is Vector2 room && room != player.GlobalPosition)
         {
             player.GlobalPosition = room;
             player.ResetPhysicsInterpolation();
@@ -232,10 +243,10 @@ public partial class City : Node2D
     }
 
     /// <summary>The nearest place where the player touches nothing, or null. It is on their side of the walls.</summary>
-    private Vector2? FindRoom(Player player)
+    private Vector2? FindRoom(Player player, bool isOutside)
     {
         Vector2 from = player.GlobalPosition;
-        if (HasRoom(player, from))
+        if (!IsInSomething(player))
         {
             return from;
         }
@@ -244,7 +255,7 @@ public partial class City : Node2D
             for (int direction = 0; direction < RoomDirections; direction++)
             {
                 Vector2 place = from + Vector2.FromAngle(direction * Mathf.Tau / RoomDirections) * distance;
-                if (Walls.IsSameSide(from, place) && HasRoom(player, place))
+                if ((isOutside ? Walls.IsOutside(place) : Walls.IsInside(place)) && HasRoom(player, place))
                 {
                     return place;
                 }
@@ -253,7 +264,14 @@ public partial class City : Node2D
         return null;
     }
 
-    private static bool HasRoom(Player player, Vector2 place) => !player.TestMove(new Transform2D(0, place), Vector2.Zero, null, 1, true);
+    private static bool HasRoom(Player player, Vector2 place) => !player.TestMove(new Transform2D(0, place), Vector2.Zero, null, RoomMargin, true);
+
+    private static bool IsInSomething(Player player)
+    {
+        // The way they would be pushed out.
+        KinematicCollision2D push = new();
+        return player.TestMove(player.GlobalTransform, Vector2.Zero, push, recoveryAsCollision: true) && push.GetTravel().Length() > LeaningDepth;
+    }
 
     /// <summary>The number of the paths in use. It changes when new ones are.</summary>
     public uint PathsVersion => NavigationServer2D.MapGetIterationId(paths.GetNavigationMap());

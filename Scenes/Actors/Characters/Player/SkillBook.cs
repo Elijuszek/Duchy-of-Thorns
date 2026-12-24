@@ -37,6 +37,12 @@ public sealed class SkillBook(Player player)
     /// <summary>All points that are left.</summary>
     public int PointsLeft => PointsFor(SkillBranch.GENERAL) + classBranches.Sum(PointsFor);
 
+    /// <summary>What was learned with points, counted once for each branch that gave one.</summary>
+    public int PointsSpent => levels.Sum(entry => (entry.Value - entry.Key.FreeLevels) * BranchesOf(entry.Key).Count());
+
+    /// <summary>What a reset gives back. That is less than was spent when an older version gave more points.</summary>
+    public int PointsBack => PointsAt(player.CommonLevel) + classBranches.Sum(branch => PointsAt(LevelIn(branch))) - PointsLeft;
+
     /// <summary>True when something was learned with points, which a reset gives back.</summary>
     public bool CanReset => levels.Count > 0;
 

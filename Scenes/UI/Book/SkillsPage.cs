@@ -12,6 +12,7 @@ public partial class SkillsPage : BookPage
     [Export] private Label goldLabel = null!;
     [Export] private Button resetButton = null!;
     [Export] private CanvasLayer resetQuestion = null!;
+    [Export] private Label resetLabel = null!;
     [Export] private CanvasLayer upgradeQuestion = null!;
     [Export] private Label upgradeHeading = null!;
     [Export] private InfoView upgradeView = null!;
@@ -83,6 +84,9 @@ public partial class SkillsPage : BookPage
     private void AskReset()
     {
         click.Play();
+        SkillBook book = player.SkillBook;
+        string points = book.PointsBack < book.PointsSpent ? $"{book.PointsBack} of your {book.PointsSpent} points" : "all points";
+        resetLabel.Text = $"You get {points} back,\nbut not the gold you paid.";
         resetQuestion.Show();
     }
 

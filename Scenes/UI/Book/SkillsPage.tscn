@@ -32,7 +32,7 @@ region = Rect2(166, 90, 60, 1090)
 atlas = ExtResource("12_book")
 region = Rect2(2338, 90, 60, 1090)
 
-[node name="SkillsPage" type="Control" node_paths=PackedStringArray("tree", "classBars", "commonBar", "goldLabel", "resetButton", "resetQuestion", "upgradeQuestion", "upgradeHeading", "upgradeView", "upgradeButton")]
+[node name="SkillsPage" type="Control" node_paths=PackedStringArray("tree", "classBars", "commonBar", "goldLabel", "resetButton", "resetQuestion", "resetLabel", "upgradeQuestion", "upgradeHeading", "upgradeView", "upgradeButton")]
 size_flags_vertical = 3
 mouse_filter = 2
 script = ExtResource("2_screen")
@@ -42,6 +42,7 @@ commonBar = NodePath("Levels/Side/Common")
 goldLabel = NodePath("Levels/Side/Reset/Count")
 resetButton = NodePath("Levels/Side/Reset/ResetButton")
 resetQuestion = NodePath("ResetQuestion")
+resetLabel = NodePath("ResetQuestion/Root/Center/Panel/Rows/Content/Question")
 upgradeQuestion = NodePath("UpgradeQuestion")
 upgradeHeading = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Heading")
 upgradeView = NodePath("UpgradeQuestion/Root/Center/Panel/Rows/Content/InfoView")

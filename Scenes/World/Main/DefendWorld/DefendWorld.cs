@@ -37,8 +37,11 @@ public partial class DefendWorld : World
     private bool isPlaceUnsure;
     /// <summary>The paths in use when it was last asked; null until the first new ones are made.</summary>
     private uint? askedPaths;
-    /// <summary>The loading screen waits for that answer, but not longer than until this time, in milliseconds.</summary>
-    private ulong placeDeadline;
+    /// <summary>Asks again and again until there is an answer.</summary>
+    private Tween? placeWatch;
+    private const float SecondsBetweenChecks = 0.1f;
+    /// <summary>The loading screen waits for the answer, but not longer than until this time, in milliseconds.</summary>
+    private ulong? placeDeadline;
     private const ulong PlaceWait = 3000;
 
     public override void _Ready()
@@ -180,7 +183,10 @@ public partial class DefendWorld : World
     public override int PrepareNext()
     {
         CheckPlace();
-        return troopsManager.PrepareNext() + base.PrepareNext() + (isPlaceUnsure ? 1 : 0);
+        // Counted from here, as loading the city itself can take a phone seconds.
+        placeDeadline ??= Time.GetTicksMsec() + PlaceWait;
+        bool waits = isPlaceUnsure && Time.GetTicksMsec() < placeDeadline;
+        return troopsManager.PrepareNext() + base.PrepareNext() + (waits ? 1 : 0);
     }
 
     /// <summary>
@@ -194,11 +200,6 @@ public partial class DefendWorld : World
         {
             return;
         }
-        if (Time.GetTicksMsec() > placeDeadline)
-        {
-            isPlaceUnsure = false;
-            return;
-        }
         if (askedPaths is not uint asked || city.PathsVersion == asked)
         {
             return;
@@ -209,6 +210,7 @@ public partial class DefendWorld : World
             return;
         }
         isPlaceUnsure = false;
+        placeWatch?.Kill();
         if (player is { IsHighUp: false } && !city.CanReachCentre(player.GlobalPosition))
         {
             player.GlobalPosition = playerSpawn.GlobalPosition;
@@ -360,6 +362,8 @@ public partial class DefendWorld : World
         city.Restore(save.World);
         base.Load(save);
         isPlaceUnsure = true;
-        placeDeadline = Time.GetTicksMsec() + PlaceWait;
+        // It stands still behind the loading screen, and goes on after it when the paths come late.
+        placeWatch = CreateTween().SetLoops();
+        placeWatch.TweenCallback(Callable.From(CheckPlace)).SetDelay(SecondsBetweenChecks);
     }
 }

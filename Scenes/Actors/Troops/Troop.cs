@@ -15,8 +15,11 @@ public partial class Troop : Actor, IPoolable
     private const float PatrolRange = 50;
     /// <summary>Physics ticks between two decisions; 12 is five times per second.</summary>
     private const int ThinkInterval = 12;
-    /// <summary>How close to a point of the path counts as reaching it.</summary>
-    private const float ReachedDistance = 8;
+    /// <summary>
+    /// How close to a point of the path counts as reaching it. The paths keep 7 more pixels from a corner than a body needs
+    /// (<c>agent_radius</c>); with less than those, it can turn there without touching the corner.
+    /// </summary>
+    private const float ReachedDistance = 5;
     /// <summary>In a crowd, being this close to the destination is good enough.</summary>
     private const float CrowdedReachedDistance = 48;
     /// <summary>A chased enemy must move this far before a new path is searched.</summary>
@@ -86,6 +89,20 @@ public partial class Troop : Actor, IPoolable
     /// <summary>Which version of the map the path was made with. It changes when something is built or broken.</summary>
     private uint pathVersion;
     private Rid navigationMap;
+    /// <summary>
+    /// It walks, but something solid keeps it where it is. Others can push it behind a corner that it had already passed, and then
+    /// the next point of its path lies behind the wall. A new path leads out from there.
+    /// </summary>
+    private bool isHeldUp;
+    private Vector2 lastPlace;
+    /// <summary>Less than this part of the way it could have walked.</summary>
+    private const float HeldUpRatio = 0.25f;
+    /// <summary>
+    /// For so many decisions nobody pushes it, until it is past those who stand in its way. It also keeps its path so long: a new
+    /// one can begin with a few steps back, and with another one after each of those it would never get on.
+    /// </summary>
+    private int unpushed;
+    private const int UnpushedThinks = 5;
     private uint collisionLayer;
     private Tween? deathTween;
 
@@ -192,7 +209,14 @@ public partial class Troop : Actor, IPoolable
     private void Think()
     {
         ticksToThink = ThinkInterval;
-        separation = Battlefield.GetSeparation(this);
+        float couldWalk = Stats.Speed * ThinkInterval * (float)GetPhysicsProcessDeltaTime();
+        bool getsNowhere = unpushed == 0 && CurrentState is TroopState.ADVANCE or TroopState.ENGAGE
+            && GlobalPosition.DistanceTo(lastPlace) < couldWalk * HeldUpRatio;
+        lastPlace = GlobalPosition;
+        isHeldUp = getsNowhere && GetSlideCollisionCount() > 0;
+        // On the way to an enemy or a wall, others in front are a queue, which it waits in.
+        unpushed = isHeldUp || (getsNowhere && CurrentState == TroopState.ADVANCE) ? UnpushedThinks : Math.Max(unpushed - 1, 0);
+        separation = unpushed > 0 ? Vector2.Zero : Battlefield.GetSeparation(this);
         float sight = IsHighUp ? detectionRange * TowerRangeRatio : detectionRange;
         enemy = Battlefield.FindTarget(this, enemy, Battlefield.HuntingTeam == Team ? float.MaxValue : sight, canGoFor);
         if (enemy is not null && IsInRange(enemy.GlobalPosition) && HasClearShot(enemy))
@@ -232,7 +256,7 @@ public partial class Troop : Actor, IPoolable
         {
             SetState(TroopState.ADVANCE);
         }
-        else if (CurrentState == TroopState.ADVANCE && IsPathOutdated)
+        else if (CurrentState == TroopState.ADVANCE && (IsPathOutdated || isHeldUp))
         {
             FindPath(Destination);
         }
@@ -240,7 +264,7 @@ public partial class Troop : Actor, IPoolable
 
     private void WalkTo(Vector2 target)
     {
-        if (CurrentState != TroopState.ENGAGE || pathIndex >= path.Length || IsPathOutdated || pathTarget.DistanceTo(target) > RepathDistance)
+        if (CurrentState != TroopState.ENGAGE || pathIndex >= path.Length || IsPathOutdated || isHeldUp || pathTarget.DistanceTo(target) > RepathDistance)
         {
             StartState(TroopState.ENGAGE);
             FindPath(target);
